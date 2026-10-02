@@ -1,0 +1,55 @@
+using System;
+using Unity.Entities;
+using Unity.NetCode;
+using Unity.Networking.Transport;
+using Unity.Scenes;
+
+namespace Sprint2.Networking
+{
+    public sealed class LocalSession : IDisposable
+    {
+        public const ushort Port = 7979;
+        public World Client { get; private set; }
+        public World Server { get; private set; }
+
+        private World previousWorld;
+
+        public bool Start(bool host, Unity.Entities.Hash128 scene)
+        {
+            previousWorld = World.DefaultGameObjectInjectionWorld;
+
+            if (host)
+            {
+                Server = ClientServerBootstrap.CreateServerWorld("Game Server");
+                using var query = Server.EntityManager.CreateEntityQuery(typeof(NetworkStreamDriver));
+                bool listening = query.GetSingletonRW<NetworkStreamDriver>().ValueRW
+                    .Listen(NetworkEndpoint.LoopbackIpv4.WithPort(Port));
+                if (!listening)
+                {
+                    Dispose();
+                    return false;
+                }
+
+                SceneSystem.LoadSceneAsync(Server.Unmanaged, scene);
+            }
+
+            Client = ClientServerBootstrap.CreateClientWorld("Game Client");
+            World.DefaultGameObjectInjectionWorld = Client;
+            SceneSystem.LoadSceneAsync(Client.Unmanaged, scene);
+            using var clientQuery = Client.EntityManager.CreateEntityQuery(typeof(NetworkStreamDriver));
+            clientQuery.GetSingletonRW<NetworkStreamDriver>().ValueRW
+                .Connect(Client.EntityManager, NetworkEndpoint.LoopbackIpv4.WithPort(Port));
+            return true;
+        }
+
+        public void Dispose()
+        {
+            if (Client != null && Client.IsCreated) Client.Dispose();
+            if (Server != null && Server.IsCreated) Server.Dispose();
+            Client = null;
+            Server = null;
+            if (previousWorld != null && previousWorld.IsCreated)
+                World.DefaultGameObjectInjectionWorld = previousWorld;
+        }
+    }
+}

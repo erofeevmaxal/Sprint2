@@ -104,3 +104,35 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Unity project lives in CodeWars2; keep root rules above.
+/CodeWars2/[Ll]ibrary/
+/CodeWars2/[Tt]emp/
+/CodeWars2/[Oo]bj/
+/CodeWars2/[Bb]uild/
+/CodeWars2/[Bb]uilds/
+/CodeWars2/[Ll]ogs/
+/CodeWars2/[Uu]ser[Ss]ettings/
+/CodeWars2/[Mm]emoryCaptures/
+/CodeWars2/[Rr]ecordings/
+/CodeWars2/[Aa]ssets/Plugins/Editor/JetBrains*
+/CodeWars2/ServerData
+/CodeWars2/[Aa]ssets/StreamingAssets/aa*
+/CodeWars2/[Aa]ssets/AddressableAssetsData/link.xml*
+/CodeWars2/[Aa]ssets/Addressables_Temp*
+/CodeWars2/[Aa]ssets/AddressableAssetsData/*/*.bin*
+/CodeWars2/[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Flow/UnitOptions.db
+/CodeWars2/[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Flow/UnitOptions.db.meta
+/CodeWars2/[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Core/Property Providers
+/CodeWars2/[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Core/Property Providers.meta
+/CodeWars2/[Aa]ssets/[Ii]nit[Tt]est[Ss]cene*.unity*
+/CodeWars2/[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Local tools, captures and credentials
+.idea/
+*.ulf
+*.local.json
+.DS_Store
+/CodeWars2/Screenshots/
+/CodeWars2/Assets/Screenshots/
+/CodeWars2/Assets/Screenshots.meta

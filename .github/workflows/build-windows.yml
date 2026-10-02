@@ -1,0 +1,62 @@
+name: Build Windows
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Unity Windows x64
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Check Unity secrets
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          for key in UNITY_LICENSE UNITY_EMAIL UNITY_PASSWORD; do
+            if [ -z "${!key}" ]; then
+              echo "::error::Missing $key. See README.md for Unity CI setup."
+              exit 1
+            fi
+          done
+
+      - uses: actions/cache@v4
+        with:
+          path: CodeWars2/Library
+          key: unity-windows-${{ hashFiles('CodeWars2/Packages/**', 'CodeWars2/ProjectSettings/**') }}-${{ github.sha }}
+          restore-keys: |
+            unity-windows-${{ hashFiles('CodeWars2/Packages/**', 'CodeWars2/ProjectSettings/**') }}-
+
+      - name: Build game
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: CodeWars2
+          unityVersion: 6000.3.7f1
+          targetPlatform: StandaloneWindows64
+          buildName: Sprint2
+          versioning: None
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Sprint2-Windows-${{ github.run_number }}
+          path: build/StandaloneWindows64
+          if-no-files-found: error
+          retention-days: 14
