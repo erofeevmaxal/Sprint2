@@ -3,7 +3,7 @@ using Unity.Entities;
 namespace Sprint2.Lobby
 {
     public enum GameMode : byte { CaptureTheFlag }
-    public enum MatchPhase : byte { Lobby, Programming }
+    public enum MatchPhase : byte { Lobby, Programming, Simulation, RoundResult, Finished }
 
     public struct LobbyState : IComponentData
     {

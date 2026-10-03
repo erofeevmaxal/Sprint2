@@ -42,7 +42,7 @@ namespace Sprint2.Editor
                 new Color(0.055f, 0.08f, 0.13f));
             var menu = root.GetComponent<LobbyMenu>();
             var muted = new Color(0.65f, 0.72f, 0.82f);
-            MenuAssets.Label("Title", panel, "Лобби", 34, new Vector2(560, 55), new Vector2(0, 274), Color.white);
+            menu.Title = MenuAssets.Label("Title", panel, "Лобби", 34, new Vector2(560, 55), new Vector2(0, 274), Color.white);
             MenuAssets.Label("ModeLabel", panel, "РЕЖИМ ИГРЫ • ВЫБИРАЕТ ХОСТ", 14,
                 new Vector2(560, 30), new Vector2(0, 220), muted);
             menu.ModeButton = MenuAssets.Button("Mode", panel, "Захват флага", new Vector2(0, 173),

@@ -1,4 +1,5 @@
 using Sprint2.Lobby;
+using Sprint2.Match;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -6,6 +7,7 @@ namespace Sprint2.UI
 {
     public sealed class LobbyMenu : MonoBehaviour
     {
+        public Text Title;
         public Text Players;
         public Text Description;
         public Text ReadyCaption;
@@ -38,6 +40,12 @@ namespace Sprint2.UI
 
             bool inLobby = lobby.Phase == MatchPhase.Lobby;
             bool host = lobby.HostId == id;
+            if (!inLobby)
+            {
+                ShowMatch(lobby, id);
+                return;
+            }
+            Title.text = "Лобби";
             Players.text = PlayerLine(lobby.FirstPlayerId, lobby) + "\n\n" + PlayerLine(lobby.SecondPlayerId, lobby);
             ModeButton.interactable = host && inLobby;
             ReadyButton.gameObject.SetActive(inLobby);
@@ -55,8 +63,65 @@ namespace Sprint2.UI
         private void ToggleReady()
         {
             if (LobbyClient.TryRead(connection.Session, out var lobby, out int id))
-                LobbyClient.Send(connection.Session, new SetLobbyReadyRequest { Ready = !lobby.IsReady(id) });
+            {
+                if (lobby.Phase == MatchPhase.Lobby)
+                    LobbyClient.Send(connection.Session, new SetLobbyReadyRequest { Ready = !lobby.IsReady(id) });
+                else
+                {
+                    using var query = connection.Session.Client.EntityManager.CreateEntityQuery(typeof(MatchState));
+                    if (query.IsEmptyIgnoreFilter) return;
+                    var match = query.GetSingleton<MatchState>();
+                    int bit = id == lobby.FirstPlayerId ? 1 : 2;
+                    LobbyClient.Send(connection.Session, new RoundActionRequest
+                    {
+                        Round = match.Round, Phase = match.Phase,
+                        Action = match.Phase == MatchPhase.Programming ? RoundAction.Ready :
+                            match.Phase == MatchPhase.Simulation ? RoundAction.Surrender : RoundAction.Continue,
+                        Ready = (match.ReadyMask & bit) == 0
+                    });
+                }
+            }
         }
+
+        private void ShowMatch(LobbyState lobby, int id)
+        {
+            using var query = connection.Session.Client.EntityManager.CreateEntityQuery(typeof(MatchState));
+            if (query.IsEmptyIgnoreFilter) return;
+            var match = query.GetSingleton<MatchState>();
+            if (match.Round == 0) return;
+            int bit = id == lobby.FirstPlayerId ? 1 : 2;
+            bool ready = (match.ReadyMask & bit) != 0;
+            ModeButton.interactable = false;
+            StartButton.gameObject.SetActive(false);
+            ReadyButton.gameObject.SetActive(match.Phase != MatchPhase.Finished);
+            ReadyButton.interactable = match.Phase != MatchPhase.RoundResult || !ready;
+            Players.text = $"Раунд {match.Round} / {MatchState.RoundCount}";
+            switch (match.Phase)
+            {
+                case MatchPhase.Programming:
+                    Title.text = "Программирование";
+                    ReadyCaption.text = ready ? "Отменить готовность" : "Готов";
+                    Description.text = $"Осталось {match.RemainingSeconds / 60:00}:{match.RemainingSeconds % 60:00} • Готовы: {CountReady(match.ReadyMask)}/2\nBlockly пока не подключён — проверка цикла раундов.";
+                    break;
+                case MatchPhase.Simulation:
+                    Title.text = "Симуляция";
+                    ReadyCaption.text = "Сдаться";
+                    Description.text = $"Осталось {match.RemainingSeconds / 60:00}:{match.RemainingSeconds % 60:00}\nИсполнение программ будет добавлено следующим этапом.";
+                    break;
+                case MatchPhase.RoundResult:
+                    Title.text = "Результат раунда";
+                    ReadyCaption.text = ready ? "Ожидание второго игрока" : "Продолжить";
+                    Description.text = (match.FlagCaptured ? "Флаг был захвачен." : "Раунд завершён.") +
+                        $"\nПродолжить: {CountReady(match.ReadyMask)}/2";
+                    break;
+                case MatchPhase.Finished:
+                    Title.text = "Матч завершён";
+                    Description.text = "Все 5 раундов завершены.\nПодсчёт очков и определение победителя пока не добавлены.";
+                    break;
+            }
+        }
+
+        private static int CountReady(byte mask) => (mask & 1) + ((mask >> 1) & 1);
 
         private static string PlayerLine(int id, LobbyState lobby)
         {

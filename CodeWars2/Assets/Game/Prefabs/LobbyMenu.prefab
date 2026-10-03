@@ -1195,6 +1195,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0fb273558b3539e4194178ebbf8b6f75, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.UI.LobbyMenu
+  Title: {fileID: 430851245330699693}
   Players: {fileID: 1818431493614820647}
   Description: {fileID: 5837614920319618921}
   ReadyCaption: {fileID: 347299563511241387}
