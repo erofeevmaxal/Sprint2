@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Проверка Blockly</title>
+  <style>
+    html, body { margin: 0; height: 100%; font: 16px system-ui, sans-serif; background: #101827; color: #eef5ff; }
+    body { display: flex; flex-direction: column; }
+    header { padding: 16px 24px; display: flex; align-items: center; gap: 24px; }
+    h1 { margin: 0; font-size: 22px; }
+    p { margin: 0; color: #b9c8dd; }
+    button { border: 0; border-radius: 6px; background: #29b99a; padding: 10px 18px; font: inherit; cursor: pointer; }
+    #workspace { flex: 1; min-height: 0; }
+    footer { padding: 12px 24px; color: #b9c8dd; }
+  </style>
+  <script src="vendor/blockly_compressed.js"></script>
+  <script src="vendor/blocks_compressed.js"></script>
+  <script src="vendor/msg/ru.js"></script>
+</head>
+<body>
+  <header><h1>Blockly внутри Unity</h1><p>Проверка бесплатного WebView • локальные файлы</p><button id="check">Проверить связь</button></header>
+  <div id="workspace"></div>
+  <footer id="status">Перетащи блок, измени число или текст. Это отдельная проверочная сцена.</footer>
+  <script src="probe.js"></script>
+</body>
+</html>
