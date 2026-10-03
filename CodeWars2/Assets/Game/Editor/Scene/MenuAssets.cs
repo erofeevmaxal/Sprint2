@@ -56,7 +56,7 @@ namespace Sprint2.Editor
             return prefab;
         }
 
-        private static RectTransform Box(string name, Transform parent, Vector2 size, Vector2 position, Color color)
+        internal static RectTransform Box(string name, Transform parent, Vector2 size, Vector2 position, Color color)
         {
             var obj = new GameObject(name, typeof(RectTransform), typeof(Image));
             obj.transform.SetParent(parent, false);
@@ -67,7 +67,7 @@ namespace Sprint2.Editor
             return rect;
         }
 
-        private static Text Label(string name, Transform parent, string value, int size,
+        internal static Text Label(string name, Transform parent, string value, int size,
             Vector2 bounds, Vector2 position, Color color)
         {
             var obj = new GameObject(name, typeof(RectTransform), typeof(Text));
@@ -84,7 +84,7 @@ namespace Sprint2.Editor
             return label;
         }
 
-        private static Button Button(string name, Transform parent, string caption, Vector2 position,
+        internal static Button Button(string name, Transform parent, string caption, Vector2 position,
             Color color, Vector2 size)
         {
             var rect = Box(name, parent, size, position, color);

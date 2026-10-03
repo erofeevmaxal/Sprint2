@@ -15,7 +15,7 @@ namespace Sprint2.Editor
             Directory.CreateDirectory("Builds/Windows");
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
-                scenes = new[] { ScenePath },
+                scenes = new[] { ScenePath, Sprint2.UI.ConnectionMenu.LobbyScenePath },
                 locationPathName = "Builds/Windows/Sprint2.exe",
                 target = BuildTarget.StandaloneWindows64,
                 options = BuildOptions.None

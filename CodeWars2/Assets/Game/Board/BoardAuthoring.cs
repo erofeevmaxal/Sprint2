@@ -1,5 +1,6 @@
 using Unity.Entities;
 using UnityEngine;
+using Sprint2.Lobby;
 
 namespace Sprint2.Board
 {
@@ -13,6 +14,7 @@ namespace Sprint2.Board
         {
             public override void Bake(BoardAuthoring authoring)
             {
+                AddComponent<LobbyState>(GetEntity(TransformUsageFlags.None));
                 AddComponent(GetEntity(TransformUsageFlags.None), new BoardSettings
                 {
                     PlayerPrefab = GetEntity(authoring.PlayerPrefab, TransformUsageFlags.Dynamic),

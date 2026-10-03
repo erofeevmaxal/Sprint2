@@ -1,4 +1,5 @@
 using System;
+using Sprint2.Lobby;
 using Unity.Entities;
 using Unity.NetCode;
 using Unity.Networking.Transport;
@@ -13,6 +14,19 @@ namespace Sprint2.Networking
         public World Server { get; private set; }
 
         private World previousWorld;
+
+        // Bind the local host identity from its actual client connection, never from an RPC claim.
+        public void BindHost()
+        {
+            if (Server == null || !Server.IsCreated || Client == null || !Client.IsCreated) return;
+            using var identity = Client.EntityManager.CreateEntityQuery(typeof(NetworkId));
+            using var state = Server.EntityManager.CreateEntityQuery(typeof(LobbyState));
+            if (identity.IsEmptyIgnoreFilter || state.IsEmptyIgnoreFilter) return;
+            var lobby = state.GetSingleton<LobbyState>();
+            if (lobby.HostId != 0) return;
+            lobby.HostId = identity.GetSingleton<NetworkId>().Value;
+            Server.EntityManager.SetComponentData(state.GetSingletonEntity(), lobby);
+        }
 
         public bool Start(bool host, Unity.Entities.Hash128 scene)
         {

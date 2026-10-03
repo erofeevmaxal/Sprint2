@@ -1,5 +1,6 @@
 using Sprint2.Networking;
 using Sprint2.Players;
+using Sprint2.Lobby;
 using Unity.Entities;
 using Unity.NetCode;
 using Unity.Transforms;
@@ -14,7 +15,9 @@ namespace Sprint2.Simulation
         protected override void OnCreate()
         {
             base.OnCreate();
+            EnableSystemSorting = false;
             AddSystemToUpdateList(World.GetOrCreateSystem<ClientJoinSystem>());
+            AddSystemToUpdateList(World.GetOrCreateSystem<ClientLobbySystem>());
         }
     }
 
@@ -28,7 +31,7 @@ namespace Sprint2.Simulation
             base.OnCreate();
             EnableSystemSorting = false;
             AddSystemToUpdateList(World.GetOrCreateSystem<ServerJoinSystem>());
-            AddSystemToUpdateList(World.GetOrCreateSystem<SquarePatrolSystem>());
+            AddSystemToUpdateList(World.GetOrCreateSystem<ServerLobbySystem>());
         }
     }
 }

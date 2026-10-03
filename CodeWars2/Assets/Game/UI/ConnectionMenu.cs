@@ -1,31 +1,34 @@
 using System;
+using System.Collections;
+using Sprint2.Lobby;
 using Sprint2.Networking;
-using Sprint2.Players;
-using Unity.Collections;
 using Unity.NetCode;
 using Unity.Scenes;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace Sprint2.UI
 {
     public sealed class ConnectionMenu : MonoBehaviour
     {
+        public const string LobbyScenePath = "Assets/Game/Scenes/Lobby.unity";
         public SubScene GameData;
         public GameObject MenuPanel;
         public Button HostButton;
         public Button ClientButton;
         public Button LeaveButton;
         public Text StatusLabel;
+        public LocalSession Session { get; private set; }
 
-        private LocalSession session;
         private float startedAt;
         private bool wasConnected;
-        private bool isHost;
-        private int lastPlayerCount = -1;
+        private bool openingLobby;
+        private Canvas canvas;
 
         private void Start()
         {
+            canvas = GetComponent<Canvas>();
             Application.runInBackground = true;
             HostButton.onClick.AddListener(() => Connect(true));
             ClientButton.onClick.AddListener(() => Connect(false));
@@ -41,19 +44,17 @@ namespace Sprint2.UI
 
         public void Connect(bool host)
         {
-            if (session != null) return;
-            session = new LocalSession();
-            if (!session.Start(host, GameData.SceneGUID))
+            if (Session != null || openingLobby || SceneManager.GetSceneByPath(LobbyScenePath).isLoaded) return;
+            Session = new LocalSession();
+            if (!Session.Start(host, GameData.SceneGUID))
             {
-                session = null;
+                Session = null;
                 StatusLabel.text = "Порт занят. Выбери «Клиент», если хост уже запущен.";
                 return;
             }
 
-            isHost = host;
             startedAt = Time.realtimeSinceStartup;
             wasConnected = false;
-            lastPlayerCount = -1;
             MenuPanel.SetActive(false);
             LeaveButton.gameObject.SetActive(true);
             StatusLabel.text = "Подключение к локальному хосту…";
@@ -61,52 +62,48 @@ namespace Sprint2.UI
 
         private void Update()
         {
-            if (session?.Client == null || !session.Client.IsCreated) return;
-
-            var manager = session.Client.EntityManager;
-            using var connections = manager.CreateEntityQuery(typeof(NetworkId));
+            if (Session?.Client == null || !Session.Client.IsCreated) return;
+            Session.BindHost();
+            using var connections = Session.Client.EntityManager.CreateEntityQuery(typeof(NetworkId));
             if (connections.IsEmptyIgnoreFilter)
             {
                 if (wasConnected || Time.realtimeSinceStartup - startedAt > 15f)
                 {
                     Leave();
-                    StatusLabel.text = "Нет соединения. Запусти хост и подключись снова.";
+                    StatusLabel.text = "Соединение завершено. Проверь, что хост запущен и лобби свободно.";
                 }
                 return;
             }
 
             wasConnected = true;
-            int id = connections.GetSingleton<NetworkId>().Value;
-            using var players = manager.CreateEntityQuery(typeof(SquarePatrol), typeof(GhostOwner));
-            using var owners = players.ToComponentDataArray<GhostOwner>(Allocator.Temp);
-            using var routes = players.ToComponentDataArray<SquarePatrol>(Allocator.Temp);
-            int slot = -1;
-            for (int i = 0; i < owners.Length; i++)
-                if (owners[i].NetworkId == id) slot = routes[i].Slot;
+            if (LobbyClient.TryRead(Session, out _, out _) && !openingLobby &&
+                !SceneManager.GetSceneByPath(LobbyScenePath).isLoaded)
+                StartCoroutine(OpenLobby());
+        }
 
-            string role = isHost ? "Хост" : "Клиент";
-            StatusLabel.text = slot < 0 ? $"{role} • загрузка поля…" :
-                $"{role} • игрок {id} • участок {slot + 1} • игроков: {owners.Length}";
-
-            if (slot >= 0 && lastPlayerCount != owners.Length)
-            {
-                lastPlayerCount = owners.Length;
-                Debug.Log($"Client {id}: replicated players={owners.Length}, own slot={slot + 1}.");
-            }
+        private IEnumerator OpenLobby()
+        {
+            openingLobby = true;
+            yield return SceneManager.LoadSceneAsync(LobbyScenePath, LoadSceneMode.Additive);
+            if (Session == null)
+                yield return SceneManager.UnloadSceneAsync(LobbyScenePath);
+            else
+                canvas.enabled = false;
+            openingLobby = false;
         }
 
         public void Leave()
         {
-            session?.Dispose();
-            session = null;
+            Session?.Dispose();
+            Session = null;
+            if (!openingLobby && SceneManager.GetSceneByPath(LobbyScenePath).isLoaded)
+                SceneManager.UnloadSceneAsync(LobbyScenePath);
+            canvas.enabled = true;
             MenuPanel.SetActive(true);
             LeaveButton.gameObject.SetActive(false);
             StatusLabel.text = "Локальная игра • 127.0.0.1:7979";
         }
 
-        private void OnDestroy()
-        {
-            session?.Dispose();
-        }
+        private void OnDestroy() => Session?.Dispose();
     }
 }
