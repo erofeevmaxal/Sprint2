@@ -1,5 +1,6 @@
 using Sprint2.Players;
 using Sprint2.Programming;
+using Sprint2.Programming.Commands;
 using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
@@ -15,11 +16,17 @@ namespace Sprint2.Units
             {
                 var entity = GetEntity(TransformUsageFlags.Dynamic);
                 AddComponent(entity, new UnitState { Attached = true });
+                AddComponent<UnitMotion>(entity);
                 AddComponent(entity, new PlayerColor { Value = new float4(1) });
                 if (!authoring.IsFlag)
                 {
                     AddComponent<UnitProgram>(entity);
                     AddComponent<ProgramExecution>(entity);
+                    AddBuffer<ProgramInstruction>(entity);
+                    AddBuffer<ProgramVariable>(entity);
+                    AddBuffer<ProgramStack>(entity);
+                    AddBuffer<ProgramListItem>(entity);
+                    AddBuffer<ProgramLoop>(entity);
                 }
             }
         }

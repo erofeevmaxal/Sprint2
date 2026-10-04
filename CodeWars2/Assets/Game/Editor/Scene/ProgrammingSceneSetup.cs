@@ -1,4 +1,3 @@
-using Gree.UnityWebView;
 using Sprint2.Board;
 using Sprint2.Programming;
 using Sprint2.Units;
@@ -49,9 +48,6 @@ namespace Sprint2.Editor
             var editor = menu.GetComponent<ProgrammingMenu>();
             if (editor == null) editor = menu.AddComponent<ProgrammingMenu>();
             if (menu.GetComponent<MatchViewLayout>() == null) menu.AddComponent<MatchViewLayout>();
-            var webView = menu.GetComponent<WebViewObject>();
-            if (webView == null) webView = menu.AddComponent<WebViewObject>();
-            editor.WebView = webView;
             editor.LobbyPanel = menu.transform.Find("Panel").gameObject;
             editor.LobbyBackground = menu.transform.Find("Background").gameObject;
             var oldHud = menu.transform.Find("MatchHud");
@@ -80,6 +76,7 @@ namespace Sprint2.Editor
                 caption.fontSize = 17;
                 Stretch(caption.rectTransform, 0, 1);
             }
+            NativeProgrammingSetup.Attach(menu);
             PrefabUtility.SaveAsPrefabAsset(menu, path);
             PrefabUtility.UnloadPrefabContents(menu);
             AssetDatabase.SaveAssets();

@@ -1,6 +1,3 @@
-using System;
-using System.IO;
-using Gree.UnityWebView;
 using Sprint2.Lobby;
 using Sprint2.Match;
 using Sprint2.UI;
@@ -12,7 +9,7 @@ namespace Sprint2.Programming
 {
     public sealed class ProgrammingMenu : MonoBehaviour
     {
-        public WebViewObject WebView;
+        public NativeProgrammingEditor Editor;
         public GameObject LobbyPanel;
         public GameObject LobbyBackground;
         public GameObject Hud;
@@ -27,23 +24,9 @@ namespace Sprint2.Programming
         private MatchState match;
         private bool loaded;
         private bool initialized;
-        private bool visible;
         private int slot;
         private bool editorOpen = true;
         private MatchViewLayout viewLayout;
-
-        [Serializable]
-        private sealed class Message
-        {
-            public string type;
-            public string name;
-            public string json;
-            public string code;
-            public bool ready;
-        }
-
-        [Serializable]
-        private sealed class FileList { public string[] names; }
 
         private void Start()
         {
@@ -53,6 +36,8 @@ namespace Sprint2.Programming
             EditorButton.onClick.AddListener(() => editorOpen = !editorOpen);
             LeaveButton.onClick.AddListener(() => connection.Leave());
             Hud.SetActive(false);
+            Editor.gameObject.SetActive(false);
+            Editor.Submitted += SubmitPrograms;
         }
 
         private void Update()
@@ -62,7 +47,11 @@ namespace Sprint2.Programming
             LobbyPanel.SetActive(!playing);
             LobbyBackground.SetActive(!playing);
             Hud.SetActive(playing);
-            if (!playing) return;
+            if (!playing)
+            {
+                Editor.gameObject.SetActive(false);
+                return;
+            }
 
             using var query = connection.Session.Client.EntityManager.CreateEntityQuery(typeof(MatchState));
             if (query.IsEmptyIgnoreFilter) return;
@@ -78,20 +67,12 @@ namespace Sprint2.Programming
             viewLayout.Apply(showEditor);
             EditorButton.gameObject.SetActive(programming);
             EditorCaption.text = editorOpen ? "Скрыть редактор" : "Открыть редактор";
-            if (programming && !initialized)
+            Editor.gameObject.SetActive(showEditor);
+            if (showEditor && !initialized)
             {
                 initialized = true;
-                WebView.Init(cb: Receive, err: error => Status.text = "Blockly: " + error);
-                WebView.LoadURL(new Uri(Path.Combine(Application.streamingAssetsPath, "Blockly", "editor.html")).AbsoluteUri);
-            }
-            if (initialized)
-            {
-                WebView.SetMargins(0, 0, Mathf.RoundToInt(Screen.width * (1 - MatchViewLayout.EditorWidth)), 0);
-                if (visible != showEditor)
-                {
-                    visible = showEditor;
-                    WebView.SetVisibility(visible);
-                }
+                Editor.Initialize(slot);
+                loaded = true;
             }
 
             bool ready = (match.ReadyMask & (1 << slot)) != 0;
@@ -109,7 +90,7 @@ namespace Sprint2.Programming
             bool ready = (match.ReadyMask & (1 << slot)) != 0;
             if (match.Phase == MatchPhase.Programming && !ready)
             {
-                WebView.EvaluateJS("window.gameEditor.submit(true);");
+                Editor.Submit(true);
                 return;
             }
             LobbyClient.Send(connection.Session, new RoundActionRequest
@@ -120,46 +101,20 @@ namespace Sprint2.Programming
             });
         }
 
-        private void Receive(string json)
+        private void SubmitPrograms(string code, bool ready)
         {
-            var message = JsonUtility.FromJson<Message>(json);
-            try
+            if (match.Phase != MatchPhase.Programming) return;
+            LobbyClient.Send(connection.Session, new SubmitProgramsRequest
             {
-                switch (message.type)
-                {
-                    case "ready":
-                        loaded = true;
-                        WebView.EvaluateJS("window.gameEditor.restore(" + ProgramStorage.Load("Автосохранение-" + slot) + ");");
-                        RefreshFiles();
-                        break;
-                    case "programs":
-                        if (match.Phase != MatchPhase.Programming) return;
-                        ProgramStorage.Save("Автосохранение-" + slot, message.json);
-                        if (message.code != null && message.code.Length <= 770)
-                            LobbyClient.Send(connection.Session, new SubmitProgramsRequest
-                            {
-                                Round = match.Round, Ready = message.ready,
-                                Programs = new FixedString4096Bytes(message.code)
-                            });
-                        break;
-                    case "save":
-                        ProgramStorage.Save(message.name, message.json);
-                        RefreshFiles();
-                        break;
-                    case "load":
-                        WebView.EvaluateJS("window.gameEditor.restore(" + ProgramStorage.Load(message.name) + ");");
-                        break;
-                }
-            }
-            catch (IOException error) { Debug.LogWarning(error.Message); }
+                Round = match.Round,
+                Ready = ready,
+                Programs = new FixedString4096Bytes(code)
+            });
         }
-
-        private void RefreshFiles() => WebView.EvaluateJS("window.gameEditor.files(" +
-            JsonUtility.ToJson(new FileList { names = ProgramStorage.Names() }) + ");");
 
         private void OnDestroy()
         {
-            if (initialized) WebView.SetVisibility(false);
+            if (Editor != null) Editor.Submitted -= SubmitPrograms;
         }
     }
 }

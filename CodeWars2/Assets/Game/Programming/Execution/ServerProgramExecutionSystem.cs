@@ -24,56 +24,32 @@ namespace Sprint2.Programming
             var match = SystemAPI.GetSingleton<MatchState>();
             if (match.Phase != MatchPhase.Simulation) return;
             float step = SystemAPI.GetSingleton<BoardSettings>().TileStep;
-            float limit = (BoardLayout.Width - 1) * step * 0.5f + 0.01f;
-            using var query = state.EntityManager.CreateEntityQuery(typeof(UnitProgram),
-                typeof(ProgramExecution), typeof(LocalTransform), typeof(UnitState));
+            var manager = state.EntityManager;
+            using var query = manager.CreateEntityQuery(typeof(LocalTransform), typeof(UnitState), typeof(UnitMotion));
             using var entities = query.ToEntityArray(Allocator.Temp);
 
-            // Reserve destinations immediately, so two cubes cannot enter the same cell.
+            // Finish all existing motions before any program reserves the next cells.
             foreach (var entity in entities)
             {
-                var run = state.EntityManager.GetComponentData<ProgramExecution>(entity);
-                var transform = state.EntityManager.GetComponentData<LocalTransform>(entity);
-                if (run.Round != match.Round)
-                    run = new ProgramExecution { Round = match.Round };
-                var code = state.EntityManager.GetComponentData<UnitProgram>(entity).Code;
-                if (run.Cursor >= code.Length) continue;
-
-                if (run.Progress == 0)
+                var motion = manager.GetComponentData<UnitMotion>(entity);
+                if (motion.Round != match.Round)
                 {
-                    run.From = run.To = transform.Position;
-                    run.FromRotation = run.ToRotation = transform.Rotation;
-                    byte command = code[run.Cursor];
-                    if (command == (byte)'F')
-                    {
-                        run.To = MoveForwardCommand.Target(run.From, transform.Rotation, step);
-                        bool blocked = math.abs(run.To.x) > limit || math.abs(run.To.z) > limit;
-                        foreach (var other in entities)
-                        {
-                            if (other == entity) continue;
-                            var otherTransform = state.EntityManager.GetComponentData<LocalTransform>(other);
-                            var otherRun = state.EntityManager.GetComponentData<ProgramExecution>(other);
-                            if (math.distance(run.To, otherTransform.Position) < step * 0.9f ||
-                                (otherRun.Round == match.Round && otherRun.Progress > 0 &&
-                                 math.distance(run.To, otherRun.To) < step * 0.9f)) blocked = true;
-                        }
-                        if (blocked) continue;
-                    }
-                    else if (command == (byte)'L' || command == (byte)'R')
-                        run.ToRotation = TurnCommand.Target(transform.Rotation, command == (byte)'R');
+                    manager.SetComponentData(entity, new UnitMotion { Round = match.Round });
+                    continue;
                 }
-
-                run.Progress = math.min(1, run.Progress + SystemAPI.Time.DeltaTime / WaitCommand.Duration);
-                transform.Position = math.lerp(run.From, run.To, run.Progress);
-                transform.Rotation = math.slerp(run.FromRotation, run.ToRotation, run.Progress);
-                if (run.Progress >= 1)
-                {
-                    run.Cursor++;
-                    run.Progress = 0;
-                }
-                state.EntityManager.SetComponentData(entity, transform);
-                state.EntityManager.SetComponentData(entity, run);
+                if (!motion.Active) continue;
+                var transform = manager.GetComponentData<LocalTransform>(entity);
+                motion.Progress = math.min(1, motion.Progress + SystemAPI.Time.DeltaTime / WaitCommand.Duration);
+                transform.Position = math.lerp(motion.From, motion.To, motion.Progress);
+                transform.Rotation = math.slerp(motion.FromRotation, motion.ToRotation, motion.Progress);
+                motion.Active = motion.Progress < 1;
+                manager.SetComponentData(entity, transform);
+                manager.SetComponentData(entity, motion);
             }
+
+            foreach (var entity in entities)
+                if (manager.HasComponent<UnitProgram>(entity))
+                    ProgramMachine.Execute(manager, entity, entities, step, match.Round);
         }
     }
 }

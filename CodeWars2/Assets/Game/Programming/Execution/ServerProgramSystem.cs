@@ -27,18 +27,23 @@ namespace Sprint2.Programming
                 string[] programs = request.ValueRO.Programs.ToString().Split('|');
                 if (programs.Length != 3) continue;
                 bool valid = true;
+                var decoded = new ProgramInstruction[3][];
+                int programIndex = 0;
                 foreach (string code in programs)
                 {
-                    if (code.Length > 256) valid = false;
-                    foreach (char command in code)
-                        if (command != 'F' && command != 'L' && command != 'R' && command != 'W') valid = false;
+                    if (!ProgramCodec.TryDecode(code, out decoded[programIndex++])) valid = false;
                 }
                 if (!valid) continue;
 
                 int owner = state.EntityManager.GetComponentData<NetworkId>(connection).Value;
-                foreach (var (unit, program) in SystemAPI.Query<RefRO<UnitState>, RefRW<UnitProgram>>())
-                    if (unit.ValueRO.Owner == owner && unit.ValueRO.Index >= 0)
-                        program.ValueRW.Code = new FixedString512Bytes(programs[unit.ValueRO.Index]);
+                foreach (var (unit, program, instructions) in SystemAPI.Query<RefRO<UnitState>, RefRW<UnitProgram>, DynamicBuffer<ProgramInstruction>>())
+                    if (unit.ValueRO.Owner == owner && unit.ValueRO.Index >= 0 && unit.ValueRO.Index < 3)
+                    {
+                        int index = unit.ValueRO.Index;
+                        program.ValueRW.Code = new FixedString4096Bytes(programs[index]);
+                        instructions.Clear();
+                        foreach (var instruction in decoded[index]) instructions.Add(instruction);
+                    }
 
                 // Applying the programs and readiness together prevents starting with stale code.
                 var member = state.EntityManager.GetComponentData<LobbyMember>(connection);

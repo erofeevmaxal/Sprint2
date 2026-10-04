@@ -1,0 +1,83 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d25e0c2162fdf4072833530d6c74a579, type: 3}
+  m_Name: BlockResSettings
+  m_EditorClassIdentifier: 
+  m_LoadType: 1
+  m_I18nFiles:
+  - IndexName: ru
+    ResName: ru
+    TextFile: {fileID: 4900000, guid: 6793801a028d0a145bdd6c25bf789f02, type: 3}
+    Selected: 1
+  m_BlockJsonFiles:
+  - IndexName: unit
+    ResName: unit
+    TextFile: {fileID: 4900000, guid: 40ba0825b4cc72341909ba514487b7d8, type: 3}
+  m_ToolboxFiles:
+  - IndexName: toolbox
+    ResName: toolbox
+    TextFile: {fileID: 4900000, guid: 20525d8b77632b44ca4aeef282c49bf6, type: 3}
+    Selected: 1
+  m_BlockViewPrefabPath: Assets/Game/Programming/Blocks/Prefabs/
+  m_BlockViewPrefabs:
+  - IndexName: unit_start
+    ResName: Block_unit_start
+    Prefab: {fileID: 8889703331042856955, guid: 9c222f96e4ca9e044adc9410c2ba0738, type: 3}
+  - IndexName: unit_forward
+    ResName: Block_unit_forward
+    Prefab: {fileID: 5410707693820221047, guid: 357283a50f02441458ddf040b81d3632, type: 3}
+  - IndexName: unit_turn
+    ResName: Block_unit_turn
+    Prefab: {fileID: 7447460337462413265, guid: df2f4717029a7704d862dd26e3359686, type: 3}
+  - IndexName: unit_wait
+    ResName: Block_unit_wait
+    Prefab: {fileID: 2788726466561922060, guid: d8d6984062f9f28438e18194274d5116, type: 3}
+  - IndexName: unit_repeat
+    ResName: Block_unit_repeat
+    Prefab: {fileID: 5547580008968273940, guid: 66daa09da2c0d934396d0dd53be462ef, type: 3}
+  m_DialogPrefabs:
+  - IndexName: variable_name
+    ResName: Dialog_variable_name
+    Prefab: {fileID: 1697861216391924, guid: fee558f14cd3140b09a337b98d7d4bc3, type: 3}
+  - IndexName: controls_if_mutator
+    ResName: Dialog_mutator_ifelse
+    Prefab: {fileID: 1107725967878834, guid: d800445c59bfd49ae8d3ee24c36f26c3, type: 3}
+  - IndexName: text_join_mutator
+    ResName: Dialog_mutator_itemlist
+    Prefab: {fileID: 1888033037372908, guid: cbe6a830a9c15491eb42457c49f16a18, type: 3}
+  - IndexName: lists_create_with_item_mutator
+    ResName: Dialog_mutator_itemlist
+    Prefab: {fileID: 1888033037372908, guid: cbe6a830a9c15491eb42457c49f16a18, type: 3}
+  - IndexName: procedures_defnoreturn_mutator
+    ResName: Dialog_mutator_proceduredef
+    Prefab: {fileID: 1888033037372908, guid: f4d3a523aa9ab495a994965fc2e2c13f, type: 3}
+  - IndexName: procedures_defreturn_mutator
+    ResName: Dialog_mutator_proceduredef
+    Prefab: {fileID: 1888033037372908, guid: f4d3a523aa9ab495a994965fc2e2c13f, type: 3}
+  - IndexName: field_angle
+    ResName: Dialog_field_angle
+    Prefab: {fileID: 1107725967878834, guid: 68d5f6bc04264406d8b99ef763b753d6, type: 3}
+  - IndexName: field_colour
+    ResName: Dialog_field_color
+    Prefab: {fileID: 1107725967878834, guid: 112bb05fca88b4e6fbec63097a5b3d91, type: 3}
+  - IndexName: field_dropdown
+    ResName: Dialog_field_dropdown
+    Prefab: {fileID: 1107725967878834, guid: 70c883d37b9bb4399b7f2f55ba8de5a4, type: 3}
+  - IndexName: field_number
+    ResName: Dialog_field_number
+    Prefab: {fileID: 1107725967878834, guid: 06f0152adcb664067b8a4751865ed8e2, type: 3}
+  - IndexName: field_variable
+    ResName: Dialog_field_dropdown
+    Prefab: {fileID: 1107725967878834, guid: 70c883d37b9bb4399b7f2f55ba8de5a4, type: 3}
+  - IndexName: message
+    ResName: Dialog_message
+    Prefab: {fileID: 1298321731554776, guid: 5da45033f06ed41499ebc70ed69b4d41, type: 3}

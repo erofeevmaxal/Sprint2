@@ -7,18 +7,15 @@ namespace Sprint2.Programming
 {
     public struct UnitProgram : IComponentData
     {
-        public FixedString512Bytes Code;
+        public FixedString4096Bytes Code;
     }
 
     public struct ProgramExecution : IComponentData
     {
         public int Cursor;
         public int Round;
-        public float Progress;
-        public float3 From;
-        public float3 To;
-        public quaternion FromRotation;
-        public quaternion ToRotation;
+        public int NextList;
+        public bool Halted;
     }
 
     public struct SubmitProgramsRequest : IRpcCommand

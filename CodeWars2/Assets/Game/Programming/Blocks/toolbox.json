@@ -1,0 +1,71 @@
+{
+  "Style": "Classic",
+  "BlockCategoryList": [
+    {
+      "CategoryName": "unit",
+      "ColorHex": "#4C97FF",
+      "BlockList": [
+        "unit_start",
+        "unit_forward",
+        "unit_turn",
+        "unit_turn_to",
+        "unit_move",
+        "unit_wait"
+      ]
+    },
+    {
+      "CategoryName": "variables",
+      "ColorHex": "#D65BA1",
+      "BlockList": [
+        "unit_create",
+        "unit_set",
+        "unit_get"
+      ]
+    },
+    {
+      "CategoryName": "values",
+      "ColorHex": "#596DD4",
+      "BlockList": [
+        "unit_int",
+        "unit_bool",
+        "unit_math",
+        "unit_position",
+        "unit_coordinate"
+      ]
+    },
+    {
+      "CategoryName": "entities",
+      "ColorHex": "#D99531",
+      "BlockList": [
+        "unit_self",
+        "unit_nearby",
+        "unit_entity_position",
+        "unit_entity_type",
+        "unit_relation"
+      ]
+    },
+    {
+      "CategoryName": "lists",
+      "ColorHex": "#9665C9",
+      "BlockList": [
+        "unit_list",
+        "unit_list_add",
+        "unit_list_remove",
+        "unit_list_get",
+        "unit_list_count"
+      ]
+    },
+    {
+      "CategoryName": "control",
+      "ColorHex": "#60A55B",
+      "BlockList": [
+        "unit_if",
+        "unit_compare",
+        "unit_logic",
+        "unit_not",
+        "unit_repeat",
+        "unit_foreach"
+      ]
+    }
+  ]
+}
