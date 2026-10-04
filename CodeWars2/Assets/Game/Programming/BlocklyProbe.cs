@@ -22,6 +22,9 @@ namespace Sprint2.Programming
             WebView.SetMargins(0, 0, 0, 0);
             WebView.SetVisibility(true);
             WebView.LoadURL(new Uri(Path.Combine(Application.streamingAssetsPath, "Blockly", "probe.html")).AbsoluteUri);
+
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-blockly-self-test") >= 0)
+                StartCoroutine(BlocklyProbeSelfTest.Run(this));
         }
 
         public void CheckBridge()

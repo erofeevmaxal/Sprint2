@@ -46,7 +46,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Gree.UnityWebView.WebViewObject
   canvas: {fileID: 0}
-  bitmapRefreshCycle: 10
+  bitmapRefreshCycle: 1
   devicePixelRatio: 1
 --- !u!114 &2351133591249594512
 MonoBehaviour:

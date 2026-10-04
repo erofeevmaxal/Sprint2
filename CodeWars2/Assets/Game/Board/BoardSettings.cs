@@ -12,7 +12,7 @@ namespace Sprint2.Board
 
     public static class BoardLayout
     {
-        public const int Width = 12;
+        public const int Width = 6;
         public const int RouteTiles = 3;
         public const int SlotsPerRow = Width / RouteTiles;
         public const int Capacity = SlotsPerRow * SlotsPerRow;

@@ -57,12 +57,19 @@ namespace Sprint2.UI
             wasConnected = false;
             MenuPanel.SetActive(false);
             LeaveButton.gameObject.SetActive(true);
-            StatusLabel.text = "Подключение к локальному хосту…";
+            StatusLabel.text = "Загрузка поля и лобби…";
+            StartCoroutine(OpenLobby());
         }
 
         private void Update()
         {
             if (Session?.Client == null || !Session.Client.IsCreated) return;
+            if (openingLobby) return;
+            if (!Session.NetworkStarted)
+            {
+                startedAt = Time.realtimeSinceStartup;
+                if (!Session.TryConnect()) return;
+            }
             Session.BindHost();
             using var connections = Session.Client.EntityManager.CreateEntityQuery(typeof(NetworkId));
             if (connections.IsEmptyIgnoreFilter)
@@ -76,9 +83,6 @@ namespace Sprint2.UI
             }
 
             wasConnected = true;
-            if (LobbyClient.TryRead(Session, out _, out _) && !openingLobby &&
-                !SceneManager.GetSceneByPath(LobbyScenePath).isLoaded)
-                StartCoroutine(OpenLobby());
         }
 
         private IEnumerator OpenLobby()

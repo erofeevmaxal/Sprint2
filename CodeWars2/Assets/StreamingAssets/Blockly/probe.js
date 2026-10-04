@@ -21,6 +21,30 @@ function report(type, value) {
 }
 
 window.probe = {
+  selfTest() {
+    workspace.clear();
+    const number = workspace.newBlock('math_number');
+    number.setFieldValue(37, 'NUM');
+    number.initSvg();
+    number.render();
+    const text = workspace.newBlock('text');
+    text.setFieldValue('Проверка Blockly', 'TEXT');
+    text.initSvg();
+    text.render();
+
+    const saved = Blockly.serialization.workspaces.save(workspace);
+    const scratch = new Blockly.Workspace();
+    Blockly.serialization.workspaces.load(saved, scratch);
+    const restored = scratch.getAllBlocks(false);
+    const passed = restored.length === 2 &&
+      restored.some(block => block.type === 'math_number' && block.getFieldValue('NUM') === 37) &&
+      restored.some(block => block.type === 'text' && block.getFieldValue('TEXT') === 'Проверка Blockly');
+    scratch.dispose();
+
+    // Flush Blockly change events before emitting the final reply.
+    setTimeout(() => window.Unity.call(JSON.stringify({ type: 'self-test', passed,
+      version: Blockly.VERSION, protocol: location.protocol, blocks: restored.length })), 0);
+  },
   check() {
     const saved = Blockly.serialization.workspaces.save(workspace);
     const scratch = new Blockly.Workspace();

@@ -1,0 +1,27 @@
+using Sprint2.Players;
+using Sprint2.Programming;
+using Unity.Entities;
+using Unity.Mathematics;
+using UnityEngine;
+
+namespace Sprint2.Units
+{
+    public sealed class UnitAuthoring : MonoBehaviour
+    {
+        public bool IsFlag;
+        private sealed class Baker : Baker<UnitAuthoring>
+        {
+            public override void Bake(UnitAuthoring authoring)
+            {
+                var entity = GetEntity(TransformUsageFlags.Dynamic);
+                AddComponent(entity, new UnitState { Attached = true });
+                AddComponent(entity, new PlayerColor { Value = new float4(1) });
+                if (!authoring.IsFlag)
+                {
+                    AddComponent<UnitProgram>(entity);
+                    AddComponent<ProgramExecution>(entity);
+                }
+            }
+        }
+    }
+}

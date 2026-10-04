@@ -1,4 +1,5 @@
 using Unity.NetCode;
+using UnityEngine;
 
 namespace Sprint2.Networking
 {
@@ -6,6 +7,7 @@ namespace Sprint2.Networking
     {
         public override bool Initialize(string defaultWorldName)
         {
+            Application.runInBackground = true;
             AutoConnectPort = 0;
             CreateLocalWorld(defaultWorldName);
             return true;

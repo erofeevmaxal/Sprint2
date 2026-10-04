@@ -2,6 +2,8 @@ using Sprint2.Networking;
 using Sprint2.Players;
 using Sprint2.Lobby;
 using Sprint2.Match;
+using Sprint2.Units;
+using Sprint2.Programming;
 using Unity.Entities;
 using Unity.NetCode;
 using Unity.Transforms;
@@ -34,7 +36,10 @@ namespace Sprint2.Simulation
             EnableSystemSorting = false;
             AddSystemToUpdateList(World.GetOrCreateSystem<ServerJoinSystem>());
             AddSystemToUpdateList(World.GetOrCreateSystem<ServerLobbySystem>());
+            AddSystemToUpdateList(World.GetOrCreateSystem<ServerProgramSystem>());
             AddSystemToUpdateList(World.GetOrCreateSystem<ServerMatchSystem>());
+            AddSystemToUpdateList(World.GetOrCreateSystem<ServerUnitSpawnSystem>());
+            AddSystemToUpdateList(World.GetOrCreateSystem<ServerProgramExecutionSystem>());
         }
     }
 }

@@ -12,8 +12,11 @@ namespace Sprint2.Networking
         public const ushort Port = 7979;
         public World Client { get; private set; }
         public World Server { get; private set; }
+        public bool NetworkStarted { get; private set; }
 
         private World previousWorld;
+        private Entity clientScene;
+        private Entity serverScene;
 
         // Bind the local host identity from its actual client connection, never from an RPC claim.
         public void BindHost()
@@ -44,15 +47,26 @@ namespace Sprint2.Networking
                     return false;
                 }
 
-                SceneSystem.LoadSceneAsync(Server.Unmanaged, scene);
+                serverScene = SceneSystem.LoadSceneAsync(Server.Unmanaged, scene);
             }
 
             Client = ClientServerBootstrap.CreateClientWorld("Game Client");
             World.DefaultGameObjectInjectionWorld = Client;
-            SceneSystem.LoadSceneAsync(Client.Unmanaged, scene);
+            clientScene = SceneSystem.LoadSceneAsync(Client.Unmanaged, scene);
+            return true;
+        }
+
+        // Scene streaming and UI activation must finish before clock synchronization starts.
+        public bool TryConnect()
+        {
+            if (NetworkStarted) return true;
+            if (!SceneSystem.IsSceneLoaded(Client.Unmanaged, clientScene) ||
+                (Server != null && !SceneSystem.IsSceneLoaded(Server.Unmanaged, serverScene))) return false;
+
             using var clientQuery = Client.EntityManager.CreateEntityQuery(typeof(NetworkStreamDriver));
             clientQuery.GetSingletonRW<NetworkStreamDriver>().ValueRW
                 .Connect(Client.EntityManager, NetworkEndpoint.LoopbackIpv4.WithPort(Port));
+            NetworkStarted = true;
             return true;
         }
 
@@ -62,6 +76,7 @@ namespace Sprint2.Networking
             if (Server != null && Server.IsCreated) Server.Dispose();
             Client = null;
             Server = null;
+            NetworkStarted = false;
             if (previousWorld != null && previousWorld.IsCreated)
                 World.DefaultGameObjectInjectionWorld = previousWorld;
         }

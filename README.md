@@ -24,6 +24,21 @@
 Для обычной игры снова открой Main. Готовая WebView.dll включена в Git, поэтому другим
 членам команды C++ Build Tools нужны только при пересборке самого плагина.
 
+Отдельная Windows-сборка проверки Blockly через открытый Unity Editor:
+
+```powershell
+unity --proxy-disable command build --target StandaloneWindows64 --outputPath Builds/BlocklyProbe/BlocklyProbe.exe --scenes '["Assets/Game/Scenes/BlocklyProbe.unity"]' --confirm true --project-path ./CodeWars2
+unity --proxy-disable command build_status --project-path ./CodeWars2
+```
+
+После завершения сборки запусти `./Tools/Validate-BlocklyPlayer.ps1`. Скрипт запускает
+два Player одновременно; каждый проверяет загрузку локального Blockly, обмен JS/C#,
+сериализацию и восстановление числа и русского текста, затем закрывается.
+Журналы: `CodeWars2/Builds/BlocklyProbe/probe-1.log` и `probe-2.log`.
+Это не проверка ручного ввода: для перетаскивания, фокуса и клавиатуры запусти
+`BlocklyProbe.exe` без аргументов. Интернет во время автоматической проверки
+принудительно не отключается; страница использует только локальные ресурсы.
+
 Для проверки в Unity открой **Main**, затем используй Multiplayer Play Mode:
 основное окно — хост, дополнительный Editor Instance — клиент. В лобби оба нажимают
 **Готов**, у хоста становится доступна кнопка **Начать матч**. Сцену Lobby отдельно
