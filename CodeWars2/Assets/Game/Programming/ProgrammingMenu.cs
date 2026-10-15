@@ -17,23 +17,23 @@ namespace Sprint2.Programming
         public Button ActionButton;
         public Text ActionCaption;
         public Button LeaveButton;
-        public Button EditorButton;
-        public Text EditorCaption;
+        public ProgrammingSplitter Splitter;
 
         private ConnectionMenu connection;
         private MatchState match;
         private bool loaded;
         private bool initialized;
         private int slot;
-        private bool editorOpen = true;
         private MatchViewLayout viewLayout;
+        private MatchState displayedMatch;
+        private int displayedSlot = -1;
+        private bool displayedLoaded;
 
         private void Start()
         {
             connection = FindFirstObjectByType<ConnectionMenu>();
             viewLayout = GetComponent<MatchViewLayout>();
             ActionButton.onClick.AddListener(Act);
-            EditorButton.onClick.AddListener(() => editorOpen = !editorOpen);
             LeaveButton.onClick.AddListener(() => connection.Leave());
             Hud.SetActive(false);
             Editor.gameObject.SetActive(false);
@@ -46,9 +46,10 @@ namespace Sprint2.Programming
             bool playing = lobby.Phase != MatchPhase.Lobby;
             LobbyPanel.SetActive(!playing);
             LobbyBackground.SetActive(!playing);
-            Hud.SetActive(playing);
             if (!playing)
             {
+                Hud.SetActive(false);
+                Splitter.gameObject.SetActive(false);
                 Editor.gameObject.SetActive(false);
                 return;
             }
@@ -63,10 +64,9 @@ namespace Sprint2.Programming
             }
             slot = id == lobby.FirstPlayerId ? 0 : 1;
             bool programming = match.Phase == MatchPhase.Programming;
-            bool showEditor = programming && editorOpen;
-            viewLayout.Apply(showEditor);
-            EditorButton.gameObject.SetActive(programming);
-            EditorCaption.text = editorOpen ? "Скрыть редактор" : "Открыть редактор";
+            Splitter.Apply(programming);
+            bool showEditor = programming && Splitter.Position > 0;
+            viewLayout.Apply(programming ? Splitter.Position : 0);
             Editor.gameObject.SetActive(showEditor);
             if (showEditor && !initialized)
             {
@@ -74,6 +74,13 @@ namespace Sprint2.Programming
                 Editor.Initialize(slot);
                 loaded = true;
             }
+
+            if (displayedSlot == slot && displayedLoaded == loaded && displayedMatch.Phase == match.Phase &&
+                displayedMatch.Round == match.Round && displayedMatch.ReadyMask == match.ReadyMask &&
+                displayedMatch.RemainingSeconds == match.RemainingSeconds) return;
+            displayedSlot = slot;
+            displayedLoaded = loaded;
+            displayedMatch = match;
 
             bool ready = (match.ReadyMask & (1 << slot)) != 0;
             string phase = programming ? "Программирование" : match.Phase == MatchPhase.Simulation ? "Симуляция" : "Раунд завершён";

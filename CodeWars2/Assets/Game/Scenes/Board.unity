@@ -295,7 +295,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7bdbc645a6b5ec54387c3313a8d0ebe5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Units.SpawnPointAuthoring
-  Prefab: {fileID: 63551418863580431, guid: a894e790f0e3da94a8dccbbee967b606, type: 3}
+  Prefab: {fileID: 9188736487017078229, guid: 737d3b14d67286646967d75d67bee2e0, type: 3}
   Slot: 1
   Index: 2
 --- !u!1001 &120903543
@@ -1196,7 +1196,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7bdbc645a6b5ec54387c3313a8d0ebe5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Units.SpawnPointAuthoring
-  Prefab: {fileID: 63551418863580431, guid: a894e790f0e3da94a8dccbbee967b606, type: 3}
+  Prefab: {fileID: 2121951298914221111, guid: da152536cd8c5824996a1f3ebec75cab, type: 3}
   Slot: 0
   Index: 1
 --- !u!1001 &781697151
@@ -2073,7 +2073,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7bdbc645a6b5ec54387c3313a8d0ebe5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Units.SpawnPointAuthoring
-  Prefab: {fileID: 63551418863580431, guid: a894e790f0e3da94a8dccbbee967b606, type: 3}
+  Prefab: {fileID: 2587270921556684949, guid: db4b3c4342d2a8e409b169f715e9a362, type: 3}
   Slot: 0
   Index: 2
 --- !u!1001 &1664262050
@@ -2376,7 +2376,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7bdbc645a6b5ec54387c3313a8d0ebe5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Units.SpawnPointAuthoring
-  Prefab: {fileID: 63551418863580431, guid: a894e790f0e3da94a8dccbbee967b606, type: 3}
+  Prefab: {fileID: 7065916321121718025, guid: 2156b903bab082e40b98536f0ce70005, type: 3}
   Slot: 1
   Index: 1
 --- !u!1 &1787856264
@@ -2470,7 +2470,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7bdbc645a6b5ec54387c3313a8d0ebe5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Units.SpawnPointAuthoring
-  Prefab: {fileID: 63551418863580431, guid: a894e790f0e3da94a8dccbbee967b606, type: 3}
+  Prefab: {fileID: 9020530144923528596, guid: 171fa4dfa5d61fa4cbaf312fe75e3541, type: 3}
   Slot: 0
   Index: 0
 --- !u!1001 &1865098801
@@ -2852,7 +2852,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7bdbc645a6b5ec54387c3313a8d0ebe5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Units.SpawnPointAuthoring
-  Prefab: {fileID: 63551418863580431, guid: a894e790f0e3da94a8dccbbee967b606, type: 3}
+  Prefab: {fileID: 7247965324407782836, guid: 531de82a73a73cb4ba097b1d5df5bc7d, type: 3}
   Slot: 1
   Index: 0
 --- !u!1001 &2126111360

@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 222196172131278998}
   - component: {fileID: 114850432020972986}
   - component: {fileID: 114202095872018302}
+  - component: {fileID: 7094715432959771165}
   m_Layer: 0
   m_Name: Connection_input
   m_TagString: Untagged
@@ -97,6 +98,21 @@ MonoBehaviour:
   m_ConnectionInputViewType: 0
   m_BgImage: {fileID: 0}
   m_ImageMeshOffset: {x: 0, y: 0}
+--- !u!114 &7094715432959771165
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1660621629516170}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 0.08, g: 0.1, b: 0.14, a: 0.8}
+  m_EffectDistance: {x: 1.5, y: -1.5}
+  m_UseGraphicAlpha: 1
 --- !u!1 &1689575840245040
 GameObject:
   m_ObjectHideFlags: 0

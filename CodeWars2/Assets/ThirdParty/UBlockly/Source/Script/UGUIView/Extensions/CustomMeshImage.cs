@@ -116,13 +116,15 @@ namespace UBlockly.UGUI
             {
                 Vector4 dimension = m_DrawDimensions[i];
                 dimension.Scale(factor);
+                Vector4 sliceBorder = GetAdjustedBorders(border,
+                    new Rect(dimension.x, dimension.y, dimension.z - dimension.x, dimension.w - dimension.y));
 
                 int xCount = 3;
                 int yCount;
 
                 mVert_X[0] = dimension.x;
-                mVert_X[1] = dimension.x + border.x;
-                mVert_X[2] = dimension.z - border.z;
+                mVert_X[1] = dimension.x + sliceBorder.x;
+                mVert_X[2] = dimension.z - sliceBorder.z;
                 mVert_X[3] = dimension.z;
 
                 mUV_X[0] = outerUV.x;
@@ -134,8 +136,8 @@ namespace UBlockly.UGUI
                 {
                     //9 quads
                     mVert_Y[0] = dimension.y;
-                    mVert_Y[1] = dimension.y + border.y;
-                    mVert_Y[2] = dimension.w - border.w;
+                    mVert_Y[1] = dimension.y + sliceBorder.y;
+                    mVert_Y[2] = dimension.w - sliceBorder.w;
                     mVert_Y[3] = dimension.w;
 
                     mUV_Y[0] = outerUV.y;
@@ -151,7 +153,7 @@ namespace UBlockly.UGUI
                     {
                         //6 quads
                         mVert_Y[0] = dimension.y;
-                        mVert_Y[1] = dimension.w - border.w;
+                    mVert_Y[1] = dimension.w - sliceBorder.w;
                         mVert_Y[2] = dimension.w;
 
                         mUV_Y[0] = innerUV.y;
@@ -164,7 +166,7 @@ namespace UBlockly.UGUI
                     {
                         //6 quads
                         mVert_Y[0] = dimension.y;
-                        mVert_Y[1] = dimension.y + border.y;
+                        mVert_Y[1] = dimension.y + sliceBorder.y;
                         mVert_Y[2] = dimension.w;
 
                         mUV_Y[0] = outerUV.y;

@@ -18,10 +18,12 @@ namespace Sprint2.Editor
         public static void Create()
         {
             ConfigureBlocks();
+            ProgrammingBlockAppearance.Configure();
             BuildEditor();
             const string lobbyPath = "Assets/Game/Prefabs/LobbyMenu.prefab";
             var lobby = PrefabUtility.LoadPrefabContents(lobbyPath);
             Attach(lobby);
+            ProgrammingInterfaceSetup.Configure(lobby);
             PrefabUtility.SaveAsPrefabAsset(lobby, lobbyPath);
             PrefabUtility.UnloadPrefabContents(lobby);
             AssetDatabase.SaveAssets();
@@ -191,3 +193,4 @@ namespace Sprint2.Editor
         }
     }
 }
+

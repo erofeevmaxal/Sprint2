@@ -26,10 +26,14 @@ namespace Sprint2.Programming
         private bool initialized;
         private float nextCheck = float.PositiveInfinity;
         private string lastSnapshot;
+        private string lastSavedJson;
+        private Canvas canvas;
+        private readonly ProgramCompilationCache compilation = new ProgramCompilationCache();
 
         public void Initialize(int playerSlot)
         {
             slot = playerSlot;
+            canvas = GetComponentInParent<Canvas>();
             for (int i = 0; i < UnitButtons.Length; i++)
             {
                 int index = i;
@@ -53,11 +57,11 @@ namespace Sprint2.Programming
             if (!initialized) return;
             if ((Mouse.current != null && Mouse.current.leftButton.wasReleasedThisFrame) ||
                 (Keyboard.current != null && Keyboard.current.anyKey.wasReleasedThisFrame))
-                nextCheck = Time.unscaledTime + 0.15f;
+                nextCheck = Time.unscaledTime + 0.5f;
             if (Time.unscaledTime < nextCheck) return;
             nextCheck = float.PositiveInfinity;
             string snapshot = Snapshot();
-            if (snapshot != lastSnapshot) Submit(false);
+            if (snapshot != lastSnapshot) Submit(false, snapshot);
         }
 
         private string Snapshot() => UBlockly.Xml.DomToText(UBlockly.Xml.WorkspaceToDom(Workspace.Workspace));
@@ -65,20 +69,23 @@ namespace Sprint2.Programming
         private void OnDisable()
         {
             if (!initialized || Workspace == null || Workspace.Workspace == null) return;
-            if (Snapshot() != lastSnapshot) Submit(false);
-            foreach (var dialog in GetComponentInParent<Canvas>().GetComponentsInChildren<BaseDialog>())
+            string snapshot = Snapshot();
+            if (snapshot != lastSnapshot) Submit(false, snapshot);
+            if (canvas == null) return;
+            foreach (var dialog in canvas.GetComponentsInChildren<BaseDialog>())
                 Destroy(dialog.gameObject);
         }
 
-        private void Remember()
+        private void Remember(string snapshot = null)
         {
-            lastSnapshot = Snapshot();
+            lastSnapshot = snapshot ?? Snapshot();
             data.programs[selected] = lastSnapshot;
         }
 
         private void Select(int index)
         {
-            Remember();
+            string snapshot = Snapshot();
+            if (snapshot != lastSnapshot) Submit(false, snapshot);
             selected = index;
             Show();
         }
@@ -99,14 +106,20 @@ namespace Sprint2.Programming
             Remember();
         }
 
-        public void Submit(bool ready)
+        public void Submit(bool ready) => Submit(ready, null);
+
+        private void Submit(bool ready, string snapshot)
         {
-            Remember();
+            Remember(snapshot);
             try
             {
-                ProgramStorage.Save("Автосохранение-" + slot, JsonUtility.ToJson(data));
-                var codes = new string[3];
-                for (int i = 0; i < 3; i++) codes[i] = BlockProgramCompiler.Compile(data.programs[i]);
+                string json = JsonUtility.ToJson(data);
+                if (json != lastSavedJson)
+                {
+                    ProgramStorage.Save("Автосохранение-" + slot, json);
+                    lastSavedJson = json;
+                }
+                var codes = compilation.Compile(data.programs);
                 Submitted?.Invoke(string.Join("|", codes), ready);
                 ProgramCodec.TryDecode(codes[selected], out var instructions);
                 Feedback.text = ready ? "Программы отправлены. Ожидаем игроков." :
@@ -122,7 +135,8 @@ namespace Sprint2.Programming
 
         private void Save()
         {
-            Remember();
+            string snapshot = Snapshot();
+            if (snapshot != lastSnapshot) Submit(false, snapshot);
             try
             {
                 ProgramStorage.Save(SaveName.text, JsonUtility.ToJson(data));

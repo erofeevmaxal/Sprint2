@@ -63,22 +63,20 @@ namespace Sprint2.Editor
                 new Color(0.15f, 0.7f, 0.61f), new Vector2(150, 60));
             Stretch((RectTransform)editor.ActionButton.transform, 0.40f, 0.50f);
             editor.ActionCaption = editor.ActionButton.GetComponentInChildren<Text>();
-            editor.EditorButton = MenuAssets.Button("Editor", hud, "Скрыть редактор", Vector2.zero,
-                new Color(0.17f, 0.23f, 0.34f), new Vector2(150, 60));
-            editor.EditorCaption = editor.EditorButton.GetComponentInChildren<Text>();
-            Stretch((RectTransform)editor.EditorButton.transform, 0.27f, 0.37f);
             editor.LeaveButton = MenuAssets.Button("Exit", hud, "В меню", Vector2.zero,
                 new Color(0.17f, 0.23f, 0.34f), new Vector2(120, 48));
             Stretch((RectTransform)editor.LeaveButton.transform, 0.04f, 0.12f);
-            foreach (var button in new[] { editor.ActionButton, editor.EditorButton, editor.LeaveButton })
+            foreach (var button in new[] { editor.ActionButton, editor.LeaveButton })
             {
                 var caption = button.GetComponentInChildren<Text>();
                 caption.fontSize = 17;
                 Stretch(caption.rectTransform, 0, 1);
             }
             NativeProgrammingSetup.Attach(menu);
+            ProgrammingInterfaceSetup.Configure(menu);
             PrefabUtility.SaveAsPrefabAsset(menu, path);
             PrefabUtility.UnloadPrefabContents(menu);
+            NumberedCubeAssets.Create();
             AssetDatabase.SaveAssets();
             Debug.Log("Programming scene, HUD, ghost prefabs and eight spawn points saved.");
         }
@@ -138,3 +136,4 @@ namespace Sprint2.Editor
         }
     }
 }
+

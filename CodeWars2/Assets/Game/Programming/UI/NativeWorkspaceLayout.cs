@@ -13,8 +13,10 @@ namespace Sprint2.Programming
         private void Resize()
         {
             if (Workspace == null) return;
-            Workspace.localScale = Vector3.one * Scale;
-            Workspace.sizeDelta = ((RectTransform)transform).rect.size / Scale;
+            var scale = Vector3.one * Scale;
+            var size = ((RectTransform)transform).rect.size / Scale;
+            if (Workspace.localScale != scale) Workspace.localScale = scale;
+            if (Workspace.sizeDelta != size) Workspace.sizeDelta = size;
         }
     }
 }
