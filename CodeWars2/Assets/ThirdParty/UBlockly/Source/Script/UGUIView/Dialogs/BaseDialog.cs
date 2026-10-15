@@ -26,6 +26,8 @@ namespace UBlockly.UGUI
     public abstract class BaseDialog : MonoBehaviour, IPointerClickHandler
     {
         [SerializeField] private Button m_ButtonOK;
+        [SerializeField] private bool m_CommitOnDismiss;
+        private bool mClosed;
         
         protected Block mBlock;
         public Block Block { get { return mBlock; } }
@@ -39,16 +41,7 @@ namespace UBlockly.UGUI
         {
             OnInit();
             
-            m_ButtonOK.onClick.AddListener(() =>
-            {
-                if (mOnCloseEvent != null)
-                {
-                    mOnCloseEvent.Invoke();
-                    mOnCloseEvent = null;
-                }
-                
-                GameObject.Destroy(this.gameObject);
-            });
+            if (m_ButtonOK != null) m_ButtonOK.onClick.AddListener(() => Close());
             
         }
 
@@ -72,7 +65,16 @@ namespace UBlockly.UGUI
         public void OnPointerClick(PointerEventData eventData)
         {
             if (eventData.rawPointerPress == gameObject)
-                GameObject.Destroy(this.gameObject);
+                Close(m_CommitOnDismiss);
+        }
+
+        public void Close(bool apply = true)
+        {
+            if (mClosed) return;
+            mClosed = true;
+            if (apply) mOnCloseEvent?.Invoke();
+            mOnCloseEvent = null;
+            GameObject.Destroy(gameObject);
         }
 
         protected virtual void OnInit(){}

@@ -29,7 +29,7 @@ namespace Sprint2.Programming
         public void Apply(bool programming)
         {
             float width = programming ? Position : 0;
-            Sidebar.gameObject.SetActive(width < 1);
+            Sidebar.gameObject.SetActive(true);
             gameObject.SetActive(programming);
 
             if (Mathf.Approximately(width, appliedWidth)) return;
@@ -43,6 +43,10 @@ namespace Sprint2.Programming
             rect.pivot = new Vector2(width, 0.5f);
             rect.sizeDelta = new Vector2(24, 0);
             rect.anchoredPosition = Vector2.zero;
+            var line = (RectTransform)transform.Find("Line");
+            line.anchorMin = new Vector2(width, 0);
+            line.anchorMax = new Vector2(width, 1);
+            line.pivot = new Vector2(width, 0.5f);
             rect.SetAsLastSibling();
         }
     }

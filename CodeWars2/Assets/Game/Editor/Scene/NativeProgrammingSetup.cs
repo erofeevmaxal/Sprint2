@@ -18,6 +18,7 @@ namespace Sprint2.Editor
         public static void Create()
         {
             ConfigureBlocks();
+            ProgrammingDialogSetup.Create();
             ProgrammingBlockAppearance.Configure();
             BuildEditor();
             const string lobbyPath = "Assets/Game/Prefabs/LobbyMenu.prefab";
@@ -169,6 +170,7 @@ namespace Sprint2.Editor
 
             foreach (var label in root.GetComponentsInChildren<Text>(true))
                 label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            ProgrammingToolsSetup.Configure(root);
             PrefabUtility.SaveAsPrefabAsset(root, EditorPrefab);
             Object.DestroyImmediate(root);
         }

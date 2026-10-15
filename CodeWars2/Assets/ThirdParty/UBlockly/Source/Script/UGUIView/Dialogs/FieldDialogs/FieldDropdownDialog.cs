@@ -1,4 +1,4 @@
-﻿/****************************************************************************
+/****************************************************************************
 
 Copyright 2016 sophieml1989@gmail.com
 
@@ -16,7 +16,6 @@ limitations under the License.
 
 ****************************************************************************/
 
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -25,47 +24,25 @@ namespace UBlockly.UGUI
     public class FieldDropdownDialog : FieldDialog
     {
         [SerializeField] private GameObject m_ItemPrefab;
-
-        protected FieldDropdownMenu[] mOptions;
-        protected List<Toggle> mToggleItems;
-        
-        private FieldDropdown mFieldDropdown
-        {
-            get { return mField as FieldDropdown; }
-        }
+        [SerializeField] private RectTransform m_Panel;
 
         protected override void OnInit()
         {
-            m_ItemPrefab.GetComponent<Toggle>().group.allowSwitchOff = true;
-            
-            mOptions = mFieldDropdown.GetOptions();
-            mToggleItems = new List<Toggle>();
-            for (int i = 0; i < mOptions.Length; i++)
+            var field = (FieldDropdown)mField;
+            var options = field.GetOptions();
+            m_Panel.sizeDelta = new Vector2(280, Mathf.Clamp(options.Length * 38 + 16, 54, 320));
+            for (int i = 0; i < options.Length; i++)
             {
-                FieldDropdownMenu option = mOptions[i];
-                GameObject itemObj = GameObject.Instantiate(m_ItemPrefab, m_ItemPrefab.transform.parent, false);
-                itemObj.SetActive(true);
-                
-                itemObj.GetComponentInChildren<Text>().text = option.Text;
-                Toggle toggle = itemObj.GetComponent<Toggle>();
-                if (!string.IsNullOrEmpty(mFieldDropdown.GetText()))
-                    toggle.isOn = mFieldDropdown.GetText().Equals(option.Text);
-                else toggle.isOn = false;
-                
-                mToggleItems.Add(toggle);
-            }
-            
-            AddCloseEvent(() =>
-            {
-                for (int i = 0; i < mToggleItems.Count; i++)
+                int index = i;
+                var item = Instantiate(m_ItemPrefab, m_ItemPrefab.transform.parent, false);
+                item.SetActive(true);
+                item.GetComponentInChildren<Text>().text = options[i].Text;
+                item.GetComponent<Button>().onClick.AddListener(() =>
                 {
-                    if (mToggleItems[i].isOn)
-                    {
-                        mFieldDropdown.OnItemSelected(i);
-                        break;
-                    }
-                }
-            });
+                    field.OnItemSelected(index);
+                    Close();
+                });
+            }
         }
     }
 }

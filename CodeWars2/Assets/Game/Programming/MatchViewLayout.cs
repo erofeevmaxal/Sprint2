@@ -35,7 +35,7 @@ namespace Sprint2.Programming
             screenHeight = Screen.height;
             appliedTileStep = TileStep;
 
-            float width = Mathf.Max(0.001f, 1 - SidebarWidth - left);
+            float width = Mathf.Max(0.001f, 1 - left);
             boardCamera.enabled = left < 1;
             boardCamera.rect = new Rect(left, 0, width, 1);
             float aspect = Screen.width * width / Screen.height;

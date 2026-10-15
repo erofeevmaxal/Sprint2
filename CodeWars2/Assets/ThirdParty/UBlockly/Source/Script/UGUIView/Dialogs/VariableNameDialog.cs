@@ -34,6 +34,7 @@ namespace UBlockly.UGUI
             mOldVarName = varName;
             mIsRename = true;
             m_InputLabel.text = I18n.Get(MsgDefine.RENAME_VARIABLE);
+            m_Input.text = varName;
         }
 
         protected override void OnInit()
@@ -42,11 +43,14 @@ namespace UBlockly.UGUI
 
             AddCloseEvent(() =>
             {
+                if (string.IsNullOrWhiteSpace(m_Input.text)) return;
                 if (mIsRename)
                     BlocklyUI.WorkspaceView.Workspace.RenameVariable(mOldVarName, m_Input.text);
                 else
                     BlocklyUI.WorkspaceView.Workspace.CreateVariable(m_Input.text);
             });
+            m_Input.onEndEdit.AddListener(_ => Close(!m_Input.wasCanceled));
+            m_Input.ActivateInputField();
         }
     }
 }

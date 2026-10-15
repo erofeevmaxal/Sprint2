@@ -87,7 +87,7 @@ namespace Sprint2.Programming
             Status.text = $"{phase}\n\nРаунд {match.Round}/5\n{match.RemainingSeconds / 60:00}:{match.RemainingSeconds % 60:00}\n\n" +
                 (slot == 0 ? "Ваши кубики — синие" : "Ваши кубики — оранжевые") +
                 (programming ? $"\n\nГотовы: {(match.ReadyMask & 1) + ((match.ReadyMask >> 1) & 1)}/2" : "");
-            ActionCaption.text = programming ? (ready ? "Отменить готовность" : "Готов / запуск") :
+            ActionCaption.text = programming ? (ready ? "Отменить готовность" : "Готов") :
                 match.Phase == MatchPhase.Simulation ? "Сдаться" : ready ? "Ожидание…" : "Продолжить";
             ActionButton.interactable = programming ? loaded : match.Phase != MatchPhase.Finished && !ready;
         }
