@@ -2,7 +2,13 @@ param([string]$ProjectPath = "$PSScriptRoot/../CodeWars2")
 $ErrorActionPreference = 'Stop'
 
 function Invoke-UnityCode([string]$Code) {
-    $reply = unity --proxy-disable command eval --code $Code --project-path $ProjectPath --json | ConvertFrom-Json
+    $codePath = Join-Path ([System.IO.Path]::GetTempPath()) ("Sprint2-" + [guid]::NewGuid() + '.cs')
+    try {
+        [System.IO.File]::WriteAllText($codePath, $Code)
+        $reply = unity --proxy-disable command eval_file --file $codePath --project-path $ProjectPath --json | ConvertFrom-Json
+    } finally {
+        Remove-Item -LiteralPath $codePath -ErrorAction SilentlyContinue
+    }
     if (!$reply.success -or !$reply.data.result.success) { throw ($reply | ConvertTo-Json -Depth 8) }
     return $reply.data.result.result
 }

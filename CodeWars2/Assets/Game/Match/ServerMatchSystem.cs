@@ -44,7 +44,7 @@ namespace Sprint2.Match
                 if (match.Phase == MatchPhase.Programming && action.Action == RoundAction.Ready)
                     match.ReadyMask = action.Ready ? (byte)(match.ReadyMask | bit) : (byte)(match.ReadyMask & ~bit);
                 else if (match.Phase == MatchPhase.Simulation && action.Action == RoundAction.Surrender)
-                    BeginPhase(ref match, MatchPhase.RoundResult, now);
+                    MatchRules.FinishRound(ref match, slot == 0 ? 2 : 1);
                 else if (match.Phase == MatchPhase.RoundResult && action.Action == RoundAction.Continue)
                     match.ReadyMask |= bit;
             }
@@ -54,7 +54,7 @@ namespace Sprint2.Match
                 ((bothPresent && match.ReadyMask == 3) || now >= match.Deadline))
                 BeginPhase(ref match, MatchPhase.Simulation, now);
             else if (match.Phase == MatchPhase.Simulation && now >= match.Deadline)
-                BeginPhase(ref match, MatchPhase.RoundResult, now);
+                MatchRules.FinishRound(ref match, 0);
             else if (match.Phase == MatchPhase.RoundResult && bothPresent && match.ReadyMask == 3)
             {
                 if (match.Round == MatchState.RoundCount)
@@ -63,6 +63,7 @@ namespace Sprint2.Match
                 {
                     match.Round++;
                     match.FlagCaptured = false;
+                    match.RoundWinner = 0;
                     BeginPhase(ref match, MatchPhase.Programming, now);
                 }
             }
@@ -82,7 +83,8 @@ namespace Sprint2.Match
                     commands.AddComponent(entity, new MatchSnapshot
                     {
                         Phase = match.Phase, Round = match.Round, ReadyMask = match.ReadyMask,
-                        RemainingSeconds = match.RemainingSeconds, FlagCaptured = match.FlagCaptured
+                        RemainingSeconds = match.RemainingSeconds, FlagCaptured = match.FlagCaptured,
+                        FirstScore = match.FirstScore, SecondScore = match.SecondScore, RoundWinner = match.RoundWinner
                     });
                     commands.AddComponent(entity, new SendRpcCommandRequest { TargetConnection = connection });
                 }

@@ -1,4 +1,5 @@
 using Sprint2.Board;
+using Sprint2.Flags;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -48,12 +49,16 @@ namespace Sprint2.Programming.Commands
             // A blocked action still takes one action interval and then the program continues.
             Begin(manager, self, allowed ? target : transform.Position, transform.Rotation, round);
             if (allowed && pushed != Entity.Null)
+            {
+                FlagCarry.Drop(manager, pushed, entities);
                 Begin(manager, pushed, pushTarget, manager.GetComponentData<LocalTransform>(pushed).Rotation, round);
+            }
             return allowed;
         }
 
         private static bool Occupies(EntityManager manager, Entity entity, float3 target, float step, int round)
         {
+            if (manager.HasComponent<FlagState>(entity)) return false;
             var motion = manager.GetComponentData<UnitMotion>(entity);
             var cell = GridCoordinates.FromWorld(target, step).Coordinates;
             if (motion.Round == round && motion.Active)

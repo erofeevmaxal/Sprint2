@@ -14,6 +14,11 @@ namespace Sprint2.Match
         public byte ReadyMask;
         public int RemainingSeconds;
         public bool FlagCaptured;
+        public int FirstScore;
+        public int SecondScore;
+        public int RoundWinner;
         public double Deadline;
+
+        public int Winner => FirstScore == SecondScore ? 0 : FirstScore > SecondScore ? 1 : 2;
     }
 }

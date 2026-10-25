@@ -20,5 +20,8 @@ namespace Sprint2.Match
         public byte ReadyMask;
         public int RemainingSeconds;
         public bool FlagCaptured;
+        public int FirstScore;
+        public int SecondScore;
+        public int RoundWinner;
     }
 }

@@ -1,4 +1,5 @@
 using Sprint2.Networking;
+using Sprint2.Flags;
 using Sprint2.Players;
 using Sprint2.Lobby;
 using Sprint2.Match;
@@ -40,6 +41,7 @@ namespace Sprint2.Simulation
             AddSystemToUpdateList(World.GetOrCreateSystem<ServerMatchSystem>());
             AddSystemToUpdateList(World.GetOrCreateSystem<ServerUnitSpawnSystem>());
             AddSystemToUpdateList(World.GetOrCreateSystem<ServerProgramExecutionSystem>());
+            AddSystemToUpdateList(World.GetOrCreateSystem<ServerFlagSystem>());
         }
     }
 }

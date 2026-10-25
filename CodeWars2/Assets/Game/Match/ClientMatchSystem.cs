@@ -19,7 +19,8 @@ namespace Sprint2.Match
                 SystemAPI.SetSingleton(new MatchState
                 {
                     Phase = value.Phase, Round = value.Round, ReadyMask = value.ReadyMask,
-                    RemainingSeconds = value.RemainingSeconds, FlagCaptured = value.FlagCaptured
+                    RemainingSeconds = value.RemainingSeconds, FlagCaptured = value.FlagCaptured,
+                    FirstScore = value.FirstScore, SecondScore = value.SecondScore, RoundWinner = value.RoundWinner
                 });
                 commands.DestroyEntity(entity);
             }

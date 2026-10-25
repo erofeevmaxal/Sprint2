@@ -116,7 +116,7 @@ namespace Sprint2.UI
                     break;
                 case MatchPhase.Finished:
                     Title.text = "Матч завершён";
-                    Description.text = "Все 5 раундов завершены.\nПодсчёт очков и определение победителя пока не добавлены.";
+                    Description.text = MatchResultText.Score(match) + "\n" + MatchResultText.Result(match.Winner, bit == 1 ? 0 : 1);
                     break;
             }
         }

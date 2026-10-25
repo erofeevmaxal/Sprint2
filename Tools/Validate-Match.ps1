@@ -12,14 +12,21 @@ foreach (var world in Unity.Entities.World.All)
     if (query.IsEmptyIgnoreFilter) continue;
     var match = query.GetSingleton<Sprint2.Match.MatchState>();
     rows.Add(new { world = world.Name, round = match.Round, phase = (int)match.Phase,
-        ready = (int)match.ReadyMask, seconds = match.RemainingSeconds });
+        ready = (int)match.ReadyMask, seconds = match.RemainingSeconds,
+        firstScore = match.FirstScore, secondScore = match.SecondScore, winner = match.RoundWinner });
 }
 return rows;
 '@)
     if ($rows.Count -ne 3) { throw 'Expected server and two clients' }
     foreach ($row in $rows) {
+        $expectedScore = $Round - 1 - [int]($Round -gt 2)
+        if ($Phase -ge 3 -and $Round -ne 2) { $expectedScore++ }
+        $expectedWinner = if ($Phase -ge 3 -and $Round -ne 2) { 1 } else { 0 }
         if ($row.round -ne $Round -or $row.phase -ne $Phase -or $row.ready -ne $Ready) {
             throw "Unexpected match state: $($rows | ConvertTo-Json -Compress)"
+        }
+        if ($row.firstScore -ne $expectedScore -or $row.secondScore -ne 0 -or $row.winner -ne $expectedWinner) {
+            throw "Unexpected score or winner: $($rows | ConvertTo-Json -Compress)"
         }
     }
     $seconds = @($rows | ForEach-Object { $_.seconds })

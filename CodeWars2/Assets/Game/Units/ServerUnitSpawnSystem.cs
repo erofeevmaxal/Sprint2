@@ -1,4 +1,5 @@
 using Sprint2.Lobby;
+using Sprint2.Flags;
 using Sprint2.Match;
 using Sprint2.Players;
 using Unity.Collections;
@@ -45,6 +46,8 @@ namespace Sprint2.Units
                 transform.Position = spawn.Position;
                 transform.Rotation = spawn.Rotation;
                 commands.SetComponent(unit, transform);
+                if (state.EntityManager.HasComponent<FlagState>(spawn.Prefab))
+                    commands.SetComponent(unit, new FlagState { Team = spawn.Slot, Home = spawn.Position });
                 float shade = 0.65f + math.max(0, spawn.Index) * 0.15f;
                 commands.SetComponent(unit, new PlayerColor
                 {

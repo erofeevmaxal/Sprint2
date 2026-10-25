@@ -1,4 +1,5 @@
 using Sprint2.Players;
+using Sprint2.Flags;
 using Sprint2.Programming;
 using Sprint2.Programming.Commands;
 using Unity.Entities;
@@ -18,7 +19,9 @@ namespace Sprint2.Units
                 AddComponent(entity, new UnitState { Attached = true });
                 AddComponent<UnitMotion>(entity);
                 AddComponent(entity, new PlayerColor { Value = new float4(1) });
-                if (!authoring.IsFlag)
+                if (authoring.IsFlag)
+                    AddComponent<FlagState>(entity);
+                else
                 {
                     AddComponent<UnitProgram>(entity);
                     AddComponent<ProgramExecution>(entity);

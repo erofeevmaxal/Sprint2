@@ -57,11 +57,6 @@ namespace Sprint2.Programming
             using var query = connection.Session.Client.EntityManager.CreateEntityQuery(typeof(MatchState));
             if (query.IsEmptyIgnoreFilter) return;
             match = query.GetSingleton<MatchState>();
-            if (match.Phase == MatchPhase.Finished)
-            {
-                connection.Leave();
-                return;
-            }
             slot = id == lobby.FirstPlayerId ? 0 : 1;
             bool programming = match.Phase == MatchPhase.Programming;
             Splitter.Apply(programming);
@@ -77,23 +72,35 @@ namespace Sprint2.Programming
 
             if (displayedSlot == slot && displayedLoaded == loaded && displayedMatch.Phase == match.Phase &&
                 displayedMatch.Round == match.Round && displayedMatch.ReadyMask == match.ReadyMask &&
-                displayedMatch.RemainingSeconds == match.RemainingSeconds) return;
+                displayedMatch.RemainingSeconds == match.RemainingSeconds &&
+                displayedMatch.FirstScore == match.FirstScore && displayedMatch.SecondScore == match.SecondScore &&
+                displayedMatch.RoundWinner == match.RoundWinner) return;
             displayedSlot = slot;
             displayedLoaded = loaded;
             displayedMatch = match;
 
             bool ready = (match.ReadyMask & (1 << slot)) != 0;
-            string phase = programming ? "Программирование" : match.Phase == MatchPhase.Simulation ? "Симуляция" : "Раунд завершён";
+            bool finished = match.Phase == MatchPhase.Finished;
+            string phase = finished ? "Матч завершён" : programming ? "Программирование" :
+                match.Phase == MatchPhase.Simulation ? "Симуляция" : "Раунд завершён";
             Status.text = $"{phase}\n\nРаунд {match.Round}/5\n{match.RemainingSeconds / 60:00}:{match.RemainingSeconds % 60:00}\n\n" +
                 (slot == 0 ? "Ваши кубики — синие" : "Ваши кубики — оранжевые") +
-                (programming ? $"\n\nГотовы: {(match.ReadyMask & 1) + ((match.ReadyMask >> 1) & 1)}/2" : "");
-            ActionCaption.text = programming ? (ready ? "Отменить готовность" : "Готов") :
+                $"\n\n{MatchResultText.Score(match)}" +
+                (programming ? $"\n\nГотовы: {(match.ReadyMask & 1) + ((match.ReadyMask >> 1) & 1)}/2" :
+                    match.Phase == MatchPhase.RoundResult || finished ?
+                        $"\n{MatchResultText.Result(finished ? match.Winner : match.RoundWinner, slot)}" : "");
+            ActionCaption.text = finished ? "В главное меню" : programming ? (ready ? "Отменить готовность" : "Готов") :
                 match.Phase == MatchPhase.Simulation ? "Сдаться" : ready ? "Ожидание…" : "Продолжить";
-            ActionButton.interactable = programming ? loaded : match.Phase != MatchPhase.Finished && !ready;
+            ActionButton.interactable = finished || (programming ? loaded : !ready);
         }
 
         private void Act()
         {
+            if (match.Phase == MatchPhase.Finished)
+            {
+                connection.Leave();
+                return;
+            }
             bool ready = (match.ReadyMask & (1 << slot)) != 0;
             if (match.Phase == MatchPhase.Programming && !ready)
             {
