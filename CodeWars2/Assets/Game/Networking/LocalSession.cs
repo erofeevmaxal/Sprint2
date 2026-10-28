@@ -1,5 +1,6 @@
 using System;
 using Sprint2.Lobby;
+using Sprint2.Practice;
 using Unity.Entities;
 using Unity.NetCode;
 using Unity.Networking.Transport;
@@ -17,6 +18,7 @@ namespace Sprint2.Networking
         private World previousWorld;
         private Entity clientScene;
         private Entity serverScene;
+        private bool practice;
 
         // Bind the local host identity from its actual client connection, never from an RPC claim.
         public void BindHost()
@@ -31,8 +33,9 @@ namespace Sprint2.Networking
             Server.EntityManager.SetComponentData(state.GetSingletonEntity(), lobby);
         }
 
-        public bool Start(bool host, Unity.Entities.Hash128 scene)
+        public bool Start(bool host, Unity.Entities.Hash128 scene, bool practice = false)
         {
+            this.practice = practice;
             previousWorld = World.DefaultGameObjectInjectionWorld;
 
             if (host)
@@ -62,6 +65,13 @@ namespace Sprint2.Networking
             if (NetworkStarted) return true;
             if (!SceneSystem.IsSceneLoaded(Client.Unmanaged, clientScene) ||
                 (Server != null && !SceneSystem.IsSceneLoaded(Server.Unmanaged, serverScene))) return false;
+
+            if (Server != null)
+            {
+                using var opponent = Server.EntityManager.CreateEntityQuery(typeof(PracticeOpponent));
+                Server.EntityManager.SetComponentData(opponent.GetSingletonEntity(),
+                    new PracticeOpponent { Enabled = practice });
+            }
 
             using var clientQuery = Client.EntityManager.CreateEntityQuery(typeof(NetworkStreamDriver));
             clientQuery.GetSingletonRW<NetworkStreamDriver>().ValueRW

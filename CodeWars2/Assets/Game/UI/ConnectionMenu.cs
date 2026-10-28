@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using Sprint2.Lobby;
 using Sprint2.Networking;
+using Sprint2.Practice;
 using Unity.NetCode;
 using Unity.Scenes;
 using UnityEngine;
@@ -40,13 +41,17 @@ namespace Sprint2.UI
             int role = Array.IndexOf(args, "-role");
             if (role >= 0 && role + 1 < args.Length)
                 Connect(args[role + 1].Equals("host", StringComparison.OrdinalIgnoreCase));
+            else if (EditorPracticeMode.IsDefault)
+                Connect(true, true);
         }
 
-        public void Connect(bool host)
+        public void Connect(bool host) => Connect(host, false);
+
+        private void Connect(bool host, bool practice)
         {
             if (Session != null || openingLobby || SceneManager.GetSceneByPath(LobbyScenePath).isLoaded) return;
             Session = new LocalSession();
-            if (!Session.Start(host, GameData.SceneGUID))
+            if (!Session.Start(host, GameData.SceneGUID, practice))
             {
                 Session = null;
                 StatusLabel.text = "Порт занят. Выбери «Клиент», если хост уже запущен.";

@@ -1,5 +1,6 @@
 using System;
 using Sprint2.Lobby;
+using Sprint2.Practice;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.NetCode;
@@ -21,6 +22,7 @@ namespace Sprint2.Match
         {
             var match = SystemAPI.GetSingleton<MatchState>();
             var lobby = SystemAPI.GetSingleton<LobbyState>();
+            bool practice = SystemAPI.GetSingleton<PracticeOpponent>().Enabled;
             double now = SystemAPI.Time.ElapsedTime;
             if (match.Round == 0 && lobby.Phase == MatchPhase.Programming)
             {
@@ -49,6 +51,8 @@ namespace Sprint2.Match
                     match.ReadyMask |= bit;
             }
 
+            ReadyOpponent(ref match, practice);
+
             bool bothPresent = lobby.FirstPlayerId != 0 && lobby.SecondPlayerId != 0;
             if (match.Phase == MatchPhase.Programming &&
                 ((bothPresent && match.ReadyMask == 3) || now >= match.Deadline))
@@ -66,6 +70,8 @@ namespace Sprint2.Match
                     BeginPhase(ref match, MatchPhase.Programming, now);
                 }
             }
+
+            ReadyOpponent(ref match, practice);
 
             match.RemainingSeconds = match.Phase == MatchPhase.Programming || match.Phase == MatchPhase.Simulation
                 ? Math.Max(0, (int)Math.Ceiling(match.Deadline - now)) : 0;
@@ -89,6 +95,12 @@ namespace Sprint2.Match
                 lastSent = match;
             }
             commands.Playback(state.EntityManager);
+        }
+
+        private static void ReadyOpponent(ref MatchState match, bool practice)
+        {
+            if (practice && (match.Phase == MatchPhase.Programming || match.Phase == MatchPhase.RoundResult))
+                match.ReadyMask |= 2;
         }
 
         private static void BeginPhase(ref MatchState match, MatchPhase phase, double now)

@@ -2,6 +2,7 @@ using Unity.Entities;
 using UnityEngine;
 using Sprint2.Lobby;
 using Sprint2.Match;
+using Sprint2.Practice;
 
 namespace Sprint2.Board
 {
@@ -17,6 +18,7 @@ namespace Sprint2.Board
             {
                 AddComponent<LobbyState>(GetEntity(TransformUsageFlags.None));
                 AddComponent<MatchState>(GetEntity(TransformUsageFlags.None));
+                AddComponent<PracticeOpponent>(GetEntity(TransformUsageFlags.None));
                 AddComponent(GetEntity(TransformUsageFlags.None), new BoardSettings
                 {
                     PlayerPrefab = GetEntity(authoring.PlayerPrefab, TransformUsageFlags.Dynamic),

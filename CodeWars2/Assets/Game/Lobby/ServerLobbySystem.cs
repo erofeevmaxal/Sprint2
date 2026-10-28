@@ -1,6 +1,7 @@
 using Unity.Collections;
 using Unity.Entities;
 using Unity.NetCode;
+using Sprint2.Practice;
 
 namespace Sprint2.Lobby
 {
@@ -51,6 +52,18 @@ namespace Sprint2.Lobby
                 if (member.ValueRO.Slot == 0) lobby.FirstPlayerId = id.ValueRO.Value;
                 else lobby.SecondPlayerId = id.ValueRO.Value;
                 if (member.ValueRO.Ready) lobby.ReadyMask |= (byte)(1 << member.ValueRO.Slot);
+            }
+
+            if (SystemAPI.GetSingleton<PracticeOpponent>().Enabled)
+            {
+                lobby.SecondPlayerId = PracticeOpponent.PlayerId;
+                lobby.ReadyMask |= 2;
+                if (lobby.Phase == MatchPhase.Lobby && lobby.FirstPlayerId != 0 &&
+                    lobby.HostId == lobby.FirstPlayerId)
+                {
+                    lobby.ReadyMask |= 1;
+                    lobby.Phase = MatchPhase.Programming;
+                }
             }
 
             foreach (var (rpc, entity) in SystemAPI.Query<RefRO<ReceiveRpcCommandRequest>>()
