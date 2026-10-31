@@ -112,7 +112,6 @@ namespace UBlockly.UGUI
                     // calculate the height by adding all child statement blocks' height
                     Vector2 size = new Vector2(70, 0);
                     
-                    bool addConnectPointSpace = true;
                     BlockView nextView = mTargetBlockView;
                     while (nextView != null)
                     {
@@ -120,15 +119,10 @@ namespace UBlockly.UGUI
                         
                         ConnectionView nextCon = nextView.GetConnectionView(Define.EConnection.NextStatement);
                         if (nextCon == null)
-                        {
-                            addConnectPointSpace = false;
                             break;
-                        }
                         
                         nextView = nextCon.TargetBlockView;
                     }
-                    if (addConnectPointSpace)
-                        size.y += BlockViewSettings.Get().StatementConnectPointRect.height;
 
                     size.y += BlockViewSettings.Get().ContentMargin.bottom;
                     return size;

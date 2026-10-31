@@ -18,6 +18,7 @@ limitations under the License.
 
 using System;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace UBlockly.UGUI
 {
@@ -80,6 +81,8 @@ namespace UBlockly.UGUI
             
             mObserver = new MemorySafeConnectionObserver(this);
             mConnection.AddObserver(mObserver);
+
+            UpdateConnectorVisibility();
         }
 
         public virtual void UnBindModel()
@@ -166,6 +169,7 @@ namespace UBlockly.UGUI
         protected virtual void OnAttached()
         {
             mTargetBlockView = BlocklyUI.WorkspaceView.GetBlockView(mConnection.TargetBlock);
+            UpdateConnectorVisibility();
             
             // attach a child block view
             AddChild(mTargetBlockView); 
@@ -179,8 +183,19 @@ namespace UBlockly.UGUI
             RemoveChild(mTargetBlockView);
             BlockView detachedView = mTargetBlockView;
             mTargetBlockView = null;
+            UpdateConnectorVisibility();
             UpdateLayout(XY);
             detachedView.SetOrphan();
+        }
+
+        private void UpdateConnectorVisibility()
+        {
+            if (ConnectionType != Define.EConnection.NextStatement || Type != ViewType.Connection)
+                return;
+
+            Image image = GetComponent<Image>();
+            if (image != null)
+                image.enabled = mConnection.IsConnected;
         }
 
         public bool SearchClosest(int searchLimit, ref Connection closest, ref int closestRadius)
@@ -204,28 +219,29 @@ namespace UBlockly.UGUI
                 mHighlightObj = GameObject.Instantiate(BlockViewSettings.Get().PrefabConnectHighlight);
                 RectTransform highlightTrans = mHighlightObj.GetComponent<RectTransform>();
                 highlightTrans.SetParent(ViewTransform, false);
+                highlightTrans.sizeDelta = BlockViewSettings.Get().StatementConnectPointRect.size;
 
                 if (ConnectionType == Define.EConnection.InputValue)
                 {
                     highlightTrans.localRotation = Quaternion.Euler(0, 0, -90);
-                    highlightTrans.pivot = new Vector2(0, 0);
+                    highlightTrans.pivot = new Vector2(0.5f, 1);
                     highlightTrans.anchorMin = highlightTrans.anchorMax = new Vector2(0, 1);
-                    highlightTrans.anchoredPosition3D = new Vector2(0, -17);
+                    highlightTrans.anchoredPosition3D = BlockViewSettings.Get().ValueConnectPointRect.position;
                 }
                 else if (ConnectionType == Define.EConnection.OutputValue)
                 {
                     highlightTrans.localRotation = Quaternion.Euler(0, 0, -90);
+                    highlightTrans.pivot = new Vector2(0.5f, 1);
+                    highlightTrans.anchorMin = highlightTrans.anchorMax = new Vector2(1, 0.5f);
                     highlightTrans.anchoredPosition3D = Vector3.zero;
-                }
-                else if (ConnectionType == Define.EConnection.NextStatement && Type == ViewType.ConnectionInput)
-                {
-                    highlightTrans.pivot = new Vector2(0, 1);
-                    highlightTrans.anchorMin = highlightTrans.anchorMax = new Vector2(0, 1);
-                    highlightTrans.anchoredPosition3D = new Vector2(18, 0);
                 }
                 else
                 {
-                    highlightTrans.anchoredPosition3D = Vector3.zero;
+                    highlightTrans.pivot = new Vector2(0, 1);
+                    highlightTrans.anchorMin = highlightTrans.anchorMax = new Vector2(0, 1);
+                    highlightTrans.anchoredPosition3D = Type == ViewType.ConnectionInput
+                        ? BlockViewSettings.Get().StatementConnectPointRect.position
+                        : Vector2.zero;
                 }
             }
             mHighlightObj.SetActive(active);

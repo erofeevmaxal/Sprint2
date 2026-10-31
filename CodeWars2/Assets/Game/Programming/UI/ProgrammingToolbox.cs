@@ -9,6 +9,11 @@ namespace Sprint2.Programming
         public Color PanelColor;
         public Color TextColor;
 
+        protected override void OnPickBlockView()
+        {
+            // Keep the selected category open while dragging a block into the workspace.
+        }
+
         protected override void BuildMenu()
         {
             base.BuildMenu();
