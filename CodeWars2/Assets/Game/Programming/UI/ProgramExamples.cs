@@ -4,9 +4,11 @@ namespace Sprint2.Programming
     {
         public const string BasicBlocks = @"<xml>
   <block type=""unit_start"" x=""30"" y=""-30"" deletable=""false""><next>
-    <block type=""unit_repeat""><field name=""COUNT"">3</field>
-      <statement name=""BODY""><block type=""unit_wait"" /></statement>
-    </block>
+    <block type=""unit_forward""><next>
+      <block type=""unit_forward""><next>
+        <block type=""unit_forward"" />
+      </next></block>
+    </next></block>
   </next></block>
 </xml>";
     }

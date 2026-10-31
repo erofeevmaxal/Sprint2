@@ -16,6 +16,7 @@ namespace Sprint2.Editor
                 typeof(CanvasScaler), typeof(GraphicRaycaster), typeof(ProgrammingMenu), typeof(MatchViewLayout));
 
             root.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+            root.GetComponent<Canvas>().pixelPerfect = true;
             var scaler = root.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1280, 800);
