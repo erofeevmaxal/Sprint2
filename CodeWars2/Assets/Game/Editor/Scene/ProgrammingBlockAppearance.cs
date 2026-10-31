@@ -15,14 +15,22 @@ namespace Sprint2.Editor
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
                 var root = PrefabUtility.LoadPrefabContents(path);
+                foreach (var text in root.GetComponentsInChildren<Text>(true))
+                    text.color = ProgrammingUiStyle.Ink;
+                foreach (var input in root.GetComponentsInChildren<InputField>(true))
+                    input.image.color = ProgrammingUiStyle.Line;
+                foreach (var button in root.GetComponentsInChildren<Button>(true))
+                    button.image.color = ProgrammingUiStyle.Line;
+                foreach (var dropdown in root.GetComponentsInChildren<Dropdown>(true))
+                    dropdown.image.color = ProgrammingUiStyle.Line;
                 foreach (var image in root.GetComponentsInChildren<Image>(true))
                 {
                     bool background = image is CustomMeshImage || image.GetComponent<ConnectionView>() != null;
                     if (!background) continue;
                     var outline = image.GetComponent<Outline>();
                     if (outline == null) outline = image.gameObject.AddComponent<Outline>();
-                    outline.effectColor = new Color(0.08f, 0.10f, 0.14f, 0.8f);
-                    outline.effectDistance = new Vector2(1.5f, -1.5f);
+                    outline.effectColor = new Color(0.04f, 0.06f, 0.04f, 0.3f);
+                    outline.effectDistance = new Vector2(0.6f, -0.6f);
                     outline.useGraphicAlpha = true;
                 }
                 PrefabUtility.SaveAsPrefabAsset(root, path);

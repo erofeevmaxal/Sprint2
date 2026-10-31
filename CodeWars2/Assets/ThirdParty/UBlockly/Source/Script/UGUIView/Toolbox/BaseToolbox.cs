@@ -114,6 +114,7 @@ namespace UBlockly.UGUI
 
         protected void PickBlockView(PointerEventData data, BlockView blockView)
         {
+            if (data.button != PointerEventData.InputButton.Left) return;
             // compute the local position of the block view in coding area
             Vector3 localPos = BlocklyUI.WorkspaceView.CodingArea.InverseTransformPoint(blockView.ViewTransform.position);
             

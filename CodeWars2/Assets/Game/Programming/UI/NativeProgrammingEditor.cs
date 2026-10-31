@@ -18,6 +18,8 @@ namespace Sprint2.Programming
         public InputField SaveName;
         public Dropdown Files;
         public Text Feedback;
+        public Color SelectedTabColor;
+        public Color IdleTabColor;
 
         private const string AutosaveName = "Автосохранение-0";
 
@@ -113,7 +115,10 @@ namespace Sprint2.Programming
             Workspace.BuildViews();
 
             for (int i = 0; i < UnitButtons.Length; i++)
-                UnitButtons[i].interactable = i != selected;
+            {
+                UnitButtons[i].interactable = true;
+                UnitButtons[i].image.color = i == selected ? SelectedTabColor : IdleTabColor;
+            }
 
             Remember();
         }

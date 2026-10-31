@@ -284,6 +284,7 @@ namespace UBlockly.UGUI
         
         public void OnBeginDrag(PointerEventData eventData)
         {
+            if (eventData.button != PointerEventData.InputButton.Left) return;
             mBlock.UnPlug();
             SetOrphan();
             
@@ -296,6 +297,7 @@ namespace UBlockly.UGUI
         
         public void OnDrag(PointerEventData eventData)
         {
+            if (eventData.button != PointerEventData.InputButton.Left) return;
             Vector2 localPos;
             RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform) ViewTransform.parent, eventData.position,
                                                                     BlocklyUI.UICanvas.worldCamera, out localPos);
@@ -330,6 +332,7 @@ namespace UBlockly.UGUI
 
         public void OnEndDrag(PointerEventData eventData)
         {
+            if (eventData.button != PointerEventData.InputButton.Left) return;
             if (mClosestConnection != null)
             {
                 // attach to closest connection

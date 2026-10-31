@@ -24,7 +24,7 @@ namespace Sprint2.Editor
             var root = MenuAssets.Box(name, null, Vector2.zero, Vector2.zero, Color.clear);
             Stretch(root, 0);
             panel = MenuAssets.Box("Panel", root, new Vector2(280, 90), Vector2.zero,
-                new Color(0.10f, 0.14f, 0.20f));
+                ProgrammingUiStyle.Panel);
             panel.pivot = new Vector2(0, 1);
             root.gameObject.AddComponent<CompactFieldPopup>().Panel = panel;
             return root.gameObject;
@@ -57,7 +57,7 @@ namespace Sprint2.Editor
             scroll.scrollSensitivity = 24;
 
             var item = MenuAssets.Button("Option", content, "", Vector2.zero,
-                new Color(0.17f, 0.23f, 0.34f), Vector2.zero);
+                ProgrammingUiStyle.Line, Vector2.zero);
             item.gameObject.AddComponent<LayoutElement>().preferredHeight = 36;
             var text = item.GetComponentInChildren<Text>();
             Stretch(text.rectTransform, 6);
@@ -86,11 +86,13 @@ namespace Sprint2.Editor
             Stretch(rect, 12);
             rect.offsetMax = new Vector2(-12, -36);
             var input = inputObject.GetComponent<InputField>();
+            input.image.color = ProgrammingUiStyle.Line;
             input.lineType = InputField.LineType.SingleLine;
             foreach (var text in input.GetComponentsInChildren<Text>(true))
             {
                 text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
                 text.fontSize = 18;
+                text.color = ProgrammingUiStyle.Ink;
             }
             var data = new SerializedObject(dialog);
             data.FindProperty("m_Input").objectReferenceValue = input;

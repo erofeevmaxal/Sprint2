@@ -3,7 +3,7 @@
   "BlockCategoryList": [
     {
       "CategoryName": "unit",
-      "ColorHex": "#4C97FF",
+      "ColorHex": "#355B75",
       "BlockList": [
         "unit_start",
         "unit_forward",
@@ -15,7 +15,7 @@
     },
     {
       "CategoryName": "variables",
-      "ColorHex": "#D65BA1",
+      "ColorHex": "#67425D",
       "BlockList": [
         "unit_create",
         "unit_set",
@@ -24,7 +24,7 @@
     },
     {
       "CategoryName": "values",
-      "ColorHex": "#596DD4",
+      "ColorHex": "#494F7D",
       "BlockList": [
         "unit_int",
         "unit_bool",
@@ -35,7 +35,7 @@
     },
     {
       "CategoryName": "entities",
-      "ColorHex": "#D99531",
+      "ColorHex": "#71512F",
       "BlockList": [
         "unit_self",
         "unit_nearby",
@@ -46,7 +46,7 @@
     },
     {
       "CategoryName": "lists",
-      "ColorHex": "#9665C9",
+      "ColorHex": "#5C4776",
       "BlockList": [
         "unit_list",
         "unit_list_add",
@@ -57,7 +57,7 @@
     },
     {
       "CategoryName": "control",
-      "ColorHex": "#60A55B",
+      "ColorHex": "#46613D",
       "BlockList": [
         "unit_if",
         "unit_compare",

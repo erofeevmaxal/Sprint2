@@ -1,12 +1,20 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using UBlockly.UGUI;
 
 namespace Sprint2.Programming
 {
     [RequireComponent(typeof(ScrollRect))]
     public sealed class ProgrammingWorkspaceZoom : MonoBehaviour, IScrollHandler, IBeginDragHandler
     {
+        public Button ZoomInButton;
+        public Button ZoomOutButton;
+        public Button ResetButton;
+        public Button FrameButton;
+        public Text ScaleLabel;
+        public WorkspaceView Workspace;
+
         private ScrollRect scroll;
         private float targetScale;
         private Vector2 zoomPosition;
@@ -17,6 +25,10 @@ namespace Sprint2.Programming
             scroll = GetComponent<ScrollRect>();
             scroll.scrollSensitivity = 0;
             targetScale = scroll.content.localScale.x;
+            ZoomInButton.onClick.AddListener(() => ZoomBy(1.2f));
+            ZoomOutButton.onClick.AddListener(() => ZoomBy(1 / 1.2f));
+            ResetButton.onClick.AddListener(() => ZoomTo(1));
+            FrameButton.onClick.AddListener(FrameAll);
         }
 
         public void OnScroll(PointerEventData eventData)
@@ -33,6 +45,7 @@ namespace Sprint2.Programming
         {
             var content = scroll.content;
             float currentScale = content.localScale.x;
+            ScaleLabel.text = Mathf.RoundToInt(currentScale * 100) + "%";
             if (currentScale == targetScale) return;
 
             float scale = Mathf.Lerp(currentScale, targetScale, 1 - Mathf.Exp(-18 * Time.unscaledDeltaTime));
@@ -47,7 +60,47 @@ namespace Sprint2.Programming
             content.position += before - content.TransformPoint(point);
         }
 
-        public void OnBeginDrag(PointerEventData eventData) => targetScale = scroll.content.localScale.x;
+        public void OnBeginDrag(PointerEventData eventData) => CancelZoom();
+
+        public void CancelZoom() => targetScale = scroll.content.localScale.x;
+
+        private void ZoomBy(float factor) => ZoomTo(targetScale * factor);
+
+        private void ZoomTo(float scale)
+        {
+            eventCamera = GetComponentInParent<Canvas>().worldCamera;
+            zoomPosition = RectTransformUtility.WorldToScreenPoint(eventCamera,
+                scroll.viewport.TransformPoint(scroll.viewport.rect.center));
+            targetScale = Mathf.Clamp(scale, 0.4f, 2.5f);
+        }
+
+        public void FrameAll()
+        {
+            var views = Workspace.CodingArea.GetComponentsInChildren<BlockView>();
+            if (views.Length == 0) return;
+
+            var bounds = new Bounds();
+            bool first = true;
+            var corners = new Vector3[4];
+            foreach (var view in views)
+            {
+                view.ViewTransform.GetWorldCorners(corners);
+                foreach (var corner in corners)
+                {
+                    var point = scroll.content.InverseTransformPoint(corner);
+                    if (first) { bounds = new Bounds(point, Vector3.zero); first = false; }
+                    else bounds.Encapsulate(point);
+                }
+            }
+
+            float scale = Mathf.Min((scroll.viewport.rect.width - 64) / Mathf.Max(1, bounds.size.x),
+                (scroll.viewport.rect.height - 96) / Mathf.Max(1, bounds.size.y));
+            targetScale = Mathf.Clamp(scale, 0.4f, 1);
+            scroll.StopMovement();
+            scroll.content.localScale = Vector3.one * targetScale;
+            scroll.content.position += scroll.viewport.TransformPoint(scroll.viewport.rect.center)
+                - scroll.content.TransformPoint(bounds.center);
+        }
 
         private void OnDisable()
         {
