@@ -367,8 +367,8 @@ GameObject:
   - component: {fileID: 4335336714393321555}
   - component: {fileID: 2620647576477249329}
   - component: {fileID: 7495034611257945615}
-  - component: {fileID: 7532400296263143342}
   - component: {fileID: 3192706811503690486}
+  - component: {fileID: 7532400296263143342}
   m_Layer: 0
   m_Name: Block_unit_start
   m_TagString: Untagged
@@ -437,6 +437,21 @@ MonoBehaviour:
   m_PixelsPerUnitMultiplier: 1
   m_DrawDimensions:
   - {x: 0, y: -60, z: 69, w: 0}
+--- !u!114 &3192706811503690486
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8889703331042856955}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
+  m_EffectColor: {r: 0.08, g: 0.1, b: 0.14, a: 0.8}
+  m_EffectDistance: {x: 1.5, y: -1.5}
+  m_UseGraphicAlpha: 1
 --- !u!114 &7532400296263143342
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -459,18 +474,3 @@ MonoBehaviour:
   m_BgImages:
   - {fileID: 7495034611257945615}
   - {fileID: 8666308162588107966}
---- !u!114 &3192706811503690486
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8889703331042856955}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.08, g: 0.1, b: 0.14, a: 0.8}
-  m_EffectDistance: {x: 1.5, y: -1.5}
-  m_UseGraphicAlpha: 1

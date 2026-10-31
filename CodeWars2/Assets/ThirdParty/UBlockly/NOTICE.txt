@@ -1,0 +1,9 @@
+UBlockly
+Source: https://github.com/imagicbell/ublockly
+Revision: 5f3b2c550ca79011567b081a5b8e98e06e7f9fdd
+License: Apache-2.0; see LICENSE.txt.
+
+Local modifications include Unity 6 prefab and font compatibility, Input System
+mouse input, workspace lifetime, prefab-based toolbox hit areas, non-deletable
+blocks, UI layout and removal of code generators, interpreters and execution UI.
+This distribution retains the block model and visual editor.

@@ -28,8 +28,6 @@ namespace UBlockly.UGUI
     {
         [SerializeField] private BaseToolbox m_Toolbox;
         [SerializeField] private RectTransform m_CodingArea;
-        [SerializeField] private BlockStatusView m_StatusView;
-        [SerializeField] private PlayControlView m_PlayControlView;
  
         public BaseToolbox Toolbox
         {
@@ -60,7 +58,6 @@ namespace UBlockly.UGUI
             codingAreaTrans.offsetMin = new Vector2(((RectTransform) m_Toolbox.transform).sizeDelta.x, codingAreaTrans.offsetMin.y);
             
             m_Toolbox.Init(workspace, ToolboxConfig.Load());
-            if (m_PlayControlView != null) m_PlayControlView.Init(this);
             
             if (workspace.TopBlocks.Count > 0)
                 BuildViews();
@@ -68,7 +65,6 @@ namespace UBlockly.UGUI
 
         public void UnBindModel()
         {
-            if (m_PlayControlView != null) m_PlayControlView.Reset();
             
             mWorkspace.Dispose();
             mWorkspace = null;

@@ -29,7 +29,7 @@ jobs:
         run: |
           for key in UNITY_LICENSE UNITY_EMAIL UNITY_PASSWORD; do
             if [ -z "${!key}" ]; then
-              echo "::error::Missing $key. See README.md for Unity CI setup."
+              echo "::error::Missing Unity build secret: $key."
               exit 1
             fi
           done

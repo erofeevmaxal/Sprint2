@@ -170,6 +170,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_ButtonOK: {fileID: 114085911697574076}
+  m_CommitOnDismiss: 0
   m_MsgText: {fileID: 114747560121137128}
 --- !u!1 &1436485874071384
 GameObject:

@@ -90,6 +90,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_ButtonOK: {fileID: 114919129696644656}
+  m_CommitOnDismiss: 0
   m_ColorPrefab: {fileID: 1941648057953134}
 --- !u!1 &1108149618692770
 GameObject:

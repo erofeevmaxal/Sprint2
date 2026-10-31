@@ -90,6 +90,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_ButtonOK: {fileID: 114919129696644656}
+  m_CommitOnDismiss: 0
   m_ImgPointer: {fileID: 114201514130004334}
   m_LabelAngle: {fileID: 114078365615479346}
 --- !u!1 &1159824774145326

@@ -8,7 +8,6 @@ namespace Sprint2.Programming
         public GameObject Panel;
         public RectTransform WorkspaceArea;
         public Button Toggle;
-        public Button MenuButton;
         public Text Caption;
 
         private void Awake()

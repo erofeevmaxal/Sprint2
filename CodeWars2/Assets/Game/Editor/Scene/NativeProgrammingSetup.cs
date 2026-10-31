@@ -21,29 +21,8 @@ namespace Sprint2.Editor
             ProgrammingDialogSetup.Create();
             ProgrammingBlockAppearance.Configure();
             BuildEditor();
-            const string lobbyPath = "Assets/Game/Prefabs/LobbyMenu.prefab";
-            var lobby = PrefabUtility.LoadPrefabContents(lobbyPath);
-            Attach(lobby);
-            ProgrammingInterfaceSetup.Configure(lobby);
-            PrefabUtility.SaveAsPrefabAsset(lobby, lobbyPath);
-            PrefabUtility.UnloadPrefabContents(lobby);
             AssetDatabase.SaveAssets();
             Debug.Log("Native UBlockly editor and block prefabs saved.");
-        }
-
-        public static void Attach(GameObject lobby)
-        {
-            var oldEditor = lobby.transform.Find("ProgrammingEditor");
-            if (oldEditor != null) Object.DestroyImmediate(oldEditor.gameObject);
-            foreach (var component in lobby.GetComponents<MonoBehaviour>())
-                if (component != null && component.GetType().Name == "WebViewObject")
-                    Object.DestroyImmediate(component);
-
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(EditorPrefab);
-            var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, lobby.transform);
-            instance.name = "ProgrammingEditor";
-            lobby.GetComponent<ProgrammingMenu>().Editor = instance.GetComponent<NativeProgrammingEditor>();
-            instance.SetActive(false);
         }
 
         private static void ConfigureBlocks()
@@ -127,12 +106,8 @@ namespace Sprint2.Editor
             workspaceRect.anchoredPosition = Vector2.zero;
             area.GetComponent<NativeWorkspaceLayout>().Workspace = workspaceRect;
 
-            // The game runs programs on the ECS server; the library's local runner UI is unnecessary.
+            // Keep only the workspace UI; execution controls are not part of the editor.
             var workspaceSettings = new SerializedObject(editor.Workspace);
-            workspaceSettings.FindProperty("m_PlayControlView").objectReferenceValue = null;
-            workspaceSettings.ApplyModifiedPropertiesWithoutUndo();
-            foreach (var runner in workspace.GetComponentsInChildren<PlayControlView>(true))
-                runner.gameObject.SetActive(false);
             foreach (var xml in workspace.GetComponentsInChildren<XmlView>(true))
                 xml.gameObject.SetActive(false);
 
@@ -146,7 +121,7 @@ namespace Sprint2.Editor
 
             editor.UnitButtons = new Button[3];
             for (int i = 0; i < 3; i++)
-                editor.UnitButtons[i] = Button(root.transform, "Cube" + i, "Кубик " + (i + 1), i / 3f, 0.935f, (i + 1) / 3f, 0.99f);
+                editor.UnitButtons[i] = Button(root.transform, "Program" + i, "Программа " + (i + 1), i / 3f, 0.935f, (i + 1) / 3f, 0.99f);
             editor.NewButton = Button(root.transform, "New", "Очистить", 0, 0.865f, 0.5f, 0.925f);
             editor.ExampleButton = Button(root.transform, "Example", "Пример", 0.5f, 0.865f, 1, 0.925f);
 

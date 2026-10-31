@@ -839,6 +839,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_ButtonOK: {fileID: 114478926836745766}
+  m_CommitOnDismiss: 0
   m_ItemCountSlider: {fileID: 114833310366509822}
   m_ItemCountText: {fileID: 114276449219566832}
   m_ItemCountTitle: {fileID: 114609350387228504}

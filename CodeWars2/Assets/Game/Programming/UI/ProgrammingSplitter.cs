@@ -7,7 +7,6 @@ namespace Sprint2.Programming
         IInitializePotentialDragHandler, IBeginDragHandler, IDragHandler
     {
         public RectTransform EditorPanel;
-        public RectTransform Sidebar;
         public float Position = 0.5f;
 
         private float appliedWidth = -1;
@@ -26,11 +25,9 @@ namespace Sprint2.Programming
                 Mathf.Abs(fraction - 0.5f) < 0.025f ? 0.5f : fraction;
         }
 
-        public void Apply(bool programming)
+        public void Apply()
         {
-            float width = programming ? Position : 0;
-            Sidebar.gameObject.SetActive(true);
-            gameObject.SetActive(programming);
+            float width = Position;
 
             if (Mathf.Approximately(width, appliedWidth)) return;
             appliedWidth = width;

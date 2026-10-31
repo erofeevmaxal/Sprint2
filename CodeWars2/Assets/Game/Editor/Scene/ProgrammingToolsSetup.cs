@@ -24,7 +24,6 @@ namespace Sprint2.Editor
             if (existing != null)
             {
                 StretchCaption(existing.Caption);
-                ConfigureMenuButton(existing);
                 return;
             }
 
@@ -61,24 +60,10 @@ namespace Sprint2.Editor
             tab.WorkspaceArea.offsetMin = Vector2.zero;
             tab.WorkspaceArea.offsetMax = new Vector2(0, -36);
             panel.gameObject.SetActive(false);
-            ConfigureMenuButton(tab);
 
             var scroll = editor.Workspace.CodingArea.GetComponentInParent<ScrollRect>();
             scroll.scrollSensitivity = 0;
             scroll.gameObject.AddComponent<ProgrammingWorkspaceZoom>();
-        }
-
-        private static void ConfigureMenuButton(ProgrammingToolsTab tab)
-        {
-            var panel = (RectTransform)tab.Panel.transform;
-            panel.sizeDelta = new Vector2(0, 290);
-            if (tab.MenuButton == null)
-                tab.MenuButton = MenuAssets.Button("Exit", panel, "В меню", Vector2.zero,
-                    new Color(0.17f, 0.23f, 0.34f), Vector2.zero);
-            Place(tab.MenuButton.transform, panel, 0, 1, 248, 36);
-            var caption = tab.MenuButton.GetComponentInChildren<Text>();
-            caption.fontSize = 16;
-            StretchCaption(caption);
         }
 
         private static void StretchCaption(Text caption)
