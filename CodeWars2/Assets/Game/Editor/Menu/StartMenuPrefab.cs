@@ -1,0 +1,97 @@
+using System.IO;
+using Sprint2.Presentation.Menu;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UI;
+using static Sprint2.Editor.StartMenuAssets;
+
+namespace Sprint2.Editor
+{
+    internal static class StartMenuPrefab
+    {
+        internal const string Path = "Assets/Game/Presentation/Menu/Prefabs/StartMenu.prefab";
+
+        internal static GameObject Create()
+        {
+            StartMenuSprites.Create();
+            Directory.CreateDirectory(System.IO.Path.GetDirectoryName(Path));
+            var root = new GameObject("StartMenu", typeof(RectTransform), typeof(Canvas),
+                typeof(CanvasScaler), typeof(GraphicRaycaster), typeof(StartMenuView));
+            root.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+            var scaler = root.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1024, 704);
+            scaler.matchWidthOrHeight = 0.5f;
+
+            var background = Image("Background", root.transform, Vector2.zero, Vector2.zero, Background);
+            Stretch(background.rectTransform);
+            Decoration(root.transform, "LeftDecoration", new Vector2(0, 0.5f), new Vector2(-20, 87));
+            Decoration(root.transform, "RightDecoration", new Vector2(1, 0.5f), new Vector2(-15, -157));
+
+            var menu = root.GetComponent<StartMenuView>();
+            Main(menu);
+            Connection(menu);
+            menu.IdleColor = Panel;
+            menu.SelectedColor = Color.Lerp(Panel, Selected, 0.1f);
+            menu.IdleBorderColor = Line;
+            menu.SelectedBorderColor = Selected;
+            menu.SoloButton.image.color = menu.SelectedColor;
+            menu.SoloBorder.color = Selected;
+            menu.ConnectionPanel.SetActive(false);
+
+            var prefab = PrefabUtility.SaveAsPrefabAsset(root, Path);
+            Object.DestroyImmediate(root);
+            return prefab;
+        }
+
+        private static void Main(StartMenuView menu)
+        {
+            var panel = Rect("MainPanel", menu.transform, new Vector2(440, 235), Vector2.zero);
+            menu.MainPanel = panel.gameObject;
+            Label("Title", panel, "Paints", 64, new Vector2(440, 82), new Vector2(0, 76), Ink);
+
+            menu.SoloButton = Button("Solo", panel, "Одиночный", new Vector2(216, 64),
+                new Vector2(-112, -26), Panel, Ink);
+            menu.MultiplayerButton = Button("Multiplayer", panel, "Мультиплеер", new Vector2(216, 64),
+                new Vector2(112, -26), Panel, Ink);
+            menu.SoloBorder = menu.SoloButton.GetComponent<Image>();
+            menu.MultiplayerBorder = menu.MultiplayerButton.GetComponent<Image>();
+            menu.PlayButton = Button("Play", panel, "Начать играть", new Vector2(440, 54),
+                new Vector2(0, -97), Accent, AccentInk, false);
+        }
+
+        private static void Connection(StartMenuView menu)
+        {
+            var panel = Rect("ConnectionPanel", menu.transform, new Vector2(440, 330), Vector2.zero);
+            menu.ConnectionPanel = panel.gameObject;
+            Label("Title", panel, "Paints", 64, new Vector2(440, 82), new Vector2(0, 126), Ink);
+            menu.HostButton = Button("Host", panel, "Зайти как хост", new Vector2(440, 54),
+                new Vector2(0, 26), Accent, AccentInk, false);
+            menu.JoinButton = Button("Join", panel, "Подключиться", new Vector2(440, 54),
+                new Vector2(0, -40), Panel, Ink);
+            menu.ConnectionStatus = Label("Status", panel, "", 13, new Vector2(340, 44),
+                new Vector2(10, -101), Muted);
+
+            var dot = Image("StatusDot", panel, new Vector2(7, 7), new Vector2(-94, -101),
+                Selected, StartMenuSprites.Rounded);
+            menu.StatusDot = dot.gameObject;
+            menu.StatusDot.SetActive(false);
+
+            menu.BackButton = Button("Back", panel, "Назад", new Vector2(140, 44),
+                new Vector2(0, -146), Color.clear, Muted, false);
+            menu.BackButton.GetComponent<Image>().color = Color.clear;
+            menu.BackLabel = menu.BackButton.GetComponentInChildren<Text>();
+            menu.BackLabel.fontSize = 13;
+        }
+
+        private static void Decoration(Transform parent, string name, Vector2 anchor, Vector2 position)
+        {
+            var decoration = Image(name, parent, new Vector2(336, 336), position, Line,
+                StartMenuSprites.Decoration);
+            decoration.type = UnityEngine.UI.Image.Type.Simple;
+            decoration.rectTransform.anchorMin = anchor;
+            decoration.rectTransform.anchorMax = anchor;
+            decoration.rectTransform.localRotation = Quaternion.Euler(0, 0, 27);
+        }
+    }
+}

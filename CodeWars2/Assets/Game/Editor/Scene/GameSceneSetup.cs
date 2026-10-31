@@ -27,7 +27,7 @@ namespace Sprint2.Editor
             new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
 
             EditorSceneManager.SaveScene(scene, WindowsBuild.ScenePath);
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(WindowsBuild.ScenePath, true) };
+            WindowsBuild.ConfigureScenes();
             AssetDatabase.SaveAssets();
             Debug.Log("Saved programming UI scene with an empty game viewport.");
         }
