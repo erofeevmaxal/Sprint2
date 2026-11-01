@@ -29,15 +29,21 @@ MonoBehaviour:
     Selected: 1
   m_BlockViewPrefabPath: Assets/Game/Programming/Blocks/Prefabs/
   m_BlockViewPrefabs:
-  - IndexName: unit_start
-    ResName: Block_unit_start
-    Prefab: {fileID: 8889703331042856955, guid: 9c222f96e4ca9e044adc9410c2ba0738, type: 3}
-  - IndexName: unit_forward
-    ResName: Block_unit_forward
-    Prefab: {fileID: 5410707693820221047, guid: 357283a50f02441458ddf040b81d3632, type: 3}
+  - IndexName: unit_state
+    ResName: Block_unit_state
+    Prefab: {fileID: 4688866331342308496, guid: 91986bee8ddfdc649847cf2346f0d1d6, type: 3}
+  - IndexName: unit_move_seconds
+    ResName: Block_unit_move_seconds
+    Prefab: {fileID: 389860303038105928, guid: 5b077c90bb0c55a4488e0a78eaf40446, type: 3}
+  - IndexName: unit_move_distance
+    ResName: Block_unit_move_distance
+    Prefab: {fileID: 4672506649435533563, guid: 9febf4e21df2b17449db29fce5fbf7a0, type: 3}
   - IndexName: unit_turn
     ResName: Block_unit_turn
     Prefab: {fileID: 7447460337462413265, guid: df2f4717029a7704d862dd26e3359686, type: 3}
+  - IndexName: unit_change_state
+    ResName: Block_unit_change_state
+    Prefab: {fileID: 3076254008446356922, guid: 16398c336667e7749837248cc071749c, type: 3}
   - IndexName: unit_wait
     ResName: Block_unit_wait
     Prefab: {fileID: 2788726466561922060, guid: d8d6984062f9f28438e18194274d5116, type: 3}
@@ -47,9 +53,6 @@ MonoBehaviour:
   - IndexName: unit_turn_to
     ResName: Block_unit_turn_to
     Prefab: {fileID: 3294932854775599978, guid: 828648d1e9bde4d40989d23cb3aaf17d, type: 3}
-  - IndexName: unit_move
-    ResName: Block_unit_move
-    Prefab: {fileID: 1844742401211657963, guid: c33420b6fc5676d4db691b4b71373a0e, type: 3}
   - IndexName: unit_create
     ResName: Block_unit_create
     Prefab: {fileID: 4647098708446597588, guid: 183c370de2a33654398fcebad99d5f91, type: 3}

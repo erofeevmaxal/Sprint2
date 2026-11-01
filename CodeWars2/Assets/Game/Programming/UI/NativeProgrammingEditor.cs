@@ -48,7 +48,7 @@ namespace Sprint2.Programming
             LoadButton.onClick.AddListener(Load);
 
             try { data = BlockProgramSave.Read(ProgramStorage.Load(AutosaveName)); }
-            catch (Exception error) when (error is IOException || error is Newtonsoft.Json.JsonException)
+            catch (Exception error) when (error is IOException || error is Newtonsoft.Json.JsonException || error is InvalidOperationException)
             { Feedback.text = error.Message; }
 
             Show();

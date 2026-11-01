@@ -1,39 +1,59 @@
 [
   {
-    "type": "unit_start",
-    "message0": "Старт",
+    "type": "unit_state",
+    "message0": "Состояние %1 %2 начальное %3 по умолчанию %4",
+    "args0": [
+      { "type": "field_input", "name": "NAME", "text": "Состояние" },
+      { "type": "input_dummy" },
+      { "type": "field_checkbox", "name": "INITIAL", "checked": false },
+      { "type": "field_checkbox", "name": "DEFAULT", "checked": false }
+    ],
     "nextStatement": null,
     "colour": 160
   },
   {
-    "type": "unit_forward",
-    "message0": "Вперёд на клетку",
+    "type": "unit_move_seconds",
+    "message0": "Ехать прямо %1 секунд",
+    "args0": [
+      { "type": "field_number", "name": "SECONDS", "value": 1, "min": 0 }
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "colour": 210
+  },
+  {
+    "type": "unit_move_distance",
+    "message0": "Ехать прямо на расстояние %1 или до столкновения",
+    "args0": [
+      { "type": "field_number", "name": "DISTANCE", "value": 3, "min": 0 }
+    ],
     "previousStatement": null,
     "nextStatement": null,
     "colour": 210
   },
   {
     "type": "unit_turn",
-    "message0": "Повернуть %1",
+    "message0": "Повернуть на %1 градусов (+ вправо, − влево)",
     "args0": [
       {
-        "type": "field_dropdown",
-        "name": "SIDE",
-        "options": [
-          [
-            "направо",
-            "R"
-          ],
-          [
-            "налево",
-            "L"
-          ]
-        ]
+        "type": "field_number",
+        "name": "DEGREES",
+        "value": 90
       }
     ],
     "previousStatement": null,
     "nextStatement": null,
     "colour": 210
+  },
+  {
+    "type": "unit_change_state",
+    "message0": "Перейти в состояние %1",
+    "args0": [
+      { "type": "field_input", "name": "STATE", "text": "Состояние" }
+    ],
+    "previousStatement": null,
+    "nextStatement": null,
+    "colour": 160
   },
   {
     "type": "unit_wait",
@@ -52,6 +72,7 @@
         "value": 4,
         "min": 1,
         "max": 64,
+        "int": true,
         "precision": 1
       },
       {
@@ -73,20 +94,6 @@
       {
         "type": "input_value",
         "name": "POSITION",
-        "check": "Position"
-      }
-    ],
-    "colour": 210,
-    "previousStatement": null,
-    "nextStatement": null
-  },
-  {
-    "type": "unit_move",
-    "message0": "Шаг в направлении (X, Y) %1",
-    "args0": [
-      {
-        "type": "input_value",
-        "name": "DIRECTION",
         "check": "Position"
       }
     ],
@@ -199,6 +206,7 @@
         "value": 1,
         "min": -2147483648,
         "max": 2147483647,
+        "int": true,
         "precision": 1
       }
     ],

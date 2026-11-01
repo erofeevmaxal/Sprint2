@@ -137,3 +137,9 @@ InitTestScene*.unity*
 /CodeWars2/Assets/Screenshots/
 /CodeWars2/Assets/Screenshots.meta
 /Tools/Cache/
+
+# Verification helpers live outside Unity Assets.
+!/Tools/Verification/BlockCompiler/CompilerChecks.csproj
+/Tools/Verification/**/Artifacts/
+/Tools/Verification/**/bin/
+/Tools/Verification/**/obj/

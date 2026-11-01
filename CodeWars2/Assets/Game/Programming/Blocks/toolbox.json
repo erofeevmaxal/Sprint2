@@ -5,11 +5,12 @@
       "CategoryName": "unit",
       "ColorHex": "#355B75",
       "BlockList": [
-        "unit_start",
-        "unit_forward",
+        "unit_state",
+        "unit_change_state",
+        "unit_move_seconds",
+        "unit_move_distance",
         "unit_turn",
         "unit_turn_to",
-        "unit_move",
         "unit_wait"
       ]
     },

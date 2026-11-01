@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../CodeWars2/Assets/Game/Programming/Model/**/*.cs" />
+    <Compile Include="../../../CodeWars2/Assets/Game/Programming/Compilation/**/*.cs" />
+    <Compile Include="../../../CodeWars2/Assets/Game/Programming/UI/ProgramExamples.cs" />
+    <Compile Include="BlockProgramCompilerChecks.cs" />
+    <Compile Include="RunCompilerChecks.cs" />
+  </ItemGroup>
+</Project>
