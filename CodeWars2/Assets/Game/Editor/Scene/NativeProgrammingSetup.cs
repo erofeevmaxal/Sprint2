@@ -119,9 +119,9 @@ namespace Sprint2.Editor
             workspaceSettings.FindProperty("m_Toolbox").objectReferenceValue = toolbox;
             workspaceSettings.ApplyModifiedPropertiesWithoutUndo();
 
-            editor.UnitButtons = new Button[3];
-            for (int i = 0; i < 3; i++)
-                editor.UnitButtons[i] = Button(root.transform, "Program" + i, "Программа " + (i + 1), i / 3f, 0.935f, (i + 1) / 3f, 0.99f);
+            editor.UnitButtons = new Button[2];
+            for (int i = 0; i < 2; i++)
+                editor.UnitButtons[i] = Button(root.transform, "Program" + i, "Робот " + (i + 1), i / 2f, 0.935f, (i + 1) / 2f, 0.99f);
             editor.NewButton = Button(root.transform, "New", "Очистить", 0, 0.865f, 0.5f, 0.925f);
             editor.ExampleButton = Button(root.transform, "Example", "Пример", 0.5f, 0.865f, 1, 0.925f);
 

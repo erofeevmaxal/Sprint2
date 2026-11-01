@@ -28,9 +28,10 @@ namespace Sprint2.Editor
 
             EditorSceneManager.SaveScene(scene, WindowsBuild.ScenePath);
             ArenaPreviewSetup.Apply();
+            SimulationSceneSetup.Apply();
             WindowsBuild.ConfigureScenes();
             AssetDatabase.SaveAssets();
-            Debug.Log("Saved programming scene with the arena and two idle robots per player base.");
+            Debug.Log("Saved programming scene, readiness controls and robot simulation subscene.");
         }
     }
 }

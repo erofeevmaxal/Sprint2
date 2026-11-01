@@ -158,8 +158,30 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2185139465216408953, guid: eec27eabc7e88ed47baf1a997cf7e445, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3753178320545313663}
   m_SourcePrefab: {fileID: 100100000, guid: eec27eabc7e88ed47baf1a997cf7e445, type: 3}
+--- !u!1 &292529512283967235 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2185139465216408953, guid: eec27eabc7e88ed47baf1a997cf7e445, type: 3}
+  m_PrefabInstance: {fileID: 1899510578169787002}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &3753178320545313663
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 292529512283967235}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 14de9c64bbe39ce4d85975be6f2bc112, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Presentation.Robots.RobotEntityView
+  Player: 0
+  Slot: 1
 --- !u!4 &5258582691133884474 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5955544134514489920, guid: eec27eabc7e88ed47baf1a997cf7e445, type: 3}
@@ -224,13 +246,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3856143732817569661, guid: da2736363a22f1f4eb3a56db879bb54a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6328982530212710042}
   m_SourcePrefab: {fileID: 100100000, guid: da2736363a22f1f4eb3a56db879bb54a, type: 3}
 --- !u!4 &579196785800034541 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1362013284231237021, guid: da2736363a22f1f4eb3a56db879bb54a, type: 3}
   m_PrefabInstance: {fileID: 1940892791112463728}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &3417293127871844877 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3856143732817569661, guid: da2736363a22f1f4eb3a56db879bb54a, type: 3}
+  m_PrefabInstance: {fileID: 1940892791112463728}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &6328982530212710042
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3417293127871844877}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 14de9c64bbe39ce4d85975be6f2bc112, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Presentation.Robots.RobotEntityView
+  Player: 1
+  Slot: 1
 --- !u!1001 &5440773089333765642
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -286,13 +330,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2185139465216408953, guid: eec27eabc7e88ed47baf1a997cf7e445, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 130836978127089393}
   m_SourcePrefab: {fileID: 100100000, guid: eec27eabc7e88ed47baf1a997cf7e445, type: 3}
 --- !u!4 &1812652234469268554 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5955544134514489920, guid: eec27eabc7e88ed47baf1a997cf7e445, type: 3}
   m_PrefabInstance: {fileID: 5440773089333765642}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &6184197139448945523 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2185139465216408953, guid: eec27eabc7e88ed47baf1a997cf7e445, type: 3}
+  m_PrefabInstance: {fileID: 5440773089333765642}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &130836978127089393
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6184197139448945523}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 14de9c64bbe39ce4d85975be6f2bc112, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Presentation.Robots.RobotEntityView
+  Player: 0
+  Slot: 0
 --- !u!1001 &5601442788716339970
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -352,10 +418,32 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3856143732817569661, guid: da2736363a22f1f4eb3a56db879bb54a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1839482630289307091}
   m_SourcePrefab: {fileID: 100100000, guid: da2736363a22f1f4eb3a56db879bb54a, type: 3}
 --- !u!4 &6870950778453569183 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1362013284231237021, guid: da2736363a22f1f4eb3a56db879bb54a, type: 3}
   m_PrefabInstance: {fileID: 5601442788716339970}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &8664807772089271423 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3856143732817569661, guid: da2736363a22f1f4eb3a56db879bb54a, type: 3}
+  m_PrefabInstance: {fileID: 5601442788716339970}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1839482630289307091
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8664807772089271423}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 14de9c64bbe39ce4d85975be6f2bc112, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Presentation.Robots.RobotEntityView
+  Player: 1
+  Slot: 0

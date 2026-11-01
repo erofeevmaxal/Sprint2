@@ -31,6 +31,14 @@ namespace Sprint2.Programming
         private string lastSavedJson;
         private Canvas canvas;
 
+        public bool IsInitialized => initialized;
+
+        public string[] CapturePrograms()
+        {
+            data.programs[selected] = Snapshot();
+            return data.programs;
+        }
+
         public void Initialize()
         {
             canvas = GetComponentInParent<Canvas>();
@@ -38,7 +46,7 @@ namespace Sprint2.Programming
             for (int i = 0; i < UnitButtons.Length; i++)
             {
                 int index = i;
-                UnitButtons[i].GetComponentInChildren<Text>().text = $"Программа {i + 1}";
+                UnitButtons[i].GetComponentInChildren<Text>().text = $"Робот {i + 1}";
                 UnitButtons[i].onClick.AddListener(() => Select(index));
             }
 

@@ -5,6 +5,9 @@ public static class UnityBlockChecks
         if (UnityEditor.EditorApplication.isPlaying)
             throw new System.Exception("Only Edit Mode is allowed.");
 
+        UBlockly.Blockly.Dispose();
+        UBlockly.Blockly.Init();
+
         var results = new System.Collections.Generic.List<string>();
         var workspace = new UBlockly.Workspace();
         try

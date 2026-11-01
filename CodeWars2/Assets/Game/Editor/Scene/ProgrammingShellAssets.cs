@@ -56,6 +56,7 @@ namespace Sprint2.Editor
             menu.Splitter.EditorPanel = (RectTransform)editor.transform;
 
             Header(root.transform, menu);
+            MatchControlsAssets.Apply(root);
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
             Object.DestroyImmediate(root);
             return prefab;

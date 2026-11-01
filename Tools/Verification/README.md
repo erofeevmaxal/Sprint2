@@ -4,6 +4,32 @@
 в Unity Assets и не используется игровыми модулями. Скрипты группируются
 по задаче; результаты запусков складываются в игнорируемые подпапки `Artifacts`.
 
+## Исполнители и запуск симуляции
+
+Подготовка сохранённых prefab, физической SubScene и оболочки в открытой Main,
+без входа в Play Mode:
+
+```sh
+unity command --project-path CodeWars2 run_script --file ../Tools/Verification/Simulation/PrepareSimulation.cs --entry PrepareSimulation.Run
+```
+
+Проверки профилей движения, независимого исполнения, ожидания результата,
+готовности, предупреждений и ссылок сохранённых ресурсов:
+
+```sh
+unity command --project-path CodeWars2 run_script --file ../Tools/Verification/Simulation/SimulationChecks.cs --entry SimulationChecks.Run
+```
+
+Baking сохранённой SubScene и сериализация ECS-данных:
+
+```sh
+unity command --project-path CodeWars2 run_script --file ../Tools/Verification/Simulation/BakingChecks.cs --entry BakingChecks.Run
+```
+
+Проверки создают только временные изолированные ECS-миры в Edit Mode,
+не запускают игровую сцену или физическую симуляцию. Проверку самой игры,
+визуального движения и столкновений в Play Mode выполняет владелец проекта.
+
 ## Компилятор блоков
 
 Чистые проверки дерева команд и ошибок компиляции:
