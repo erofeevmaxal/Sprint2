@@ -9,8 +9,7 @@ namespace Sprint2.Composition
         {
             Application.runInBackground = true;
             AutoConnectPort = 0;
-            var world = CreateLocalWorld(defaultWorldName);
-            ProgrammingSimulationSystems.Register(world);
+            CreateLocalWorld(defaultWorldName);
             return true;
         }
     }

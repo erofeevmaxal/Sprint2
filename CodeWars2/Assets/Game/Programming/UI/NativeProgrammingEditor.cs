@@ -74,12 +74,6 @@ namespace Sprint2.Programming
 
         private string Snapshot() => UBlockly.Xml.DomToText(UBlockly.Xml.WorkspaceToDom(Workspace.Workspace));
 
-        public string[] ExportPrograms()
-        {
-            Remember();
-            return (string[])data.programs.Clone();
-        }
-
         private void OnDisable()
         {
             if (!initialized || Workspace == null || Workspace.Workspace == null) return;
