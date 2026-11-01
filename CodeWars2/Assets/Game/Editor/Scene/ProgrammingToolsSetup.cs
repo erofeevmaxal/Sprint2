@@ -53,10 +53,8 @@ namespace Sprint2.Editor
                 var button = editor.UnitButtons[i];
                 button.transform.SetParent(tabs, false);
                 var buttonRect = (RectTransform)button.transform;
-                buttonRect.anchorMin = buttonRect.anchorMax = new Vector2(0, 1);
-                buttonRect.pivot = new Vector2(0, 1);
-                buttonRect.sizeDelta = new Vector2(160, 36);
-                buttonRect.anchoredPosition = new Vector2(i * 164 + 4, 0);
+                Top(buttonRect, i / (float)editor.UnitButtons.Length,
+                    (i + 1) / (float)editor.UnitButtons.Length, 0, 36);
                 Style(button, 12);
             }
             editor.SelectedTabColor = ActiveTab;

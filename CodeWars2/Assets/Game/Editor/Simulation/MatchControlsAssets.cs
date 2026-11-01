@@ -74,8 +74,7 @@ namespace Sprint2.Editor
             for (int i = 0; i < 2; i++)
             {
                 var rect = (RectTransform)editor.UnitButtons[i].transform;
-                rect.anchorMin = new Vector2(i * 0.5f, rect.anchorMin.y);
-                rect.anchorMax = new Vector2((i + 1) * 0.5f, rect.anchorMax.y);
+                Top(rect, i * 0.5f, (i + 1) * 0.5f, 0, 36);
                 editor.UnitButtons[i].GetComponentInChildren<Text>().text = $"Робот {i + 1}";
             }
         }
