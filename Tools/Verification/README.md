@@ -28,3 +28,29 @@ unity command --project-path CodeWars2 run_script --file ../Tools/Verification/B
 Они оставлены как справочный материал и автоматически не запускаются;
 часть относится к удалённой демонстрации. Подготовка настоящих ресурсов
 редактора остаётся в штатных инструментах `Assets/Game/Editor`.
+
+## Поле и idle роботов
+
+Подготовка сохранённых ресурсов и Main, без Play Mode:
+
+```sh
+unity command --project-path CodeWars2 run_script --file ../Tools/Verification/Arena/PrepareArenaPreview.cs --entry PrepareArenaPreview.Run
+```
+
+Проверка четырёх роботов, префабов, viewport и кадров idle в Edit Mode:
+
+```sh
+unity command --project-path CodeWars2 run_script --file ../Tools/Verification/Arena/ArenaPreviewChecks.cs --entry ArenaPreviewChecks.Run
+```
+
+Статический рендер поля сохраняется в `Arena/Artifacts/arena-preview.png`:
+
+```sh
+unity command --project-path CodeWars2 run_script --file ../Tools/Verification/Arena/CaptureArenaPreview.cs --entry CaptureArenaPreview.Run
+```
+
+Обновление и проверка компонента перетаскивания/зума в сохранённом viewport:
+
+```sh
+unity command --project-path CodeWars2 run_script --file ../Tools/Verification/Arena/UpdateArenaNavigation.cs --entry UpdateArenaNavigation.Run
+```

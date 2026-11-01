@@ -16,6 +16,7 @@ namespace Sprint2.Editor
                 typeof(CanvasScaler), typeof(GraphicRaycaster), typeof(ProgrammingMenu), typeof(MatchViewLayout));
 
             root.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+            root.GetComponent<Canvas>().pixelPerfect = true;
             var scaler = root.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1280, 800);
@@ -28,6 +29,7 @@ namespace Sprint2.Editor
             Fill(simulation.rectTransform);
             simulation.rectTransform.anchorMin = new Vector2(MatchViewLayout.EditorWidth, 0);
             root.GetComponent<MatchViewLayout>().SimulationPanel = simulation.rectTransform;
+            ArenaViewportAssets.Create(simulation.transform);
 
             var editorPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Prefabs/ProgrammingEditor.prefab");
             var editor = (GameObject)PrefabUtility.InstantiatePrefab(editorPrefab, content);

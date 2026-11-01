@@ -27,9 +27,10 @@ namespace Sprint2.Editor
             new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
 
             EditorSceneManager.SaveScene(scene, WindowsBuild.ScenePath);
+            ArenaPreviewSetup.Apply();
             WindowsBuild.ConfigureScenes();
             AssetDatabase.SaveAssets();
-            Debug.Log("Saved programming UI scene with an empty game viewport.");
+            Debug.Log("Saved programming scene with the arena and two idle robots per player base.");
         }
     }
 }
