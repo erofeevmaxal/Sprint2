@@ -1,0 +1,142 @@
+using Sprint2.Arena.Cells;
+using Sprint2.Match;
+using Sprint2.Presentation.Arena;
+using Unity.Collections;
+using Unity.Entities;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Sprint2.Presentation.Results
+{
+    public sealed class RoundResultsView : MonoBehaviour
+    {
+        public GameObject Panel;
+        public RectTransform PileArea;
+        public RawImage ArenaImage;
+        public Image[] Tiles;
+        public Text Heading;
+        public Text BlueCount;
+        public Text RedCount;
+        public Text Detail;
+        public Button SkipButton;
+        [Min(0.1f)] public float CollectionSeconds = 3;
+        [Min(0.1f)] public float FlightSeconds = 0.8f;
+
+        private World world;
+        private EntityQuery query;
+        private ScoredCell[] snapshot;
+        private Vector2[] sources;
+        private float sourceTileSize;
+        private RoundResult result;
+        private float elapsed;
+        private bool shown;
+        private bool complete;
+        private Vector2 lastPileSize;
+
+        private void Start() => SkipButton.onClick.AddListener(Skip);
+
+        private void Update()
+        {
+            var current = World.DefaultGameObjectInjectionWorld;
+            if (current == null || !current.IsCreated) return;
+            if (world != current)
+            {
+                Disconnect();
+                world = current;
+                query = world.EntityManager.CreateEntityQuery(typeof(RoundResult), typeof(ScoredCell));
+                shown = false;
+            }
+            if (query.IsEmptyIgnoreFilter) return;
+
+            if (!shown)
+            {
+                result = query.GetSingleton<RoundResult>();
+                if (!result.Counted) return;
+                var buffer = world.EntityManager.GetBuffer<ScoredCell>(query.GetSingletonEntity());
+                using var cells = buffer.ToNativeArray(Allocator.Temp);
+                snapshot = cells.ToArray();
+                Show();
+            }
+            elapsed += Time.unscaledDeltaTime;
+            if (!complete || lastPileSize != PileArea.rect.size) Animate();
+        }
+
+        private void Show()
+        {
+            shown = true;
+            complete = false;
+            elapsed = 0;
+            Panel.SetActive(true);
+            Canvas.ForceUpdateCanvases();
+            sources = new Vector2[snapshot.Length];
+            var camera = Camera.main;
+            sourceTileSize = Mathf.Abs(camera.WorldToViewportPoint(Vector3.right).x
+                - camera.WorldToViewportPoint(Vector3.zero).x) * ArenaImage.rectTransform.rect.width;
+            for (int i = 0; i < snapshot.Length; i++)
+            {
+                var center = CellCoordinates.Center(snapshot[i].Coordinate);
+                var viewport = camera.WorldToViewportPoint(new Vector3(center.x, center.y, 0));
+                var rect = ArenaImage.rectTransform.rect;
+                var point = ArenaImage.rectTransform.TransformPoint(new Vector3(
+                    Mathf.LerpUnclamped(rect.xMin, rect.xMax, viewport.x), Mathf.LerpUnclamped(rect.yMin, rect.yMax, viewport.y), 0));
+                sources[i] = PileArea.InverseTransformPoint(point);
+            }
+
+            for (int i = 0; i < Tiles.Length; i++)
+            {
+                Tiles[i].gameObject.SetActive(i < snapshot.Length);
+                if (i < snapshot.Length) Tiles[i].color = TerritoryPalette.Color(snapshot[i].Owner);
+            }
+            SkipButton.gameObject.SetActive(snapshot.Length > 0);
+        }
+
+        private void Animate()
+        {
+            int blueIndex = 0;
+            int redIndex = 0;
+            int blueArrived = 0;
+            int redArrived = 0;
+            int maximum = Mathf.Max(result.BlueCells, result.RedCells);
+            float size = ResultPileLayout.TileSize(maximum, PileArea.rect);
+
+            for (int i = 0; i < snapshot.Length; i++)
+            {
+                bool red = snapshot[i].Owner == TerritoryOwner.Red;
+                int index = red ? redIndex++ : blueIndex++;
+                int count = red ? result.RedCells : result.BlueCells;
+                var target = ResultPileLayout.Position(index, count, maximum, red, PileArea.rect);
+                float delay = CollectionSeconds * i / Mathf.Max(1, snapshot.Length);
+                float t = Mathf.Clamp01((elapsed - delay) / FlightSeconds);
+                float eased = t * t * (3 - 2 * t);
+                var tile = Tiles[i].rectTransform;
+                tile.anchoredPosition = Vector2.Lerp(sources[i], target, eased)
+                    + Vector2.up * (Mathf.Sin(t * Mathf.PI) * PileArea.rect.height * 0.18f);
+                tile.sizeDelta = Vector2.one * Mathf.Lerp(sourceTileSize, size, eased);
+                tile.localRotation = Quaternion.Euler(0, 0, ResultPileLayout.Angle(index) * eased);
+                if (t < 1) continue;
+                if (red) redArrived++;
+                else blueArrived++;
+            }
+
+            BlueCount.text = blueArrived.ToString();
+            RedCount.text = redArrived.ToString();
+            complete = blueArrived == result.BlueCells && redArrived == result.RedCells;
+            lastPileSize = PileArea.rect.size;
+            Heading.text = complete
+                ? result.BlueCells == result.RedCells ? "НИЧЬЯ" : result.BlueCells > result.RedCells ? "ПОБЕДА СИНИХ" : "ПОБЕДА КРАСНЫХ"
+                : "СОБИРАЕМ ТЕРРИТОРИЮ";
+            Detail.text = complete ? "1 клетка = 1 очко · покраска поля сброшена" : "Каждый квадрат отправляется в кучу своей команды";
+            SkipButton.gameObject.SetActive(!complete);
+        }
+
+        private void Skip() => elapsed = CollectionSeconds + FlightSeconds;
+
+        private void OnDestroy() => Disconnect();
+
+        private void Disconnect()
+        {
+            if (world != null && world.IsCreated) query.Dispose();
+            world = null;
+        }
+    }
+}

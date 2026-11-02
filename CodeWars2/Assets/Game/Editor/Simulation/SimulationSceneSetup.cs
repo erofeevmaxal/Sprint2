@@ -74,6 +74,7 @@ namespace Sprint2.Editor
             EditorSceneManager.MarkSceneDirty(main);
             EditorSceneManager.SaveScene(main);
             AssetDatabase.SaveAssets();
+            TerritorySceneSetup.Apply();
         }
 
         private static GameObject SavePrefab<T>(string name) where T : Component

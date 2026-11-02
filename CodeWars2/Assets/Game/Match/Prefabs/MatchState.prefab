@@ -46,3 +46,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Match.MatchAuthoring
   Solo: 1
   LocalPlayer: 0
+  RoundDurationSeconds: 120

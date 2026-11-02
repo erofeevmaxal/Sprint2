@@ -9,5 +9,6 @@ namespace Sprint2.Match
         public bool PlayerOneReady;
         public bool PlayerTwoReady;
         public bool Running;
+        public bool Finished;
     }
 }

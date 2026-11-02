@@ -10,6 +10,8 @@ namespace Sprint2.Match
         protected override void OnUpdate()
         {
             var state = SystemAPI.GetSingletonRW<MatchState>();
+            if (state.ValueRO.Running || state.ValueRO.Finished) return;
+
             if (state.ValueRO.Solo)
             {
                 if (state.ValueRO.LocalPlayer == 0) state.ValueRW.PlayerTwoReady = true;
