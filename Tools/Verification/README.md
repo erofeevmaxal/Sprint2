@@ -91,6 +91,18 @@ unity command --project-path CodeWars2 run_script --file ../Tools/Verification/B
 
 ## Поле и idle роботов
 
+Коллайдеры девяти стен запекаются из MeshFilter того же объекта в `Arena.prefab`.
+Проверка их поверхности после перемещения, поворота, изменения масштаба,
+Transform родителя и формы исходного меша, без запуска игры:
+
+```sh
+unity command --project-path CodeWars2 run_script --file ../Tools/Verification/ArenaCollision/ArenaColliderChecks.cs --entry ArenaColliderChecks.Run
+```
+
+`ArenaCollision/AttachWallColliders.cs` и `FinishWallColliders.cs` использованы
+для разового переноса со старого `ArenaPhysics`; резервные копии находятся в
+игнорируемой папке `ArenaCollision/Artifacts`.
+
 Подготовка сохранённых ресурсов и Main, без Play Mode:
 
 ```sh

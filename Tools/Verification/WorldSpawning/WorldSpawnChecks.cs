@@ -32,7 +32,9 @@ public static class WorldSpawnChecks
         {
             var arena = scene.GetRootGameObjects().Single(root => root.name == "Arena");
             Check(PrefabUtility.IsPartOfPrefabInstance(arena), "Arena lost its prefab instance.");
-            Check(scene.GetRootGameObjects().Any(root => root.name == "ArenaPhysics"), "Arena physics is outside the spawn scene.");
+            Check(scene.GetRootGameObjects().All(root => root.name != "ArenaPhysics"), "Separate stale arena physics must not exist.");
+            Check(arena.GetComponentsInChildren<Sprint2.Arena.ArenaCollisionAuthoring>().Length == 9,
+                "Each visible wall must own its collider authoring.");
             Check(scene.GetRootGameObjects().All(root =>
                 root.GetComponentsInChildren<Sprint2.Presentation.Robots.RobotEntityView>().Length == 0
                 && root.GetComponentsInChildren<Sprint2.Robots.RobotBodyAuthoring>().Length == 0),

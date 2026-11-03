@@ -131,10 +131,6 @@ PrefabInstance:
       propertyPath: Color
       value: 1
       objectReference: {fileID: 0}
-    - target: {fileID: 1207284526540993694, guid: 27ddc1143b404be40b0b4c21638edc0b, type: 3}
-      propertyPath: Color
-      value: 1
-      objectReference: {fileID: 0}
     - target: {fileID: 4416135729861078665, guid: 27ddc1143b404be40b0b4c21638edc0b, type: 3}
       propertyPath: m_LocalPosition.x
       value: 21.5
@@ -371,63 +367,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: aa62a96e15e2a884e99c68e6b061ad53, type: 3}
---- !u!1001 &1167599195
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 5057259817154909095, guid: 6f1edfd203ab11b47a27a6aa9aa2a34c, type: 3}
-      propertyPath: m_Name
-      value: ArenaPhysics
-      objectReference: {fileID: 0}
-    - target: {fileID: 7270106573871877182, guid: 6f1edfd203ab11b47a27a6aa9aa2a34c, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7270106573871877182, guid: 6f1edfd203ab11b47a27a6aa9aa2a34c, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7270106573871877182, guid: 6f1edfd203ab11b47a27a6aa9aa2a34c, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7270106573871877182, guid: 6f1edfd203ab11b47a27a6aa9aa2a34c, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 7270106573871877182, guid: 6f1edfd203ab11b47a27a6aa9aa2a34c, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7270106573871877182, guid: 6f1edfd203ab11b47a27a6aa9aa2a34c, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7270106573871877182, guid: 6f1edfd203ab11b47a27a6aa9aa2a34c, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7270106573871877182, guid: 6f1edfd203ab11b47a27a6aa9aa2a34c, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7270106573871877182, guid: 6f1edfd203ab11b47a27a6aa9aa2a34c, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7270106573871877182, guid: 6f1edfd203ab11b47a27a6aa9aa2a34c, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 6f1edfd203ab11b47a27a6aa9aa2a34c, type: 3}
 --- !u!1001 &1181286200
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -550,10 +489,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 1207284526540993694, guid: 27ddc1143b404be40b0b4c21638edc0b, type: 3}
-      propertyPath: Color
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 1207284526540993694, guid: 27ddc1143b404be40b0b4c21638edc0b, type: 3}
       propertyPath: Color
       value: 0
@@ -734,4 +669,3 @@ SceneRoots:
   - {fileID: 899280551}
   - {fileID: 1181286200}
   - {fileID: 1086573330}
-  - {fileID: 1167599195}

@@ -13,7 +13,6 @@ using UnityEngine.SceneManagement;
 public static class MoveArenaToSpawnScene
 {
     private const string ArenaPrefab = "Assets/Game/Arena/Assets/Arena.prefab";
-    private const string PhysicsPrefab = "Assets/Game/Arena/Assets/Collision/ArenaPhysics.prefab";
 
     public static string Run()
     {
@@ -33,7 +32,6 @@ public static class MoveArenaToSpawnScene
             var executors = simulation.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<ProgramExecutorAuthoring>()).ToArray();
 
             MovePrefab(main, destination, ArenaPrefab);
-            MovePrefab(simulation, destination, PhysicsPrefab);
 
             for (int i = 0; i < views.Length; i++)
                 Check(views[i].gameObject.scene == main && views[i].transform.localToWorldMatrix == poses[i], "Robot view moved.");
@@ -50,7 +48,7 @@ public static class MoveArenaToSpawnScene
             EditorSceneManager.SaveScene(destination);
             SceneManager.SetActiveScene(destination);
             SceneView.RepaintAll();
-            return "Moved only Arena and ArenaPhysics prefab instances into WorldObjects, preserving transforms and prefab links. Seven spawn points remain there; four robot views remain unchanged in Main, and four bodies plus executors remain in Simulation. Saved all three scenes without entering Play Mode.";
+            return "Moved Arena, including its wall collision authoring, into WorldObjects, preserving transforms and prefab links. Seven spawn points remain there; robots remain in Main and Simulation. No game was started.";
         }
         finally
         {

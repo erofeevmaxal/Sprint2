@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 4725430106338581440}
   - component: {fileID: 5607386617540532252}
   - component: {fileID: 139678185286043188}
+  - component: {fileID: 2092370251172094092}
   m_Layer: 0
   m_Name: NorthGate
   m_TagString: Untagged
@@ -90,6 +91,18 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &2092370251172094092
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 270134550894396744}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d14c87afc19c19d43892439af2466d40, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Arena.ArenaCollisionAuthoring
 --- !u!1 &1066479466699965457
 GameObject:
   m_ObjectHideFlags: 0
@@ -101,6 +114,7 @@ GameObject:
   - component: {fileID: 3202887989417425716}
   - component: {fileID: 5303373181317369377}
   - component: {fileID: 7819668149717091071}
+  - component: {fileID: 8989916911051217407}
   m_Layer: 0
   m_Name: SouthGate
   m_TagString: Untagged
@@ -180,6 +194,18 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &8989916911051217407
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1066479466699965457}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d14c87afc19c19d43892439af2466d40, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Arena.ArenaCollisionAuthoring
 --- !u!1 &3190605931170235170
 GameObject:
   m_ObjectHideFlags: 0
@@ -281,6 +307,7 @@ GameObject:
   - component: {fileID: 6193560254705697621}
   - component: {fileID: 17978228124591439}
   - component: {fileID: 2821180535934999514}
+  - component: {fileID: 2430780625037166540}
   m_Layer: 0
   m_Name: Perimeter
   m_TagString: Untagged
@@ -360,6 +387,18 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &2430780625037166540
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3604500395213162100}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d14c87afc19c19d43892439af2466d40, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Arena.ArenaCollisionAuthoring
 --- !u!1 &4136222560918588185
 GameObject:
   m_ObjectHideFlags: 0
@@ -503,6 +542,7 @@ GameObject:
   - component: {fileID: 828952421357967184}
   - component: {fileID: 9104282443754126192}
   - component: {fileID: 7058872707106827114}
+  - component: {fileID: 8299241260603389684}
   m_Layer: 0
   m_Name: SouthWest
   m_TagString: Untagged
@@ -582,6 +622,18 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &8299241260603389684
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6102127695445635660}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d14c87afc19c19d43892439af2466d40, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Arena.ArenaCollisionAuthoring
 --- !u!1 &7235505275007601648
 GameObject:
   m_ObjectHideFlags: 0
@@ -593,6 +645,7 @@ GameObject:
   - component: {fileID: 565046677836652382}
   - component: {fileID: 1790973374676163755}
   - component: {fileID: 3115880146859455338}
+  - component: {fileID: 3385363159446490630}
   m_Layer: 0
   m_Name: SouthEast
   m_TagString: Untagged
@@ -672,6 +725,18 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &3385363159446490630
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7235505275007601648}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d14c87afc19c19d43892439af2466d40, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Arena.ArenaCollisionAuthoring
 --- !u!1 &7467646624670646194
 GameObject:
   m_ObjectHideFlags: 0
@@ -683,6 +748,7 @@ GameObject:
   - component: {fileID: 4618602964712884804}
   - component: {fileID: 8852344858811000505}
   - component: {fileID: 6207114753861954641}
+  - component: {fileID: 3017841766147814799}
   m_Layer: 0
   m_Name: NorthEast
   m_TagString: Untagged
@@ -762,6 +828,18 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &3017841766147814799
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7467646624670646194}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d14c87afc19c19d43892439af2466d40, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Arena.ArenaCollisionAuthoring
 --- !u!1 &7650810576357297732
 GameObject:
   m_ObjectHideFlags: 0
@@ -773,6 +851,7 @@ GameObject:
   - component: {fileID: 3661350626080635758}
   - component: {fileID: 7675195505603907743}
   - component: {fileID: 8243088759707593572}
+  - component: {fileID: 9198113855104907975}
   m_Layer: 0
   m_Name: NorthCenter
   m_TagString: Untagged
@@ -852,6 +931,18 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &9198113855104907975
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7650810576357297732}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d14c87afc19c19d43892439af2466d40, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Arena.ArenaCollisionAuthoring
 --- !u!1 &7654074138665150672
 GameObject:
   m_ObjectHideFlags: 0
@@ -863,6 +954,7 @@ GameObject:
   - component: {fileID: 2283910587287270861}
   - component: {fileID: 4128300398085091783}
   - component: {fileID: 7993484554814071636}
+  - component: {fileID: 4531368729035734717}
   m_Layer: 0
   m_Name: SouthCenter
   m_TagString: Untagged
@@ -942,6 +1034,18 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &4531368729035734717
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7654074138665150672}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d14c87afc19c19d43892439af2466d40, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Arena.ArenaCollisionAuthoring
 --- !u!1 &8475513622089692570
 GameObject:
   m_ObjectHideFlags: 0
@@ -953,6 +1057,7 @@ GameObject:
   - component: {fileID: 8958451542379707501}
   - component: {fileID: 5480990965016385283}
   - component: {fileID: 6076731971170257339}
+  - component: {fileID: 4396272603020771533}
   m_Layer: 0
   m_Name: NorthWest
   m_TagString: Untagged
@@ -1032,3 +1137,15 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &4396272603020771533
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8475513622089692570}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d14c87afc19c19d43892439af2466d40, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Arena.ArenaCollisionAuthoring

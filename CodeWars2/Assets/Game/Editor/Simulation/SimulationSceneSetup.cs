@@ -32,11 +32,6 @@ namespace Sprint2.Editor
             var match = SavePrefab<MatchAuthoring>("MatchState");
             var body = SavePrefab<RobotBodyAuthoring>("RobotBody");
             var executor = SavePrefab<ProgramExecutorAuthoring>("ProgramExecutor");
-            var arena = ArenaCollisionAssets.Create();
-            var arenaScene = ArenaPreviewSetup.OpenArenaScene();
-            if (arenaScene.GetRootGameObjects().All(root => root.name != arena.name))
-                PrefabUtility.InstantiatePrefab(arena, arenaScene);
-            EditorSceneManager.SaveScene(arenaScene);
 
             PrepareViews();
             UpdateShell();
