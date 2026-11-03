@@ -4,6 +4,40 @@
 в Unity Assets и не используется игровыми модулями. Скрипты группируются
 по задаче; результаты запусков складываются в игнорируемые подпапки `Artifacts`.
 
+## Начальные объекты карты
+
+`WorldSpawning/PrepareWorldObjectAssets.cs` и `WorldSpawning/PrepareSpawnScene.cs`
+использованы для первоначального сохранения префабов, пула и SubScene.
+Для изменения состава объектов редактируйте сохранённый `DefaultSpawnPool.asset`,
+для размещения точек — `Assets/Scenes/WorldObjects.unity`.
+
+Проверка ресурсов, baking и однократной инициализации в изолированном Edit Mode мире:
+
+```sh
+unity command --project-path CodeWars2 run_script --file ../Tools/Verification/WorldSpawning/WorldSpawnChecks.cs --entry WorldSpawnChecks.Run
+```
+
+Статическое превью размещения с примером всех четырёх POI, без запуска игры:
+
+```sh
+unity command --project-path CodeWars2 run_script --file ../Tools/Verification/WorldSpawning/CaptureWorldObjectsPreview.cs --entry CaptureWorldObjectsPreview.Run
+```
+
+Картинка сохраняется в `WorldSpawning/Artifacts/world-objects-preview.png`.
+
+## Общая цветовая принадлежность
+
+Проверка общего ECS-компонента у построек и роботов, трёх вариантов картинок,
+сохранения кадра моргания и независимости цвета от управляющего игрока:
+
+```sh
+unity command --project-path CodeWars2 run_script --file ../Tools/Verification/Affiliation/AffiliationChecks.cs --entry AffiliationChecks.Run
+```
+
+`Affiliation/ExportColorArt.cjs` экспортирует недостающие варианты из исходных SVG.
+`Affiliation/PrepareAffiliation.cs` использован для первоначальной настройки prefab
+и переноса прежнего поля принадлежности. Проверки не запускают игру или физический цикл.
+
 ## Исполнители и запуск симуляции
 
 Подготовка сохранённых prefab, физической SubScene и оболочки в открытой Main,
