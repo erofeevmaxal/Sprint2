@@ -4,9 +4,51 @@
 
 Подготовка клеток и экрана результатов, проверки таймера/подсчёта/baking и статические preview-кадры описаны в [territory-and-round-results.md](../../docs/territory-and-round-results.md). Скрипты находятся в `Territory/`, кадры — в игнорируемой `Territory/Artifacts/`. Все проверки выполняются через Unity CLI без запуска игры.
 
+Проверка совместимости после переноса арены в `WorldObjects` запекает обе SubScene вместе и проверяет связь ECS-владения с отображением в `Main`:
+
+```sh
+unity command --project-path CodeWars2 run_script --file ../Tools/Verification/MainMerge/MergedSceneChecks.cs --entry MergedSceneChecks.Run
+```
+
+`MainMerge/PrepareMergedTerritory.cs` использован для переноса существующего отображения в отдельный prefab в Main без пересоздания клеток и точек спавна.
+
 Здесь хранится временный и служебный код для проверки проекта. Он не входит
 в Unity Assets и не используется игровыми модулями. Скрипты группируются
 по задаче; результаты запусков складываются в игнорируемые подпапки `Artifacts`.
+
+## Начальные объекты карты
+
+`WorldSpawning/PrepareWorldObjectAssets.cs` и `WorldSpawning/PrepareSpawnScene.cs`
+использованы для первоначального сохранения префабов, пула и SubScene.
+Для изменения состава объектов редактируйте сохранённый `DefaultSpawnPool.asset`,
+для размещения точек — `Assets/Scenes/WorldObjects.unity`.
+
+Проверка ресурсов, baking и однократной инициализации в изолированном Edit Mode мире:
+
+```sh
+unity command --project-path CodeWars2 run_script --file ../Tools/Verification/WorldSpawning/WorldSpawnChecks.cs --entry WorldSpawnChecks.Run
+```
+
+Статическое превью размещения с примером всех четырёх POI, без запуска игры:
+
+```sh
+unity command --project-path CodeWars2 run_script --file ../Tools/Verification/WorldSpawning/CaptureWorldObjectsPreview.cs --entry CaptureWorldObjectsPreview.Run
+```
+
+Картинка сохраняется в `WorldSpawning/Artifacts/world-objects-preview.png`.
+
+## Общая цветовая принадлежность
+
+Проверка общего ECS-компонента у построек и роботов, трёх вариантов картинок,
+сохранения кадра моргания и независимости цвета от управляющего игрока:
+
+```sh
+unity command --project-path CodeWars2 run_script --file ../Tools/Verification/Affiliation/AffiliationChecks.cs --entry AffiliationChecks.Run
+```
+
+`Affiliation/ExportColorArt.cjs` экспортирует недостающие варианты из исходных SVG.
+`Affiliation/PrepareAffiliation.cs` использован для первоначальной настройки prefab
+и переноса прежнего поля принадлежности. Проверки не запускают игру или физический цикл.
 
 ## Исполнители и запуск симуляции
 
@@ -60,6 +102,18 @@ unity command --project-path CodeWars2 run_script --file ../Tools/Verification/B
 редактора остаётся в штатных инструментах `Assets/Game/Editor`.
 
 ## Поле и idle роботов
+
+Коллайдеры девяти стен запекаются из MeshFilter того же объекта в `Arena.prefab`.
+Проверка их поверхности после перемещения, поворота, изменения масштаба,
+Transform родителя и формы исходного меша, без запуска игры:
+
+```sh
+unity command --project-path CodeWars2 run_script --file ../Tools/Verification/ArenaCollision/ArenaColliderChecks.cs --entry ArenaColliderChecks.Run
+```
+
+`ArenaCollision/AttachWallColliders.cs` и `FinishWallColliders.cs` использованы
+для разового переноса со старого `ArenaPhysics`; резервные копии находятся в
+игнорируемой папке `ArenaCollision/Artifacts`.
 
 Подготовка сохранённых ресурсов и Main, без Play Mode:
 

@@ -14,7 +14,6 @@ namespace Sprint2.Editor
         public const string Folder = "Assets/Game/Arena/Cells/Assets/";
         public const string CellsPath = Folder + "ArenaCells.prefab";
         public const string CellPath = Folder + "Cell.prefab";
-        private const string ArenaPath = "Assets/Game/Arena/Assets/Arena.prefab";
 
         [MenuItem("Sprint2/Prepare Territory And Round Results")]
         public static void Apply()
@@ -22,42 +21,8 @@ namespace Sprint2.Editor
             if (EditorApplication.isPlaying) throw new System.InvalidOperationException("Use Edit Mode.");
             Directory.CreateDirectory(Folder);
             AssetDatabase.Refresh();
-            var arena = PrefabUtility.LoadPrefabContents(ArenaPath);
-            CellVisual[] visuals;
-            try
-            {
-                var floor = arena.transform.Find("Floor").GetComponent<MeshFilter>().sharedMesh;
-                var mesh = CellMeshBuilder.Build(floor, out visuals);
-                string meshPath = Folder + "TerritoryCells.asset";
-                var saved = AssetDatabase.LoadAssetAtPath<Mesh>(meshPath);
-                if (saved == null) AssetDatabase.CreateAsset(mesh, meshPath);
-                else
-                {
-                    EditorUtility.CopySerialized(mesh, saved);
-                    Object.DestroyImmediate(mesh);
-                    mesh = saved;
-                }
-
-                var previous = arena.transform.Find("Territory");
-                if (previous != null) Object.DestroyImmediate(previous.gameObject);
-                var view = new GameObject("Territory", typeof(MeshFilter), typeof(MeshRenderer), typeof(ArenaCellsView));
-                view.transform.SetParent(arena.transform, false);
-                view.GetComponent<MeshFilter>().sharedMesh = mesh;
-                view.GetComponent<ArenaCellsView>().Cells = visuals;
-                string materialPath = Folder + "Territory.mat";
-                var material = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
-                if (material == null)
-                {
-                    material = new Material(Shader.Find("Sprites/Default"));
-                    AssetDatabase.CreateAsset(material, materialPath);
-                }
-                var renderer = view.GetComponent<MeshRenderer>();
-                renderer.sharedMaterial = material;
-                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                renderer.receiveShadows = false;
-                PrefabUtility.SaveAsPrefabAsset(arena, ArenaPath);
-            }
-            finally { PrefabUtility.UnloadPrefabContents(arena); }
+            var view = TerritoryViewAssets.Prepare(out var visuals);
+            TerritoryViewAssets.InstallInMain(view);
 
             PrepareCells(visuals);
             PrepareMatch();

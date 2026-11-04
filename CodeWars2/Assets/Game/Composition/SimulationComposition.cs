@@ -1,4 +1,6 @@
+using Sprint2.Arena.Spawning;
 using Sprint2.Match;
+using Sprint2.Presentation.Affiliation;
 using Sprint2.Programming.Execution;
 using Sprint2.Robots;
 using Unity.Entities;
@@ -10,6 +12,16 @@ namespace Sprint2.Composition
     {
         public static void Install(World world)
         {
+            var initialization = world.GetOrCreateSystemManaged<InitializationSystemGroup>();
+            var worldInitialization = world.GetOrCreateSystemManaged<WorldInitializationGroup>();
+            worldInitialization.AddSystemToUpdateList(world.GetOrCreateSystemManaged<InitialWorldSpawnSystem>());
+            initialization.AddSystemToUpdateList(worldInitialization);
+            initialization.SortSystems();
+
+            var presentation = world.GetOrCreateSystemManaged<PresentationSystemGroup>();
+            presentation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<AffiliationSpriteSystem>());
+            presentation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<AffiliationMaterialSystem>());
+
             var fixedStep = world.GetOrCreateSystemManaged<FixedStepSimulationSystemGroup>();
             fixedStep.Timestep = 1f / 60;
             var simulation = world.GetOrCreateSystemManaged<RobotSimulationGroup>();

@@ -13,7 +13,7 @@ public static class ArenaPreviewChecks
         if (EditorApplication.isPlaying)
             throw new Exception("These checks require Edit Mode.");
 
-        var scene = SceneManager.GetActiveScene();
+        var scene = SceneManager.GetSceneByPath("Assets/Game/Scenes/Main.unity");
         var roots = scene.GetRootGameObjects();
         var bases = roots.Single(root => root.name == "PlayerBases");
         var views = bases.GetComponentsInChildren<RobotIdleView>();
@@ -34,7 +34,8 @@ public static class ArenaPreviewChecks
                 throw new Exception("Robot prefab or idle animation references are incomplete.");
         }
 
-        var arena = roots.Single(root => root.name == "Arena");
+        var arenaScene = SceneManager.GetSceneByPath("Assets/Scenes/WorldObjects.unity");
+        var arena = arenaScene.GetRootGameObjects().Single(root => root.name == "Arena");
         if (arena.GetComponentsInChildren<MeshRenderer>().Length != 11)
             throw new Exception("Expected the restored arena geometry.");
 
@@ -61,7 +62,7 @@ public static class ArenaPreviewChecks
 
         return new[]
         {
-            "Saved scene: restored arena and four prefab robots, two per base.",
+            "Saved scenes: restored arena in WorldObjects and four prefab robots in Main, two per base.",
             "Idle sprites, 12 blink frames per robot and materials are assigned.",
             "Arena camera and editor viewport share the render texture; no missing scripts.",
             "Object idle timeline cycles through blinking and resting without an ECS world or simulation clock.",

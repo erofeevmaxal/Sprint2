@@ -101,8 +101,8 @@ public static class TerritoryChecks
     {
         var cells = AssetDatabase.LoadAssetAtPath<GameObject>(Sprint2.Editor.TerritorySceneSetup.CellsPath)
             .GetComponentsInChildren<ArenaCellAuthoring>();
-        var arena = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Arena/Assets/Arena.prefab");
-        var view = arena.GetComponentInChildren<ArenaCellsView>();
+        var view = AssetDatabase.LoadAssetAtPath<GameObject>(Sprint2.Editor.TerritoryViewAssets.ViewPath)
+            .GetComponent<ArenaCellsView>();
         Check(cells.Length > 1000 && cells.Length == view.Cells.Length, "Cell data and visuals disagree.");
         Check(cells.Select(cell => cell.Coordinate).Distinct().Count() == cells.Length, "Duplicate cell coordinate.");
         Check(cells.All(cell => cell.InitialOwner == TerritoryOwner.Neutral), "Saved field is not neutral.");

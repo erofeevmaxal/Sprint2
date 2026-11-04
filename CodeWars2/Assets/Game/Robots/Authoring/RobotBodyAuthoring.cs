@@ -1,3 +1,4 @@
+using Sprint2.Affiliation;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Physics;
@@ -9,6 +10,7 @@ namespace Sprint2.Robots
     {
         [Range(0, 1)] public int Player;
         [Min(0)] public int Slot;
+        public AffiliationColor Color = AffiliationColor.Blue;
         [Min(0.01f)] public float Radius = 0.55f;
         [Min(0.01f)] public float Speed = 4;
         [Min(0.01f)] public float AccelerationTime = 0.2f;
@@ -35,6 +37,7 @@ namespace Sprint2.Robots
                 mass.InverseInertia = float3.zero;
 
                 AddComponent(entity, new RobotIdentity { Player = authoring.Player, Slot = authoring.Slot });
+                AddComponent(entity, new ColorAffiliation { Color = authoring.Color });
                 AddComponent(entity, new RobotMotion
                 {
                     Speed = authoring.Speed,

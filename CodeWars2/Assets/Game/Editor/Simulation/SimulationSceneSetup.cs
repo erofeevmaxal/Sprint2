@@ -1,5 +1,6 @@
 using System.IO;
 using System.Linq;
+using Sprint2.Affiliation;
 using Sprint2.Match;
 using Sprint2.Presentation.Robots;
 using Sprint2.Programming.Execution;
@@ -31,14 +32,12 @@ namespace Sprint2.Editor
             var match = SavePrefab<MatchAuthoring>("MatchState");
             var body = SavePrefab<RobotBodyAuthoring>("RobotBody");
             var executor = SavePrefab<ProgramExecutorAuthoring>("ProgramExecutor");
-            var arena = ArenaCollisionAssets.Create();
 
             PrepareViews();
             UpdateShell();
 
             var simulation = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
             PrefabUtility.InstantiatePrefab(match, simulation);
-            PrefabUtility.InstantiatePrefab(arena, simulation);
             var views = main.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<RobotEntityView>()).ToArray();
             foreach (var view in views)
             {
@@ -47,6 +46,7 @@ namespace Sprint2.Editor
                 robot.transform.SetPositionAndRotation(new Vector3(view.transform.position.x, view.transform.position.y, 0), view.transform.rotation);
                 var authoring = robot.GetComponent<RobotBodyAuthoring>();
                 authoring.Player = view.Player;
+                authoring.Color = view.Player == 0 ? AffiliationColor.Blue : AffiliationColor.Red;
                 authoring.Slot = view.Slot;
                 PrefabUtility.RecordPrefabInstancePropertyModifications(robot.transform);
                 PrefabUtility.RecordPrefabInstancePropertyModifications(authoring);
@@ -62,7 +62,9 @@ namespace Sprint2.Editor
             EditorSceneManager.SaveScene(simulation, ScenePath);
             EditorSceneManager.CloseScene(simulation, true);
 
-            var existing = main.GetRootGameObjects().Select(root => root.GetComponent<SubScene>()).FirstOrDefault(value => value != null);
+            var existing = main.GetRootGameObjects().Select(root => root.GetComponent<SubScene>())
+                .FirstOrDefault(value => value != null && value.SceneAsset != null
+                    && AssetDatabase.GetAssetPath(value.SceneAsset) == ScenePath);
             if (existing == null)
             {
                 var root = new GameObject("Simulation", typeof(SubScene));

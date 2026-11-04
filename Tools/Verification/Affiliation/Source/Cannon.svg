@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="-80 -80 160 160"><defs>
+  <linearGradient id="base" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#536783"/>
+    <stop offset="1" stop-color="#414e69"/>
+  </linearGradient>
+  <linearGradient id="blue" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#89acee"/>
+    <stop offset="1" stop-color="#7388e6"/>
+  </linearGradient>
+  <linearGradient id="barrel" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#88a9ed"/>
+    <stop offset="1" stop-color="#6f86dd"/>
+  </linearGradient>
+</defs><g id="base">
+  <rect x="-54" y="-54" width="108" height="108" rx="14" fill="url(#base)"/>
+  <rect x="-52.5" y="-52.5" width="105" height="105" rx="12.5" fill="none" stroke="#8098ba" stroke-width="1.5" stroke-opacity="0.48"/>
+  <g fill="#35455f">
+    <rect x="-48" y="-48" width="15" height="15" rx="5"/>
+    <rect x="33" y="-48" width="15" height="15" rx="5"/>
+    <rect x="-48" y="33" width="15" height="15" rx="5"/>
+    <rect x="33" y="33" width="15" height="15" rx="5"/>
+  </g>
+  <g fill="#9bb7e5">
+    <circle cx="-40.5" cy="-40.5" r="3"/>
+    <circle cx="40.5" cy="-40.5" r="3"/>
+    <circle cx="-40.5" cy="40.5" r="3"/>
+    <circle cx="40.5" cy="40.5" r="3"/>
+  </g>
+  <circle r="44" fill="#344660"/>
+  <circle r="41" fill="#586f95" stroke="#90a8cc" stroke-width="1.5" stroke-opacity="0.55"/>
+</g><g id="barrel">
+  <rect x="-10" y="18" width="20" height="45" rx="4" fill="url(#barrel)"/>
+  <path d="M-6 34 v24" fill="none" stroke="#b5cdf6" stroke-width="2" stroke-linecap="round" stroke-opacity="0.5"/>
+  <rect x="-13" y="48" width="26" height="9" rx="3" fill="#8da9eb"/>
+  <rect x="-13" y="59" width="26" height="13" rx="4" fill="#7287d8"/>
+  <path d="M-9 61 h18" fill="none" stroke="#a8c0f2" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.65"/>
+  <path d="M-8 69 h16" fill="none" stroke="#34445d" stroke-width="3.5" stroke-linecap="round"/>
+</g><g id="eye-left">
+  <path d="M-30 33 L-13 37 L-15 43 Q-23 46-29 40 Z" fill="#eaf2ff"/>
+  <path d="M-25 41.8 Q-21 40.9-17 41.5 L-17.5 43.4 Q-21 45-24.5 43.4 Z" fill="#34445d"/>
+  <path d="M-30 33 L-13 37" fill="none" stroke="#6276c4" stroke-width="2.5" stroke-linecap="round"/>
+</g><g id="eye-right">
+  <path d="M30 33 L13 37 L15 43 Q23 46 29 40 Z" fill="#eaf2ff"/>
+  <path d="M25 41.8 Q21 40.9 17 41.5 L17.5 43.4 Q21 45 24.5 43.4 Z" fill="#34445d"/>
+  <path d="M30 33 L13 37" fill="none" stroke="#6276c4" stroke-width="2.5" stroke-linecap="round"/>
+</g><g id="turret">
+  <rect x="-36" y="-36" width="72" height="72" rx="14" fill="url(#blue)"/>
+  <rect x="-34.5" y="-34.5" width="69" height="69" rx="12.5" fill="none" stroke="#b5cdf6" stroke-opacity="0.38" stroke-width="1.5"/>
+</g></svg>

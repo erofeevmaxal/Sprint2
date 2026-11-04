@@ -39,7 +39,9 @@ public static class CaptureTerritory
             camera.targetTexture = target;
             var arena = (GameObject)PrefabUtility.InstantiatePrefab(
                 AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Arena/Assets/Arena.prefab"), preview);
-            var view = arena.GetComponentInChildren<ArenaCellsView>();
+            var territory = (GameObject)PrefabUtility.InstantiatePrefab(
+                AssetDatabase.LoadAssetAtPath<GameObject>(Sprint2.Editor.TerritoryViewAssets.ViewPath), preview);
+            var view = territory.GetComponent<ArenaCellsView>();
             painted = UnityEngine.Object.Instantiate(view.GetComponent<MeshFilter>().sharedMesh);
             view.GetComponent<MeshFilter>().sharedMesh = painted;
             var colors = new Color32[painted.vertexCount];
@@ -53,6 +55,7 @@ public static class CaptureTerritory
             camera.Render();
             Save(target, Path.Combine(folder, "painted-field.png"));
             arena.SetActive(false);
+            territory.SetActive(false);
 
             var results = (GameObject)PrefabUtility.InstantiatePrefab(
                 AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Presentation/Results/Prefabs/RoundResults.prefab"), preview);

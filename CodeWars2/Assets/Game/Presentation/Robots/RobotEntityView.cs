@@ -1,3 +1,4 @@
+using Sprint2.Affiliation;
 using Sprint2.Robots;
 using Unity.Collections;
 using Unity.Entities;
@@ -6,6 +7,7 @@ using UnityEngine;
 
 namespace Sprint2.Presentation.Robots
 {
+    [RequireComponent(typeof(RobotIdleView))]
     public sealed class RobotEntityView : MonoBehaviour
     {
         [Range(0, 1)] public int Player;
@@ -14,6 +16,9 @@ namespace Sprint2.Presentation.Robots
         private World world;
         private Entity entity;
         private EntityQuery query;
+        private RobotIdleView appearance;
+
+        private void Awake() => appearance = GetComponent<RobotIdleView>();
 
         private void LateUpdate()
         {
@@ -23,7 +28,7 @@ namespace Sprint2.Presentation.Robots
             {
                 Disconnect();
                 world = current;
-                query = world.EntityManager.CreateEntityQuery(typeof(RobotIdentity), typeof(LocalTransform));
+                query = world.EntityManager.CreateEntityQuery(typeof(RobotIdentity), typeof(LocalTransform), typeof(ColorAffiliation));
             }
 
             if (entity == Entity.Null || !world.EntityManager.Exists(entity))
@@ -43,6 +48,7 @@ namespace Sprint2.Presentation.Robots
 
             if (entity == Entity.Null) return;
             var pose = world.EntityManager.GetComponentData<LocalTransform>(entity);
+            appearance.SetColor(world.EntityManager.GetComponentData<ColorAffiliation>(entity).Color);
             transform.SetPositionAndRotation(new Vector3(pose.Position.x, pose.Position.y, transform.position.z), pose.Rotation);
         }
 

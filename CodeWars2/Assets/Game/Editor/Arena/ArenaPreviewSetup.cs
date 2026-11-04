@@ -1,5 +1,7 @@
 using System.IO;
 using System.Linq;
+using Unity.Scenes;
+using Unity.Scenes.Editor;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -9,6 +11,7 @@ namespace Sprint2.Editor
 {
     public static class ArenaPreviewSetup
     {
+        public const string ArenaScenePath = "Assets/Scenes/WorldObjects.unity";
         private const string ArenaPath = "Assets/Game/Arena/Assets/Arena.prefab";
         private const string DisplayCameraPath = "Assets/Game/Presentation/Simulation/Prefabs/DisplayCamera.prefab";
 
@@ -29,7 +32,8 @@ namespace Sprint2.Editor
             var red = RobotIdleAssets.Create("Red");
             var bases = PlayerBaseAssets.Create(blue, red);
 
-            EnsureInstance(scene, AssetDatabase.LoadAssetAtPath<GameObject>(ArenaPath));
+            var arenaScene = OpenArenaScene();
+            EnsureInstance(arenaScene, AssetDatabase.LoadAssetAtPath<GameObject>(ArenaPath));
             EnsureInstance(scene, bases);
             EnsureInstance(scene, AssetDatabase.LoadAssetAtPath<GameObject>(DisplayCameraPath));
 
@@ -45,7 +49,29 @@ namespace Sprint2.Editor
             UpdateViewport();
             AssetDatabase.SaveAssets();
             EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(arenaScene);
             EditorSceneManager.SaveScene(scene);
+        }
+
+        public static Scene OpenArenaScene()
+        {
+            var main = SceneManager.GetSceneByPath(WindowsBuild.ScenePath);
+            var subScene = main.GetRootGameObjects().Select(root => root.GetComponent<SubScene>())
+                .FirstOrDefault(value => value != null && value.SceneAsset != null
+                    && AssetDatabase.GetAssetPath(value.SceneAsset) == ArenaScenePath);
+            if (subScene == null)
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+                    "Assets/Game/Arena/Spawning/Prefabs/WorldObjectsSubScene.prefab");
+                var root = (GameObject)PrefabUtility.InstantiatePrefab(prefab, main);
+                subScene = root.GetComponent<SubScene>();
+                subScene.SceneAsset = AssetDatabase.LoadAssetAtPath<SceneAsset>(ArenaScenePath);
+                subScene.AutoLoadScene = true;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(subScene);
+            }
+
+            if (!subScene.IsLoaded) SubSceneUtility.EditScene(subScene);
+            return subScene.EditingScene;
         }
 
         private static void EnsureInstance(Scene scene, GameObject prefab)

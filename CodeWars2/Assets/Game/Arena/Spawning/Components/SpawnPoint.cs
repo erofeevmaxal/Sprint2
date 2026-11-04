@@ -1,0 +1,13 @@
+using Sprint2.Affiliation;
+using Sprint2.WorldObjects;
+using Unity.Entities;
+
+namespace Sprint2.Arena.Spawning
+{
+    public struct SpawnPoint : IComponentData
+    {
+        public WorldObjectType Type;
+        public AffiliationColor Color;
+        public Entity SpawnedEntity;
+    }
+}
