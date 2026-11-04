@@ -439,6 +439,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4083793556981877236}
   - component: {fileID: 4389479305712399280}
+  - component: {fileID: 4591114139727206961}
   m_Layer: 0
   m_Name: Beacon
   m_TagString: Untagged
@@ -480,3 +481,16 @@ MonoBehaviour:
   HasDirection: 0
   Color: -1
   Radius: 0.7
+--- !u!114 &4591114139727206961
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6458687860808578516}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e10fef314bd61d4da47dd7a57f6381e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Sprint2.WorldObjects.Capture.BuildingCaptureAuthoring
+  Config: {fileID: 11400000, guid: 87e0d16ab20c12a48b139eb81f17965e, type: 2}

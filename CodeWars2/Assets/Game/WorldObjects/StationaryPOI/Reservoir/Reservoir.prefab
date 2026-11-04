@@ -117,6 +117,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5707174809522620300}
   - component: {fileID: 4892915543848172098}
+  - component: {fileID: 7107264859099438242}
   m_Layer: 0
   m_Name: Reservoir
   m_TagString: Untagged
@@ -159,6 +160,19 @@ MonoBehaviour:
   HasDirection: 0
   Color: -1
   Radius: 0.7
+--- !u!114 &7107264859099438242
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1864586370486117294}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e10fef314bd61d4da47dd7a57f6381e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Sprint2.WorldObjects.Capture.BuildingCaptureAuthoring
+  Config: {fileID: 11400000, guid: 66ebc20571dda0147b23cff21310e09f, type: 2}
 --- !u!1 &3646785189789100643
 GameObject:
   m_ObjectHideFlags: 0

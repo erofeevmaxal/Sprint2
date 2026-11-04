@@ -138,3 +138,20 @@ unity command --project-path CodeWars2 run_script --file ../Tools/Verification/A
 ```sh
 unity command --project-path CodeWars2 run_script --file ../Tools/Verification/Arena/UpdateArenaNavigation.cs --entry UpdateArenaNavigation.Run
 ```
+## Зоны построек
+
+Настройка префабов и конфигов (Edit Mode):
+
+```powershell
+unity command --project-path CodeWars2 run_script --file ../Tools/Verification/BuildingZones/PrepareBuildingZones.cs --entry PrepareBuildingZones.Run
+```
+
+Проверка baking, цветов баз, границ клеток, процентов захвата и порядка систем
+в отдельных ECS-мирах редактора, без запуска игры:
+
+```powershell
+unity command --project-path CodeWars2 run_script --file ../Tools/Verification/BuildingZones/BuildingZoneChecks.cs --entry BuildingZoneChecks.Run
+unity command --project-path CodeWars2 run_script --file ../Tools/Verification/BuildingZones/CaptureBuildingZones.cs --entry CaptureBuildingZones.Run
+```
+
+Предпросмотр сохраняется в игнорируемой папке `BuildingZones/Artifacts/`.

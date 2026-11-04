@@ -17,7 +17,7 @@ namespace Sprint2.Presentation.Affiliation
             {
                 AddComponent(GetEntity(TransformUsageFlags.Dynamic), new ColorSpriteSet
                 {
-                    ColorSource = GetEntity(authoring.GetComponentInParent<WorldObjectAuthoring>().gameObject,
+                    ColorSource = GetEntity(GetComponentInParent<WorldObjectAuthoring>().gameObject,
                         TransformUsageFlags.Dynamic),
                     Neutral = authoring.Neutral,
                     Blue = authoring.Blue,

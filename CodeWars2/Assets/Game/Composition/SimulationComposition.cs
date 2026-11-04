@@ -1,4 +1,6 @@
 using Sprint2.Arena.Spawning;
+using Sprint2.Arena.Zones;
+using Sprint2.WorldObjects.Capture;
 using Sprint2.Match;
 using Sprint2.Presentation.Affiliation;
 using Sprint2.Programming.Execution;
@@ -32,6 +34,8 @@ namespace Sprint2.Composition
             fixedStep.RemoveSystemFromUpdateList(physics);
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<MatchReadinessSystem>());
             simulation.AddSystemToUpdateList(actions);
+            simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<ZoneCellCountSystem>());
+            simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<BuildingCaptureSystem>());
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<RoundClockSystem>());
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<RoundScoreSystem>());
 

@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4069485312176276566}
   - component: {fileID: 2076333050655146399}
+  - component: {fileID: 8594853788735294264}
   m_Layer: 0
   m_Name: Cannon
   m_TagString: Untagged
@@ -50,6 +51,19 @@ MonoBehaviour:
   HasDirection: 1
   Color: -1
   Radius: 0.7
+--- !u!114 &8594853788735294264
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2568655533714685957}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e10fef314bd61d4da47dd7a57f6381e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Sprint2.WorldObjects.Capture.BuildingCaptureAuthoring
+  Config: {fileID: 11400000, guid: d864e86abaa18ec4ca7abd4021583177, type: 2}
 --- !u!1 &5410290235123790442
 GameObject:
   m_ObjectHideFlags: 0
@@ -184,8 +198,8 @@ Transform:
   m_GameObject: {fileID: 7121854190485396535}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: 0, y: -0.043796, z: 0}
+  m_LocalScale: {x: 0.79671, y: 0.79671, z: 0.79671}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 8139586624570143438}
