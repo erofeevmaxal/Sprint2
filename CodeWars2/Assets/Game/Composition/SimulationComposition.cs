@@ -32,6 +32,8 @@ namespace Sprint2.Composition
             fixedStep.RemoveSystemFromUpdateList(physics);
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<MatchReadinessSystem>());
             simulation.AddSystemToUpdateList(actions);
+            simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<RoundClockSystem>());
+            simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<RoundScoreSystem>());
 
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<ProgramExecutorSystem>());
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<MoveIntentSystem>());

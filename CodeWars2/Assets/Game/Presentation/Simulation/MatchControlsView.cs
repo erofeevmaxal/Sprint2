@@ -59,20 +59,28 @@ namespace Sprint2.Presentation.Simulation
 
             var state = matchQuery.GetSingleton<MatchState>();
             bool ready = state.LocalPlayer == 0 ? state.PlayerOneReady : state.PlayerTwoReady;
-            EditorInput.interactable = EditorInput.blocksRaycasts = !ready && !state.Running;
+            EditorInput.interactable = EditorInput.blocksRaycasts = !ready && !state.Running && !state.Finished;
             if (state.Running) warning = ExecutionWarning(state.LocalPlayer) ?? warning;
             ShowWarning(warning);
 
-            Status.text = state.Running ? "Симуляция идёт" : ready ? "Ожидаем готовность соперника" : "Подготовь программы своих роботов";
-            ReadyButton.GetComponentInChildren<Text>().text = state.Running ? "Запущено" : ready ? "Не готов" : "Готов";
-            ReadyButton.interactable = !state.Running && (ready || warning == null);
+            if (state.Finished) Status.text = "Раунд завершён · территория подсчитана";
+            else if (state.Running)
+            {
+                var clock = world.EntityManager.GetComponentData<RoundClock>(matchQuery.GetSingletonEntity());
+                int seconds = Mathf.CeilToInt(clock.Remaining);
+                Status.text = $"Симуляция · {seconds / 60:00}:{seconds % 60:00}";
+            }
+            else Status.text = ready ? "Ожидаем готовность соперника" : "Подготовь программы своих роботов";
+
+            ReadyButton.GetComponentInChildren<Text>().text = state.Finished ? "Завершено" : state.Running ? "Запущено" : ready ? "Не готов" : "Готов";
+            ReadyButton.interactable = !state.Running && !state.Finished && (ready || warning == null);
         }
 
         private void ToggleReady()
         {
             if (!Connect()) return;
             var state = matchQuery.GetSingleton<MatchState>();
-            if (state.Running) return;
+            if (state.Running || state.Finished) return;
             bool ready = state.LocalPlayer == 0 ? state.PlayerOneReady : state.PlayerTwoReady;
 
             if (!ready)

@@ -1,5 +1,17 @@
 # Вспомогательные проверки
 
+## Клетки и результаты раунда
+
+Подготовка клеток и экрана результатов, проверки таймера/подсчёта/baking и статические preview-кадры описаны в [territory-and-round-results.md](../../docs/territory-and-round-results.md). Скрипты находятся в `Territory/`, кадры — в игнорируемой `Territory/Artifacts/`. Все проверки выполняются через Unity CLI без запуска игры.
+
+Проверка совместимости после переноса арены в `WorldObjects` запекает обе SubScene вместе и проверяет связь ECS-владения с отображением в `Main`:
+
+```sh
+unity command --project-path CodeWars2 run_script --file ../Tools/Verification/MainMerge/MergedSceneChecks.cs --entry MergedSceneChecks.Run
+```
+
+`MainMerge/PrepareMergedTerritory.cs` использован для переноса существующего отображения в отдельный prefab в Main без пересоздания клеток и точек спавна.
+
 Здесь хранится временный и служебный код для проверки проекта. Он не входит
 в Unity Assets и не используется игровыми модулями. Скрипты группируются
 по задаче; результаты запусков складываются в игнорируемые подпапки `Artifacts`.
