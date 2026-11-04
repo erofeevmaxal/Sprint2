@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6759027362356034496}
   - component: {fileID: 8816845467829116115}
+  - component: {fileID: 5094819152007232062}
   m_Layer: 0
   m_Name: PlayerBase
   m_TagString: Untagged
@@ -52,6 +53,19 @@ MonoBehaviour:
   HasDirection: 0
   Color: -1
   Radius: 0.9
+--- !u!114 &5094819152007232062
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2199024052822331919}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa6528545b2304a4187c2e7bb81f32af, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Sprint2.WorldObjects.Paint.PaintSourceAuthoring
+  Config: {fileID: 11400000, guid: afd14eddbda322045858d9a788298620, type: 2}
 --- !u!1 &3140591819053533202
 GameObject:
   m_ObjectHideFlags: 0

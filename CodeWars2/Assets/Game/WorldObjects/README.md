@@ -2,7 +2,7 @@
 
 ## Зоны захвата POI
 
-Только точки POI имеют `BuildingZoneAuthoring`. Общий конфиг арены находится в
+Неподвижные точки POI и базы имеют `BuildingZoneAuthoring`. Общий конфиг POI находится в
 `Assets/Game/Arena/Zones/Configuration/ArenaZones.asset`: `SideCells` — сторона
 квадрата в клетках (сейчас 8), `BorderWidth` — толщина белой границы в единицах
 мира. Одна клетка равна одной единице. При изменении конфига через Inspector
@@ -23,10 +23,13 @@ Entity точки POI также хранит `BuildingZone`: границы, к
 пустой зоне или отсутствии цвета выше порога текущая принадлежность сохраняется.
 Отображение частей постройки обновляет существующая система принадлежности.
 
-Базы не имеют зон и не участвуют в захвате. Их начальный цвет задаётся полем
-`Color` на точке спавна: `LeftBase` — Blue, `RightBase` — Red.
+Базы используют отдельный `PlayerBase/BaseZoneConfig.asset` с флагом
+`AlwaysOwnColor`: клетки зоны всегда сохраняют цвет базы. Начальный цвет задаётся
+полем `Color` точки спавна: `LeftBase` — Blue, `RightBase` — Red. Базы не захватываются.
 
-Механика покраски клеток роботами пока отсутствует: зоны читают текущие `CellOwner`.
+Сами роботы пока не красят. Подвижный `MovablePOI/Painter/Painter.prefab` красит
+клетку под собой при соединении с источником. Правила и план с отметками:
+[movable-painter.md](../../../../docs/movable-painter.md).
 
 `StationaryPOI/Beacon`, `Generator`, `Reservoir` и `Cannon` — четыре неподвижных POI.
 В папке каждого объекта находятся его prefab, материал и изображения.
@@ -35,8 +38,9 @@ Entity точки POI также хранит `BuildingZone`: границы, к
 
 `WorldObject` хранит категорию объекта. Общий с роботами ECS-компонент
 `Affiliation/Components/ColorAffiliation` хранит `Color`: `Neutral`, `Blue` или `Red`.
-`WorldObjectAuthoring` задаёт начальный цвет и неподвижный коллайдер Unity Physics.
-Радиус коллайдера задаётся в prefab. Способности POI пока не реализованы.
+`WorldObjectAuthoring` задаёт цвет и коллайдер Unity Physics; категория `MovablePoi`
+также получает динамическую массу, скорость и нулевую гравитацию.
+Радиус коллайдера задаётся в prefab. Способности неподвижных POI пока не реализованы.
 Пять префабов построек собраны из дочерних частей с `SpriteRenderer` и
 `ColorSpritesAuthoring`. Листы деталей лежат в `Assets/Art/Buildings`.
 `ColorAffiliation` хранится на корневой сущности; `ColorSpriteSet.ColorSource`
@@ -53,7 +57,9 @@ Entity точки POI также хранит `BuildingZone`: границы, к
 
 ## Изменение пула
 
-Откройте `Assets/Game/Arena/Spawning/Pools/DefaultSpawnPool.asset`.
+Откройте `Assets/Game/Arena/Spawning/Pools/StationaryPoiPool.asset` или
+`MovablePoiPool.asset`. Точки ссылаются на свой пул; `DefaultSpawnPool.asset`
+сохраняется как запасной пул и источник prefab базы.
 Добавляйте и удаляйте prefab в списке `Prefabs`: категория читается из
 `WorldObjectAuthoring`, отдельно дублировать её в настройках пула не нужно.
 Выбор равновероятный, независимый для каждой точки, с повторами.
@@ -72,8 +78,10 @@ Entity точки POI также хранит `BuildingZone`: границы, к
 в `SpawnPoolAuthoring` prefab `SpawnPool`, а baking переносит множитель в ECS-компонент
 `StartingSpawnSettings`. Настройка применяется при создании объектов на новой карте.
 
-В `Assets/Scenes/WorldObjects.unity` сохранены семь экземпляров prefab точек:
-две базы слева/справа и пять POI в центре и четырёх углах.
+В `Assets/Scenes/WorldObjects.unity` сохранены тринадцать экземпляров prefab точек:
+две базы, пять неподвижных POI и шесть подвижных точек, по три около каждой базы.
+Неподвижная и подвижная точки — варианты общего `PoiSpawnPoint.prefab`.
+Вероятность подвижной точки — 0,5; одна из трёх находится в зоне базы.
 В этой же SubScene находится prefab `Arena`: у каждой стены на одном объекте
 размещены MeshFilter, MeshRenderer и `ArenaCollisionAuthoring`. Коллайдер запекается
 из текущего MeshFilter и Transform стены, поэтому следует за перемещением,
@@ -105,6 +113,7 @@ POI — жёлтым. Маркеры рисуются только в Scene View
 `InitialWorldSpawnSystem` запускается в `WorldInitializationGroup` после загрузки
 данных сцены, независимо от готовности игроков и запуска программ роботов.
 Он инстанцирует запечённые prefab, задаёт поворот к центру, переносит позицию и цвет с точки и сохраняет
-ссылку `SpawnPoint.SpawnedEntity`. Поэтому повторное обновление и новые раунды
+ссылку `SpawnPoint.SpawnedEntity`. `Attempted` сохраняет и неудачную попытку спавна,
+поэтому пустая точка не перебрасывает вероятность. Повторное обновление и новые раунды
 не создают дубликатов и не выбирают POI заново. Новая загрузка карты заполняет новые точки.
 Регистрация группы и системы находится в `Composition/SimulationComposition.cs`.

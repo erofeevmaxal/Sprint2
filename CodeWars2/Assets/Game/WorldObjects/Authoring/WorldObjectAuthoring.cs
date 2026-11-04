@@ -2,6 +2,7 @@ using Sprint2.Affiliation;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Physics;
+using Sprint2.WorldObjects.Selection;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -21,6 +22,7 @@ namespace Sprint2.WorldObjects
                 var entity = GetEntity(TransformUsageFlags.Dynamic);
                 AddComponent(entity, new WorldObject { Type = authoring.Type, HasDirection = authoring.HasDirection });
                 AddComponent(entity, new ColorAffiliation { Color = authoring.Color });
+                AddComponent<ObjectReferenceId>(entity);
 
                 var material = Unity.Physics.Material.Default;
                 material.Friction = 0;
@@ -33,8 +35,15 @@ namespace Sprint2.WorldObjects
                 }, CollisionFilter.Default, material);
                 AddBlobAsset(ref collider, out _);
 
-                // No mass or velocity: the instantiated object is a static obstacle.
                 AddComponent(entity, new PhysicsCollider { Value = collider });
+                if (authoring.Type == WorldObjectType.MovablePoi)
+                {
+                    var mass = PhysicsMass.CreateDynamic(collider.Value.MassProperties, 1);
+                    mass.InverseInertia = float3.zero;
+                    AddComponent(entity, mass);
+                    AddComponent<PhysicsVelocity>(entity);
+                    AddComponent(entity, new PhysicsGravityFactor { Value = 0 });
+                }
                 AddSharedComponent(entity, new PhysicsWorldIndex());
             }
         }

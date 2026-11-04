@@ -13,6 +13,9 @@ namespace Sprint2.Programming.Execution
         public string Warning;
         public bool Waiting;
         public readonly List<ExecutionFrame> Frames = new List<ExecutionFrame>();
+        public readonly Dictionary<string, object> Variables = new Dictionary<string, object>();
+        public string LastActionResult;
+        public bool LastActionSucceeded;
 
         public void SetProgram(RobotProgram program)
         {
@@ -21,6 +24,9 @@ namespace Sprint2.Programming.Execution
             Waiting = false;
             SourceBlockId = null;
             Frames.Clear();
+            Variables.Clear();
+            LastActionResult = null;
+            LastActionSucceeded = false;
 
             if (program != null) EnterState(program.InitialState);
         }

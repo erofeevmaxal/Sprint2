@@ -1,5 +1,6 @@
 using Sprint2.Affiliation;
 using Sprint2.WorldObjects;
+using Sprint2.WorldObjects.Selection;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -22,14 +23,22 @@ namespace Sprint2.Arena.Spawning
 
         protected override void OnUpdate()
         {
-            var pool = SystemAPI.GetSingletonBuffer<SpawnPoolEntry>(true);
+            var defaultPool = EntityManager.GetBuffer<SpawnPoolEntry>(SystemAPI.GetSingletonEntity<StartingSpawnSettings>(), true);
             float sizeMultiplier = SystemAPI.GetSingleton<StartingSpawnSettings>().SizeMultiplier;
             using var commands = new EntityCommandBuffer(Allocator.Temp);
 
             foreach (var (point, pose, entity) in
                      SystemAPI.Query<RefRO<SpawnPoint>, RefRO<LocalTransform>>().WithEntityAccess())
             {
-                if (point.ValueRO.SpawnedEntity != Entity.Null) continue;
+                if (point.ValueRO.Attempted) continue;
+
+                var completed = point.ValueRO;
+                completed.Attempted = true;
+                commands.SetComponent(entity, completed);
+                if (random.NextFloat() >= point.ValueRO.Probability) continue;
+
+                var pool = EntityManager.HasBuffer<SpawnPoolEntry>(entity)
+                    ? EntityManager.GetBuffer<SpawnPoolEntry>(entity, true) : defaultPool;
 
                 int count = 0;
                 foreach (var entry in pool)
@@ -55,8 +64,8 @@ namespace Sprint2.Arena.Spawning
                 transform.Scale *= prefabTransform.Scale * sizeMultiplier;
                 commands.SetComponent(instance, transform);
                 commands.SetComponent(instance, new ColorAffiliation { Color = point.ValueRO.Color });
+                commands.SetComponent(instance, new ObjectReferenceId { Value = point.ValueRO.ObjectId });
 
-                var completed = point.ValueRO;
                 completed.SpawnedEntity = instance;
                 commands.SetComponent(entity, completed);
             }

@@ -9,5 +9,8 @@ namespace Sprint2.Arena.Spawning
         public WorldObjectType Type;
         public AffiliationColor Color;
         public Entity SpawnedEntity;
+        public float Probability;
+        public bool Attempted;
+        public int ObjectId;
     }
 }

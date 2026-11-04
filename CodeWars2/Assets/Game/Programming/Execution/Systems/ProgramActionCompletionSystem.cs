@@ -1,4 +1,5 @@
 using Sprint2.Robots;
+using Sprint2.Robots.Navigation;
 using Unity.Entities;
 
 namespace Sprint2.Programming.Execution
@@ -16,6 +17,7 @@ namespace Sprint2.Programming.Execution
                 progress.ValueRW.Status = ActionStatus.Idle;
                 EntityManager.SetComponentEnabled<MoveIntent>(entity, false);
                 EntityManager.SetComponentEnabled<TurnIntent>(entity, false);
+                EntityManager.SetComponentEnabled<NavigateIntent>(entity, false);
             }
         }
     }

@@ -3,10 +3,24 @@
     "type": "unit_state",
     "message0": "Состояние %1 %2 начальное %3 по умолчанию %4",
     "args0": [
-      { "type": "field_input", "name": "NAME", "text": "Состояние" },
-      { "type": "input_dummy" },
-      { "type": "field_checkbox", "name": "INITIAL", "checked": false },
-      { "type": "field_checkbox", "name": "DEFAULT", "checked": false }
+      {
+        "type": "field_input",
+        "name": "NAME",
+        "text": "Состояние"
+      },
+      {
+        "type": "input_dummy"
+      },
+      {
+        "type": "field_checkbox",
+        "name": "INITIAL",
+        "checked": false
+      },
+      {
+        "type": "field_checkbox",
+        "name": "DEFAULT",
+        "checked": false
+      }
     ],
     "nextStatement": null,
     "colour": 160
@@ -15,7 +29,12 @@
     "type": "unit_move_seconds",
     "message0": "Ехать прямо %1 секунд",
     "args0": [
-      { "type": "field_number", "name": "SECONDS", "value": 1, "min": 0 }
+      {
+        "type": "field_number",
+        "name": "SECONDS",
+        "value": 1,
+        "min": 0
+      }
     ],
     "previousStatement": null,
     "nextStatement": null,
@@ -25,7 +44,12 @@
     "type": "unit_move_distance",
     "message0": "Ехать прямо на расстояние %1 или до столкновения",
     "args0": [
-      { "type": "field_number", "name": "DISTANCE", "value": 3, "min": 0 }
+      {
+        "type": "field_number",
+        "name": "DISTANCE",
+        "value": 3,
+        "min": 0
+      }
     ],
     "previousStatement": null,
     "nextStatement": null,
@@ -49,7 +73,11 @@
     "type": "unit_change_state",
     "message0": "Перейти в состояние %1",
     "args0": [
-      { "type": "field_input", "name": "STATE", "text": "Состояние" }
+      {
+        "type": "field_input",
+        "name": "STATE",
+        "text": "Состояние"
+      }
     ],
     "previousStatement": null,
     "nextStatement": null,
@@ -610,6 +638,132 @@
       }
     ],
     "colour": 120,
+    "previousStatement": null,
+    "nextStatement": null
+  },
+  {
+    "type": "unit_action_succeeded",
+    "message0": "Последний запуск или подъезд успешен",
+    "args0": [],
+    "colour": 120,
+    "output": "Bool"
+  },
+  {
+    "type": "unit_map_object",
+    "message0": "Объект %1",
+    "args0": [
+      {
+        "type": "field_input",
+        "name": "OBJECT",
+        "text": "Выбрать на карте"
+      }
+    ],
+    "colour": 30,
+    "output": "Entity"
+  },
+  {
+    "type": "unit_nearest_painter",
+    "message0": "Ближайший свой или нейтральный кружок",
+    "args0": [],
+    "colour": 30,
+    "output": "Entity"
+  },
+  {
+    "type": "unit_object_near",
+    "message0": "Объект %1 не дальше %2 клеток",
+    "args0": [
+      {
+        "type": "input_value",
+        "name": "ENTITY",
+        "check": "Entity"
+      },
+      {
+        "type": "input_value",
+        "name": "RADIUS",
+        "check": "Int"
+      }
+    ],
+    "colour": 120,
+    "output": "Bool"
+  },
+  {
+    "type": "unit_launch_object",
+    "message0": "Запустить кружок %1 угол %2 сила %3",
+    "args0": [
+      {
+        "type": "input_value",
+        "name": "ENTITY",
+        "check": "Entity"
+      },
+      {
+        "type": "input_value",
+        "name": "ANGLE",
+        "check": "Int"
+      },
+      {
+        "type": "input_value",
+        "name": "FORCE",
+        "check": "Int"
+      }
+    ],
+    "colour": 30,
+    "previousStatement": null,
+    "nextStatement": null
+  },
+  {
+    "type": "unit_launch_nearest",
+    "message0": "Запустить ближайший доступный кружок: угол %1 сила %2",
+    "args0": [
+      {
+        "type": "input_value",
+        "name": "ANGLE",
+        "check": "Int"
+      },
+      {
+        "type": "input_value",
+        "name": "FORCE",
+        "check": "Int"
+      }
+    ],
+    "colour": 30,
+    "previousStatement": null,
+    "nextStatement": null
+  },
+  {
+    "type": "unit_move_to_object",
+    "message0": "Ехать прямо к %1 до расстояния %2",
+    "args0": [
+      {
+        "type": "input_value",
+        "name": "ENTITY",
+        "check": "Entity"
+      },
+      {
+        "type": "input_value",
+        "name": "DISTANCE",
+        "check": "Int"
+      }
+    ],
+    "colour": 210,
+    "previousStatement": null,
+    "nextStatement": null
+  },
+  {
+    "type": "unit_navigate_to_object",
+    "message0": "Ехать к %1 объезжая препятствия, до расстояния %2",
+    "args0": [
+      {
+        "type": "input_value",
+        "name": "ENTITY",
+        "check": "Entity"
+      },
+      {
+        "type": "input_value",
+        "name": "DISTANCE",
+        "check": "Int"
+      }
+    ],
+    "colour": 210,
     "previousStatement": null,
     "nextStatement": null
   }

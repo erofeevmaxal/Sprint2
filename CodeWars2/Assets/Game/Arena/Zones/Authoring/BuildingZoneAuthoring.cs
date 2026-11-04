@@ -12,6 +12,7 @@ namespace Sprint2.Arena.Zones
     {
         public ArenaZoneConfig Config;
         public MeshFilter Border;
+        public bool SnapToGrid = true;
 
         private void OnValidate() => Update();
 
@@ -23,7 +24,7 @@ namespace Sprint2.Arena.Zones
             var position = transform.position;
             var minimum = ZoneBounds.Minimum(new float2(position.x, position.y), size);
             var snappedPosition = new Vector3(minimum.x + size * 0.5f, minimum.y + size * 0.5f, position.z);
-            if (position != snappedPosition) transform.position = snappedPosition;
+            if (SnapToGrid && position != snappedPosition) transform.position = snappedPosition;
 
             if (Border == null) return;
 
@@ -43,7 +44,6 @@ namespace Sprint2.Arena.Zones
             public override void Bake(BuildingZoneAuthoring authoring)
             {
                 if (authoring.Config == null) return;
-                if (GetComponent<SpawnPointAuthoring>().Type == WorldObjectType.PlayerBase) return;
 
                 DependsOn(authoring.Config);
                 var position = GetComponent<Transform>().position;
@@ -53,6 +53,8 @@ namespace Sprint2.Arena.Zones
                     Minimum = ZoneBounds.Minimum(new float2(position.x, position.y), size),
                     SideCells = size
                 });
+                if (authoring.Config.AlwaysOwnColor)
+                    AddComponent<PermanentZoneColor>(GetEntity(TransformUsageFlags.Dynamic));
             }
         }
     }

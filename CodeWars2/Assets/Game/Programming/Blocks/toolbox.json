@@ -5,13 +5,17 @@
       "CategoryName": "unit",
       "ColorHex": "#355B75",
       "BlockList": [
+        "unit_launch_object",
+        "unit_launch_nearest",
         "unit_state",
         "unit_change_state",
         "unit_move_seconds",
         "unit_move_distance",
         "unit_turn",
         "unit_turn_to",
-        "unit_wait"
+        "unit_wait",
+        "unit_move_to_object",
+        "unit_navigate_to_object"
       ]
     },
     {
@@ -42,7 +46,10 @@
         "unit_nearby",
         "unit_entity_position",
         "unit_entity_type",
-        "unit_relation"
+        "unit_relation",
+        "unit_map_object",
+        "unit_nearest_painter",
+        "unit_object_near"
       ]
     },
     {
@@ -65,7 +72,8 @@
         "unit_logic",
         "unit_not",
         "unit_repeat",
-        "unit_foreach"
+        "unit_foreach",
+        "unit_action_succeeded"
       ]
     }
   ]

@@ -1,4 +1,5 @@
 using Sprint2.Affiliation;
+using Sprint2.WorldObjects.Selection;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Physics;
@@ -37,6 +38,7 @@ namespace Sprint2.Robots
                 mass.InverseInertia = float3.zero;
 
                 AddComponent(entity, new RobotIdentity { Player = authoring.Player, Slot = authoring.Slot });
+                AddComponent(entity, new ObjectReferenceId { Value = 10000 + authoring.Player * 100 + authoring.Slot });
                 AddComponent(entity, new ColorAffiliation { Color = authoring.Color });
                 AddComponent(entity, new RobotMotion
                 {

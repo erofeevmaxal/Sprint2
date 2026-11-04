@@ -5,12 +5,13 @@ namespace Sprint2.Programming.Execution
 {
     public static class ProgramExpressionEvaluator
     {
-        public static int Number(Expression<int> expression)
+        public static int Number(Expression<int> expression, IProgramEvaluationContext context = null)
         {
             if (expression is LiteralExpression<int> literal) return literal.Value;
+            if (expression is VariableExpression<int> variable) return Read<int>(context, variable.Name, expression.SourceBlockId);
             var arithmetic = (ArithmeticExpression)expression;
-            int left = Number(arithmetic.Left);
-            int right = Number(arithmetic.Right);
+            int left = Number(arithmetic.Left, context);
+            int right = Number(arithmetic.Right, context);
 
             switch (arithmetic.Operator)
             {
@@ -24,20 +25,23 @@ namespace Sprint2.Programming.Execution
             }
         }
 
-        public static bool Boolean(Expression<bool> expression)
+        public static bool Boolean(Expression<bool> expression, IProgramEvaluationContext context = null)
         {
             switch (expression)
             {
                 case LiteralExpression<bool> literal: return literal.Value;
-                case NotExpression not: return !Boolean(not.Operand);
+                case ActionSucceededExpression _: return context != null && context.LastActionSucceeded;
+                case VariableExpression<bool> variable: return Read<bool>(context, variable.Name, expression.SourceBlockId);
+                case ObjectNearExpression near: return context != null && context.IsNear(near.Target, Number(near.Radius, context));
+                case NotExpression not: return !Boolean(not.Operand, context);
                 case LogicalExpression logical:
                     return logical.Operator == LogicalOperator.And
-                        ? Boolean(logical.Left) && Boolean(logical.Right)
-                        : Boolean(logical.Left) || Boolean(logical.Right);
+                        ? Boolean(logical.Left, context) && Boolean(logical.Right, context)
+                        : Boolean(logical.Left, context) || Boolean(logical.Right, context);
                 default:
                     var comparison = (ComparisonExpression)expression;
-                    int left = Number(comparison.Left);
-                    int right = Number(comparison.Right);
+                    int left = Number(comparison.Left, context);
+                    int right = Number(comparison.Right, context);
                     switch (comparison.Operator)
                     {
                         case ComparisonOperator.Equal: return left == right;
@@ -45,6 +49,13 @@ namespace Sprint2.Programming.Execution
                         default: return left > right;
                     }
             }
+        }
+
+        public static T Read<T>(IProgramEvaluationContext context, string name, string source)
+        {
+            object value = context?.ReadVariable(name);
+            if (value is T typed) return typed;
+            throw new ProgramEvaluationException(source, $"Переменная «{name}» не задана или имеет другой тип.");
         }
     }
 

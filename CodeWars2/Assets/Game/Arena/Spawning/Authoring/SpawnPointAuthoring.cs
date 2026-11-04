@@ -10,16 +10,35 @@ namespace Sprint2.Arena.Spawning
     {
         public WorldObjectType Type = WorldObjectType.StationaryPoi;
         [FormerlySerializedAs("Owner")] public AffiliationColor Color = AffiliationColor.Neutral;
+        [Range(0, 1)] public float Probability = 1;
+        public SpawnPrefabPool Pool;
+        public int ObjectId;
 
         private sealed class SpawnPointBaker : Baker<SpawnPointAuthoring>
         {
             public override void Bake(SpawnPointAuthoring authoring)
             {
-                AddComponent(GetEntity(TransformUsageFlags.Dynamic), new SpawnPoint
+                var entity = GetEntity(TransformUsageFlags.Dynamic);
+                AddComponent(entity, new SpawnPoint
                 {
                     Type = authoring.Type,
-                    Color = authoring.Color
+                    Color = authoring.Color,
+                    Probability = authoring.Probability,
+                    ObjectId = authoring.ObjectId
                 });
+                if (authoring.Pool == null) return;
+
+                DependsOn(authoring.Pool);
+                var entries = AddBuffer<SpawnPoolEntry>(entity);
+                foreach (var prefab in authoring.Pool.Prefabs)
+                {
+                    if (prefab == null) continue;
+                    entries.Add(new SpawnPoolEntry
+                    {
+                        Type = GetComponent<WorldObjectAuthoring>(prefab).Type,
+                        Prefab = GetEntity(prefab, TransformUsageFlags.Dynamic)
+                    });
+                }
             }
         }
     }

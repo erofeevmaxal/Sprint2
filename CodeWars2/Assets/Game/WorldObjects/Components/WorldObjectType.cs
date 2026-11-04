@@ -3,6 +3,7 @@ namespace Sprint2.WorldObjects
     public enum WorldObjectType : byte
     {
         PlayerBase,
-        StationaryPoi
+        StationaryPoi,
+        MovablePoi
     }
 }

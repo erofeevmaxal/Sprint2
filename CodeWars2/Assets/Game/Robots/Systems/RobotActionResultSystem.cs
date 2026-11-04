@@ -1,4 +1,5 @@
 using Sprint2.Programming.Execution;
+using Sprint2.Robots.Navigation;
 using Sprint2.Programming.Model.Commands;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -17,6 +18,7 @@ namespace Sprint2.Robots
             {
                 var progress = progressRef.ValueRO;
                 if (progress.Status != ActionStatus.Running) continue;
+                if (EntityManager.IsComponentEnabled<NavigateIntent>(entity)) continue;
 
                 Entity robot = executor.ValueRO.Robot;
                 var pose = EntityManager.GetComponentData<LocalTransform>(robot);

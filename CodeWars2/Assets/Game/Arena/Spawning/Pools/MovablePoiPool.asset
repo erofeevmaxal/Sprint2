@@ -1,0 +1,16 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22f1c22a433ae234c87a74f9849ba287, type: 3}
+  m_Name: MovablePoiPool
+  m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Arena.Spawning.SpawnPrefabPool
+  Prefabs:
+  - {fileID: 3939271966502439394, guid: 6028b3cbdde9c4141897ee6fadf3e5a4, type: 3}

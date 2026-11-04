@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Xml.Linq;
 using Sprint2.Programming.Model.Commands;
+using Sprint2.Programming.Model.Expressions;
 
 namespace Sprint2.Programming.Compilation
 {
@@ -32,6 +33,23 @@ namespace Sprint2.Programming.Compilation
 
             switch (BlockXml.Type(block))
             {
+                case "unit_create":
+                    string type = BlockXml.Field(block, "TYPE");
+                    if (type != "Entity" && type != "Int" && type != "Bool" && type != "Position")
+                        throw new BlockCompilationException(block, "Пока поддерживаются переменные Entity, Int, Bool и Position.");
+                    return new VariableCommand(id, BlockXml.Field(block, "NAME"), type,
+                        ObjectExpressionCompiler.Value(BlockXml.Value(block, "VALUE")));
+                case "unit_set":
+                    return new VariableCommand(id, BlockXml.Field(block, "NAME"), null,
+                        ObjectExpressionCompiler.Value(BlockXml.Value(block, "VALUE")));
+                case "unit_launch_object": case "unit_launch_nearest":
+                    return new LaunchObjectCommand(id, BlockXml.Type(block) == "unit_launch_nearest"
+                            ? new ObjectExpression(id, ObjectQuery.NearestPainter)
+                            : ObjectExpressionCompiler.Object(BlockXml.Value(block, "ENTITY")),
+                        ExpressionCompiler.Number(BlockXml.Value(block, "ANGLE")), ExpressionCompiler.Number(BlockXml.Value(block, "FORCE")));
+                case "unit_move_to_object": case "unit_navigate_to_object":
+                    return new MoveToObjectCommand(id, ObjectExpressionCompiler.Object(BlockXml.Value(block, "ENTITY")),
+                        ExpressionCompiler.Number(BlockXml.Value(block, "DISTANCE")), BlockXml.Type(block) == "unit_navigate_to_object");
                 case "unit_move_seconds":
                     return new MoveCommand(id, MoveLimit.Seconds, BlockXml.Number(block, "SECONDS", true));
 

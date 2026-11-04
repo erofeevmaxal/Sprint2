@@ -11,6 +11,7 @@ namespace Sprint2.Programming.Compilation
 
             switch (BlockXml.Type(block))
             {
+                case "unit_get": return new VariableExpression<int>(id, BlockXml.Field(block, "NAME"));
                 case "unit_int":
                     return new LiteralExpression<int>(id, BlockXml.Integer(block, "VALUE"));
 
@@ -39,6 +40,10 @@ namespace Sprint2.Programming.Compilation
 
             switch (BlockXml.Type(block))
             {
+                case "unit_action_succeeded": return new ActionSucceededExpression(id);
+                case "unit_get": return new VariableExpression<bool>(id, BlockXml.Field(block, "NAME"));
+                case "unit_object_near": return new ObjectNearExpression(id,
+                    ObjectExpressionCompiler.Object(BlockXml.Value(block, "ENTITY")), Number(BlockXml.Value(block, "RADIUS")));
                 case "unit_bool":
                     return new LiteralExpression<bool>(id, BlockXml.Flag(block, "VALUE"));
 

@@ -122,6 +122,30 @@ MonoBehaviour:
   - IndexName: unit_foreach
     ResName: Block_unit_foreach
     Prefab: {fileID: 6656326250952197900, guid: 6ef04d76100ebf443b773eab87e39703, type: 3}
+  - IndexName: unit_map_object
+    ResName: Block_unit_map_object
+    Prefab: {fileID: 4135831815577087973, guid: 1013fe52c0c5e47428b7f7f2a8a7cb5d, type: 3}
+  - IndexName: unit_nearest_painter
+    ResName: Block_unit_nearest_painter
+    Prefab: {fileID: 4946187695031966011, guid: a4bfa4c97bd47854fb07c4ced37dfdbf, type: 3}
+  - IndexName: unit_object_near
+    ResName: Block_unit_object_near
+    Prefab: {fileID: 247057646490757944, guid: aee92fb4051631d40801043c83b25276, type: 3}
+  - IndexName: unit_launch_object
+    ResName: Block_unit_launch_object
+    Prefab: {fileID: 4265137828562755685, guid: 2cc7245c64298864ba63f74a446e4bdb, type: 3}
+  - IndexName: unit_launch_nearest
+    ResName: Block_unit_launch_nearest
+    Prefab: {fileID: 7948527771318421306, guid: 5b914de117b8f5f4e8deaeab2f8a9bcb, type: 3}
+  - IndexName: unit_move_to_object
+    ResName: Block_unit_move_to_object
+    Prefab: {fileID: 3466537504759072075, guid: 40d763029a9be7c4bb02e212b825fd45, type: 3}
+  - IndexName: unit_navigate_to_object
+    ResName: Block_unit_navigate_to_object
+    Prefab: {fileID: 7271008841872695414, guid: 5e29a3fb7cb5ac8418ca016590c6e7f9, type: 3}
+  - IndexName: unit_action_succeeded
+    ResName: Block_unit_action_succeeded
+    Prefab: {fileID: 2182388994982313810, guid: b05f96e95b364b447b1796a88c2324b9, type: 3}
   m_DialogPrefabs:
   - IndexName: variable_name
     ResName: Dialog_variable_name

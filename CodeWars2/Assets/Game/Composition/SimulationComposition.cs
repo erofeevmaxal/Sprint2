@@ -1,6 +1,9 @@
 using Sprint2.Arena.Spawning;
 using Sprint2.Arena.Zones;
 using Sprint2.WorldObjects.Capture;
+using Sprint2.WorldObjects.Paint;
+using Sprint2.WorldObjects.MovablePOI;
+using Sprint2.Robots.Navigation;
 using Sprint2.Match;
 using Sprint2.Presentation.Affiliation;
 using Sprint2.Programming.Execution;
@@ -17,6 +20,9 @@ namespace Sprint2.Composition
             var initialization = world.GetOrCreateSystemManaged<InitializationSystemGroup>();
             var worldInitialization = world.GetOrCreateSystemManaged<WorldInitializationGroup>();
             worldInitialization.AddSystemToUpdateList(world.GetOrCreateSystemManaged<InitialWorldSpawnSystem>());
+            worldInitialization.AddSystemToUpdateList(world.GetOrCreateSystemManaged<PermanentZoneColorSystem>());
+            worldInitialization.AddSystemToUpdateList(world.GetOrCreateSystemManaged<MovableOwnershipSystem>());
+            worldInitialization.AddSystemToUpdateList(world.GetOrCreateSystemManaged<NavigationMeshSystem>());
             initialization.AddSystemToUpdateList(worldInitialization);
             initialization.SortSystems();
 
@@ -38,11 +44,15 @@ namespace Sprint2.Composition
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<BuildingCaptureSystem>());
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<RoundClockSystem>());
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<RoundScoreSystem>());
+            simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<PaintRoundResetSystem>());
 
+            actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<PaintRefillSystem>());
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<ProgramExecutorSystem>());
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<MoveIntentSystem>());
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<TurnIntentSystem>());
+            actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<NavigateToObjectSystem>());
             actions.AddSystemToUpdateList(physics);
+            actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<MovablePaintSystem>());
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<RobotCollisionSystem>());
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<RobotActionResultSystem>());
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<ProgramActionCompletionSystem>());

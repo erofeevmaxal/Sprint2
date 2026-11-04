@@ -8,6 +8,7 @@ using Sprint2.Programming.Model;
 using Sprint2.Programming.Model.Commands;
 using Sprint2.Programming.Model.Expressions;
 using Sprint2.Robots;
+using Sprint2.Robots.Navigation;
 using Unity.Core;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -90,10 +91,12 @@ public static class SimulationChecks
 
     private static Entity Executor(EntityManager manager, Entity robot, RobotProgram program)
     {
-        var entity = manager.CreateEntity(typeof(ProgramExecutor), typeof(MoveIntent), typeof(TurnIntent), typeof(ActionProgress));
+        var entity = manager.CreateEntity(typeof(ProgramExecutor), typeof(MoveIntent), typeof(TurnIntent), typeof(NavigateIntent), typeof(ActionProgress));
         manager.SetComponentData(entity, new ProgramExecutor { Robot = robot });
         manager.SetComponentEnabled<MoveIntent>(entity, false);
         manager.SetComponentEnabled<TurnIntent>(entity, false);
+        manager.SetComponentEnabled<NavigateIntent>(entity, false);
+        manager.AddComponentObject(entity, new RobotRoute());
         var execution = new ProgramExecution();
         execution.SetProgram(program);
         manager.AddComponentObject(entity, execution);

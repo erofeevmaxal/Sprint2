@@ -26,6 +26,8 @@ namespace Sprint2.Programming.Execution
 
         private void Advance(ProgramExecution execution, Entity entity)
         {
+            var robot = EntityManager.GetComponentData<ProgramExecutor>(entity).Robot;
+            var context = new ObjectProgramContext(EntityManager, robot, execution);
             for (int work = 0; work < InstructionsPerTick; work++)
             {
                 if (execution.Frames.Count == 0)
@@ -54,6 +56,16 @@ namespace Sprint2.Programming.Execution
 
                 switch (command)
                 {
+                    case VariableCommand variable:
+                        ObjectCommandActions.Assign(variable, context, execution);
+                        break;
+                    case LaunchObjectCommand launch:
+                        ObjectCommandActions.Launch(EntityManager, robot, launch, context, execution);
+                        return;
+                    case MoveToObjectCommand navigate:
+                        if (ObjectCommandActions.MoveTo(EntityManager, entity, navigate, context, execution))
+                            Request(execution, entity);
+                        return;
                     case MoveCommand move:
                         EntityManager.SetComponentData(entity, new MoveIntent { Limit = move.Limit, Amount = move.Amount });
                         EntityManager.SetComponentEnabled<MoveIntent>(entity, true);
@@ -68,7 +80,7 @@ namespace Sprint2.Programming.Execution
                         execution.Frames.Add(new ExecutionFrame(repeat.Body, repeat.Count));
                         break;
                     case IfCommand condition:
-                        execution.Frames.Add(new ExecutionFrame(ProgramExpressionEvaluator.Boolean(condition.Condition)
+                        execution.Frames.Add(new ExecutionFrame(ProgramExpressionEvaluator.Boolean(condition.Condition, context)
                             ? condition.Then : condition.Else, 1));
                         break;
                     case ChangeStateCommand change:

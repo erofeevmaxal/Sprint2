@@ -1,4 +1,5 @@
 using Sprint2.Robots;
+using Sprint2.Robots.Navigation;
 using Unity.Entities;
 using UnityEngine;
 
@@ -25,6 +26,9 @@ namespace Sprint2.Programming.Execution
                 AddComponent<MoveIntent>(entity);
                 AddComponent<TurnIntent>(entity);
                 AddComponent<ActionProgress>(entity);
+                AddComponent<NavigateIntent>(entity);
+                AddComponentObject(entity, new RobotRoute());
+                SetComponentEnabled<NavigateIntent>(entity, false);
                 SetComponentEnabled<MoveIntent>(entity, false);
                 SetComponentEnabled<TurnIntent>(entity, false);
             }

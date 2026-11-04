@@ -8,5 +8,6 @@ namespace Sprint2.Arena.Zones
         [Min(1)] public int SideCells = 8;
         [Min(0.01f)] public float BorderWidth = 0.08f;
         public Mesh BorderMesh;
+        public bool AlwaysOwnColor;
     }
 }
