@@ -9,10 +9,11 @@ namespace Sprint2.Presentation.Affiliation
     {
         protected override void OnUpdate()
         {
-            foreach (var (affiliation, sprites, renderer) in SystemAPI.Query<RefRO<ColorAffiliation>,
-                         RefRO<ColorSpriteSet>, SystemAPI.ManagedAPI.UnityEngineComponent<SpriteRenderer>>())
+            foreach (var (sprites, renderer) in SystemAPI.Query<RefRO<ColorSpriteSet>,
+                         SystemAPI.ManagedAPI.UnityEngineComponent<SpriteRenderer>>())
             {
-                Sprite sprite = affiliation.ValueRO.Color switch
+                var affiliation = SystemAPI.GetComponent<ColorAffiliation>(sprites.ValueRO.ColorSource);
+                Sprite sprite = affiliation.Color switch
                 {
                     AffiliationColor.Blue => sprites.ValueRO.Blue.Value,
                     AffiliationColor.Red => sprites.ValueRO.Red.Value,

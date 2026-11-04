@@ -69,7 +69,7 @@ namespace Sprint2.Editor
 
         private static Sprite Grid()
         {
-            const string path = "Assets/Game/Programming/UI/Textures/Grid.png";
+            const string path = "Assets/Art/UI/Programming/UI/Textures/Grid.png";
             var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
             if (sprite != null) return sprite;
 

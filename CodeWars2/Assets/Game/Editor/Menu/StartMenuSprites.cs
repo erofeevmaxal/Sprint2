@@ -6,7 +6,7 @@ namespace Sprint2.Editor
 {
     internal static class StartMenuSprites
     {
-        private const string Folder = "Assets/Game/Presentation/Menu/Textures";
+        private const string Folder = "Assets/Art/UI/Presentation/Menu/Textures";
 
         internal static Sprite Rounded { get; private set; }
         internal static Sprite Decoration { get; private set; }

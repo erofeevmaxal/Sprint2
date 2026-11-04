@@ -1,0 +1,384 @@
+{
+  "Buildings": [
+    {
+      "name": "Beacon_Neutral",
+      "column": 2,
+      "row": 0,
+      "fileID": "21300000"
+    },
+    {
+      "name": "Generator_Neutral",
+      "column": 0,
+      "row": 0,
+      "fileID": "21300001"
+    },
+    {
+      "name": "Reservoir_Neutral",
+      "column": 1,
+      "row": 0,
+      "fileID": "21300002"
+    },
+    {
+      "name": "Cannon_Neutral",
+      "column": 3,
+      "row": 0,
+      "fileID": "21300003"
+    },
+    {
+      "name": "PlayerBase_Neutral",
+      "column": 4,
+      "row": 0,
+      "fileID": "21300004"
+    },
+    {
+      "name": "Beacon_Blue",
+      "column": 2,
+      "row": 1,
+      "fileID": "21300005"
+    },
+    {
+      "name": "Generator_Blue",
+      "column": 0,
+      "row": 1,
+      "fileID": "21300006"
+    },
+    {
+      "name": "Reservoir_Blue",
+      "column": 1,
+      "row": 1,
+      "fileID": "21300007"
+    },
+    {
+      "name": "Cannon_Blue",
+      "column": 3,
+      "row": 1,
+      "fileID": "21300008"
+    },
+    {
+      "name": "PlayerBase_Blue",
+      "column": 4,
+      "row": 1,
+      "fileID": "21300009"
+    },
+    {
+      "name": "Beacon_Red",
+      "column": 2,
+      "row": 2,
+      "fileID": "21300010"
+    },
+    {
+      "name": "Generator_Red",
+      "column": 0,
+      "row": 2,
+      "fileID": "21300011"
+    },
+    {
+      "name": "Reservoir_Red",
+      "column": 1,
+      "row": 2,
+      "fileID": "21300012"
+    },
+    {
+      "name": "Cannon_Red",
+      "column": 3,
+      "row": 2,
+      "fileID": "21300013"
+    },
+    {
+      "name": "PlayerBase_Red",
+      "column": 4,
+      "row": 2,
+      "fileID": "21300014"
+    }
+  ],
+  "Robots": [
+    {
+      "name": "Neutral_Idle",
+      "column": 0,
+      "row": 0,
+      "fileID": "21300000"
+    },
+    {
+      "name": "Neutral_blink_000",
+      "column": 1,
+      "row": 0,
+      "fileID": "21300001"
+    },
+    {
+      "name": "Neutral_blink_001",
+      "column": 2,
+      "row": 0,
+      "fileID": "21300002"
+    },
+    {
+      "name": "Neutral_blink_002",
+      "column": 3,
+      "row": 0,
+      "fileID": "21300003"
+    },
+    {
+      "name": "Neutral_blink_003",
+      "column": 4,
+      "row": 0,
+      "fileID": "21300004"
+    },
+    {
+      "name": "Neutral_blink_004",
+      "column": 5,
+      "row": 0,
+      "fileID": "21300005"
+    },
+    {
+      "name": "Neutral_blink_005",
+      "column": 6,
+      "row": 0,
+      "fileID": "21300006"
+    },
+    {
+      "name": "Neutral_blink_006",
+      "column": 7,
+      "row": 0,
+      "fileID": "21300007"
+    },
+    {
+      "name": "Neutral_blink_007",
+      "column": 0,
+      "row": 1,
+      "fileID": "21300008"
+    },
+    {
+      "name": "Neutral_blink_008",
+      "column": 1,
+      "row": 1,
+      "fileID": "21300009"
+    },
+    {
+      "name": "Neutral_blink_009",
+      "column": 2,
+      "row": 1,
+      "fileID": "21300010"
+    },
+    {
+      "name": "Neutral_blink_010",
+      "column": 3,
+      "row": 1,
+      "fileID": "21300011"
+    },
+    {
+      "name": "Neutral_blink_011",
+      "column": 4,
+      "row": 1,
+      "fileID": "21300012"
+    },
+    {
+      "name": "Neutral_Padding0",
+      "column": 5,
+      "row": 1,
+      "fileID": "21300013"
+    },
+    {
+      "name": "Neutral_Padding1",
+      "column": 6,
+      "row": 1,
+      "fileID": "21300014"
+    },
+    {
+      "name": "Neutral_Padding2",
+      "column": 7,
+      "row": 1,
+      "fileID": "21300015"
+    },
+    {
+      "name": "Blue_Idle",
+      "column": 0,
+      "row": 2,
+      "fileID": "21300016"
+    },
+    {
+      "name": "Blue_blink_000",
+      "column": 1,
+      "row": 2,
+      "fileID": "21300017"
+    },
+    {
+      "name": "Blue_blink_001",
+      "column": 2,
+      "row": 2,
+      "fileID": "21300018"
+    },
+    {
+      "name": "Blue_blink_002",
+      "column": 3,
+      "row": 2,
+      "fileID": "21300019"
+    },
+    {
+      "name": "Blue_blink_003",
+      "column": 4,
+      "row": 2,
+      "fileID": "21300020"
+    },
+    {
+      "name": "Blue_blink_004",
+      "column": 5,
+      "row": 2,
+      "fileID": "21300021"
+    },
+    {
+      "name": "Blue_blink_005",
+      "column": 6,
+      "row": 2,
+      "fileID": "21300022"
+    },
+    {
+      "name": "Blue_blink_006",
+      "column": 7,
+      "row": 2,
+      "fileID": "21300023"
+    },
+    {
+      "name": "Blue_blink_007",
+      "column": 0,
+      "row": 3,
+      "fileID": "21300024"
+    },
+    {
+      "name": "Blue_blink_008",
+      "column": 1,
+      "row": 3,
+      "fileID": "21300025"
+    },
+    {
+      "name": "Blue_blink_009",
+      "column": 2,
+      "row": 3,
+      "fileID": "21300026"
+    },
+    {
+      "name": "Blue_blink_010",
+      "column": 3,
+      "row": 3,
+      "fileID": "21300027"
+    },
+    {
+      "name": "Blue_blink_011",
+      "column": 4,
+      "row": 3,
+      "fileID": "21300028"
+    },
+    {
+      "name": "Blue_Padding0",
+      "column": 5,
+      "row": 3,
+      "fileID": "21300029"
+    },
+    {
+      "name": "Blue_Padding1",
+      "column": 6,
+      "row": 3,
+      "fileID": "21300030"
+    },
+    {
+      "name": "Blue_Padding2",
+      "column": 7,
+      "row": 3,
+      "fileID": "21300031"
+    },
+    {
+      "name": "Red_Idle",
+      "column": 0,
+      "row": 4,
+      "fileID": "21300032"
+    },
+    {
+      "name": "Red_blink_000",
+      "column": 1,
+      "row": 4,
+      "fileID": "21300033"
+    },
+    {
+      "name": "Red_blink_001",
+      "column": 2,
+      "row": 4,
+      "fileID": "21300034"
+    },
+    {
+      "name": "Red_blink_002",
+      "column": 3,
+      "row": 4,
+      "fileID": "21300035"
+    },
+    {
+      "name": "Red_blink_003",
+      "column": 4,
+      "row": 4,
+      "fileID": "21300036"
+    },
+    {
+      "name": "Red_blink_004",
+      "column": 5,
+      "row": 4,
+      "fileID": "21300037"
+    },
+    {
+      "name": "Red_blink_005",
+      "column": 6,
+      "row": 4,
+      "fileID": "21300038"
+    },
+    {
+      "name": "Red_blink_006",
+      "column": 7,
+      "row": 4,
+      "fileID": "21300039"
+    },
+    {
+      "name": "Red_blink_007",
+      "column": 0,
+      "row": 5,
+      "fileID": "21300040"
+    },
+    {
+      "name": "Red_blink_008",
+      "column": 1,
+      "row": 5,
+      "fileID": "21300041"
+    },
+    {
+      "name": "Red_blink_009",
+      "column": 2,
+      "row": 5,
+      "fileID": "21300042"
+    },
+    {
+      "name": "Red_blink_010",
+      "column": 3,
+      "row": 5,
+      "fileID": "21300043"
+    },
+    {
+      "name": "Red_blink_011",
+      "column": 4,
+      "row": 5,
+      "fileID": "21300044"
+    },
+    {
+      "name": "Red_Padding0",
+      "column": 5,
+      "row": 5,
+      "fileID": "21300045"
+    },
+    {
+      "name": "Red_Padding1",
+      "column": 6,
+      "row": 5,
+      "fileID": "21300046"
+    },
+    {
+      "name": "Red_Padding2",
+      "column": 7,
+      "row": 5,
+      "fileID": "21300047"
+    }
+  ]
+}

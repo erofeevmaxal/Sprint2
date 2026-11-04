@@ -5,5 +5,6 @@ namespace Sprint2.WorldObjects
     public struct WorldObject : IComponentData
     {
         public WorldObjectType Type;
+        public bool HasDirection;
     }
 }

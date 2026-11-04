@@ -98,11 +98,13 @@ public static class WorldSpawnChecks
                 var position = manager.GetComponentData<LocalTransform>(point.SpawnedEntity).Position;
                 Check(math.all(position == manager.GetComponentData<LocalTransform>(entity).Position), "Wrong spawn position.");
                 var forward = math.rotate(manager.GetComponentData<LocalTransform>(point.SpawnedEntity).Rotation, new float3(0, -1, 0));
-                var expectedForward = position.x < 0 ? new float2(1, 0)
+                bool hasDirection = manager.GetComponentData<WorldObject>(point.SpawnedEntity).HasDirection;
+                var expectedForward = !hasDirection ? new float2(0, -1)
+                    : position.x < 0 ? new float2(1, 0)
                     : position.x > 0 ? new float2(-1, 0)
                     : new float2(0, 1);
                 Check(math.dot(forward.xy, expectedForward) > 0.9999f,
-                    "Objects must face horizontally toward the center; the central object must face up.");
+                    "Only directional objects must face center; other prefabs must remain upright.");
                 Check(math.abs(manager.GetComponentData<LocalTransform>(point.SpawnedEntity).Scale
                     - manager.GetComponentData<LocalTransform>(entity).Scale * testMultiplier) < 0.0001f,
                     "Spawned object did not receive the configured size multiplier.");
@@ -112,7 +114,7 @@ public static class WorldSpawnChecks
             Check(objectQuery.CalculateEntityCount() == 7, "Repeated initialization duplicated objects.");
 
             CheckComposition();
-            return "PASS: arena and seven spawn points bake correctly; objects on the left face right, objects on the right face left regardless of Y, and the central object faces up. Configured scaling, colors and one-time spawning are preserved. No game or physics loop was started.";
+            return "PASS: arena and seven spawn points bake correctly; directional objects face center and other prefabs remain upright. Configured scaling, colors and one-time spawning are preserved. No game or physics loop was started.";
         }
         finally
         {

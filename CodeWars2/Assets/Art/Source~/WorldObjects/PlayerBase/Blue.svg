@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="body" x2="0" y2="1">
+      <stop stop-color="#89acee"/>
+      <stop offset="1" stop-color="#7388e6"/>
+    </linearGradient>
+    <linearGradient id="base" x2="0" y2="1">
+      <stop stop-color="#536783"/>
+      <stop offset="1" stop-color="#414e69"/>
+    </linearGradient>
+  </defs>
+  <!-- Two broad stacks, a single shell and one loading door. -->
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <rect x="58" y="33" width="32" height="68" rx="7" fill="#8199b8" stroke="#536783" stroke-width="4"/>
+    <rect x="54" y="26" width="40" height="15" rx="6" fill="#536783"/>
+    <path d="M63 32H85" stroke="#34445c" stroke-width="5"/>
+    <rect x="165" y="49" width="32" height="52" rx="7" fill="#8199b8" stroke="#536783" stroke-width="4"/>
+    <rect x="161" y="42" width="40" height="15" rx="6" fill="#536783"/>
+    <path d="M170 48H192" stroke="#34445c" stroke-width="5"/>
+    <rect x="25" y="90" width="206" height="139" rx="29" fill="url(#base)" stroke="#627a9d" stroke-width="3"/>
+    <rect x="32" y="81" width="192" height="136" rx="24" fill="url(#body)" stroke="#536783" stroke-width="4"/>
+    <rect x="37" y="86" width="182" height="126" rx="20" fill="none" stroke="#b5cdf6" stroke-opacity=".45" stroke-width="2"/>
+    <rect x="99" y="101" width="58" height="13" rx="6.5" fill="#34445c"/>
+    <path d="M108 107H148" stroke="#b5cdf6" stroke-width="4"/>
+    <path d="M81 211V153Q81 133 101 133H155Q175 133 175 153V211" fill="#536783" stroke="#414e69" stroke-width="4"/>
+    <path d="M89 209V154Q89 141 102 141H154Q167 141 167 154V209" fill="#8199b8"/>
+    <path d="M93 161H163M93 178H163M93 195H163" stroke="#627a9d" stroke-width="4"/>
+    <rect x="72" y="207" width="112" height="14" rx="6" fill="#414e69"/>
+  </g>
+</svg>

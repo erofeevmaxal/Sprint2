@@ -82,7 +82,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 1
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: d5d1ae8158112804b9c9dbdeff05cbdd, type: 3}
+  m_Sprite: {fileID: 21300032, guid: 5947c1fdd58bfc4e1ffcbcd56087a606, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -107,50 +107,50 @@ MonoBehaviour:
   Renderer: {fileID: 787415762703119129}
   InitialColor: 1
   Neutral:
-    Idle: {fileID: 21300000, guid: 56cf5a75e4e6a0f4bbeb7387fae58443, type: 3}
+    Idle: {fileID: 21300000, guid: 5947c1fdd58bfc4e1ffcbcd56087a606, type: 3}
     Blink:
-    - {fileID: 1327781403143971678, guid: 990e963cee2583346bcfc11bc474d9fd, type: 3}
-    - {fileID: -6475110133046402861, guid: 990e963cee2583346bcfc11bc474d9fd, type: 3}
-    - {fileID: 3202947104628975800, guid: 990e963cee2583346bcfc11bc474d9fd, type: 3}
-    - {fileID: 2365208060835368894, guid: 990e963cee2583346bcfc11bc474d9fd, type: 3}
-    - {fileID: -6978574829993236952, guid: 990e963cee2583346bcfc11bc474d9fd, type: 3}
-    - {fileID: -2325512177114748929, guid: 990e963cee2583346bcfc11bc474d9fd, type: 3}
-    - {fileID: -1394050839408273216, guid: 990e963cee2583346bcfc11bc474d9fd, type: 3}
-    - {fileID: -3944770436910486432, guid: 990e963cee2583346bcfc11bc474d9fd, type: 3}
-    - {fileID: 7341729351697567536, guid: 990e963cee2583346bcfc11bc474d9fd, type: 3}
-    - {fileID: 6185690915492806259, guid: 990e963cee2583346bcfc11bc474d9fd, type: 3}
-    - {fileID: 2974525422866348443, guid: 990e963cee2583346bcfc11bc474d9fd, type: 3}
-    - {fileID: -4789379945002021592, guid: 990e963cee2583346bcfc11bc474d9fd, type: 3}
+    - {fileID: 21300001, guid: 5947c1fdd58bfc4e1ffcbcd56087a606, type: 3}
+    - {fileID: 21300002, guid: 5947c1fdd58bfc4e1ffcbcd56087a606, type: 3}
+    - {fileID: 21300003, guid: 5947c1fdd58bfc4e1ffcbcd56087a606, type: 3}
+    - {fileID: 21300004, guid: 5947c1fdd58bfc4e1ffcbcd56087a606, type: 3}
+    - {fileID: 21300005, guid: 5947c1fdd58bfc4e1ffcbcd56087a606, type: 3}
+    - {fileID: 21300006, guid: 5947c1fdd58bfc4e1ffcbcd56087a606, type: 3}
+    - {fileID: 21300007, guid: 5947c1fdd58bfc4e1ffcbcd56087a606, type: 3}
+    - {fileID: 21300008, guid: 5947c1fdd58bfc4e1ffcbcd56087a606, type: 3}
+    - {fileID: 21300009, guid: 5947c1fdd58bfc4e1ffcbcd56087a606, type: 3}
+    - {fileID: 21300010, guid: 5947c1fdd58bfc4e1ffcbcd56087a606, type: 3}
+    - {fileID: 21300011, guid: 5947c1fdd58bfc4e1ffcbcd56087a606, type: 3}
+    - {fileID: 21300012, guid: 5947c1fdd58bfc4e1ffcbcd56087a606, type: 3}
   Blue:
-    Idle: {fileID: 21300000, guid: 7f15da97040868649a2711772a75ec8e, type: 3}
+    Idle: {fileID: 21300016, guid: 5947c1fdd58bfc4e1ffcbcd56087a606, type: 3}
     Blink:
-    - {fileID: 1327781403143971678, guid: 21a7d5126ce0ef54e8acd5bb2eef8a72, type: 3}
-    - {fileID: -6475110133046402861, guid: 21a7d5126ce0ef54e8acd5bb2eef8a72, type: 3}
-    - {fileID: 3202947104628975800, guid: 21a7d5126ce0ef54e8acd5bb2eef8a72, type: 3}
-    - {fileID: 2365208060835368894, guid: 21a7d5126ce0ef54e8acd5bb2eef8a72, type: 3}
-    - {fileID: -6978574829993236952, guid: 21a7d5126ce0ef54e8acd5bb2eef8a72, type: 3}
-    - {fileID: -2325512177114748929, guid: 21a7d5126ce0ef54e8acd5bb2eef8a72, type: 3}
-    - {fileID: -1394050839408273216, guid: 21a7d5126ce0ef54e8acd5bb2eef8a72, type: 3}
-    - {fileID: -3944770436910486432, guid: 21a7d5126ce0ef54e8acd5bb2eef8a72, type: 3}
-    - {fileID: 7341729351697567536, guid: 21a7d5126ce0ef54e8acd5bb2eef8a72, type: 3}
-    - {fileID: 6185690915492806259, guid: 21a7d5126ce0ef54e8acd5bb2eef8a72, type: 3}
-    - {fileID: 2974525422866348443, guid: 21a7d5126ce0ef54e8acd5bb2eef8a72, type: 3}
-    - {fileID: -4789379945002021592, guid: 21a7d5126ce0ef54e8acd5bb2eef8a72, type: 3}
+    - {fileID: 21300017, guid: 5947c1fdd58bfc4e1ffcbcd56087a606, type: 3}
+    - {fileID: 21300018, guid: 5947c1fdd58bfc4e1ffcbcd56087a606, type: 3}
+    - {fileID: 21300019, guid: 5947c1fdd58bfc4e1ffcbcd56087a606, type: 3}
+    - {fileID: 21300020, guid: 5947c1fdd58bfc4e1ffcbcd56087a606, type: 3}
+    - {fileID: 21300021, guid: 5947c1fdd58bfc4e1ffcbcd56087a606, type: 3}
+    - {fileID: 21300022, guid: 5947c1fdd58bfc4e1ffcbcd56087a606, type: 3}
+    - {fileID: 21300023, guid: 5947c1fdd58bfc4e1ffcbcd56087a606, type: 3}
+    - {fileID: 21300024, guid: 5947c1fdd58bfc4e1ffcbcd56087a606, type: 3}
+    - {fileID: 21300025, guid: 5947c1fdd58bfc4e1ffcbcd56087a606, type: 3}
+    - {fileID: 21300026, guid: 5947c1fdd58bfc4e1ffcbcd56087a606, type: 3}
+    - {fileID: 21300027, guid: 5947c1fdd58bfc4e1ffcbcd56087a606, type: 3}
+    - {fileID: 21300028, guid: 5947c1fdd58bfc4e1ffcbcd56087a606, type: 3}
   Red:
-    Idle: {fileID: 21300000, guid: d5d1ae8158112804b9c9dbdeff05cbdd, type: 3}
+    Idle: {fileID: 21300032, guid: 5947c1fdd58bfc4e1ffcbcd56087a606, type: 3}
     Blink:
-    - {fileID: 1327781403143971678, guid: 4f72133e6f8a9e94db5bf7a411d769a5, type: 3}
-    - {fileID: -6475110133046402861, guid: 4f72133e6f8a9e94db5bf7a411d769a5, type: 3}
-    - {fileID: 3202947104628975800, guid: 4f72133e6f8a9e94db5bf7a411d769a5, type: 3}
-    - {fileID: 2365208060835368894, guid: 4f72133e6f8a9e94db5bf7a411d769a5, type: 3}
-    - {fileID: -6978574829993236952, guid: 4f72133e6f8a9e94db5bf7a411d769a5, type: 3}
-    - {fileID: -2325512177114748929, guid: 4f72133e6f8a9e94db5bf7a411d769a5, type: 3}
-    - {fileID: -1394050839408273216, guid: 4f72133e6f8a9e94db5bf7a411d769a5, type: 3}
-    - {fileID: -3944770436910486432, guid: 4f72133e6f8a9e94db5bf7a411d769a5, type: 3}
-    - {fileID: 7341729351697567536, guid: 4f72133e6f8a9e94db5bf7a411d769a5, type: 3}
-    - {fileID: 6185690915492806259, guid: 4f72133e6f8a9e94db5bf7a411d769a5, type: 3}
-    - {fileID: 2974525422866348443, guid: 4f72133e6f8a9e94db5bf7a411d769a5, type: 3}
-    - {fileID: -4789379945002021592, guid: 4f72133e6f8a9e94db5bf7a411d769a5, type: 3}
+    - {fileID: 21300033, guid: 5947c1fdd58bfc4e1ffcbcd56087a606, type: 3}
+    - {fileID: 21300034, guid: 5947c1fdd58bfc4e1ffcbcd56087a606, type: 3}
+    - {fileID: 21300035, guid: 5947c1fdd58bfc4e1ffcbcd56087a606, type: 3}
+    - {fileID: 21300036, guid: 5947c1fdd58bfc4e1ffcbcd56087a606, type: 3}
+    - {fileID: 21300037, guid: 5947c1fdd58bfc4e1ffcbcd56087a606, type: 3}
+    - {fileID: 21300038, guid: 5947c1fdd58bfc4e1ffcbcd56087a606, type: 3}
+    - {fileID: 21300039, guid: 5947c1fdd58bfc4e1ffcbcd56087a606, type: 3}
+    - {fileID: 21300040, guid: 5947c1fdd58bfc4e1ffcbcd56087a606, type: 3}
+    - {fileID: 21300041, guid: 5947c1fdd58bfc4e1ffcbcd56087a606, type: 3}
+    - {fileID: 21300042, guid: 5947c1fdd58bfc4e1ffcbcd56087a606, type: 3}
+    - {fileID: 21300043, guid: 5947c1fdd58bfc4e1ffcbcd56087a606, type: 3}
+    - {fileID: 21300044, guid: 5947c1fdd58bfc4e1ffcbcd56087a606, type: 3}
   FramesPerSecond: 30
   BlinkInterval: 3.2
   PhaseOffset: 0

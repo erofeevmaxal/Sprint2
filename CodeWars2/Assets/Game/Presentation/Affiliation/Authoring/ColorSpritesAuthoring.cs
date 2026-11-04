@@ -1,5 +1,6 @@
 using Unity.Entities;
 using UnityEngine;
+using Sprint2.WorldObjects;
 
 namespace Sprint2.Presentation.Affiliation
 {
@@ -16,6 +17,8 @@ namespace Sprint2.Presentation.Affiliation
             {
                 AddComponent(GetEntity(TransformUsageFlags.Dynamic), new ColorSpriteSet
                 {
+                    ColorSource = GetEntity(authoring.GetComponentInParent<WorldObjectAuthoring>().gameObject,
+                        TransformUsageFlags.Dynamic),
                     Neutral = authoring.Neutral,
                     Blue = authoring.Blue,
                     Red = authoring.Red

@@ -12,7 +12,7 @@ namespace Sprint2.Editor
 
         internal static GameObject Create(string color)
         {
-            string art = "Assets/Game/Robots/Art/" + color + "/";
+            string art = "Assets/Art/Materials/Robots/Art/" + color + "/";
             var root = new GameObject(color + "Robot", typeof(SpriteRenderer), typeof(RobotIdleView));
             var renderer = root.GetComponent<SpriteRenderer>();
             var view = root.GetComponent<RobotIdleView>();
@@ -34,11 +34,12 @@ namespace Sprint2.Editor
 
         public static RobotSpritePalette LoadPalette(string color)
         {
-            string art = "Assets/Game/Robots/Art/" + color + "/";
+            var sprites = AssetDatabase.LoadAllAssetsAtPath("Assets/Art/Robots.png")
+                .OfType<Sprite>().ToArray();
             return new RobotSpritePalette
             {
-                Idle = AssetDatabase.LoadAssetAtPath<Sprite>(art + "Idle.png"),
-                Blink = AssetDatabase.LoadAllAssetsAtPath(art + "blink.png").OfType<Sprite>()
+                Idle = sprites.Single(sprite => sprite.name == color + "_Idle"),
+                Blink = sprites.Where(sprite => sprite.name.StartsWith(color + "_blink_"))
                     .OrderBy(sprite => sprite.name).ToArray()
             };
         }

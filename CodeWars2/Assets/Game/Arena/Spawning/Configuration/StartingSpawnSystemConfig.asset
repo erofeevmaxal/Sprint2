@@ -12,4 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 93cbc5a343b5e6b459b4beb1fbcaffec, type: 3}
   m_Name: StartingSpawnSystemConfig
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Arena.Spawning.StartingSpawnSystemConfig
-  SizeMultiplier: 2.5
+  SizeMultiplier: 1.8

@@ -35,7 +35,10 @@ public static class CaptureWorldObjectsPreview
                 // Fixed sample layout for inspecting all four imported objects, not a game run.
                 var prefab = choices[point.Type == WorldObjectType.PlayerBase ? 0 : index++ % choices.Length];
                 var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, preview);
-                instance.transform.SetPositionAndRotation(point.transform.position, SpawnOrientation.FaceCenter(point.transform.position));
+                var rotation = prefab.GetComponent<WorldObjectAuthoring>().HasDirection
+                    ? (Quaternion)SpawnOrientation.FaceCenter(point.transform.position)
+                    : prefab.transform.rotation;
+                instance.transform.SetPositionAndRotation(point.transform.position, rotation);
                 instance.transform.localScale *= point.transform.localScale.x * sizeMultiplier;
             }
 

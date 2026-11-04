@@ -17,7 +17,7 @@ namespace Sprint2.Editor
         internal static readonly Color ActiveTab = Hex("303e27");
 
         internal static Sprite Rounded => AssetDatabase.LoadAssetAtPath<Sprite>(
-            "Assets/Game/Presentation/Menu/Textures/Rounded.png");
+            "Assets/Art/UI/Presentation/Menu/Textures/Rounded.png");
 
         internal static RectTransform Rect(string name, Transform parent)
         {
