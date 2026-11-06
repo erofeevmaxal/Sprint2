@@ -1,8 +1,8 @@
+using System.Collections.Generic;
 using Sprint2.Affiliation;
 using Sprint2.Robots;
 using Sprint2.WorldObjects;
 using Sprint2.WorldObjects.Selection;
-using UBlockly;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -17,21 +17,38 @@ namespace Sprint2.Programming
     {
         public NativeProgrammingEditor Editor;
         public Camera ArenaCamera;
-        private static MapObjectPicker active;
-        private Field pending;
+        private readonly HashSet<int> referenceIds = new HashSet<int>();
+        private MapObjectFieldView pending;
+        private World referenceWorld;
+        private float nextReferenceCheck;
 
-        private void OnEnable() => active = this;
-        private void OnDisable()
+        private void OnDisable() => pending = null;
+
+        internal bool IsPicking(MapObjectFieldView field) => pending == field;
+
+        internal void Begin(MapObjectFieldView field)
         {
-            pending = null;
-            if (active == this) active = null;
+            pending = field;
+            Editor.Feedback.text = "Выбери объект на поле · Esc — отмена";
         }
 
-        public static void Begin(Field field)
+        internal bool IsReferenceMissing(int id)
         {
-            if (active == null) return;
-            active.pending = field;
-            active.Editor.Feedback.text = "Выбери объект на поле · Esc — отмена";
+            var world = World.DefaultGameObjectInjectionWorld;
+            if (world == null || !world.IsCreated) return false;
+
+            if (referenceWorld != world || Time.unscaledTime >= nextReferenceCheck)
+            {
+                referenceWorld = world;
+                nextReferenceCheck = Time.unscaledTime + 0.25f;
+                referenceIds.Clear();
+                using var query = world.EntityManager.CreateEntityQuery(typeof(ObjectReferenceId), typeof(LocalTransform), typeof(ColorAffiliation));
+                using var ids = query.ToComponentDataArray<ObjectReferenceId>(Allocator.Temp);
+                foreach (var reference in ids)
+                    if (reference.Value != 0) referenceIds.Add(reference.Value);
+            }
+
+            return referenceIds.Count != 0 && !referenceIds.Contains(id);
         }
 
         private void Update()
@@ -45,7 +62,13 @@ namespace Sprint2.Programming
 
         public void OnPointerClick(PointerEventData eventData)
         {
-            if (pending == null || eventData.button != PointerEventData.InputButton.Left) return;
+            if (eventData.button != PointerEventData.InputButton.Left || pending == null) return;
+            if (!pending.CanPick)
+            {
+                pending = null;
+                return;
+            }
+
             var world = World.DefaultGameObjectInjectionWorld;
             if (world == null || !world.IsCreated) return;
             var viewport = (RectTransform)transform;
@@ -84,9 +107,10 @@ namespace Sprint2.Programming
                     WorldObjectType.PlayerBase => "База",
                     _ => "Постройка"
                 };
-            pending.SetValue(reference + "|" + label + " №" + reference);
+            pending.Field.SetValue(reference + "|" + label + " №" + reference);
             pending = null;
-            Editor.Feedback.text = label + " выбран. Ссылка сохранена в блоке.";
+            nextReferenceCheck = 0;
+            Editor.SaveMapObjectSelection();
         }
     }
 }

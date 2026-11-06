@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 4302789548300233715}
   - component: {fileID: 1790387862869757360}
   - component: {fileID: 1089375335598629499}
+  - component: {fileID: 22010005}
   m_Layer: 0
   m_Name: Simulation
   m_TagString: Untagged
@@ -77,6 +78,18 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &22010005
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 509712900772558794}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a487b0d9d3b2478aa21a363a66911499, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Presentation.Simulation.SimulationDebugConsole
 --- !u!1 &699539755206957152
 GameObject:
   m_ObjectHideFlags: 0
@@ -111,8 +124,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -80, y: 0}
-  m_SizeDelta: {x: -192, y: 0}
+  m_AnchoredPosition: {x: -52, y: 0}
+  m_SizeDelta: {x: -248, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6269917590992610956
 CanvasRenderer:
@@ -121,6 +134,51 @@ CanvasRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 699539755206957152}
+  m_CullTransparentMesh: 1
+--- !u!1 &22010001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 22010002}
+  - component: {fileID: 22010003}
+  - component: {fileID: 22010004}
+  m_Layer: 0
+  m_Name: RoundTimer
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &22010002
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 22010001}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6988592407754186326}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 39, y: 0}
+  m_SizeDelta: {x: 54, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &22010003
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 22010001}
   m_CullTransparentMesh: 1
 --- !u!114 &6421623328742156247
 MonoBehaviour:
@@ -157,6 +215,40 @@ MonoBehaviour:
     m_LineSpacing: 1
   m_Text: "\u041F\u043E\u0434\u0433\u043E\u0442\u043E\u0432\u044C \u043F\u0440\u043E\u0433\u0440\u0430\u043C\u043C\u044B
     \u0441\u0432\u043E\u0438\u0445 \u0440\u043E\u0431\u043E\u0442\u043E\u0432"
+--- !u!114 &22010004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 22010001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.9, g: 0.95, b: 0.92, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_FontData:
+    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+    m_FontSize: 18
+    m_FontStyle: 1
+    m_BestFit: 0
+    m_MinSize: 10
+    m_MaxSize: 40
+    m_Alignment: 4
+    m_AlignByGeometry: 0
+    m_RichText: 1
+    m_HorizontalOverflow: 0
+    m_VerticalOverflow: 0
+    m_LineSpacing: 1
+  m_Text: '--:--'
 --- !u!1 &1165552956383422195
 GameObject:
   m_ObjectHideFlags: 0
@@ -1319,6 +1411,7 @@ RectTransform:
   m_Children:
   - {fileID: 7032690483164471573}
   - {fileID: 5122865434441827645}
+  - {fileID: 22010002}
   m_Father: {fileID: 6576164327395995007}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -1522,6 +1615,7 @@ MonoBehaviour:
   EditorInput: {fileID: 5173549875253534530}
   ReadyButton: {fileID: 9173205256999449040}
   Status: {fileID: 6421623328742156247}
+  Timer: {fileID: 22010004}
   WarningPanel: {fileID: 2378718067813107664}
   WarningText: {fileID: 3332466442336792303}
 --- !u!1 &7643884297678055654

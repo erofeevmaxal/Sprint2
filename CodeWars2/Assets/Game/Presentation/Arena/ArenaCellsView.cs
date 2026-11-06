@@ -10,6 +10,7 @@ namespace Sprint2.Presentation.Arena
     public sealed class ArenaCellsView : MonoBehaviour
     {
         public CellVisual[] Cells;
+        [Range(0, 1)] public float PaintOpacity = 0.9f;
 
         private readonly Dictionary<Vector2Int, int> indices = new Dictionary<Vector2Int, int>();
         private World world;
@@ -17,6 +18,7 @@ namespace Sprint2.Presentation.Arena
         private Mesh mesh;
         private Color32[] colors;
         private TerritoryOwner[] owners;
+        private float appliedOpacity;
 
         private void Awake()
         {
@@ -37,6 +39,8 @@ namespace Sprint2.Presentation.Arena
                 query = world.EntityManager.CreateEntityQuery(typeof(ArenaCell), typeof(CellOwner));
             }
 
+            bool opacityChanged = appliedOpacity != PaintOpacity;
+            appliedOpacity = PaintOpacity;
             bool changed = false;
             using var cells = query.ToComponentDataArray<ArenaCell>(Allocator.Temp);
             using var ownership = query.ToComponentDataArray<CellOwner>(Allocator.Temp);
@@ -45,11 +49,13 @@ namespace Sprint2.Presentation.Arena
                 var coordinate = cells[i].Coordinate;
                 if (!indices.TryGetValue(new Vector2Int(coordinate.x, coordinate.y), out int index)) continue;
                 var owner = ownership[i].Value;
-                if (owners[index] == owner) continue;
+                if (!opacityChanged && owners[index] == owner) continue;
 
                 owners[index] = owner;
                 var visual = Cells[index];
-                Color32 color = TerritoryPalette.Color(owner);
+                Color tint = TerritoryPalette.Color(owner);
+                if (owner != TerritoryOwner.Neutral) tint.a = PaintOpacity;
+                Color32 color = tint;
                 for (int vertex = visual.FirstVertex; vertex < visual.FirstVertex + visual.VertexCount; vertex++)
                     colors[vertex] = color;
                 changed = true;

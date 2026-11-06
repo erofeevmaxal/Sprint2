@@ -10,6 +10,7 @@ namespace Sprint2.Programming
     public sealed class NativeProgrammingEditor : MonoBehaviour
     {
         public WorkspaceView Workspace;
+        public CanvasGroup BlockInput;
         public Button[] UnitButtons;
         public Button NewButton;
         public Button ExampleButton;
@@ -23,6 +24,7 @@ namespace Sprint2.Programming
 
         private const string AutosaveName = "Автосохранение-0";
 
+        private readonly ExecutingBlockHighlight executingBlockHighlight = new ExecutingBlockHighlight();
         private BlockProgramSave data = new BlockProgramSave();
         private int selected;
         private bool initialized;
@@ -32,6 +34,12 @@ namespace Sprint2.Programming
         private Canvas canvas;
 
         public bool IsInitialized => initialized;
+        internal int SelectedProgramSlot => selected;
+
+        internal void ShowExecutingBlock(string blockId)
+        {
+            if (isActiveAndEnabled) executingBlockHighlight.Show(Workspace, blockId);
+        }
 
         public string[] CapturePrograms()
         {
@@ -84,6 +92,7 @@ namespace Sprint2.Programming
 
         private void OnDisable()
         {
+            executingBlockHighlight.Clear();
             if (!initialized || Workspace == null || Workspace.Workspace == null) return;
 
             string snapshot = Snapshot();
@@ -118,6 +127,7 @@ namespace Sprint2.Programming
 
         private void Show()
         {
+            executingBlockHighlight.Clear();
             Workspace.CleanViews();
             UBlockly.Xml.DomToWorkspace(UBlockly.Xml.TextToDom(data.programs[selected]), Workspace.Workspace);
             Workspace.BuildViews();
@@ -131,7 +141,9 @@ namespace Sprint2.Programming
             Remember();
         }
 
-        private void SaveDraft(string snapshot = null)
+        internal void SaveMapObjectSelection() => SaveDraft(feedback: "Объект выбран. Ссылка сохранена в блоке.");
+
+        private void SaveDraft(string snapshot = null, string feedback = null)
         {
             Remember(snapshot);
 
@@ -144,7 +156,7 @@ namespace Sprint2.Programming
                     lastSavedJson = json;
                 }
 
-                Feedback.text = $"Программа {selected + 1}. Черновик сохранён.";
+                Feedback.text = feedback ?? $"Программа {selected + 1}. Черновик сохранён.";
             }
             catch (IOException error) { Feedback.text = error.Message; }
         }

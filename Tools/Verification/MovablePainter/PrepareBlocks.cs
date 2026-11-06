@@ -5,7 +5,6 @@ using UBlockly;
 using UBlockly.UGUI;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
@@ -33,13 +32,24 @@ public static class PreparePainterBlocks
             {
                 var old = view.GetComponentsInChildren<FieldInputView>(true).Single();
                 var root = old.gameObject;
+                var input = root.GetComponentInChildren<InputField>(true);
+                var buttonObject = input.gameObject;
+                var background = input.targetGraphic;
+                var label = input.textComponent;
+                Object.DestroyImmediate(input);
+                var button = buttonObject.AddComponent<Button>();
+                button.targetGraphic = background;
+                label.color = new Color(0.9f, 0.95f, 0.92f);
+                label.raycastTarget = false;
+
                 var field = root.AddComponent<MapObjectFieldView>();
                 var serialized = new SerializedObject(field);
                 serialized.FindProperty("m_ViewTransform").objectReferenceValue = root.GetComponent<RectTransform>();
                 serialized.FindProperty("m_Parent").objectReferenceValue = old.Parent;
                 serialized.FindProperty("m_Previous").objectReferenceValue = old.Previous;
                 serialized.FindProperty("m_Next").objectReferenceValue = old.Next;
-                serialized.FindProperty("m_InputField").objectReferenceValue = root.GetComponentInChildren<InputField>(true);
+                serialized.FindProperty("m_Button").objectReferenceValue = button;
+                serialized.FindProperty("m_Label").objectReferenceValue = label;
                 serialized.ApplyModifiedPropertiesWithoutUndo();
                 foreach (var parent in view.GetComponentsInChildren<BaseView>(true))
                 {
@@ -51,9 +61,6 @@ public static class PreparePainterBlocks
                     properties.ApplyModifiedPropertiesWithoutUndo();
                 }
                 Object.DestroyImmediate(old);
-                var input = root.GetComponentInChildren<InputField>(true);
-                input.readOnly = true;
-                if (input.GetComponent<EventTrigger>() == null) input.gameObject.AddComponent<EventTrigger>();
             }
             string path = "Assets/Game/Programming/Blocks/Prefabs/" + view.name + ".prefab";
             var prefab = PrefabUtility.SaveAsPrefabAsset(view, path);

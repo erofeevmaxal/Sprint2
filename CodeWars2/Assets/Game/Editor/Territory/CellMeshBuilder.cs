@@ -1,25 +1,28 @@
 using System.Collections.Generic;
 using Sprint2.Presentation.Arena;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace Sprint2.Editor
 {
     internal static class CellMeshBuilder
     {
-        internal static Mesh Build(Mesh floor, out CellVisual[] cells)
+        internal static Mesh Build(Mesh floor, MeshFilter paintedCell, out CellVisual[] cells)
         {
             var source = floor.vertices;
             var triangles = floor.triangles;
-            var vertices = new List<Vector3>();
-            var indices = new List<int>();
+            var paint = new PaintedCellMesh(paintedCell);
             var visuals = new List<CellVisual>();
+            var floorPieces = new List<(List<Vector2> Polygon, float SignedArea)>();
             var bounds = floor.bounds;
 
             for (int y = Mathf.FloorToInt(bounds.min.y); y < Mathf.CeilToInt(bounds.max.y); y++)
             for (int x = Mathf.FloorToInt(bounds.min.x); x < Mathf.CeilToInt(bounds.max.x); x++)
             {
-                int start = vertices.Count;
+                int start = paint.VertexCount;
+                var center = new Vector2(x + 0.5f, y + 0.5f);
+                floorPieces.Clear();
+                float floorArea = 0;
+
                 for (int i = 0; i < triangles.Length; i += 3)
                 {
                     Vector3 a = source[triangles[i]], b = source[triangles[i + 1]], c = source[triangles[i + 2]];
@@ -31,31 +34,50 @@ namespace Sprint2.Editor
                     polygon = Clip(polygon, 0, x + 1, false);
                     polygon = Clip(polygon, 1, y, true);
                     polygon = Clip(polygon, 1, y + 1, false);
-                    for (int p = 1; p + 1 < polygon.Count; p++)
-                    {
-                        var first = polygon[p] - polygon[0];
-                        var second = polygon[p + 1] - polygon[0];
-                        if (Mathf.Abs(first.x * second.y - first.y * second.x) < 0.000001f) continue;
-                        int vertex = vertices.Count;
-                        vertices.Add(new Vector3(polygon[0].x, polygon[0].y, -0.004f));
-                        vertices.Add(new Vector3(polygon[p].x, polygon[p].y, -0.004f));
-                        vertices.Add(new Vector3(polygon[p + 1].x, polygon[p + 1].y, -0.004f));
-                        indices.Add(vertex);
-                        indices.Add(vertex + 1);
-                        indices.Add(vertex + 2);
-                    }
+                    float signedArea = GetSignedArea(polygon);
+                    if (signedArea == 0) continue;
+
+                    floorPieces.Add((polygon, signedArea));
+                    floorArea += Mathf.Abs(signedArea);
                 }
-                if (vertices.Count == start) continue;
-                visuals.Add(new CellVisual { Coordinate = new Vector2Int(x, y), FirstVertex = start, VertexCount = vertices.Count - start });
+
+                if (floorPieces.Count == 0) continue;
+
+                if (paint.FitsCell && Mathf.Abs(1 - floorArea) < 0.000001f)
+                    paint.AppendFullCell(center);
+                else
+                    foreach (var piece in floorPieces)
+                        paint.AppendClipped(piece.Polygon, center, Mathf.Sign(piece.SignedArea));
+
+                // A tiny piece of floor can sit entirely inside a rounded-off corner.
+                if (paint.VertexCount == start)
+                    foreach (var piece in floorPieces)
+                        paint.AppendFloorPiece(piece.Polygon, center, Mathf.Sign(piece.SignedArea));
+
+                visuals.Add(new CellVisual
+                {
+                    Coordinate = new Vector2Int(x, y),
+                    FirstVertex = start,
+                    VertexCount = paint.VertexCount - start
+                });
             }
 
-            var mesh = new Mesh { name = "TerritoryCells", indexFormat = IndexFormat.UInt32 };
-            mesh.SetVertices(vertices);
-            mesh.SetTriangles(indices, 0);
-            mesh.colors32 = new Color32[vertices.Count];
-            mesh.RecalculateBounds();
             cells = visuals.ToArray();
-            return mesh;
+            return paint.CreateMesh();
+        }
+
+        private static float GetSignedArea(List<Vector2> polygon)
+        {
+            float twiceArea = 0;
+            bool hasArea = false;
+            for (int i = 1; i + 1 < polygon.Count; i++)
+            {
+                float cross = PaintedCellMesh.Cross(polygon[i] - polygon[0], polygon[i + 1] - polygon[0]);
+                twiceArea += cross;
+                hasArea |= Mathf.Abs(cross) >= 0.000001f;
+            }
+
+            return hasArea ? twiceArea * 0.5f : 0;
         }
 
         private static List<Vector2> Clip(List<Vector2> input, int axis, float edge, bool minimum)

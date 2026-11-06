@@ -14,6 +14,7 @@ namespace Sprint2.Presentation.Simulation
         public CanvasGroup EditorInput;
         public Button ReadyButton;
         public Text Status;
+        public Text Timer;
         public GameObject WarningPanel;
         public Text WarningText;
 
@@ -53,23 +54,27 @@ namespace Sprint2.Presentation.Simulation
             {
                 ReadyButton.interactable = false;
                 Status.text = "Подготовка симуляции…";
+                Timer.text = "--:--";
+                Editor.ShowExecutingBlock(null);
                 ShowWarning(warning);
                 return;
             }
 
             var state = matchQuery.GetSingleton<MatchState>();
             bool ready = state.LocalPlayer == 0 ? state.PlayerOneReady : state.PlayerTwoReady;
-            EditorInput.interactable = EditorInput.blocksRaycasts = !ready && !state.Running && !state.Finished;
-            if (state.Running) warning = ExecutionWarning(state.LocalPlayer) ?? warning;
+            bool editable = !ready && !state.Running && !state.Finished;
+            EditorInput.interactable = EditorInput.blocksRaycasts = editable;
+            Editor.BlockInput.interactable = Editor.BlockInput.blocksRaycasts = editable;
+            if (state.Running) warning = UpdateExecutionFeedback(state.LocalPlayer) ?? warning;
+            else Editor.ShowExecutingBlock(null);
             ShowWarning(warning);
 
+            var clock = world.EntityManager.GetComponentData<RoundClock>(matchQuery.GetSingletonEntity());
+            int seconds = Mathf.CeilToInt(clock.Remaining);
+            Timer.text = $"{seconds / 60:00}:{seconds % 60:00}";
+
             if (state.Finished) Status.text = "Раунд завершён · территория подсчитана";
-            else if (state.Running)
-            {
-                var clock = world.EntityManager.GetComponentData<RoundClock>(matchQuery.GetSingletonEntity());
-                int seconds = Mathf.CeilToInt(clock.Remaining);
-                Status.text = $"Симуляция · {seconds / 60:00}:{seconds % 60:00}";
-            }
+            else if (state.Running) Status.text = "Симуляция";
             else Status.text = ready ? "Ожидаем готовность соперника" : "Подготовь программы своих роботов";
 
             ReadyButton.GetComponentInChildren<Text>().text = state.Finished ? "Завершено" : state.Running ? "Запущено" : ready ? "Не готов" : "Готов";
@@ -103,17 +108,25 @@ namespace Sprint2.Presentation.Simulation
             world.EntityManager.SetComponentData(matchQuery.GetSingletonEntity(), state);
         }
 
-        private string ExecutionWarning(int player)
+        private string UpdateExecutionFeedback(int player)
         {
+            string warning = null;
+            string blockId = null;
             using var entities = executorQuery.ToEntityArray(Allocator.Temp);
             foreach (var entity in entities)
             {
                 var executor = world.EntityManager.GetComponentData<ProgramExecutor>(entity);
                 if (executor.Player != player) continue;
-                string warning = world.EntityManager.GetComponentObject<ProgramExecution>(entity).Warning;
-                if (warning != null) return $"Робот {executor.ProgramSlot + 1}: {warning}";
+
+                var execution = world.EntityManager.GetComponentObject<ProgramExecution>(entity);
+                if (execution.Warning != null)
+                    warning ??= $"Робот {executor.ProgramSlot + 1}: {execution.Warning}";
+                else if (executor.ProgramSlot == Editor.SelectedProgramSlot)
+                    blockId = execution.SourceBlockId;
             }
-            return null;
+
+            Editor.ShowExecutingBlock(blockId);
+            return warning;
         }
 
         private void ShowWarning(string warning)

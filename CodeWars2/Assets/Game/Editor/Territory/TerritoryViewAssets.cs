@@ -3,6 +3,7 @@ using Sprint2.Presentation.Arena;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 
 namespace Sprint2.Editor
@@ -10,12 +11,20 @@ namespace Sprint2.Editor
     public static class TerritoryViewAssets
     {
         public const string ViewPath = TerritorySceneSetup.Folder + "TerritoryView.prefab";
+        private const string PaintedCellPath = TerritorySceneSetup.Folder + "PaintedCell.prefab";
+
+        [MenuItem("Sprint2/Rebuild Painted Cells")]
+        public static void RebuildPaintedCells()
+        {
+            Prepare(out _);
+        }
 
         public static GameObject Prepare(out CellVisual[] visuals)
         {
             var arena = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Arena/Assets/Arena.prefab");
             var floor = arena.transform.Find("Floor").GetComponent<MeshFilter>().sharedMesh;
-            var mesh = CellMeshBuilder.Build(floor, out visuals);
+            var paintedCell = AssetDatabase.LoadAssetAtPath<GameObject>(PaintedCellPath);
+            var mesh = CellMeshBuilder.Build(floor, paintedCell.GetComponent<MeshFilter>(), out visuals);
             string meshPath = TerritorySceneSetup.Folder + "TerritoryCells.asset";
             var saved = AssetDatabase.LoadAssetAtPath<Mesh>(meshPath);
             if (saved == null) AssetDatabase.CreateAsset(mesh, meshPath);
@@ -24,27 +33,31 @@ namespace Sprint2.Editor
                 EditorUtility.CopySerialized(mesh, saved);
                 Object.DestroyImmediate(mesh);
                 mesh = saved;
+                AssetDatabase.SaveAssetIfDirty(mesh);
             }
 
-            var root = new GameObject("Territory", typeof(MeshFilter), typeof(MeshRenderer), typeof(ArenaCellsView));
+            bool exists = AssetDatabase.LoadAssetAtPath<GameObject>(ViewPath) != null;
+            var root = exists
+                ? PrefabUtility.LoadPrefabContents(ViewPath)
+                : new GameObject("TerritoryView", typeof(MeshFilter), typeof(MeshRenderer), typeof(ArenaCellsView));
+
             try
             {
                 root.GetComponent<MeshFilter>().sharedMesh = mesh;
                 root.GetComponent<ArenaCellsView>().Cells = visuals;
-                string materialPath = TerritorySceneSetup.Folder + "Territory.mat";
-                var material = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
-                if (material == null)
-                {
-                    material = new Material(Shader.Find("Sprites/Default"));
-                    AssetDatabase.CreateAsset(material, materialPath);
-                }
                 var renderer = root.GetComponent<MeshRenderer>();
-                renderer.sharedMaterial = material;
-                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                var templateRenderer = paintedCell.GetComponent<MeshRenderer>();
+                renderer.sharedMaterial = templateRenderer.sharedMaterial;
+                renderer.sortingOrder = templateRenderer.sortingOrder;
+                renderer.shadowCastingMode = ShadowCastingMode.Off;
                 renderer.receiveShadows = false;
                 return PrefabUtility.SaveAsPrefabAsset(root, ViewPath);
             }
-            finally { Object.DestroyImmediate(root); }
+            finally
+            {
+                if (exists) PrefabUtility.UnloadPrefabContents(root);
+                else Object.DestroyImmediate(root);
+            }
         }
 
         public static void InstallInMain(GameObject prefab)

@@ -82,6 +82,8 @@ MonoBehaviour:
   ObjectId: 0
   Fill: {fileID: 5071464523912801886}
   Label: {fileID: 6722115296457010140}
+  FillRenderer: {fileID: 6497333507734559183}
+  RedFill: {r: 1, g: 0.3, b: 0.35, a: 1}
 --- !u!1 &5578499532001161577
 GameObject:
   m_ObjectHideFlags: 0
