@@ -4,6 +4,7 @@ namespace Sprint2.WorldObjects
     {
         PlayerBase,
         StationaryPoi,
-        MovablePoi
+        MovablePoi,
+        Module
     }
 }

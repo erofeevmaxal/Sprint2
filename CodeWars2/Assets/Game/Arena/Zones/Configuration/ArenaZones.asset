@@ -13,5 +13,6 @@ MonoBehaviour:
   m_Name: ArenaZones
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Arena.Zones.ArenaZoneConfig
   SideCells: 6
-  BorderWidth: 0.08
+  BorderWidth: 0.06
   BorderMesh: {fileID: 4300000, guid: 7bf3512cab85de2458d80c3d35faadbc, type: 2}
+  AlwaysOwnColor: 0

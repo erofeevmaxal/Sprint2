@@ -59,6 +59,9 @@ namespace Sprint2.Programming.Compilation
                 case "unit_turn":
                     return new TurnCommand(id, BlockXml.Number(block, "DEGREES", false));
 
+                case "unit_take_paint":
+                    return new TakePaintCommand(id);
+
                 case "unit_repeat":
                     return new RepeatCommand(id, BlockXml.Integer(block, "COUNT", 1, 64),
                         Sequence(block, BlockXml.Connection(block, "statement", "BODY")));

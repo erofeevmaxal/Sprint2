@@ -31,8 +31,8 @@ public static class PainterResourceChecks
         try
         {
             var points = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<SpawnPointAuthoring>()).ToArray();
-            Check(points.Length == 13, "Expected thirteen points, found " + points.Length);
-            Check(points.Select(point => point.ObjectId).Distinct().Count() == 13, "Stable IDs are duplicated.");
+            Check(points.Count(point => point.Type != WorldObjectType.Module) == 13, "Existing spawn points were lost.");
+            Check(points.Select(point => point.ObjectId).Distinct().Count() == points.Length, "Stable IDs are duplicated.");
             var homes = points.Where(point => point.Type == WorldObjectType.PlayerBase).ToArray();
             Check(homes.Length == 2, "Expected two bases.");
             Check(points.Count(point => point.Type == WorldObjectType.StationaryPoi) == 5, "Existing stationary points were lost.");
@@ -67,7 +67,7 @@ public static class PainterResourceChecks
             Bake(world, scene, store);
             var manager = world.EntityManager;
             using var pointQuery = manager.CreateEntityQuery(typeof(SpawnPoint));
-            Check(pointQuery.CalculateEntityCount() == 13, "Baking lost spawn points.");
+            Check(pointQuery.CalculateEntityCount() == points.Length, "Baking lost spawn points.");
             using var entities = pointQuery.ToEntityArray(Allocator.Temp);
             // Deterministically exercise both outcomes; never run the game or physics.
             foreach (var entity in entities)

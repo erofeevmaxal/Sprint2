@@ -36,6 +36,7 @@ namespace Sprint2.Editor
             var toolbox = root.GetComponent<ProgrammingToolboxPanel>();
             if (toolbox == null) toolbox = root.AddComponent<ProgrammingToolboxPanel>();
             toolbox.Toggle = Button("BlocksToggle", toolbar.transform, "‹ Блоки", 12);
+            AllowReadOnlyInput(toolbox.Toggle.gameObject);
             var toggleRect = (RectTransform)toolbox.Toggle.transform;
             toggleRect.anchorMin = toggleRect.anchorMax = new Vector2(0, 0.5f);
             toggleRect.sizeDelta = new Vector2(78, 34);
@@ -45,6 +46,7 @@ namespace Sprint2.Editor
             toolbox.Scroll = editor.Workspace.CodingArea.GetComponentInParent<ScrollRect>();
 
             var tabs = Rect("Programs", toolbar.transform);
+            AllowReadOnlyInput(tabs.gameObject);
             Fill(tabs);
             tabs.offsetMin = new Vector2(90, 5);
             tabs.offsetMax = new Vector2(-62, -5);
@@ -101,6 +103,10 @@ namespace Sprint2.Editor
         private static void Zoom(GameObject root, NativeProgrammingEditor editor)
         {
             var scroll = editor.Workspace.CodingArea.GetComponentInParent<ScrollRect>();
+            AllowReadOnlyInput(scroll.gameObject);
+            scroll.GetComponent<CanvasRenderer>().cullTransparentMesh = false;
+            editor.BlockInput = scroll.content.GetComponent<CanvasGroup>();
+            if (editor.BlockInput == null) editor.BlockInput = scroll.content.gameObject.AddComponent<CanvasGroup>();
             scroll.scrollSensitivity = 0;
             var zoom = scroll.GetComponent<ProgrammingWorkspaceZoom>();
             if (zoom == null) zoom = scroll.gameObject.AddComponent<ProgrammingWorkspaceZoom>();
@@ -108,6 +114,7 @@ namespace Sprint2.Editor
                 scroll.gameObject.AddComponent<ProgrammingCanvasPan>();
             zoom.Workspace = editor.Workspace;
             var panel = Box("ZoomControls", root.transform, Panel);
+            AllowReadOnlyInput(panel.gameObject);
             panel.sprite = Rounded;
             panel.type = Image.Type.Sliced;
             var rect = panel.rectTransform;
@@ -121,6 +128,13 @@ namespace Sprint2.Editor
             zoom.FrameButton = ZoomButton(panel.transform, "Frame", "Вписать", 60, 80);
             zoom.ScaleLabel = zoom.ResetButton.GetComponentInChildren<Text>();
             panel.transform.SetSiblingIndex(root.transform.Find("FileDismiss").GetSiblingIndex());
+        }
+
+        private static void AllowReadOnlyInput(GameObject target)
+        {
+            var group = target.GetComponent<CanvasGroup>();
+            if (group == null) group = target.AddComponent<CanvasGroup>();
+            group.ignoreParentGroups = true;
         }
 
         private static Button ZoomButton(Transform parent, string name, string caption, float x, float width)

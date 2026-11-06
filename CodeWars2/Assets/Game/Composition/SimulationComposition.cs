@@ -1,11 +1,13 @@
 using Sprint2.Arena.Spawning;
 using Sprint2.Arena.Zones;
+using Sprint2.Equipment;
 using Sprint2.WorldObjects.Capture;
 using Sprint2.WorldObjects.Paint;
 using Sprint2.WorldObjects.MovablePOI;
 using Sprint2.Robots.Navigation;
 using Sprint2.Match;
 using Sprint2.Presentation.Affiliation;
+using Sprint2.Presentation.Equipment;
 using Sprint2.Programming.Execution;
 using Sprint2.Robots;
 using Unity.Entities;
@@ -29,6 +31,7 @@ namespace Sprint2.Composition
             var presentation = world.GetOrCreateSystemManaged<PresentationSystemGroup>();
             presentation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<AffiliationSpriteSystem>());
             presentation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<AffiliationMaterialSystem>());
+            presentation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<ModulePickupVisualSystem>());
 
             var fixedStep = world.GetOrCreateSystemManaged<FixedStepSimulationSystemGroup>();
             fixedStep.Timestep = 1f / 60;
@@ -52,7 +55,9 @@ namespace Sprint2.Composition
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<TurnIntentSystem>());
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<NavigateToObjectSystem>());
             actions.AddSystemToUpdateList(physics);
+            actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<ModulePickupSystem>());
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<MovablePaintSystem>());
+            actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<RobotPainterSystem>());
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<RobotCollisionSystem>());
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<RobotActionResultSystem>());
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<ProgramActionCompletionSystem>());

@@ -1,3 +1,4 @@
+using Sprint2.Presentation.Paint;
 using Sprint2.Presentation.Simulation;
 using UnityEditor;
 using UnityEngine;
@@ -35,6 +36,27 @@ namespace Sprint2.Editor
             image.raycastTarget = true;
             if (image.GetComponent<ArenaViewportNavigation>() == null)
                 image.gameObject.AddComponent<ArenaViewportNavigation>();
+            if (image.GetComponent<RobotPaintHover>() == null)
+                CreatePaintBadge(image);
+        }
+
+        private static void CreatePaintBadge(RawImage viewport)
+        {
+            var view = viewport.gameObject.AddComponent<RobotPaintHover>();
+            var badge = ProgrammingUiStyle.Box("RobotPaintBadge", viewport.transform, new Color(0.08f, 0.13f, 0.19f, 0.96f));
+            badge.sprite = ProgrammingUiStyle.Rounded;
+            badge.type = Image.Type.Sliced;
+            badge.raycastTarget = false;
+
+            view.Badge = badge.rectTransform;
+            view.Badge.anchorMin = view.Badge.anchorMax = Vector2.zero;
+            view.Badge.pivot = new Vector2(0.5f, 0);
+            view.Badge.sizeDelta = new Vector2(118, 28);
+            view.Label = MenuAssets.Label("Label", view.Badge, "", 14,
+                Vector2.zero, Vector2.zero, new Color(0.84f, 0.92f, 1f));
+            ProgrammingUiStyle.Fill(view.Label.rectTransform);
+            view.Label.alignment = TextAnchor.MiddleCenter;
+            badge.gameObject.SetActive(false);
         }
     }
 }

@@ -126,8 +126,10 @@ public static class TerritoryChecks
 
         using var world = new World("Territory composition check");
         SimulationComposition.Install(world);
-        var order = world.GetExistingSystemManaged<RobotSimulationGroup>().ManagedSystems.ToArray();
-        Check(order[0] is MatchReadinessSystem && order[1] is RobotActionsGroup
+        var order = world.GetExistingSystemManaged<RobotSimulationGroup>().ManagedSystems
+            .Where(system => system is MatchReadinessSystem or RobotActionsGroup or RoundClockSystem or RoundScoreSystem)
+            .ToArray();
+        Check(order.Length == 4 && order[0] is MatchReadinessSystem && order[1] is RobotActionsGroup
             && order[2] is RoundClockSystem && order[3] is RoundScoreSystem, "Round systems run in the wrong order.");
     }
 

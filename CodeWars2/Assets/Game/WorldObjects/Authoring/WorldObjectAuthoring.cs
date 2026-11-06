@@ -24,6 +24,8 @@ namespace Sprint2.WorldObjects
                 AddComponent(entity, new ColorAffiliation { Color = authoring.Color });
                 AddComponent<ObjectReferenceId>(entity);
 
+                if (authoring.Type == WorldObjectType.Module) return;
+
                 var material = Unity.Physics.Material.Default;
                 material.Friction = 0;
                 material.Restitution = 0;

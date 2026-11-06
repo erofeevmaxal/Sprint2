@@ -63,7 +63,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fa6528545b2304a4187c2e7bb81f32af, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.WorldObjects.Paint.PaintSourceAuthoring
   Config: {fileID: 11400000, guid: afd14eddbda322045858d9a788298620, type: 2}
 --- !u!1 &3140591819053533202
@@ -200,7 +200,7 @@ Transform:
   m_GameObject: {fileID: 3486142297670166018}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.55, y: 1.03, z: -0.2}
+  m_LocalPosition: {x: 0.49, y: 0.937, z: -0.2}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -414,7 +414,7 @@ Transform:
   m_GameObject: {fileID: 8063865582570659963}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.55, y: 1.2, z: -0.2}
+  m_LocalPosition: {x: -0.55, y: 0.948, z: -0.2}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []

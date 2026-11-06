@@ -37,7 +37,7 @@ public static class PreparePainterNavigation
         var defaultPool = AssetDatabase.LoadAssetAtPath<SpawnPrefabPool>("Assets/Game/Arena/Spawning/Pools/DefaultSpawnPool.asset");
         foreach (var point in scene.GetRootGameObjects().SelectMany(item => item.GetComponentsInChildren<SpawnPointAuthoring>()))
         {
-            if (point.Type == WorldObjectType.MovablePoi) continue;
+            if (point.Type == WorldObjectType.MovablePoi || point.Type == WorldObjectType.Module) continue;
             var pool = point.Pool != null ? point.Pool : defaultPool;
             float radius = pool.Prefabs.Where(item => item.GetComponent<WorldObjectAuthoring>().Type == point.Type)
                 .Select(item => item.GetComponent<WorldObjectAuthoring>().Radius * item.transform.localScale.x * multiplier).DefaultIfEmpty(0).Max();

@@ -34,6 +34,7 @@ namespace UBlockly.UGUI
 		public System.Action<PointerEventData> onBeginDrag;
 		public System.Action<PointerEventData> onEndDrag;
 		public System.Action<PointerEventData> onDrag;
+		public System.Action<PointerEventData> onScroll;
 
 		public System.Action<bool> onValueChanged;
 
@@ -77,6 +78,11 @@ namespace UBlockly.UGUI
 		{
 			if (onDrag != null) onDrag(eventData);
 		}
+		public override void OnScroll(PointerEventData eventData)
+		{
+			base.OnScroll(eventData);
+			onScroll?.Invoke(eventData);
+		}
 
 	    void OnDestroy()
 	    {
@@ -90,6 +96,7 @@ namespace UBlockly.UGUI
 	        onBeginDrag = null;
 	        onEndDrag = null;
 	        onDrag = null;
+	        onScroll = null;
 
 	        onValueChanged = null;
 	    }

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Sprint2.Affiliation;
+using Sprint2.Equipment;
 using Sprint2.Robots;
 using Sprint2.WorldObjects;
 using Sprint2.WorldObjects.Selection;
@@ -88,14 +89,16 @@ namespace Sprint2.Programming
                 if (id == 0) continue;
                 var pose = manager.GetComponentData<LocalTransform>(entity);
                 float distance = math.distance(pose.Position.xy, new float2(location.x, location.y));
-                float radius = manager.HasComponent<WorldObject>(entity) ? 1.2f * pose.Scale : 0.8f;
+                float radius = manager.HasComponent<ModulePickup>(entity)
+                    ? manager.GetComponentData<ModulePickup>(entity).Radius
+                    : manager.HasComponent<WorldObject>(entity) ? 1.2f * pose.Scale : 0.8f;
                 if (distance > radius || distance >= best) continue;
                 selected = entity;
                 best = distance;
             }
             if (selected == Entity.Null)
             {
-                Editor.Feedback.text = "Здесь нет объекта. Выбери кружок, постройку или робота.";
+                Editor.Feedback.text = "Здесь нет объекта. Выбери модуль, кружок, постройку или робота.";
                 return;
             }
 
@@ -105,6 +108,7 @@ namespace Sprint2.Programming
                 {
                     WorldObjectType.MovablePoi => "Кружок",
                     WorldObjectType.PlayerBase => "База",
+                    WorldObjectType.Module => "Модуль",
                     _ => "Постройка"
                 };
             pending.Field.SetValue(reference + "|" + label + " №" + reference);

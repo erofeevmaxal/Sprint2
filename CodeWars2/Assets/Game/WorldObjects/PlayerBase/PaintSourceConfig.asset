@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a8f3363b5c7a2ee4c886a214c27807f5, type: 3}
   m_Name: PaintSourceConfig
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.WorldObjects.Paint.PaintSourceConfig
-  Capacity: 100
-  InitialPaint: 100
-  RefillPerSecond: 5
+  Capacity: 1000
+  InitialPaint: 500
+  RefillPerSecond: 1

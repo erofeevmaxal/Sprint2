@@ -1,5 +1,6 @@
 using Sprint2.Programming.Model.Commands;
 using Sprint2.Robots;
+using Sprint2.WorldObjects.Paint;
 using Unity.Entities;
 
 namespace Sprint2.Programming.Execution
@@ -33,6 +34,7 @@ namespace Sprint2.Programming.Execution
                 if (execution.Frames.Count == 0)
                 {
                     execution.EnterState(execution.Program.DefaultState);
+                    execution.SourceBlockId = null;
                     return;
                 }
 
@@ -61,6 +63,11 @@ namespace Sprint2.Programming.Execution
                         break;
                     case LaunchObjectCommand launch:
                         ObjectCommandActions.Launch(EntityManager, robot, launch, context, execution);
+                        return;
+                    case TakePaintCommand:
+                        execution.LastActionSucceeded = RobotPaintTransfer.Take(EntityManager, robot);
+                        execution.LastActionResult = execution.LastActionSucceeded
+                            ? "Краска получена" : "Краска недоступна или запас полон";
                         return;
                     case MoveToObjectCommand navigate:
                         if (ObjectCommandActions.MoveTo(EntityManager, entity, navigate, context, execution))

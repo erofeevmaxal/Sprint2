@@ -26,10 +26,31 @@ namespace Sprint2.Editor
             renderer.sprite = view.Idle;
             renderer.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(art + "Robot.mat");
             renderer.sortingOrder = 1;
+            AddEquipmentView(root, renderer.sharedMaterial);
 
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, PrefabFolder + root.name + ".prefab");
             Object.DestroyImmediate(root);
             return prefab;
+        }
+
+        private static void AddEquipmentView(GameObject robot, Material material)
+        {
+            var sprites = AssetDatabase.LoadAllAssetsAtPath("Assets/Art/EquipmentModules.png")
+                .OfType<Sprite>().ToDictionary(sprite => sprite.name);
+            var module = new GameObject("EquippedModule", typeof(SpriteRenderer));
+            module.transform.SetParent(robot.transform, false);
+            module.transform.localPosition = new Vector3(0, 0.12f, -0.01f);
+            module.transform.localScale = Vector3.one * 0.58f;
+
+            var view = robot.AddComponent<RobotEquipmentView>();
+            view.Module = module.GetComponent<SpriteRenderer>();
+            view.Module.sharedMaterial = material;
+            view.Module.sortingOrder = 3;
+            view.Module.enabled = false;
+            view.Builder = sprites["Builder"];
+            view.Pusher = sprites["Pusher"];
+            view.Painter = sprites["Painter"];
+            view.Dash = sprites["Dash"];
         }
 
         public static RobotSpritePalette LoadPalette(string color)

@@ -55,9 +55,9 @@ public static class MergedSceneChecks
             using var points = manager.CreateEntityQuery(typeof(SpawnPoint));
             Check(cells.CalculateEntityCount() == presentation.Cells.Length && cells.CalculateEntityCount() == 1341, "Merged field lost cell data.");
             Check(match.CalculateEntityCount() == 1 && match.GetSingleton<RoundClock>().Duration == 120, "Merged match lost timer or score components.");
-            Check(bodies.CalculateEntityCount() == 4 && executors.CalculateEntityCount() == 4 && points.CalculateEntityCount() == 13, "Merged scene lost robots, executors or spawn points.");
+            Check(bodies.CalculateEntityCount() == 4 && executors.CalculateEntityCount() == 4 && points.CalculateEntityCount() == 31, "Merged scene lost robots, executors or spawn points.");
             CheckPresentation(world, cells, match);
-            return "PASS: combined baking preserves 1341 cells, four robots, four executors, thirteen spawn points and 120-second round. Main presentation reads real ECS ownership into vertex colors; score snapshot and neutral reset both reach the mesh. No game or physics loop was started.";
+            return "PASS: combined baking preserves 1341 cells, four robots, four executors, 31 spawn points and 120-second round. Main presentation reads real ECS ownership into vertex colors; score snapshot and neutral reset both reach the mesh. No game or physics loop was started.";
         }
         finally
         {

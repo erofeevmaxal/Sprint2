@@ -1,4 +1,5 @@
 using Sprint2.Affiliation;
+using Sprint2.Equipment;
 using Sprint2.WorldObjects.Selection;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -17,6 +18,7 @@ namespace Sprint2.Robots
         [Min(0.01f)] public float AccelerationTime = 0.2f;
         [Min(0.01f)] public float BrakingTime = 0.2f;
         [Min(1)] public float TurnSpeed = 180;
+        [Min(1)] public float PaintCapacity = 20;
 
         private sealed class RobotBaker : Baker<RobotBodyAuthoring>
         {
@@ -40,6 +42,8 @@ namespace Sprint2.Robots
                 AddComponent(entity, new RobotIdentity { Player = authoring.Player, Slot = authoring.Slot });
                 AddComponent(entity, new ObjectReferenceId { Value = 10000 + authoring.Player * 100 + authoring.Slot });
                 AddComponent(entity, new ColorAffiliation { Color = authoring.Color });
+                AddComponent(entity, new RobotPaint { Capacity = authoring.PaintCapacity });
+                AddComponent<RobotEquipment>(entity);
                 AddComponent(entity, new RobotMotion
                 {
                     Speed = authoring.Speed,

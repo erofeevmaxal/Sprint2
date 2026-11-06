@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5996434923181184574}
+  - component: {fileID: 22010001}
   m_Layer: 0
   m_Name: Programs
   m_TagString: Untagged
@@ -37,6 +38,18 @@ RectTransform:
   m_AnchoredPosition: {x: 14, y: 0}
   m_SizeDelta: {x: -152, y: -10}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!225 &22010001
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 29077134896414355}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 1
 --- !u!1 &113452054978961643
 GameObject:
   m_ObjectHideFlags: 0
@@ -1375,6 +1388,7 @@ GameObject:
   - component: {fileID: 2999692288293604639}
   - component: {fileID: 6241530956423140145}
   - component: {fileID: 6437245811510877749}
+  - component: {fileID: 22010002}
   m_Layer: 0
   m_Name: ZoomControls
   m_TagString: Untagged
@@ -1443,6 +1457,18 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!225 &22010002
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1791907321716632181}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 1
 --- !u!1 &1860326972176858030
 GameObject:
   m_ObjectHideFlags: 0
@@ -2034,6 +2060,7 @@ GameObject:
   - component: {fileID: 8680793403884160624}
   - component: {fileID: 6518145489837128493}
   - component: {fileID: 7939954652303002432}
+  - component: {fileID: 3937116509230530390}
   m_Layer: 0
   m_Name: BlocksToggle
   m_TagString: Untagged
@@ -2143,6 +2170,18 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!225 &3937116509230530390
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2662329561289588932}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 1
 --- !u!1 &2686580420437716440
 GameObject:
   m_ObjectHideFlags: 0
@@ -3351,6 +3390,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 950829665204760560}
+  - component: {fileID: 22010003}
   m_Layer: 5
   m_Name: CodingContent
   m_TagString: Untagged
@@ -3377,6 +3417,18 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 1000, y: 1000}
   m_Pivot: {x: 0, y: 1}
+--- !u!225 &22010003
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4776642789157766068}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &4857220772466711371
 GameObject:
   m_ObjectHideFlags: 0
@@ -3391,6 +3443,7 @@ GameObject:
   - component: {fileID: 1613373271638113965}
   - component: {fileID: 7179031360233270552}
   - component: {fileID: 8216315261102777400}
+  - component: {fileID: 22010004}
   m_Layer: 5
   m_Name: CodingPanel
   m_TagString: Untagged
@@ -3455,7 +3508,7 @@ CanvasRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4857220772466711371}
-  m_CullTransparentMesh: 1
+  m_CullTransparentMesh: 0
 --- !u!114 &1613373271638113965
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3516,6 +3569,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8ebc96d2fcd614549991a0eb8a09e01e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Programming.ProgrammingCanvasPan
+--- !u!225 &22010004
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4857220772466711371}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 1
 --- !u!1 &4926510591479351236
 GameObject:
   m_ObjectHideFlags: 0
@@ -4148,6 +4213,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Programming.NativeProgrammingEditor
   Workspace: {fileID: 4981055888016890964}
+  BlockInput: {fileID: 22010003}
   UnitButtons:
   - {fileID: 9132931899633497712}
   - {fileID: 2901857570780461743}

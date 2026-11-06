@@ -146,6 +146,9 @@ MonoBehaviour:
   - IndexName: unit_action_succeeded
     ResName: Block_unit_action_succeeded
     Prefab: {fileID: 2182388994982313810, guid: b05f96e95b364b447b1796a88c2324b9, type: 3}
+  - IndexName: unit_take_paint
+    ResName: Block_unit_take_paint
+    Prefab: {fileID: 9061402597537032211, guid: 8b4e0fe4b9d44ba4e83fbe4eae27a26d, type: 3}
   m_DialogPrefabs:
   - IndexName: variable_name
     ResName: Dialog_variable_name

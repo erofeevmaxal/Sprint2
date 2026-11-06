@@ -7,6 +7,7 @@
       "BlockList": [
         "unit_launch_object",
         "unit_launch_nearest",
+        "unit_take_paint",
         "unit_state",
         "unit_change_state",
         "unit_move_seconds",

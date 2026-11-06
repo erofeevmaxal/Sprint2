@@ -56,6 +56,13 @@
     "colour": 210
   },
   {
+    "type": "unit_take_paint",
+    "message0": "Забрать краску",
+    "previousStatement": null,
+    "nextStatement": null,
+    "colour": 210
+  },
+  {
     "type": "unit_turn",
     "message0": "Повернуть на %1 градусов (+ вправо, − влево)",
     "args0": [

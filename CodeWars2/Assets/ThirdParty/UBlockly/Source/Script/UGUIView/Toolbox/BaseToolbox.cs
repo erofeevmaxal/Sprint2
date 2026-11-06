@@ -105,7 +105,9 @@ namespace UBlockly.UGUI
             maskTrans.sizeDelta = view.Size;
             Image maskImage = maskObj.GetComponent<Image>();
             maskImage.color = new Color(1, 1, 1, 0);
-            UIEventListener.Get(maskObj).onBeginDrag = data => PickBlockView(data, view);
+            var listener = UIEventListener.Get(maskObj);
+            listener.onBeginDrag = data => PickBlockView(data, view);
+            listener.onScroll = data => ExecuteEvents.ExecuteHierarchy(view.gameObject, data, ExecuteEvents.scrollHandler);
             if (!BlockViewSettings.Get().MaskedInToolbox)
                 maskTrans.SetAsFirstSibling();
             

@@ -1,7 +1,9 @@
 using Sprint2.Affiliation;
+using Sprint2.Equipment;
 using Sprint2.Robots;
 using Unity.Collections;
 using Unity.Entities;
+using Unity.Physics;
 using Unity.Transforms;
 using UnityEngine;
 
@@ -17,8 +19,15 @@ namespace Sprint2.Presentation.Robots
         private Entity entity;
         private EntityQuery query;
         private RobotIdleView appearance;
+        private RobotEquipmentView equipmentView;
+        private Pose startPose;
 
-        private void Awake() => appearance = GetComponent<RobotIdleView>();
+        private void Awake()
+        {
+            appearance = GetComponent<RobotIdleView>();
+            equipmentView = GetComponent<RobotEquipmentView>();
+            startPose = new Pose(transform.position, transform.rotation);
+        }
 
         private void LateUpdate()
         {
@@ -40,6 +49,7 @@ namespace Sprint2.Presentation.Robots
                     var identity = world.EntityManager.GetComponentData<RobotIdentity>(candidate);
                     if (identity.Player == Player && identity.Slot == Slot)
                     {
+                        ApplyStartPose(candidate);
                         entity = candidate;
                         break;
                     }
@@ -50,15 +60,36 @@ namespace Sprint2.Presentation.Robots
             var pose = world.EntityManager.GetComponentData<LocalTransform>(entity);
             appearance.SetColor(world.EntityManager.GetComponentData<ColorAffiliation>(entity).Color);
             transform.SetPositionAndRotation(new Vector3(pose.Position.x, pose.Position.y, transform.position.z), pose.Rotation);
+            if (equipmentView != null && world.EntityManager.HasComponent<RobotEquipment>(entity))
+            {
+                var velocity = world.EntityManager.GetComponentData<PhysicsVelocity>(entity).Linear;
+                equipmentView.Show(world.EntityManager.GetComponentData<RobotEquipment>(entity).Kind,
+                    new Vector2(velocity.x, velocity.y));
+            }
         }
 
-        private void OnDisable() => Disconnect();
+        private void ApplyStartPose(Entity robot)
+        {
+            var pose = world.EntityManager.GetComponentData<LocalTransform>(robot);
+            pose.Position.x = startPose.position.x;
+            pose.Position.y = startPose.position.y;
+            pose.Rotation = startPose.rotation;
+            world.EntityManager.SetComponentData(robot, pose);
+        }
+
+        private void OnDisable()
+        {
+            if (equipmentView != null) equipmentView.Show(ModuleKind.None);
+        }
+
+        private void OnDestroy() => Disconnect();
 
         private void Disconnect()
         {
             if (world != null && world.IsCreated) query.Dispose();
             world = null;
             entity = Entity.Null;
+            if (equipmentView != null) equipmentView.Show(ModuleKind.None);
         }
     }
 }

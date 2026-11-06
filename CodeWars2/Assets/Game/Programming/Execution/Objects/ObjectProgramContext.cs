@@ -32,6 +32,7 @@ namespace Sprint2.Programming.Execution
             int id = expression.Query == ObjectQuery.Variable
                 ? ProgramExpressionEvaluator.Read<ObjectToken>(this, expression.Variable, expression.SourceBlockId).Id
                 : expression.ObjectId;
+            if (expression.Query != ObjectQuery.NearestPainter && id == 0) return Entity.Null;
             using var query = manager.CreateEntityQuery(typeof(ObjectReferenceId), typeof(LocalTransform), typeof(ColorAffiliation));
             using var candidates = query.ToEntityArray(Allocator.Temp);
             Entity nearest = Entity.Null;
