@@ -24,7 +24,7 @@ public static class PainterResourceChecks
     public static object Run()
     {
         Check(!EditorApplication.isPlaying, "Edit Mode only.");
-        const string scenePath = "Assets/Scenes/WorldObjects.unity";
+        const string scenePath = "Assets/Game/Scenes/WorldObjects.unity";
         var scene = SceneManager.GetSceneByPath(scenePath);
         bool loaded = scene.IsValid() && scene.isLoaded;
         if (!loaded) scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Additive);

@@ -11,7 +11,7 @@ public static class ShowSpawnPoints
     public static string Run()
     {
         if (EditorApplication.isPlaying) throw new System.Exception("Edit Mode only.");
-        const string path = "Assets/Scenes/WorldObjects.unity";
+        const string path = "Assets/Game/Scenes/WorldObjects.unity";
         var main = SceneManager.GetSceneByPath("Assets/Game/Scenes/Main.unity");
         var subScene = main.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<SubScene>())
             .Single(value => value.SceneAsset != null && AssetDatabase.GetAssetPath(value.SceneAsset) == path);

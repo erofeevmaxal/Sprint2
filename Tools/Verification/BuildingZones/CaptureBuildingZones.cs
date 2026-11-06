@@ -16,9 +16,9 @@ public static class CaptureBuildingZones
         if (EditorApplication.isPlaying) throw new InvalidOperationException("Edit Mode only.");
         string folder = Path.GetFullPath(Path.Combine(Application.dataPath, "../../Tools/Verification/BuildingZones/Artifacts"));
         Directory.CreateDirectory(folder);
-        var source = SceneManager.GetSceneByPath("Assets/Scenes/WorldObjects.unity");
+        var source = SceneManager.GetSceneByPath("Assets/Game/Scenes/WorldObjects.unity");
         bool loaded = source.IsValid() && source.isLoaded;
-        if (!loaded) source = EditorSceneManager.OpenScene("Assets/Scenes/WorldObjects.unity", OpenSceneMode.Additive);
+        if (!loaded) source = EditorSceneManager.OpenScene("Assets/Game/Scenes/WorldObjects.unity", OpenSceneMode.Additive);
         var scene = EditorSceneManager.NewPreviewScene();
         var target = new RenderTexture(1400, 1000, 24);
         var previous = RenderTexture.active;

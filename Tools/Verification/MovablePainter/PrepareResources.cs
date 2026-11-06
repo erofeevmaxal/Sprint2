@@ -21,7 +21,7 @@ public static class PreparePainterResources
     private const string Spawn = "Assets/Game/Arena/Spawning/";
     private const string Painter = "Assets/Game/WorldObjects/MovablePOI/Painter/";
     private const string Base = "Assets/Game/WorldObjects/PlayerBase/";
-    private const string ScenePath = "Assets/Scenes/WorldObjects.unity";
+    private const string ScenePath = "Assets/Game/Scenes/WorldObjects.unity";
 
     public static string Run()
     {

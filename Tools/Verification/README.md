@@ -31,7 +31,7 @@ unity command --project-path CodeWars2 run_script --file ../Tools/Verification/M
 `WorldSpawning/PrepareWorldObjectAssets.cs` и `WorldSpawning/PrepareSpawnScene.cs`
 использованы для первоначального сохранения префабов, пула и SubScene.
 Для изменения состава объектов редактируйте сохранённый `DefaultSpawnPool.asset`,
-для размещения точек — `Assets/Scenes/WorldObjects.unity`.
+для размещения точек — `Assets/Game/Scenes/WorldObjects.unity`.
 
 Проверка ресурсов, baking и однократной инициализации в изолированном Edit Mode мире:
 

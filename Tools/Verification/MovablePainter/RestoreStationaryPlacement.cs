@@ -23,7 +23,7 @@ public static class RestoreStationaryPlacement
                 Y = float.Parse(Regex.Match(part, @"propertyPath: m_LocalPosition.y\s+value: ([^\r\n]+)").Groups[1].Value, CultureInfo.InvariantCulture)
             }).Where(item => !string.IsNullOrEmpty(item.Name)).ToArray();
         if (saved.Length != 5) throw new Exception("Expected five original stationary placements.");
-        const string path = "Assets/Scenes/WorldObjects.unity";
+        const string path = "Assets/Game/Scenes/WorldObjects.unity";
         var scene = SceneManager.GetSceneByPath(path);
         bool loaded = scene.IsValid() && scene.isLoaded;
         if (!loaded) scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);

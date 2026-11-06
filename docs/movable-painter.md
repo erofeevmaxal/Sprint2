@@ -39,7 +39,7 @@ PRD не изменён. Запрет изменения записан в `AGEN
 - `Assets/Game/WorldObjects/PlayerBase/BaseZoneConfig.asset` — размер и постоянный цвет зоны.
 - `Assets/Game/WorldObjects/MovablePOI/Painter/PainterConfig.asset` — покраска, радиус команд и максимальный толчок.
 - `Assets/Game/Arena/Spawning/Pools/StationaryPoiPool.asset` и `MovablePoiPool.asset` — пулы.
-- Точки в `Assets/Scenes/WorldObjects.unity` — размещение и вероятность. При ручном добавлении точки её сохраняемый `ObjectId` должен быть ненулевым и уникальным на карте.
+- Точки в `Assets/Game/Scenes/WorldObjects.unity` — размещение и вероятность. При ручном добавлении точки её сохраняемый `ObjectId` должен быть ненулевым и уникальным на карте.
 
 Навигация запечена по стенам и максимальным габаритам неподвижных объектов из пулов с запасом под радиус робота. Подвижные тела сталкиваются и толкаются через Unity Physics. После изменения геометрии или неподвижных точек нужно перепечь NavMesh скриптом `PrepareNavigation.cs` через Unity CLI.
 

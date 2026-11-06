@@ -14,10 +14,10 @@ public static class CaptureWorldObjectsPreview
         if (EditorApplication.isPlaying) throw new System.Exception("Edit Mode only.");
         var main = SceneManager.GetActiveScene();
         var mainCamera = Camera.main;
-        var pointsScene = SceneManager.GetSceneByPath("Assets/Scenes/WorldObjects.unity");
+        var pointsScene = SceneManager.GetSceneByPath("Assets/Game/Scenes/WorldObjects.unity");
         bool pointsWereLoaded = pointsScene.IsValid() && pointsScene.isLoaded;
         if (!pointsWereLoaded)
-            pointsScene = EditorSceneManager.OpenScene("Assets/Scenes/WorldObjects.unity", OpenSceneMode.Additive);
+            pointsScene = EditorSceneManager.OpenScene("Assets/Game/Scenes/WorldObjects.unity", OpenSceneMode.Additive);
         var preview = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
         var target = new RenderTexture(1427, 769, 24);
         var image = new Texture2D(1427, 769, TextureFormat.RGB24, false);

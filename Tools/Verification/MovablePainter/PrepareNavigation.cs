@@ -21,9 +21,9 @@ public static class PreparePainterNavigation
         const string folder = "Assets/Game/Robots/Navigation/Assets/";
         Directory.CreateDirectory(folder);
         AssetDatabase.Refresh();
-        var scene = SceneManager.GetSceneByPath("Assets/Scenes/WorldObjects.unity");
+        var scene = SceneManager.GetSceneByPath("Assets/Game/Scenes/WorldObjects.unity");
         bool loaded = scene.IsValid() && scene.isLoaded;
-        if (!loaded) scene = EditorSceneManager.OpenScene("Assets/Scenes/WorldObjects.unity", OpenSceneMode.Additive);
+        if (!loaded) scene = EditorSceneManager.OpenScene("Assets/Game/Scenes/WorldObjects.unity", OpenSceneMode.Additive);
         var arena = scene.GetRootGameObjects().Single(item => item.name == "Arena");
         var sources = new List<NavMeshBuildSource>();
         var temporary = new List<Mesh>();

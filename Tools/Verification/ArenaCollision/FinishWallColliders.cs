@@ -24,7 +24,7 @@ public static class FinishWallColliders
         }
         finally { PrefabUtility.UnloadPrefabContents(root); }
 
-        var scene = SceneManager.GetSceneByPath("Assets/Scenes/WorldObjects.unity");
+        var scene = SceneManager.GetSceneByPath("Assets/Game/Scenes/WorldObjects.unity");
         if (scene.IsValid() && scene.isLoaded)
         {
             if (scene.GetRootGameObjects().Any(value => value.name == "ArenaPhysics"))

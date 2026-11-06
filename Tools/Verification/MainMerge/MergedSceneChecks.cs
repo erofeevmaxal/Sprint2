@@ -30,8 +30,8 @@ public static class MergedSceneChecks
         var subScenes = roots.SelectMany(root => root.GetComponentsInChildren<SubScene>()).ToArray();
         Check(subScenes.Length == 2 && subScenes.All(scene => scene.AutoLoadScene), "Main must auto-load both subscenes.");
 
-        var simulation = Open("Assets/Scenes/Simulation.unity", out bool closeSimulation);
-        var objects = Open("Assets/Scenes/WorldObjects.unity", out bool closeObjects);
+        var simulation = Open("Assets/Game/Scenes/Simulation.unity", out bool closeSimulation);
+        var objects = Open("Assets/Game/Scenes/WorldObjects.unity", out bool closeObjects);
         try
         {
             var allRoots = simulation.GetRootGameObjects().Concat(objects.GetRootGameObjects()).ToArray();

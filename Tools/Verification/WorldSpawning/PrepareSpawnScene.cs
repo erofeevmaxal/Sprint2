@@ -12,7 +12,7 @@ using UnityEngine.SceneManagement;
 public static class PrepareSpawnScene
 {
     private const string Folder = "Assets/Game/Arena/Spawning/";
-    private const string ScenePath = "Assets/Scenes/WorldObjects.unity";
+    private const string ScenePath = "Assets/Game/Scenes/WorldObjects.unity";
 
     public static string Run()
     {

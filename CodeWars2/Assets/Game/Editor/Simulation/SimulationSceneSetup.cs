@@ -15,7 +15,7 @@ namespace Sprint2.Editor
 {
     public static class SimulationSceneSetup
     {
-        public const string ScenePath = "Assets/Scenes/Simulation.unity";
+        public const string ScenePath = "Assets/Game/Scenes/Simulation.unity";
         private const string Folder = "Assets/Game/Match/Prefabs/";
 
         [MenuItem("Sprint2/Prepare Robot Simulation")]
@@ -27,7 +27,6 @@ namespace Sprint2.Editor
                 throw new System.InvalidOperationException("Open Main before preparing simulation.");
 
             Directory.CreateDirectory(Folder);
-            Directory.CreateDirectory("Assets/Scenes");
             AssetDatabase.Refresh();
             var match = SavePrefab<MatchAuthoring>("MatchState");
             var body = SavePrefab<RobotBodyAuthoring>("RobotBody");

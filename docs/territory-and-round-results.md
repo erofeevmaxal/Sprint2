@@ -3,7 +3,7 @@
 ## Настройки в Unity
 
 - Длительность: `Assets/Game/Match/Prefabs/MatchState.prefab` → `MatchAuthoring` → `Round Duration Seconds`. По умолчанию 120; изменение не требует правки кода.
-- Клетки: открыть SubScene `Assets/Scenes/Simulation.unity`, раскрыть `ArenaCells`, выбрать клетку. `ArenaCellAuthoring` хранит координаты и `Initial Owner`. В сохранённом поле все клетки нейтральны.
+- Для редактирования клеток откройте `Main` и раскройте `Simulation` → `ArenaCells` в Hierarchy. `ArenaCellAuthoring` хранит координаты и `Initial Owner`. В сохранённом поле все клетки нейтральны.
 - Для ручной проверки подсчёта можно перед Play Mode задать нескольким клеткам `Blue`/`Red` через Inspector и уменьшить длительность. Это начальная настройка сцены, не игровая механика покраски.
 - Экран результатов: `Assets/Game/Presentation/Results/Prefabs/RoundResults.prefab`. `Collection Seconds` и `Flight Seconds` регулируют длительность представления результата.
 

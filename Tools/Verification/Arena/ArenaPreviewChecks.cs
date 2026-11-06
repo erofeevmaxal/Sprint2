@@ -34,7 +34,7 @@ public static class ArenaPreviewChecks
                 throw new Exception("Robot prefab or idle animation references are incomplete.");
         }
 
-        var arenaScene = SceneManager.GetSceneByPath("Assets/Scenes/WorldObjects.unity");
+        var arenaScene = SceneManager.GetSceneByPath("Assets/Game/Scenes/WorldObjects.unity");
         var arena = arenaScene.GetRootGameObjects().Single(root => root.name == "Arena");
         if (arena.GetComponentsInChildren<MeshRenderer>().Length != 11)
             throw new Exception("Expected the restored arena geometry.");

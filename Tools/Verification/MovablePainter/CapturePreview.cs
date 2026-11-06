@@ -20,9 +20,9 @@ public static class CapturePainterPreview
         if (EditorApplication.isPlaying) throw new Exception("Edit Mode only.");
         string folder = Path.GetFullPath("../Tools/Verification/MovablePainter/Artifacts");
         Directory.CreateDirectory(folder);
-        var source = SceneManager.GetSceneByPath("Assets/Scenes/WorldObjects.unity");
+        var source = SceneManager.GetSceneByPath("Assets/Game/Scenes/WorldObjects.unity");
         bool loaded = source.IsValid() && source.isLoaded;
-        if (!loaded) source = EditorSceneManager.OpenScene("Assets/Scenes/WorldObjects.unity", OpenSceneMode.Additive);
+        if (!loaded) source = EditorSceneManager.OpenScene("Assets/Game/Scenes/WorldObjects.unity", OpenSceneMode.Additive);
         var scene = EditorSceneManager.NewPreviewScene();
         Mesh territoryMesh = null;
         try

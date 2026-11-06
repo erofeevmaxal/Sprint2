@@ -18,7 +18,7 @@ using UnityEngine.SceneManagement;
 
 public static class WorldSpawnChecks
 {
-    private const string ScenePath = "Assets/Scenes/WorldObjects.unity";
+    private const string ScenePath = "Assets/Game/Scenes/WorldObjects.unity";
     private const string PoolPath = "Assets/Game/Arena/Spawning/Pools/DefaultSpawnPool.asset";
 
     public static string Run()

@@ -78,7 +78,7 @@ Entity точки POI также хранит `BuildingZone`: границы, к
 в `SpawnPoolAuthoring` prefab `SpawnPool`, а baking переносит множитель в ECS-компонент
 `StartingSpawnSettings`. Настройка применяется при создании объектов на новой карте.
 
-В `Assets/Scenes/WorldObjects.unity` сохранены тринадцать экземпляров prefab точек:
+В `Assets/Game/Scenes/WorldObjects.unity` сохранены тринадцать экземпляров prefab точек:
 две базы, пять неподвижных POI и шесть подвижных точек, по три около каждой базы.
 Неподвижная и подвижная точки — варианты общего `PoiSpawnPoint.prefab`.
 Вероятность подвижной точки — 0,5; одна из трёх находится в зоне базы.
@@ -104,7 +104,7 @@ Entity точки POI также хранит `BuildingZone`: границы, к
 Prefab `SpawnPool` в этой же сцене ссылается на ScriptableObject пула.
 Основная сцена `Main` автоматически загружает SubScene.
 
-Для размещения точек в Unity откройте `WorldObjectsSubScene` через `Open` в Inspector.
+Для размещения точек откройте `Main` и раскройте `WorldObjects` в Hierarchy.
 В Scene View с включёнными Gizmos точки видны даже без выделения: окружность,
 центр, направление и подпись с именем и категорией. Базы отмечены цветом игрока,
 POI — жёлтым. Маркеры рисуются только в Scene View в Edit Mode.

@@ -11,7 +11,7 @@ namespace Sprint2.Editor
 {
     public static class ArenaPreviewSetup
     {
-        public const string ArenaScenePath = "Assets/Scenes/WorldObjects.unity";
+        public const string ArenaScenePath = "Assets/Game/Scenes/WorldObjects.unity";
         private const string ArenaPath = "Assets/Game/Arena/Assets/Arena.prefab";
         private const string DisplayCameraPath = "Assets/Game/Presentation/Simulation/Prefabs/DisplayCamera.prefab";
 

@@ -49,8 +49,8 @@ public static class EquipmentChecks
         }
         finally { if (closeMain) EditorSceneManager.CloseScene(main, true); }
 
-        var arena = Open("Assets/Scenes/WorldObjects.unity", out bool closeArena);
-        var simulation = Open("Assets/Scenes/Simulation.unity", out bool closeSimulation);
+        var arena = Open("Assets/Game/Scenes/WorldObjects.unity", out bool closeArena);
+        var simulation = Open("Assets/Game/Scenes/Simulation.unity", out bool closeSimulation);
         try
         {
             var arenaRoots = arena.GetRootGameObjects();

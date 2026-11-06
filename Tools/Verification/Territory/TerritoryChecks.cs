@@ -135,7 +135,7 @@ public static class TerritoryChecks
 
     private static void BakeCells()
     {
-        const string path = "Assets/Scenes/Simulation.unity";
+        const string path = "Assets/Game/Scenes/Simulation.unity";
         var scene = SceneManager.GetSceneByPath(path);
         bool opened = !scene.IsValid() || !scene.isLoaded;
         if (opened) scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);

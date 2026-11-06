@@ -50,9 +50,9 @@ public static class PreparePainterPresentation
         var main = SceneManager.GetSceneByPath("Assets/Game/Scenes/Main.unity");
         if (!main.IsValid() || !main.isLoaded) main = EditorSceneManager.OpenScene("Assets/Game/Scenes/Main.unity", OpenSceneMode.Additive);
         File.Copy(main.path, "../Tools/Verification/MovablePainter/Artifacts/Main.before.unity", true);
-        var arenaScene = SceneManager.GetSceneByPath("Assets/Scenes/WorldObjects.unity");
+        var arenaScene = SceneManager.GetSceneByPath("Assets/Game/Scenes/WorldObjects.unity");
         bool loaded = arenaScene.IsValid() && arenaScene.isLoaded;
-        if (!loaded) arenaScene = EditorSceneManager.OpenScene("Assets/Scenes/WorldObjects.unity", OpenSceneMode.Additive);
+        if (!loaded) arenaScene = EditorSceneManager.OpenScene("Assets/Game/Scenes/WorldObjects.unity", OpenSceneMode.Additive);
         var homes = arenaScene.GetRootGameObjects().SelectMany(item => item.GetComponentsInChildren<Sprint2.Arena.Spawning.SpawnPointAuthoring>())
             .Where(item => item.Type == Sprint2.WorldObjects.WorldObjectType.PlayerBase).ToArray();
         foreach (var home in homes)

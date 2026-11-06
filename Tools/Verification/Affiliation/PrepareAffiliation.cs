@@ -41,9 +41,9 @@ public static class PrepareAffiliation
             finally { Object.DestroyImmediate(root); }
         }
 
-        var simulation = SceneManager.GetSceneByPath("Assets/Scenes/Simulation.unity");
+        var simulation = SceneManager.GetSceneByPath("Assets/Game/Scenes/Simulation.unity");
         bool wasLoaded = simulation.IsValid() && simulation.isLoaded;
-        if (!wasLoaded) simulation = EditorSceneManager.OpenScene("Assets/Scenes/Simulation.unity", OpenSceneMode.Additive);
+        if (!wasLoaded) simulation = EditorSceneManager.OpenScene("Assets/Game/Scenes/Simulation.unity", OpenSceneMode.Additive);
         try
         {
             foreach (var body in simulation.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<RobotBodyAuthoring>()))
@@ -55,9 +55,9 @@ public static class PrepareAffiliation
         }
         finally { if (!wasLoaded) EditorSceneManager.CloseScene(simulation, true); }
 
-        var arena = SceneManager.GetSceneByPath("Assets/Scenes/WorldObjects.unity");
+        var arena = SceneManager.GetSceneByPath("Assets/Game/Scenes/WorldObjects.unity");
         bool arenaWasLoaded = arena.IsValid() && arena.isLoaded;
-        if (!arenaWasLoaded) arena = EditorSceneManager.OpenScene("Assets/Scenes/WorldObjects.unity", OpenSceneMode.Additive);
+        if (!arenaWasLoaded) arena = EditorSceneManager.OpenScene("Assets/Game/Scenes/WorldObjects.unity", OpenSceneMode.Additive);
         try
         {
             foreach (var root in arena.GetRootGameObjects())

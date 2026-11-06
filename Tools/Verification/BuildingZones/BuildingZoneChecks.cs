@@ -30,7 +30,7 @@ public static class BuildingZoneChecks
 
     private static void CheckBaking()
     {
-        const string path = "Assets/Scenes/WorldObjects.unity";
+        const string path = "Assets/Game/Scenes/WorldObjects.unity";
         var scene = SceneManager.GetSceneByPath(path);
         bool loaded = scene.IsValid() && scene.isLoaded;
         if (!loaded) scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);

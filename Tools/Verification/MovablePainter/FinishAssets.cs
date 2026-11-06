@@ -44,7 +44,7 @@ public static class FinishPainterAssets
             PrefabUtility.SaveAsPrefabAsset(root, folder + "Painter.prefab");
         }
         finally { PrefabUtility.UnloadPrefabContents(root); }
-        const string path = "Assets/Scenes/WorldObjects.unity";
+        const string path = "Assets/Game/Scenes/WorldObjects.unity";
         var scene = SceneManager.GetSceneByPath(path);
         bool loaded = scene.IsValid() && scene.isLoaded;
         if (!loaded) scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);

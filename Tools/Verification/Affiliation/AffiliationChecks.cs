@@ -20,12 +20,12 @@ public static class AffiliationChecks
     public static string Run()
     {
         Check(!EditorApplication.isPlaying, "Edit Mode only.");
-        var arena = SceneManager.GetSceneByPath("Assets/Scenes/WorldObjects.unity");
+        var arena = SceneManager.GetSceneByPath("Assets/Game/Scenes/WorldObjects.unity");
         bool arenaWasLoaded = arena.IsValid() && arena.isLoaded;
-        if (!arenaWasLoaded) arena = EditorSceneManager.OpenScene("Assets/Scenes/WorldObjects.unity", OpenSceneMode.Additive);
-        var simulation = SceneManager.GetSceneByPath("Assets/Scenes/Simulation.unity");
+        if (!arenaWasLoaded) arena = EditorSceneManager.OpenScene("Assets/Game/Scenes/WorldObjects.unity", OpenSceneMode.Additive);
+        var simulation = SceneManager.GetSceneByPath("Assets/Game/Scenes/Simulation.unity");
         bool simulationWasLoaded = simulation.IsValid() && simulation.isLoaded;
-        if (!simulationWasLoaded) simulation = EditorSceneManager.OpenScene("Assets/Scenes/Simulation.unity", OpenSceneMode.Additive);
+        if (!simulationWasLoaded) simulation = EditorSceneManager.OpenScene("Assets/Game/Scenes/Simulation.unity", OpenSceneMode.Additive);
 
         try
         {
