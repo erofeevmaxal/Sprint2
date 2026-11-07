@@ -17,11 +17,12 @@ namespace Sprint2.Match
                 var entity = GetEntity(TransformUsageFlags.None);
                 AddComponent(entity, new MatchState
                 {
-                    Solo = authoring.Solo,
-                    LocalPlayer = authoring.LocalPlayer,
-                    RequestCooldownSeconds = authoring.RequestCooldownSeconds,
-                    PlayerOneReady = authoring.Solo && authoring.LocalPlayer != 0,
-                    PlayerTwoReady = authoring.Solo && authoring.LocalPlayer != 1
+                    RequestCooldownSeconds = authoring.RequestCooldownSeconds
+                });
+                AddComponent(entity, new LocalMatchSettings
+                {
+                    Player = authoring.LocalPlayer,
+                    OpponentStartsReady = authoring.Solo
                 });
                 AddComponent(entity, new RoundClock
                 {

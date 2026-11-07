@@ -74,12 +74,12 @@ public static class SimulationChecks
     {
         var validation = new ProgramValidation();
         validation.Update(new[] { Empty, "<xml/>" }, 2);
-        string warning = validation.Warning();
+        string warning = validation.Warning(0);
         Check(warning != null && warning.Contains("2"), "Second document error is hidden.");
         validation.Update(new[] { Empty, "<xml/>" }, 2);
-        Check(validation.Warning() == warning, "Unchanged error disappeared.");
+        Check(validation.Warning(0) == warning, "Unchanged error disappeared.");
         validation.Update(new[] { Empty, Empty }, 2);
-        Check(validation.Warning() == null, "Corrected warning did not clear.");
+        Check(validation.Warning(0) == null, "Corrected warning did not clear.");
     }
 
     private static SequenceCommand Sequence(params Command[] commands) => new SequenceCommand("sequence", new List<Command>(commands));
@@ -164,7 +164,13 @@ public static class SimulationChecks
         manager.SetComponentData(entity, new MatchState { PlayerOneReady = true, PlayerTwoReady = true });
         system.Update();
         Check(manager.GetComponentData<MatchState>(entity).Running, "Both ready players did not start.");
-        manager.SetComponentData(entity, new MatchState { Solo = true });
+        manager.SetComponentData(entity, new MatchState());
+        manager.AddComponentData(entity, new LocalMatchSettings { OpponentStartsReady = true });
+        system.Update();
+        Check(!manager.GetComponentData<MatchState>(entity).PlayerTwoReady, "Shared readiness applied local setup.");
+
+        var localSetup = world.GetOrCreateSystemManaged<LocalMatchSetupSystem>();
+        localSetup.Update();
         system.Update();
         var state = manager.GetComponentData<MatchState>(entity);
         Check(state.PlayerTwoReady && !state.Running, "Solo opponent readiness is incorrect.");

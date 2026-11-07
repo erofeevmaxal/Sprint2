@@ -35,7 +35,7 @@ namespace Sprint2.Presentation.Simulation
             {
                 Disconnect();
                 world = current;
-                matchQuery = world.EntityManager.CreateEntityQuery(typeof(MatchState));
+                matchQuery = world.EntityManager.CreateEntityQuery(typeof(MatchState), typeof(LocalMatchSettings));
                 executorQuery = world.EntityManager.CreateEntityQuery(typeof(ProgramExecutor), typeof(ProgramExecution));
             }
             return !matchQuery.IsEmptyIgnoreFilter;
@@ -66,11 +66,12 @@ namespace Sprint2.Presentation.Simulation
             }
 
             var state = matchQuery.GetSingleton<MatchState>();
-            bool ready = state.LocalPlayer == 0 ? state.PlayerOneReady : state.PlayerTwoReady;
+            int player = matchQuery.GetSingleton<LocalMatchSettings>().Player;
+            bool ready = player == 0 ? state.PlayerOneReady : state.PlayerTwoReady;
             bool editable = !ready && !state.Running && !state.Finished;
             EditorInput.interactable = EditorInput.blocksRaycasts = editable;
             Editor.BlockInput.interactable = Editor.BlockInput.blocksRaycasts = editable;
-            if (state.Running) warning = UpdateExecutionFeedback(state.LocalPlayer) ?? warning;
+            if (state.Running) warning = UpdateExecutionFeedback(player) ?? warning;
             else Editor.ShowExecutingBlock(null);
             ShowWarning(warning);
 
@@ -91,7 +92,8 @@ namespace Sprint2.Presentation.Simulation
             if (!Connect()) return;
             var state = matchQuery.GetSingleton<MatchState>();
             if (state.Running || state.Finished) return;
-            bool ready = state.LocalPlayer == 0 ? state.PlayerOneReady : state.PlayerTwoReady;
+            int player = matchQuery.GetSingleton<LocalMatchSettings>().Player;
+            bool ready = player == 0 ? state.PlayerOneReady : state.PlayerTwoReady;
 
             if (!ready)
             {
@@ -108,13 +110,13 @@ namespace Sprint2.Presentation.Simulation
                 foreach (var entity in entities)
                 {
                     var executor = world.EntityManager.GetComponentData<ProgramExecutor>(entity);
-                    if (executor.Player != state.LocalPlayer) continue;
+                    if (executor.Player != player) continue;
                     world.EntityManager.GetComponentObject<ProgramExecution>(entity)
                         .SetProgram(validation.Programs[executor.ProgramSlot]);
                 }
             }
 
-            if (state.LocalPlayer == 0) state.PlayerOneReady = !ready;
+            if (player == 0) state.PlayerOneReady = !ready;
             else state.PlayerTwoReady = !ready;
             world.EntityManager.SetComponentData(matchQuery.GetSingletonEntity(), state);
         }

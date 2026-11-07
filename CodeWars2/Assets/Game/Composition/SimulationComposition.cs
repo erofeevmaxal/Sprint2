@@ -2,6 +2,7 @@ using Sprint2.Arena.Cells;
 using Sprint2.Arena.Spawning;
 using Sprint2.Arena.Zones;
 using Sprint2.Equipment;
+using Sprint2.WorldObjects.Cannon;
 using Sprint2.WorldObjects.Capture;
 using Sprint2.WorldObjects.Paint;
 using Sprint2.WorldObjects.MovablePOI;
@@ -18,6 +19,23 @@ namespace Sprint2.Composition
 {
     public static class SimulationComposition
     {
+        public static void InstallLocal(World world)
+        {
+            Install(world);
+            InstallPresentation(world);
+
+            var initialization = world.GetExistingSystemManaged<WorldInitializationGroup>();
+            initialization.AddSystemToUpdateList(world.GetOrCreateSystemManaged<LocalMatchSetupSystem>());
+        }
+
+        public static void InstallPresentation(World world)
+        {
+            var presentation = world.GetOrCreateSystemManaged<PresentationSystemGroup>();
+            presentation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<AffiliationSpriteSystem>());
+            presentation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<AffiliationMaterialSystem>());
+            presentation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<ModulePickupVisualSystem>());
+        }
+
         public static void Install(World world)
         {
             var initialization = world.GetOrCreateSystemManaged<InitializationSystemGroup>();
@@ -29,11 +47,6 @@ namespace Sprint2.Composition
             worldInitialization.AddSystemToUpdateList(world.GetOrCreateSystemManaged<NavigationMeshSystem>());
             initialization.AddSystemToUpdateList(worldInitialization);
             initialization.SortSystems();
-
-            var presentation = world.GetOrCreateSystemManaged<PresentationSystemGroup>();
-            presentation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<AffiliationSpriteSystem>());
-            presentation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<AffiliationMaterialSystem>());
-            presentation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<ModulePickupVisualSystem>());
 
             var fixedStep = world.GetOrCreateSystemManaged<FixedStepSimulationSystemGroup>();
             fixedStep.Timestep = 1f / 60;
@@ -47,6 +60,9 @@ namespace Sprint2.Composition
             simulation.AddSystemToUpdateList(actions);
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<ZoneCellCountSystem>());
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<BuildingCaptureSystem>());
+            simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<CannonShotSystem>());
+            simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<CannonFireSystem>());
+            simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<CannonSplashSystem>());
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<RoundClockSystem>());
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<RoundScoreSystem>());
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<PaintRoundResetSystem>());

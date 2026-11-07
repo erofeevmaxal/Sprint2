@@ -45,7 +45,7 @@ public static class TerritoryChecks
         var manager = world.EntityManager;
         var match = manager.CreateEntity(typeof(MatchState), typeof(RoundClock), typeof(RoundResult));
         manager.AddBuffer<ScoredCell>(match);
-        manager.SetComponentData(match, new MatchState { Solo = true, PlayerOneReady = true });
+        manager.SetComponentData(match, new MatchState { PlayerOneReady = true, PlayerTwoReady = true });
         manager.SetComponentData(match, new RoundClock { Duration = 120, Remaining = 120 });
         var robot = manager.CreateEntity(typeof(RobotIdentity), typeof(PhysicsVelocity));
         manager.SetComponentData(robot, new PhysicsVelocity { Linear = new float3(1, 0, 0) });

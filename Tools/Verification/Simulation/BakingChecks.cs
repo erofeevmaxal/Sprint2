@@ -35,6 +35,11 @@ public static class BakingChecks
             if (matches.CalculateEntityCount() != 1 || bodies.CalculateEntityCount() != 4 || executors.CalculateEntityCount() != 4)
                 throw new Exception("Baking lost match, physical bodies or separate executors.");
 
+            var match = matches.GetSingleton<MatchState>();
+            var localSettings = manager.GetComponentData<LocalMatchSettings>(matches.GetSingletonEntity());
+            if (match.PlayerOneReady || match.PlayerTwoReady || localSettings.Player != 0 || !localSettings.OpponentStartsReady)
+                throw new Exception("Baking mixed local settings with shared readiness.");
+
             using var entities = executors.ToEntityArray(Allocator.Temp);
             foreach (var entity in entities)
             {

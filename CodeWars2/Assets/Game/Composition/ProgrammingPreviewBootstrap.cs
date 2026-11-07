@@ -10,7 +10,7 @@ namespace Sprint2.Composition
             Application.runInBackground = true;
             AutoConnectPort = 0;
             var world = CreateLocalWorld(defaultWorldName);
-            SimulationComposition.Install(world);
+            SimulationComposition.InstallLocal(world);
             return true;
         }
     }

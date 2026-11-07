@@ -27,7 +27,7 @@ namespace Sprint2.Programming
         private void Update()
         {
             world = World.DefaultGameObjectInjectionWorld;
-            bool running = TryMatch(out var state) && state.Running;
+            bool running = TryMatch(out var state, out int player) && state.Running;
             if (Panel.activeSelf != running) Panel.SetActive(running);
             if (!running) return;
 
@@ -38,7 +38,7 @@ namespace Sprint2.Programming
             foreach (var entity in entities)
             {
                 var executor = manager.GetComponentData<ProgramExecutor>(entity);
-                if (executor.Player == state.LocalPlayer && executor.ProgramSlot >= 0 && executor.ProgramSlot < slots.Length)
+                if (executor.Player == player && executor.ProgramSlot >= 0 && executor.ProgramSlot < slots.Length)
                     slots[executor.ProgramSlot] = entity;
             }
 
@@ -98,13 +98,17 @@ namespace Sprint2.Programming
             manager.SetComponentData(slots[slot], answer);
         }
 
-        private bool TryMatch(out MatchState state)
+        private bool TryMatch(out MatchState state, out int player)
         {
             state = default;
+            player = default;
             if (world == null || !world.IsCreated) return false;
 
-            using var query = world.EntityManager.CreateEntityQuery(typeof(MatchState));
-            return query.TryGetSingleton(out state);
+            using var query = world.EntityManager.CreateEntityQuery(typeof(MatchState), typeof(LocalMatchSettings));
+            if (!query.TryGetSingleton(out state)) return false;
+
+            player = query.GetSingleton<LocalMatchSettings>().Player;
+            return true;
         }
     }
 }
