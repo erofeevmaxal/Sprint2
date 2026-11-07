@@ -1,4 +1,5 @@
 using Unity.Entities;
+using Unity.Mathematics;
 
 namespace Sprint2.Robots.Navigation
 {
@@ -7,5 +8,9 @@ namespace Sprint2.Robots.Navigation
         public Entity Target;
         public float StopDistance;
         public bool AvoidObstacles;
+        public bool FixedPoint;
+        public bool Away;
+        public bool Chase;
+        public float2 Point;
     }
 }

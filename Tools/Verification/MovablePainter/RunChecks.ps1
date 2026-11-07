@@ -22,10 +22,9 @@ function Invoke-UnityCheck {
 
 Invoke-UnityCheck 'Compile' @('recompile', '--project-path', $projectPath)
 $checks = @(
-    @('PaintAndImpulse', 'MovablePainter/LogicChecks.cs', 'PainterLogicChecks.Run'),
+    @('PaintAndOwnership', 'MovablePainter/LogicChecks.cs', 'PainterLogicChecks.Run'),
     @('ResourcesAndSpawning', 'MovablePainter/ResourceChecks.cs', 'PainterResourceChecks.Run'),
-    @('BlocksAndReferences', 'MovablePainter/ProgramChecks.cs', 'PainterProgramChecks.Run'),
-    @('MapPicking', 'MovablePainter/MapPickingChecks.cs', 'PainterMapPickingChecks.Run'),
+    @('BlocksAndMapSelections', 'MapSelection/MapSelectionChecks.cs', 'MapSelectionChecks.Run'),
     @('Navigation', 'MovablePainter/NavigationChecks.cs', 'PainterNavigationChecks.Run'),
     @('RoundReset', 'MovablePainter/RoundChecks.cs', 'PainterRoundChecks.Run'),
     @('ExistingExecutors', 'Simulation/SimulationChecks.cs', 'SimulationChecks.Run'),

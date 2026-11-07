@@ -582,6 +582,12 @@ namespace UBlockly
         /// <param name="check"></param>
         public void SetCheck(List<string> check)
         {
+            SetCheck(check, true);
+        }
+
+        // A changed inferred type can leave an existing connection in place for error feedback.
+        public void SetCheck(List<string> check, bool disconnectIncompatible)
+        {
             if (check == null || check.Count == 0)
             {
                 this.Check = null;
@@ -589,7 +595,8 @@ namespace UBlockly
             }
             
             this.Check = check;
-            this.OnCheckChanged();
+            if (disconnectIncompatible)
+                this.OnCheckChanged();
         }
 
         /// <summary>

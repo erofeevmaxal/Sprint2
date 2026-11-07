@@ -16,6 +16,23 @@ namespace Sprint2.WorldObjects.Paint
             Dictionary<int2, TerritoryOwner> cells, float minimumPaint)
         {
             var territory = color == AffiliationColor.Blue ? TerritoryOwner.Blue : TerritoryOwner.Red;
+            var sources = Sources(manager, color, territory, cells, minimumPaint);
+            return sources.Count == 0 ? Entity.Null : FindSource(target, territory, cells, sources);
+        }
+
+        internal static HashSet<int2> ConnectedCells(EntityManager manager, AffiliationColor color,
+            TerritoryOwner territory, Dictionary<int2, TerritoryOwner> cells)
+        {
+            var sources = Sources(manager, color, territory, cells, 0);
+            var visited = new HashSet<int2>(sources.Keys);
+            var queue = new Queue<int2>(sources.Keys);
+            while (queue.Count > 0) VisitNeighbors(queue.Dequeue(), territory, cells, visited, queue);
+            return visited;
+        }
+
+        private static Dictionary<int2, List<Entity>> Sources(EntityManager manager, AffiliationColor color,
+            TerritoryOwner territory, Dictionary<int2, TerritoryOwner> cells, float minimumPaint)
+        {
             using var query = manager.CreateEntityQuery(typeof(PaintSource), typeof(ColorAffiliation), typeof(LocalTransform));
             using var entities = query.ToEntityArray(Allocator.Temp);
             var sources = new Dictionary<int2, List<Entity>>();
@@ -33,7 +50,7 @@ namespace Sprint2.WorldObjects.Paint
                 candidates.Add(entity);
             }
 
-            return sources.Count == 0 ? Entity.Null : FindSource(target, territory, cells, sources);
+            return sources;
         }
 
         // Start at the target cell, then enter only cells already painted in this color.
@@ -51,17 +68,19 @@ namespace Sprint2.WorldObjects.Paint
                 if (sources.TryGetValue(current, out var candidates) && candidates.Count > 0)
                     return candidates[0];
 
-                foreach (var offset in Neighbors)
-                {
-                    var next = current + offset;
-                    if (!visited.Contains(next) && cells.TryGetValue(next, out var owner) && owner == color)
-                    {
-                        visited.Add(next);
-                        queue.Enqueue(next);
-                    }
-                }
+                VisitNeighbors(current, color, cells, visited, queue);
             }
             return Entity.Null;
+        }
+
+        private static void VisitNeighbors(int2 current, TerritoryOwner color, Dictionary<int2, TerritoryOwner> cells,
+            HashSet<int2> visited, Queue<int2> queue)
+        {
+            foreach (var offset in Neighbors)
+            {
+                var next = current + offset;
+                if (cells.TryGetValue(next, out var owner) && owner == color && visited.Add(next)) queue.Enqueue(next);
+            }
         }
     }
 }

@@ -1,7 +1,12 @@
+using Sprint2.Equipment;
+using Sprint2.Match;
 using Sprint2.Programming.Model.Commands;
+using Sprint2.Programming.Model.Expressions;
 using Sprint2.Robots;
 using Sprint2.WorldObjects.Paint;
 using Unity.Entities;
+using Unity.Mathematics;
+using Unity.Transforms;
 
 namespace Sprint2.Programming.Execution
 {
@@ -9,26 +14,46 @@ namespace Sprint2.Programming.Execution
     public partial class ProgramExecutorSystem : SystemBase
     {
         private const int InstructionsPerTick = 128;
+        private enum Dispatch { Continue, Yield, Retry }
 
         protected override void OnUpdate()
         {
+            double now = SystemAPI.Time.ElapsedTime;
+            float cooldown = SystemAPI.TryGetSingleton<MatchState>(out var match) ? match.RequestCooldownSeconds : 5;
             foreach (var (execution, entity) in SystemAPI.Query<ProgramExecution>().WithEntityAccess())
             {
-                if (execution.Program == null || execution.Waiting || execution.Warning != null) continue;
+                if (execution.Program == null || execution.Warning != null) continue;
 
-                try { Advance(execution, entity); }
+                execution.CanRequest = now >= execution.Request.ReadyAt && execution.Request.Pending == PlayerRequestKind.None;
+                if (execution.Waiting && execution.Movement == null) continue;
+                if (execution.AwaitingPlayer && !CanContinueRequest(entity, execution, now)) continue;
+
+                var robot = EntityManager.GetComponentData<ProgramExecutor>(entity).Robot;
+                try { Advance(execution, entity, robot, now, cooldown); }
                 catch (ProgramEvaluationException error)
                 {
+                    if (execution.Movement != null) StopMovement(execution, entity, robot);
+                    execution.Request.ClearInstruction();
+                    execution.AwaitingPlayer = false;
                     execution.SourceBlockId = error.SourceBlockId;
                     execution.Warning = error.Message;
                 }
             }
         }
 
-        private void Advance(ProgramExecution execution, Entity entity)
+        private bool CanContinueRequest(Entity executor, ProgramExecution execution, double now)
         {
-            var robot = EntityManager.GetComponentData<ProgramExecutor>(entity).Robot;
-            var context = new ObjectProgramContext(EntityManager, robot, execution);
+            var request = execution.Request;
+            if (request.Pending == PlayerRequestKind.None) return now >= request.ReadyAt;
+            if (!EntityManager.HasComponent<PlayerProgramInput>(executor)) return false;
+
+            var input = EntityManager.GetComponentData<PlayerProgramInput>(executor);
+            return input.Kind == request.Pending && input.Sequence == request.Sequence;
+        }
+
+        private void Advance(ProgramExecution execution, Entity entity, Entity robot, double now, float cooldown)
+        {
+            var context = new ObjectProgramContext(EntityManager, robot, execution, entity, now, cooldown);
             for (int work = 0; work < InstructionsPerTick; work++)
             {
                 if (execution.Frames.Count == 0)
@@ -55,55 +80,142 @@ namespace Sprint2.Programming.Execution
                 var command = frame.Sequence.Commands[frame.Index++];
                 execution.Frames[top] = frame;
                 execution.SourceBlockId = command.SourceBlockId;
+                execution.Request.Begin(command);
+                execution.AwaitingPlayer = false;
 
-                switch (command)
+                Dispatch result;
+                try { result = Execute(command, execution, context, entity, robot, now); }
+                catch (PlayerRequestPending)
                 {
-                    case VariableCommand variable:
-                        ObjectCommandActions.Assign(variable, context, execution);
-                        break;
-                    case LaunchObjectCommand launch:
-                        ObjectCommandActions.Launch(EntityManager, robot, launch, context, execution);
-                        return;
-                    case TakePaintCommand:
-                        execution.LastActionSucceeded = RobotPaintTransfer.Take(EntityManager, robot);
-                        execution.LastActionResult = execution.LastActionSucceeded
-                            ? "Краска получена" : "Краска недоступна или запас полон";
-                        return;
-                    case MoveToObjectCommand navigate:
-                        if (ObjectCommandActions.MoveTo(EntityManager, entity, navigate, context, execution))
-                            Request(execution, entity);
-                        return;
-                    case MoveCommand move:
-                        EntityManager.SetComponentData(entity, new MoveIntent { Limit = move.Limit, Amount = move.Amount });
-                        EntityManager.SetComponentEnabled<MoveIntent>(entity, true);
-                        Request(execution, entity);
-                        return;
-                    case TurnCommand turn:
-                        EntityManager.SetComponentData(entity, new TurnIntent { Degrees = turn.Degrees });
-                        EntityManager.SetComponentEnabled<TurnIntent>(entity, true);
-                        Request(execution, entity);
-                        return;
-                    case RepeatCommand repeat:
-                        execution.Frames.Add(new ExecutionFrame(repeat.Body, repeat.Count));
-                        break;
-                    case IfCommand condition:
-                        execution.Frames.Add(new ExecutionFrame(ProgramExpressionEvaluator.Boolean(condition.Condition, context)
-                            ? condition.Then : condition.Else, 1));
-                        break;
-                    case ChangeStateCommand change:
-                        execution.EnterState(execution.Program.States[change.TargetStateName]);
-                        break;
-                    case SequenceCommand sequence:
-                        execution.Frames.Add(new ExecutionFrame(sequence, 1));
-                        break;
+                    execution.AwaitingPlayer = true;
+                    result = Dispatch.Retry;
                 }
+
+                if (result == Dispatch.Retry)
+                {
+                    frame.Index--;
+                    execution.Frames[top] = frame;
+                    return;
+                }
+
+                execution.Request.ClearInstruction();
+                if (result == Dispatch.Yield) return;
             }
+        }
+
+        private Dispatch Execute(Command command, ProgramExecution execution, ObjectProgramContext context,
+            Entity entity, Entity robot, double now)
+        {
+            switch (command)
+            {
+                case VariableCommand variable:
+                    ObjectCommandActions.Assign(variable, context, execution);
+                    return Dispatch.Continue;
+                case AbilityCommand:
+                    Result(execution, false, "Эффект команды пока недоступен");
+                    return Dispatch.Yield;
+                case EquipmentCommand equipment:
+                    if (equipment.Target == null)
+                    {
+                        var slot = EntityManager.GetComponentData<RobotEquipment>(robot);
+                        slot.AutoPickupDisabled = !equipment.AutoPickup;
+                        EntityManager.SetComponentData(robot, slot);
+                        Result(execution, true, "Настройка автоподбора применена");
+                    }
+                    else
+                    {
+                        bool changed = ModuleEquipment.TryEquip(EntityManager, robot, context.Resolve(equipment.Target), now, true);
+                        Result(execution, changed, changed ? "Способность заменена" : "Модуль недоступен");
+                    }
+                    return Dispatch.Yield;
+                case TakePaintCommand paint:
+                    float amount = paint.Amount == null ? float.PositiveInfinity : ProgramExpressionEvaluator.Number(paint.Amount, context);
+                    bool taken = RobotPaintTransfer.Take(EntityManager, robot, amount);
+                    Result(execution, taken, taken ? "Краска получена" : "Краска недоступна или запас полон");
+                    return Dispatch.Yield;
+                case MoveToObjectCommand navigate:
+                    if (ObjectCommandActions.MoveTo(EntityManager, entity, navigate, context, execution))
+                        Request(execution, entity);
+                    return Dispatch.Yield;
+                case PointMovementCommand pointMovement:
+                    return MovePoint(pointMovement, execution, context, entity, robot);
+                case MoveCommand move:
+                    EntityManager.SetComponentData(entity, new MoveIntent { Limit = move.Limit, Amount = move.Amount });
+                    EntityManager.SetComponentEnabled<MoveIntent>(entity, true);
+                    Request(execution, entity);
+                    return Dispatch.Yield;
+                case TurnCommand turn:
+                    Turn(execution, entity, turn.Degrees);
+                    return Dispatch.Yield;
+                case TurnToCommand turnTo:
+                    var point = (PositionValue)context.Evaluate(turnTo.Target);
+                    var pose = EntityManager.GetComponentData<LocalTransform>(robot);
+                    var offset = new float2(point.X, point.Y) - pose.Position.xy;
+                    Turn(execution, entity, TurnIntentSystem.ClockwiseDegreesTo(pose.Rotation, offset));
+                    return Dispatch.Yield;
+                case WaitCommand wait:
+                    return Wait(wait, execution, context, now);
+                case RepeatCommand repeat:
+                    execution.Frames.Add(new ExecutionFrame(repeat.Body, repeat.Count));
+                    return Dispatch.Continue;
+                case IfCommand condition:
+                    execution.Frames.Add(new ExecutionFrame(ProgramExpressionEvaluator.Boolean(condition.Condition, context)
+                        ? condition.Then : condition.Else, 1));
+                    return Dispatch.Continue;
+                case SwitchCommand choice:
+                    execution.Frames.Add(new ExecutionFrame(SelectCase(choice, context), 1));
+                    return Dispatch.Continue;
+                case ChangeStateCommand change:
+                    execution.EnterState(execution.Program.States[change.TargetStateName]);
+                    return Dispatch.Continue;
+                case SequenceCommand sequence:
+                    execution.Frames.Add(new ExecutionFrame(sequence, 1));
+                    return Dispatch.Continue;
+                default:
+                    return Dispatch.Continue;
+            }
+        }
+
+        private static SequenceCommand SelectCase(SwitchCommand command, ObjectProgramContext context)
+        {
+            var value = context.Evaluate(command.Value);
+            foreach (var item in command.Cases)
+                if (Equals(value, context.Evaluate(item.Value))) return item.Body;
+            return command.Default;
+        }
+
+        private static Dispatch Wait(WaitCommand command, ProgramExecution execution, ObjectProgramContext context, double now)
+        {
+            if (command.Condition != null)
+            {
+                if (ProgramExpressionEvaluator.Boolean(command.Condition, context)) return Dispatch.Continue;
+                execution.Request.ClearInstruction();
+                return Dispatch.Retry;
+            }
+
+            if (double.IsNaN(execution.ResumeAt)) execution.ResumeAt = now + command.Seconds;
+            if (now < execution.ResumeAt) return Dispatch.Retry;
+            execution.ResumeAt = double.NaN;
+            return Dispatch.Continue;
+        }
+
+        private static void Result(ProgramExecution execution, bool success, string text)
+        {
+            execution.LastActionSucceeded = success;
+            execution.LastActionResult = text;
         }
 
         private void Request(ProgramExecution execution, Entity entity)
         {
             execution.Waiting = true;
             EntityManager.SetComponentData(entity, new ActionProgress { Status = ActionStatus.Requested });
+        }
+
+        private void Turn(ProgramExecution execution, Entity executor, float degrees)
+        {
+            EntityManager.SetComponentData(executor, new TurnIntent { Degrees = degrees });
+            EntityManager.SetComponentEnabled<TurnIntent>(executor, true);
+            Request(execution, executor);
         }
     }
 }

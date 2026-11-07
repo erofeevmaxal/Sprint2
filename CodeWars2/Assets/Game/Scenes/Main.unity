@@ -249,7 +249,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ff7cf48da4cce1947b3d4255f58d75a9, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Programming.NativeProgrammingEditor
 --- !u!114 &57515538
 MonoBehaviour:
@@ -261,7 +261,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7374ac4799e77494c86dcb52fa5d6314, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Programming.MapObjectPicker
   Editor: {fileID: 57515537}
   ArenaCamera: {fileID: 233202840}
@@ -673,6 +673,22 @@ PrefabInstance:
       propertyPath: m_Name
       value: PlayerBases
       objectReference: {fileID: 0}
+    - target: {fileID: 579196785800034541, guid: 6368bb38088b0e3438d6e4969cebed2d, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 1.17
+      objectReference: {fileID: 0}
+    - target: {fileID: 579196785800034541, guid: 6368bb38088b0e3438d6e4969cebed2d, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -1.7
+      objectReference: {fileID: 0}
+    - target: {fileID: 1812652234469268554, guid: 6368bb38088b0e3438d6e4969cebed2d, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -1.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1812652234469268554, guid: 6368bb38088b0e3438d6e4969cebed2d, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1.64
+      objectReference: {fileID: 0}
     - target: {fileID: 4894043688086772914, guid: 6368bb38088b0e3438d6e4969cebed2d, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -712,6 +728,22 @@ PrefabInstance:
     - target: {fileID: 4894043688086772914, guid: 6368bb38088b0e3438d6e4969cebed2d, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5258582691133884474, guid: 6368bb38088b0e3438d6e4969cebed2d, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -1.15
+      objectReference: {fileID: 0}
+    - target: {fileID: 5258582691133884474, guid: 6368bb38088b0e3438d6e4969cebed2d, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -1.71
+      objectReference: {fileID: 0}
+    - target: {fileID: 6870950778453569183, guid: 6368bb38088b0e3438d6e4969cebed2d, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 1.16
+      objectReference: {fileID: 0}
+    - target: {fileID: 6870950778453569183, guid: 6368bb38088b0e3438d6e4969cebed2d, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 1.81
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

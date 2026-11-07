@@ -9,6 +9,8 @@ namespace Sprint2.Programming.Compilation
         public static string Id(XElement block) => (string)block.Attribute("id") ?? "";
         public static string Type(XElement block) => (string)block.Attribute("type") ?? "";
         public static bool IsEnabled(XElement block) => (string)block.Attribute("disabled") != "true";
+        public static bool HasField(XElement block, string name) =>
+            block.Elements().Any(element => element.Name.LocalName == "field" && (string)element.Attribute("name") == name);
 
         public static XElement Connection(XElement block, string kind, string name = null)
         {

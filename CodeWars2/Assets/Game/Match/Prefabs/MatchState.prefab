@@ -47,3 +47,4 @@ MonoBehaviour:
   Solo: 1
   LocalPlayer: 0
   RoundDurationSeconds: 120
+  RequestCooldownSeconds: 5

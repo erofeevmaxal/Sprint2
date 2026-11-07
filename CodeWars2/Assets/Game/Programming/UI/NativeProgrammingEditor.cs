@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using Sprint2.Programming.Model;
 using UBlockly.UGUI;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -25,6 +27,9 @@ namespace Sprint2.Programming
         private const string AutosaveName = "Автосохранение-0";
 
         private readonly ExecutingBlockHighlight executingBlockHighlight = new ExecutingBlockHighlight();
+        private readonly ProgramBlockFeedback blockFeedback = new ProgramBlockFeedback();
+        private readonly ProgramValidation validation = new ProgramValidation();
+        private readonly MapSelectionReferences mapSelections = new MapSelectionReferences();
         private BlockProgramSave data = new BlockProgramSave();
         private int selected;
         private bool initialized;
@@ -35,16 +40,20 @@ namespace Sprint2.Programming
 
         public bool IsInitialized => initialized;
         internal int SelectedProgramSlot => selected;
+        internal bool CanEditBlocks => initialized && isActiveAndEnabled && BlockInput.interactable;
+        internal IReadOnlyCollection<MapReference> MapSelections => mapSelections.Read(data.programs);
 
         internal void ShowExecutingBlock(string blockId)
         {
             if (isActiveAndEnabled) executingBlockHighlight.Show(Workspace, blockId);
         }
 
-        public string[] CapturePrograms()
+        internal ProgramValidation ValidatePrograms()
         {
             data.programs[selected] = Snapshot();
-            return data.programs;
+            validation.Update(data.programs, UnitButtons.Length);
+            blockFeedback.Show(Workspace, validation.Types[selected], validation.Errors[selected]);
+            return validation;
         }
 
         public void Initialize()
@@ -128,9 +137,11 @@ namespace Sprint2.Programming
         private void Show()
         {
             executingBlockHighlight.Clear();
+            blockFeedback.Clear();
             Workspace.CleanViews();
             UBlockly.Xml.DomToWorkspace(UBlockly.Xml.TextToDom(data.programs[selected]), Workspace.Workspace);
             Workspace.BuildViews();
+            ValidatePrograms();
 
             for (int i = 0; i < UnitButtons.Length; i++)
             {
@@ -141,7 +152,18 @@ namespace Sprint2.Programming
             Remember();
         }
 
-        internal void SaveMapObjectSelection() => SaveDraft(feedback: "Объект выбран. Ссылка сохранена в блоке.");
+        internal void SaveMapSelection() => SaveDraft(feedback: "Выделение сохранено в блоке.");
+
+        internal void RemoveMapSelection(MapReference reference)
+        {
+            if (!CanEditBlocks) return;
+
+            MapSelectionReferences.ClearWorkspace(Workspace.Workspace, reference);
+            for (int i = 0; i < data.programs.Length; i++)
+                if (i != selected) data.programs[i] = MapSelectionReferences.ClearSaved(data.programs[i], reference);
+
+            SaveDraft(feedback: "Выделение и ссылки на него удалены.");
+        }
 
         private void SaveDraft(string snapshot = null, string feedback = null)
         {

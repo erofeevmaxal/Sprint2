@@ -4,6 +4,7 @@ using Sprint2.Programming.Execution;
 using Unity.Collections;
 using Unity.Entities;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace Sprint2.Presentation.Simulation
@@ -18,7 +19,7 @@ namespace Sprint2.Presentation.Simulation
         public GameObject WarningPanel;
         public Text WarningText;
 
-        private readonly ProgramValidation validation = new ProgramValidation();
+        private ProgramValidation validation;
         private World world;
         private EntityQuery matchQuery;
         private EntityQuery executorQuery;
@@ -40,16 +41,20 @@ namespace Sprint2.Presentation.Simulation
             return !matchQuery.IsEmptyIgnoreFilter;
         }
 
-        private void Update()
+        private void LateUpdate()
         {
             if (!Editor.IsInitialized) return;
-            if (Time.unscaledTime >= nextValidation)
+            var mouse = Mouse.current;
+            var keyboard = Keyboard.current;
+            bool released = (mouse != null && mouse.leftButton.wasReleasedThisFrame)
+                || (keyboard != null && keyboard.anyKey.wasReleasedThisFrame);
+            if (validation == null || released || (Time.unscaledTime >= nextValidation && (mouse == null || !mouse.leftButton.isPressed)))
             {
-                validation.Update(Editor.CapturePrograms(), Editor.UnitButtons.Length);
+                validation = Editor.ValidatePrograms();
                 nextValidation = Time.unscaledTime + 0.3f;
             }
 
-            string warning = validation.Warning();
+            string warning = validation.Warning(Editor.SelectedProgramSlot);
             if (!Connect())
             {
                 ReadyButton.interactable = false;
@@ -90,8 +95,14 @@ namespace Sprint2.Presentation.Simulation
 
             if (!ready)
             {
-                validation.Update(Editor.CapturePrograms(), Editor.UnitButtons.Length);
-                if (validation.Warning() != null) return;
+                validation = Editor.ValidatePrograms();
+                string warning = validation.Warning(Editor.SelectedProgramSlot);
+                if (warning != null)
+                {
+                    ShowWarning(warning);
+                    ReadyButton.interactable = false;
+                    return;
+                }
 
                 using var entities = executorQuery.ToEntityArray(Allocator.Temp);
                 foreach (var entity in entities)

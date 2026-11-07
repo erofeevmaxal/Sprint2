@@ -8,6 +8,7 @@ namespace Sprint2.Programming
         private string[] snapshots;
         public RobotProgram[] Programs { get; private set; }
         public CompilationError[] Errors { get; private set; }
+        internal ProgramBlockTypes[] Types { get; private set; }
 
         public void Update(string[] documents, int count)
         {
@@ -16,19 +17,21 @@ namespace Sprint2.Programming
                 snapshots = new string[count];
                 Programs = new RobotProgram[count];
                 Errors = new CompilationError[count];
+                Types = new ProgramBlockTypes[count];
             }
 
             for (int i = 0; i < count; i++)
             {
-                if (snapshots[i] == documents[i]) continue;
+                if (snapshots[i] == documents[i] && (Programs[i] != null || Errors[i] != null)) continue;
                 snapshots[i] = documents[i];
-                BlockProgramCompiler.TryCompile(documents[i], out Programs[i], out Errors[i]);
+                BlockProgramCompiler.TryCompile(documents[i], out Programs[i], out Errors[i], out Types[i]);
             }
         }
 
-        public string Warning()
+        public string Warning(int selected)
         {
             if (Errors == null) return null;
+            if (Errors[selected] != null) return $"Робот {selected + 1}: {Errors[selected].Message}";
             for (int i = 0; i < Errors.Length; i++)
                 if (Errors[i] != null) return $"Робот {i + 1}: {Errors[i].Message}";
             return null;

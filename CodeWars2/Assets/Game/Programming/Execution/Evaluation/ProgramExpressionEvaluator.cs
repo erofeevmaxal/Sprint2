@@ -9,6 +9,8 @@ namespace Sprint2.Programming.Execution
         {
             if (expression is LiteralExpression<int> literal) return literal.Value;
             if (expression is VariableExpression<int> variable) return Read<int>(context, variable.Name, expression.SourceBlockId);
+            if (expression is WorldExpression<int> world) return context.ReadWorld(world);
+            if (expression is ObjectListLengthExpression length) return ((ObjectToken[])context.Evaluate(length.List)).Length;
             var arithmetic = (ArithmeticExpression)expression;
             int left = Number(arithmetic.Left, context);
             int right = Number(arithmetic.Right, context);
@@ -32,6 +34,9 @@ namespace Sprint2.Programming.Execution
                 case LiteralExpression<bool> literal: return literal.Value;
                 case ActionSucceededExpression _: return context != null && context.LastActionSucceeded;
                 case VariableExpression<bool> variable: return Read<bool>(context, variable.Name, expression.SourceBlockId);
+                case WorldExpression<bool> world: return context.ReadWorld(world);
+                case ValueEqualityExpression equality:
+                    return Equals(context.Evaluate(equality.Left), context.Evaluate(equality.Right));
                 case ObjectNearExpression near: return context != null && context.IsNear(near.Target, Number(near.Radius, context));
                 case NotExpression not: return !Boolean(not.Operand, context);
                 case LogicalExpression logical:

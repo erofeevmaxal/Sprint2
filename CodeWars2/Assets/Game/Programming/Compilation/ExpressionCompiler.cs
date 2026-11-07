@@ -14,6 +14,8 @@ namespace Sprint2.Programming.Compilation
                 case "unit_get": return new VariableExpression<int>(id, BlockXml.Field(block, "NAME"));
                 case "unit_int":
                     return new LiteralExpression<int>(id, BlockXml.Integer(block, "VALUE"));
+                case "unit_list_count":
+                    return new ObjectListLengthExpression(id, ObjectExpressionCompiler.ObjectList(BlockXml.Value(block, "LIST")));
 
                 case "unit_math":
                     ArithmeticOperator op;
@@ -30,6 +32,7 @@ namespace Sprint2.Programming.Compilation
                         Number(BlockXml.Value(block, "A")), Number(BlockXml.Value(block, "B")));
 
                 default:
+                    if (WorldExpressionCompiler.Read(block) is Expression<int> number) return number;
                     throw new BlockCompilationException(block, "Ожидается поддерживаемое числовое выражение.");
             }
         }
@@ -51,17 +54,23 @@ namespace Sprint2.Programming.Compilation
                     return new NotExpression(id, Boolean(BlockXml.Value(block, "VALUE")));
 
                 case "unit_compare":
+                    var left = BlockXml.Value(block, "A");
+                    var right = BlockXml.Value(block, "B");
                     ComparisonOperator comparison;
                     switch (BlockXml.Field(block, "OP"))
                     {
-                        case "EQ": comparison = ComparisonOperator.Equal; break;
+                        case "EQ":
+                            var a = ObjectExpressionCompiler.Value(left);
+                            var b = ObjectExpressionCompiler.Value(right);
+                            return a is Expression<int> numberA && b is Expression<int> numberB
+                                ? new ComparisonExpression(id, ComparisonOperator.Equal, numberA, numberB)
+                                : new ValueEqualityExpression(id, a, b);
                         case "LT": comparison = ComparisonOperator.Less; break;
                         case "GT": comparison = ComparisonOperator.Greater; break;
                         default: throw new BlockCompilationException(block, "Неизвестная операция сравнения.");
                     }
 
-                    return new ComparisonExpression(id, comparison,
-                        Number(BlockXml.Value(block, "A")), Number(BlockXml.Value(block, "B")));
+                    return new ComparisonExpression(id, comparison, Number(left), Number(right));
 
                 case "unit_logic":
                     LogicalOperator logical;
@@ -76,6 +85,7 @@ namespace Sprint2.Programming.Compilation
                         Boolean(BlockXml.Value(block, "A")), Boolean(BlockXml.Value(block, "B")));
 
                 default:
+                    if (WorldExpressionCompiler.Read(block) is Expression<bool> boolean) return boolean;
                     throw new BlockCompilationException(block, "Ожидается поддерживаемое логическое выражение.");
             }
         }

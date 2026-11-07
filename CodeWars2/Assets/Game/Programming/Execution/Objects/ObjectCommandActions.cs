@@ -1,7 +1,9 @@
+using Sprint2.Equipment;
+using Sprint2.Programming.Model;
 using Sprint2.Programming.Model.Commands;
 using Sprint2.Programming.Model.Expressions;
+using Sprint2.Robots;
 using Sprint2.Robots.Navigation;
-using Sprint2.WorldObjects.MovablePOI;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Physics;
@@ -23,35 +25,20 @@ namespace Sprint2.Programming.Execution
             {
                 bool valid = command.DeclaredType switch
                 {
-                    "Entity" => value is ObjectToken,
+                    "Entity" or "Object" => value is ObjectToken,
                     "Int" => value is int,
                     "Bool" => value is bool,
                     "Position" => value is PositionValue,
+                    "Area" => value is MapReference,
+                    "ObjectList" => value is ObjectToken[],
+                    "Team" => value is TeamColor,
+                    "ObjectKind" => value is ObjectKind,
+                    "AbilityKind" => value is AbilityKind,
                     _ => false
                 };
                 if (!valid) throw new ProgramEvaluationException(command.SourceBlockId, "Тип значения не совпадает с типом переменной.");
             }
             execution.Variables[command.Name] = value;
-        }
-
-        public static void Launch(EntityManager manager, Entity robot, LaunchObjectCommand command,
-            ObjectProgramContext context, ProgramExecution execution)
-        {
-            var target = context.Resolve(command.Target, true);
-            execution.LastActionResult = "Объект недоступен";
-            execution.LastActionSucceeded = false;
-            if (target == Entity.Null || !manager.HasComponent<MovablePainter>(target) || !context.CanControl(target)) return;
-            var painter = manager.GetComponentData<MovablePainter>(target);
-            if (math.distance(manager.GetComponentData<LocalTransform>(robot).Position.xy,
-                manager.GetComponentData<LocalTransform>(target).Position.xy) > painter.CommandRadius) return;
-
-            float angle = math.radians(ProgramExpressionEvaluator.Number(command.Angle, context) % 360);
-            float force = math.clamp(ProgramExpressionEvaluator.Number(command.Force, context), 0, 100) / 100f;
-            var velocity = manager.GetComponentData<PhysicsVelocity>(target);
-            velocity.Linear += new float3(math.sin(angle), math.cos(angle), 0) * (force * painter.MaximumImpulse);
-            manager.SetComponentData(target, velocity);
-            execution.LastActionResult = "Запущен";
-            execution.LastActionSucceeded = true;
         }
 
         public static bool MoveTo(EntityManager manager, Entity executor, MoveToObjectCommand command,
@@ -67,12 +54,35 @@ namespace Sprint2.Programming.Execution
             manager.SetComponentData(executor, new NavigateIntent
             {
                 Target = target,
-                StopDistance = math.max(0, ProgramExpressionEvaluator.Number(command.StopDistance, context)),
-                AvoidObstacles = command.AvoidObstacles
+                StopDistance = command.Chase
+                    ? ChaseDistance(manager, manager.GetComponentData<ProgramExecutor>(executor).Robot, target)
+                    : math.max(0, ProgramExpressionEvaluator.Number(command.StopDistance, context)),
+                AvoidObstacles = command.AvoidObstacles,
+                Chase = command.Chase
             });
             manager.SetComponentEnabled<NavigateIntent>(executor, true);
             manager.GetComponentObject<RobotRoute>(executor).Clear();
             return true;
+        }
+
+        private static float ChaseDistance(EntityManager manager, Entity robot, Entity target)
+        {
+            if (manager.HasComponent<ModulePickup>(target))
+                return 0.85f * manager.GetComponentData<ModulePickup>(target).Radius;
+
+            return Radius(manager, robot) + Radius(manager, target) + 0.2f;
+        }
+
+        private static float Radius(EntityManager manager, Entity entity)
+        {
+            if (manager.HasComponent<PhysicsCollider>(entity))
+            {
+                var collider = manager.GetComponentData<PhysicsCollider>(entity).Value;
+                if (collider.IsCreated)
+                    return math.cmax(collider.Value.CalculateAabb().Extents.xy) * 0.5f
+                        * manager.GetComponentData<LocalTransform>(entity).Scale;
+            }
+            return 0.25f;
         }
     }
 }

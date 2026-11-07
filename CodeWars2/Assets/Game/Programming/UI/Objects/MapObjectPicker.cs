@@ -1,16 +1,11 @@
-using System.Collections.Generic;
-using Sprint2.Affiliation;
-using Sprint2.Equipment;
-using Sprint2.Robots;
-using Sprint2.WorldObjects;
-using Sprint2.WorldObjects.Selection;
-using Unity.Collections;
+using Sprint2.Programming.Model;
+using Sprint2.Programming.Model.Expressions;
+using UBlockly;
 using Unity.Entities;
-using Unity.Mathematics;
-using Unity.Transforms;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 namespace Sprint2.Programming
 {
@@ -18,103 +13,204 @@ namespace Sprint2.Programming
     {
         public NativeProgrammingEditor Editor;
         public Camera ArenaCamera;
-        private readonly HashSet<int> referenceIds = new HashSet<int>();
+
+        private readonly MapObjectTargets objects = new MapObjectTargets();
+        private readonly MapAreaTargets areas = new MapAreaTargets();
+        private MapSelectionOverlay overlay;
         private MapObjectFieldView pending;
-        private World referenceWorld;
-        private float nextReferenceCheck;
+        private Field pendingField;
+        private Vector2? firstCorner;
+        private MapReference selected;
+        private float nextZoneRefresh;
 
-        private void OnDisable() => pending = null;
+        private void Awake() => overlay = GetComponentInChildren<MapSelectionOverlay>(true);
 
-        internal bool IsPicking(MapObjectFieldView field) => pending == field;
+        private void OnDisable()
+        {
+            ResetPick();
+            selected = default;
+        }
+
+        internal bool IsPicking(MapObjectFieldView field) => pending == field && field.Field == pendingField;
 
         internal void Begin(MapObjectFieldView field)
         {
+            if (!Editor.CanEditBlocks) return;
+
+            ResetPick();
             pending = field;
-            Editor.Feedback.text = "Выбери объект на поле · Esc — отмена";
+            pendingField = field.Field;
+            Editor.Feedback.text = pendingField.SourceBlock.Type switch
+            {
+                MapReference.PointBlock => "Укажи точку на поле · Esc — отмена",
+                MapReference.AreaBlock => "Клик по зоне или два угла · Shift + клик — начать прямоугольник в зоне",
+                _ => "Выбери объект на поле · Esc — отмена"
+            };
         }
 
         internal bool IsReferenceMissing(int id)
         {
-            var world = World.DefaultGameObjectInjectionWorld;
-            if (world == null || !world.IsCreated) return false;
-
-            if (referenceWorld != world || Time.unscaledTime >= nextReferenceCheck)
-            {
-                referenceWorld = world;
-                nextReferenceCheck = Time.unscaledTime + 0.25f;
-                referenceIds.Clear();
-                using var query = world.EntityManager.CreateEntityQuery(typeof(ObjectReferenceId), typeof(LocalTransform), typeof(ColorAffiliation));
-                using var ids = query.ToComponentDataArray<ObjectReferenceId>(Allocator.Temp);
-                foreach (var reference in ids)
-                    if (reference.Value != 0) referenceIds.Add(reference.Value);
-            }
-
-            return referenceIds.Count != 0 && !referenceIds.Contains(id);
+            objects.Refresh();
+            return objects.Count != 0 && !objects.TryGet(id, out _);
         }
 
         private void Update()
         {
-            if (pending != null && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+            if (!Editor.CanEditBlocks || (pending != null && !IsPendingValid())) ResetPick();
+
+            var keyboard = Keyboard.current;
+            if (keyboard == null) return;
+            if (keyboard.escapeKey.wasPressedThisFrame && pending != null)
             {
-                pending = null;
-                Editor.Feedback.text = "Выбор объекта отменён.";
+                ResetPick();
+                Editor.Feedback.text = "Выбор на поле отменён.";
             }
+
+            if (!Editor.CanEditBlocks || !keyboard.deleteKey.wasPressedThisFrame ||
+                selected.Kind == MapReferenceKind.None || overlay == null || !overlay.Visible) return;
+
+            var focus = EventSystem.current?.currentSelectedGameObject;
+            if (focus != null && focus.GetComponentInParent<InputField>() != null) return;
+
+            Editor.RemoveMapSelection(selected);
+            selected = default;
+        }
+
+        private void LateUpdate()
+        {
+            if (overlay == null || !Editor.IsInitialized) return;
+            if (!overlay.Visible) selected = default;
+            if (overlay.Visible)
+            {
+                objects.Refresh();
+                var world = World.DefaultGameObjectInjectionWorld;
+                if (world != null && world.IsCreated && Time.unscaledTime >= nextZoneRefresh)
+                {
+                    areas.Refresh(world.EntityManager);
+                    nextZoneRefresh = Time.unscaledTime + 0.25f;
+                }
+            }
+            overlay.Refresh(ArenaCamera, objects, areas, Editor.MapSelections, selected, firstCorner);
+            if (selected.Kind != MapReferenceKind.None && !overlay.HasMarker(selected)) selected = default;
         }
 
         public void OnPointerClick(PointerEventData eventData)
         {
-            if (eventData.button != PointerEventData.InputButton.Left || pending == null) return;
-            if (!pending.CanPick)
+            if (eventData.button != PointerEventData.InputButton.Left || !Editor.CanEditBlocks) return;
+
+            var viewport = (RectTransform)transform;
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(viewport, eventData.position,
+                    eventData.pressEventCamera, out var local) || !viewport.rect.Contains(local)) return;
+
+            var hit = overlay == null ? default : overlay.Hit(local, pending != null);
+            if (!IsPendingValid())
             {
-                pending = null;
+                ResetPick();
+                selected = hit;
+                if (selected.Kind != MapReferenceKind.None)
+                    Editor.Feedback.text = "Delete — убрать выделение и все ссылки на него.";
                 return;
             }
 
             var world = World.DefaultGameObjectInjectionWorld;
             if (world == null || !world.IsCreated) return;
-            var viewport = (RectTransform)transform;
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(viewport, eventData.position, eventData.pressEventCamera, out var point);
-            var rect = viewport.rect;
-            Vector3 location = ArenaCamera.ViewportToWorldPoint(new Vector3(
-                (point.x - rect.xMin) / rect.width, (point.y - rect.yMin) / rect.height, -ArenaCamera.transform.position.z));
 
-            var manager = world.EntityManager;
-            using var query = manager.CreateEntityQuery(typeof(ObjectReferenceId), typeof(LocalTransform), typeof(ColorAffiliation));
-            using var entities = query.ToEntityArray(Allocator.Temp);
-            Entity selected = Entity.Null;
-            float best = float.MaxValue;
-            foreach (var entity in entities)
+            var rect = viewport.rect;
+            Vector2 location = ArenaCamera.ViewportToWorldPoint(new Vector3(
+                (local.x - rect.xMin) / rect.width, (local.y - rect.yMin) / rect.height, -ArenaCamera.transform.position.z));
+
+            switch (pendingField.SourceBlock.Type)
             {
-                int id = manager.GetComponentData<ObjectReferenceId>(entity).Value;
-                if (id == 0) continue;
-                var pose = manager.GetComponentData<LocalTransform>(entity);
-                float distance = math.distance(pose.Position.xy, new float2(location.x, location.y));
-                float radius = manager.HasComponent<ModulePickup>(entity)
-                    ? manager.GetComponentData<ModulePickup>(entity).Radius
-                    : manager.HasComponent<WorldObject>(entity) ? 1.2f * pose.Scale : 0.8f;
-                if (distance > radius || distance >= best) continue;
-                selected = entity;
-                best = distance;
+                case MapReference.PointBlock:
+                    if (hit.Kind == MapReferenceKind.Point) Bind(hit, PointLabel(hit.Minimum));
+                    else if (MapAreaTargets.OnField(world.EntityManager, location))
+                    {
+                        var point = Position(location);
+                        Bind(new MapReference(MapReferenceKind.Point, minimum: point), PointLabel(point));
+                    }
+                    else Editor.Feedback.text = "Укажи точку внутри поля.";
+                    break;
+                case MapReference.AreaBlock:
+                    PickArea(world.EntityManager, location, hit);
+                    break;
+                default:
+                    objects.Refresh();
+                    int id = objects.Find(location);
+                    if (objects.TryGet(id, out var target))
+                        Bind(new MapReference(MapReferenceKind.Object, id), $"{target.Label} №{id}");
+                    else Editor.Feedback.text = "Здесь нет объекта. Выбери объект на поле.";
+                    break;
             }
-            if (selected == Entity.Null)
+        }
+
+        private void PickArea(EntityManager manager, Vector2 location, MapReference hit)
+        {
+            if (!firstCorner.HasValue)
             {
-                Editor.Feedback.text = "Здесь нет объекта. Выбери модуль, кружок, постройку или робота.";
+                bool forceRectangle = Keyboard.current != null && Keyboard.current.shiftKey.isPressed;
+                if (!forceRectangle)
+                {
+                    if (hit.Kind == MapReferenceKind.Rectangle)
+                    {
+                        Bind(hit, "Прямоугольник");
+                        return;
+                    }
+
+                    areas.Refresh(manager);
+                    var zone = areas.FindZone(location);
+                    if (zone.Kind != MapReferenceKind.None)
+                    {
+                        Bind(zone, $"Зона №{zone.Id}");
+                        return;
+                    }
+                }
+
+                if (MapAreaTargets.OnField(manager, location))
+                {
+                    firstCorner = location;
+                    Editor.Feedback.text = "Укажи противоположный угол · Esc — отмена";
+                }
+                else Editor.Feedback.text = "Укажи первый угол внутри поля.";
                 return;
             }
 
-            int reference = manager.GetComponentData<ObjectReferenceId>(selected).Value;
-            string label = manager.HasComponent<RobotIdentity>(selected) ? "Робот" :
-                manager.GetComponentData<WorldObject>(selected).Type switch
-                {
-                    WorldObjectType.MovablePoi => "Кружок",
-                    WorldObjectType.PlayerBase => "База",
-                    WorldObjectType.Module => "Модуль",
-                    _ => "Постройка"
-                };
-            pending.Field.SetValue(reference + "|" + label + " №" + reference);
-            pending = null;
-            nextReferenceCheck = 0;
-            Editor.SaveMapObjectSelection();
+            var minimum = Vector2.Min(firstCorner.Value, location);
+            var maximum = Vector2.Max(firstCorner.Value, location);
+            var bounds = Rect.MinMaxRect(minimum.x, minimum.y, maximum.x, maximum.y);
+            if (bounds.width < 0.05f || bounds.height < 0.05f)
+            {
+                Editor.Feedback.text = "Углы должны задавать прямоугольник.";
+                return;
+            }
+
+            if (!MapAreaTargets.OnField(manager, location) || MapAreaTargets.CrossesWall(manager, bounds))
+            {
+                Editor.Feedback.text = "Область должна быть внутри поля и не пересекать стену. Укажи другой угол.";
+                return;
+            }
+
+            Bind(new MapReference(MapReferenceKind.Rectangle, minimum: Position(minimum), maximum: Position(maximum)),
+                "Прямоугольник");
         }
+
+        private bool IsPendingValid() => pending != null && pending.CanPick && pending.Field == pendingField;
+
+        private void Bind(MapReference reference, string label)
+        {
+            pendingField.SetValue(reference.Encode() + "|" + label);
+            ResetPick();
+            selected = default;
+            Editor.SaveMapSelection();
+        }
+
+        private void ResetPick()
+        {
+            pending = null;
+            pendingField = null;
+            firstCorner = null;
+        }
+
+        private static PositionValue Position(Vector2 point) => new PositionValue(point.x, point.y);
+        private static string PointLabel(PositionValue point) => $"Флажок ({point.X:0.##}, {point.Y:0.##})";
     }
 }

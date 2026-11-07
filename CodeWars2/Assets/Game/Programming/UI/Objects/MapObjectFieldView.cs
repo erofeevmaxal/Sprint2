@@ -1,3 +1,4 @@
+using Sprint2.Programming.Model;
 using UBlockly.UGUI;
 using UnityEngine;
 using UnityEngine.UI;
@@ -10,7 +11,7 @@ namespace Sprint2.Programming
         [SerializeField] private Text m_Label;
 
         private MapObjectPicker picker;
-        private int reference;
+        private MapReference reference;
         private string savedLabel;
         private string replacementLabel;
 
@@ -54,13 +55,14 @@ namespace Sprint2.Programming
 
             if (!picker.isActiveAndEnabled) menu.ShowSplit();
             picker.Begin(this);
-            ShowLabel("Укажи объект на карте");
+            ShowLabel("Укажи на карте");
         }
 
         private void Update()
         {
             if (mField == null || picker == null || picker.IsPicking(this)) return;
-            ShowLabel(reference != 0 && picker.IsReferenceMissing(reference) ? replacementLabel : savedLabel);
+            ShowLabel(reference.Kind == MapReferenceKind.Object && picker.IsReferenceMissing(reference.Id)
+                ? replacementLabel : savedLabel);
         }
 
         private void ShowLabel(string label)
@@ -73,10 +75,10 @@ namespace Sprint2.Programming
         private void ReadReference(string value)
         {
             int separator = value.IndexOf('|');
-            int.TryParse(separator >= 0 ? value.Substring(0, separator) : value, out reference);
-            string name = separator >= 0 ? value.Substring(separator + 1) : $"№{reference}";
-            savedLabel = reference == 0 ? "Выбрать на карте" : name + " · Сменить";
-            replacementLabel = $"№{reference} отсутствует · Сменить";
+            reference = MapReference.Read(mField.SourceBlock.Type, value);
+            string name = separator >= 0 ? value.Substring(separator + 1) : $"№{reference.Id}";
+            savedLabel = reference.Kind == MapReferenceKind.None ? MapReference.Empty : name + " · Сменить";
+            replacementLabel = $"№{reference.Id} отсутствует · Сменить";
         }
     }
 }

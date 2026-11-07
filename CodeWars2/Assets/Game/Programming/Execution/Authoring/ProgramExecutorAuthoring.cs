@@ -26,6 +26,7 @@ namespace Sprint2.Programming.Execution
                 AddComponent<MoveIntent>(entity);
                 AddComponent<TurnIntent>(entity);
                 AddComponent<ActionProgress>(entity);
+                AddComponent<PlayerProgramInput>(entity);
                 AddComponent<NavigateIntent>(entity);
                 AddComponentObject(entity, new RobotRoute());
                 SetComponentEnabled<NavigateIntent>(entity, false);

@@ -7,12 +7,15 @@ namespace Sprint2.Programming.Model.Commands
         public ObjectExpression Target { get; }
         public Expression<int> StopDistance { get; }
         public bool AvoidObstacles { get; }
+        public bool Chase { get; }
 
-        public MoveToObjectCommand(string source, ObjectExpression target, Expression<int> stopDistance, bool avoid) : base(source)
+        public MoveToObjectCommand(string source, ObjectExpression target, Expression<int> stopDistance, bool avoid,
+            bool chase = false) : base(source)
         {
             Target = target;
             StopDistance = stopDistance;
             AvoidObstacles = avoid;
+            Chase = chase;
         }
     }
 }

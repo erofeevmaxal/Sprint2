@@ -5,18 +5,88 @@
       "CategoryName": "unit",
       "ColorHex": "#355B75",
       "BlockList": [
-        "unit_launch_object",
-        "unit_launch_nearest",
-        "unit_take_paint",
         "unit_state",
         "unit_change_state",
+        "unit_move_to_point",
+        "unit_flee",
+        "unit_chase",
+        "unit_explore",
         "unit_move_seconds",
         "unit_move_distance",
         "unit_turn",
-        "unit_turn_to",
-        "unit_wait",
-        "unit_move_to_object",
-        "unit_navigate_to_object"
+        "unit_turn_to"
+      ]
+    },
+    {
+      "CategoryName": "entities",
+      "ColorHex": "#71512F",
+      "BlockList": [
+        "unit_self",
+        "unit_map_object",
+        "unit_nearest_object",
+        "unit_nearest_matching",
+        "unit_matching_objects",
+        "unit_candidate",
+        "unit_nearby",
+        "unit_nearest_enemy",
+        "unit_base",
+        "unit_nearest_building",
+        "unit_building_owner",
+        "unit_building_percent",
+        "unit_object_near"
+      ]
+    },
+    {
+      "CategoryName": "values",
+      "ColorHex": "#494F7D",
+      "BlockList": [
+        "unit_map_point",
+        "unit_map_area",
+        "unit_area_from_points",
+        "unit_object_property",
+        "unit_entity_position",
+        "unit_entity_team",
+        "unit_entity_type",
+        "unit_team_value",
+        "unit_kind_value",
+        "unit_int",
+        "unit_bool",
+        "unit_math"
+      ]
+    },
+    {
+      "CategoryName": "abilities",
+      "ColorHex": "#744768",
+      "BlockList": [
+        "unit_activate_ability",
+        "unit_change_ability",
+        "unit_auto_ability",
+        "unit_ability_ready",
+        "unit_ability_cost",
+        "unit_ability_kind",
+        "unit_ability_kind_value",
+        "unit_activate_movable",
+        "unit_turn_movable",
+        "unit_deactivate_movable"
+      ]
+    },
+    {
+      "CategoryName": "paint",
+      "ColorHex": "#3D665F",
+      "BlockList": [
+        "unit_take_paint",
+        "unit_source_paint",
+        "unit_source_connected",
+        "unit_nearest_connected_point"
+      ]
+    },
+    {
+      "CategoryName": "requests",
+      "ColorHex": "#556A34",
+      "BlockList": [
+        "unit_request_point",
+        "unit_request_object",
+        "unit_request_ready"
       ]
     },
     {
@@ -29,37 +99,9 @@
       ]
     },
     {
-      "CategoryName": "values",
-      "ColorHex": "#494F7D",
-      "BlockList": [
-        "unit_int",
-        "unit_bool",
-        "unit_math",
-        "unit_position",
-        "unit_coordinate"
-      ]
-    },
-    {
-      "CategoryName": "entities",
-      "ColorHex": "#71512F",
-      "BlockList": [
-        "unit_self",
-        "unit_nearby",
-        "unit_entity_position",
-        "unit_entity_type",
-        "unit_relation",
-        "unit_map_object",
-        "unit_nearest_painter",
-        "unit_object_near"
-      ]
-    },
-    {
       "CategoryName": "lists",
       "ColorHex": "#5C4776",
       "BlockList": [
-        "unit_list",
-        "unit_list_add",
-        "unit_list_remove",
         "unit_list_get",
         "unit_list_count"
       ]
@@ -73,7 +115,10 @@
         "unit_logic",
         "unit_not",
         "unit_repeat",
-        "unit_foreach",
+        "unit_wait",
+        "unit_wait_until",
+        "unit_switch",
+        "unit_case",
         "unit_action_succeeded"
       ]
     }

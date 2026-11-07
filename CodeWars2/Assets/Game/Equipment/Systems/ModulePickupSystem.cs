@@ -10,8 +10,8 @@ namespace Sprint2.Equipment
     {
         protected override void OnUpdate()
         {
-            foreach (var (pickup, pose, reference) in
-                     SystemAPI.Query<RefRW<ModulePickup>, RefRO<LocalTransform>, RefRW<ObjectReferenceId>>())
+            foreach (var (pickup, pose, item) in
+                     SystemAPI.Query<RefRO<ModulePickup>, RefRO<LocalTransform>>().WithAll<ObjectReferenceId>().WithEntityAccess())
             {
                 if (pickup.ValueRO.Collected || pickup.ValueRO.Kind == ModuleKind.None) continue;
 
@@ -21,7 +21,7 @@ namespace Sprint2.Equipment
                 foreach (var (equipment, robotPose, robot) in
                          SystemAPI.Query<RefRO<RobotEquipment>, RefRO<LocalTransform>>().WithEntityAccess())
                 {
-                    if (equipment.ValueRO.Kind != ModuleKind.None) continue;
+                    if (equipment.ValueRO.Kind != ModuleKind.None || equipment.ValueRO.AutoPickupDisabled) continue;
                     float distance = math.distancesq(pose.ValueRO.Position.xy, robotPose.ValueRO.Position.xy);
                     if (distance >= bestDistance) continue;
                     nearest = robot;
@@ -29,10 +29,7 @@ namespace Sprint2.Equipment
                 }
 
                 if (nearest == Entity.Null) continue;
-                EntityManager.SetComponentData(nearest, new RobotEquipment { Kind = pickup.ValueRO.Kind });
-                pickup.ValueRW.Collected = true;
-                pickup.ValueRW.CollectedAt = SystemAPI.Time.ElapsedTime;
-                reference.ValueRW.Value = 0;
+                ModuleEquipment.TryEquip(EntityManager, nearest, item, SystemAPI.Time.ElapsedTime, false);
             }
         }
     }

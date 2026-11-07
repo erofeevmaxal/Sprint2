@@ -26,6 +26,18 @@ namespace Sprint2.Arena
                 // Physics uses a rigid pose. Bake scale/shear into its geometry while
                 // the same entity renders the mesh through PostTransformMatrix.
                 var entity = GetEntity(TransformUsageFlags.ManualOverride);
+                var footprint = AddBuffer<ArenaWallTriangle>(entity);
+                var vertices = mesh.vertices;
+                var indices = mesh.triangles;
+                for (int i = 0; i < indices.Length; i += 3)
+                {
+                    var a = math.transform(worldFromMesh, vertices[indices[i]]).xy;
+                    var b = math.transform(worldFromMesh, vertices[indices[i + 1]]).xy;
+                    var c = math.transform(worldFromMesh, vertices[indices[i + 2]]).xy;
+                    if (math.abs(math.determinant(new float2x2(b - a, c - a))) <= 1e-6f) continue;
+
+                    footprint.Add(new ArenaWallTriangle { A = a, B = b, C = c });
+                }
                 AddComponent(entity, LocalTransform.FromPositionRotation(bodyPose.pos, bodyPose.rot));
                 AddComponent(entity, new LocalToWorld { Value = worldFromMesh });
                 AddComponent(entity, new PostTransformMatrix { Value = bodyFromMesh });

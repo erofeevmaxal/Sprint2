@@ -10,5 +10,6 @@ namespace Sprint2.Match
         public bool PlayerTwoReady;
         public bool Running;
         public bool Finished;
+        public float RequestCooldownSeconds;
     }
 }

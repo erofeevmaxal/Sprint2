@@ -15,7 +15,20 @@ namespace Sprint2.Presentation.Equipment
                          SystemAPI.ManagedAPI.UnityEngineComponent<SpriteRenderer>>())
             {
                 var renderer = sprite.Value;
-                if (!pickup.ValueRO.Collected || !renderer.enabled) continue;
+                if (!pickup.ValueRO.Collected)
+                {
+                    if (pickup.ValueRO.CollectedAt > 0 &&
+                        (!renderer.enabled || renderer.color.a < 1 || renderer.size != (Vector2)renderer.sprite.bounds.size))
+                    {
+                        var restored = renderer.color;
+                        restored.a = 1;
+                        renderer.color = restored;
+                        renderer.size = renderer.sprite.bounds.size;
+                        renderer.enabled = true;
+                    }
+                    continue;
+                }
+                if (!renderer.enabled) continue;
 
                 float t = Mathf.Clamp01((float)(SystemAPI.Time.ElapsedTime - pickup.ValueRO.CollectedAt) / Duration);
                 float pop = Mathf.Sin(Mathf.PI * t) * 0.38f;

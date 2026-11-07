@@ -38,5 +38,13 @@ namespace Sprint2.Robots
             float3 right = math.rotate(rotation, new float3(1, 0, 0));
             return math.atan2(right.y, right.x);
         }
+
+        internal static float ClockwiseDegreesTo(quaternion rotation, float2 offset)
+        {
+            if (math.lengthsq(offset) < 1e-8f) return 0;
+
+            float difference = Angle(rotation) - math.atan2(offset.x, -offset.y);
+            return math.degrees(math.atan2(math.sin(difference), math.cos(difference)));
+        }
     }
 }

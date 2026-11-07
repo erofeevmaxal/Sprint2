@@ -1,0 +1,47 @@
+using Unity.Collections;
+using Unity.Entities;
+using Unity.Mathematics;
+
+namespace Sprint2.Arena.Cells
+{
+    internal static class ArenaFieldGeometry
+    {
+        internal static bool Contains(EntityManager manager, float2 location)
+        {
+            var cell = CellCoordinates.FromPosition(location);
+            using var query = manager.CreateEntityQuery(typeof(ArenaCell));
+            using var cells = query.ToComponentDataArray<ArenaCell>(Allocator.Temp);
+            foreach (var candidate in cells)
+                if (math.all(candidate.Coordinate == cell)) return !IntersectsWall(manager, location, location);
+            return false;
+        }
+
+        internal static bool IntersectsWall(EntityManager manager, float2 minimum, float2 maximum)
+        {
+            using var query = manager.CreateEntityQuery(typeof(ArenaWallTriangle));
+            using var walls = query.ToEntityArray(Allocator.Temp);
+            var center = (minimum + maximum) * 0.5f;
+            var extent = (maximum - minimum) * 0.5f;
+            foreach (var entity in walls)
+                foreach (var triangle in manager.GetBuffer<ArenaWallTriangle>(entity, true))
+                    if (Overlaps(triangle.A - center, triangle.B - center, triangle.C - center, extent)) return true;
+            return false;
+        }
+
+        private static bool Overlaps(float2 a, float2 b, float2 c, float2 extent)
+        {
+            if (math.any(math.max(a, math.max(b, c)) < -extent)
+                || math.any(math.min(a, math.min(b, c)) > extent)) return false;
+            return !Separates(a, b, c, extent) && !Separates(b, c, a, extent) && !Separates(c, a, b, extent);
+        }
+
+        private static bool Separates(float2 a, float2 b, float2 c, float2 extent)
+        {
+            var normal = new float2(a.y - b.y, b.x - a.x);
+            float edge = math.dot(normal, a);
+            float opposite = math.dot(normal, c);
+            float radius = math.dot(math.abs(normal), extent);
+            return math.min(edge, opposite) > radius || math.max(edge, opposite) < -radius;
+        }
+    }
+}

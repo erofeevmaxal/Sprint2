@@ -6,5 +6,7 @@ namespace Sprint2.Equipment
     {
         public ModuleKind Kind;
         public float UntilPaint;
+        public Entity Pickup;
+        public bool AutoPickupDisabled;
     }
 }

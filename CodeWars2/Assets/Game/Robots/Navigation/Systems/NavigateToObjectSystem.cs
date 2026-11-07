@@ -1,4 +1,5 @@
 using Sprint2.Programming.Execution;
+using Sprint2.WorldObjects.Selection;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Physics;
@@ -17,14 +18,30 @@ namespace Sprint2.Robots.Navigation
                      SystemAPI.Query<RefRO<NavigateIntent>, RefRO<ProgramExecutor>, RefRW<ActionProgress>, RobotRoute, ProgramExecution>())
             {
                 var robot = executor.ValueRO.Robot;
-                if (!EntityManager.Exists(intent.ValueRO.Target) || !EntityManager.HasComponent<LocalTransform>(intent.ValueRO.Target))
+                if (execution.AwaitingPlayer)
+                {
+                    EntityManager.SetComponentData(robot, new PhysicsVelocity());
+                    continue;
+                }
+                var request = intent.ValueRO;
+                if (!request.FixedPoint && (!EntityManager.Exists(request.Target) ||
+                    !EntityManager.HasComponent<LocalTransform>(request.Target) || (request.Chase &&
+                    (!EntityManager.HasComponent<ObjectReferenceId>(request.Target) ||
+                     EntityManager.GetComponentData<ObjectReferenceId>(request.Target).Value == 0))))
                 {
                     Finish(robot, progress, execution, "Объект не найден");
                     continue;
                 }
                 var pose = EntityManager.GetComponentData<LocalTransform>(robot);
                 Vector3 position = pose.Position;
-                Vector3 destination = EntityManager.GetComponentData<LocalTransform>(intent.ValueRO.Target).Position;
+                Vector3 destination = request.FixedPoint ? new Vector3(request.Point.x, request.Point.y, position.z)
+                    : EntityManager.GetComponentData<LocalTransform>(request.Target).Position;
+                if (request.Away)
+                {
+                    var fallback = math.rotate(pose.Rotation, new float3(0, -1, 0)).xy;
+                    var away = math.normalizesafe(pose.Position.xy - request.Point, fallback);
+                    destination = position + new Vector3(away.x, away.y, 0) * 3;
+                }
                 float remaining = Vector2.Distance(position, destination) - intent.ValueRO.StopDistance;
                 if (remaining <= 0.03f)
                 {

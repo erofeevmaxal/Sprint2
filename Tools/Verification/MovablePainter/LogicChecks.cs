@@ -64,17 +64,6 @@ public static class PainterLogicChecks
         var execution = new ProgramExecution();
         var context = new ObjectProgramContext(manager, robot, execution);
         var target = new ObjectExpression("target", ObjectQuery.Reference, 2);
-        var launch = new LaunchObjectCommand("launch", target, new LiteralExpression<int>("angle", 90), new LiteralExpression<int>("force", 100));
-        ObjectCommandActions.Launch(manager, robot, launch, context, execution);
-        Check(math.length(manager.GetComponentData<PhysicsVelocity>(painter).Linear) == 0, "Enemy accepted command.");
-        manager.SetComponentData(painter, new ColorAffiliation { Color = AffiliationColor.Neutral });
-        ObjectCommandActions.Launch(manager, robot, launch, context, execution);
-        Check(math.distance(manager.GetComponentData<PhysicsVelocity>(painter).Linear, new float3(10, 0, 0)) < 0.001f, "Absolute 90 degree impulse mismatch.");
-        ObjectCommandActions.Launch(manager, robot, launch, context, execution);
-        Check(math.distance(manager.GetComponentData<PhysicsVelocity>(painter).Linear, new float3(20, 0, 0)) < 0.001f, "Impulses did not add.");
-        manager.SetComponentData(robot, LocalTransform.FromPosition(new float3(-10, 0, 0)));
-        ObjectCommandActions.Launch(manager, robot, launch, context, execution);
-        Check(math.abs(manager.GetComponentData<PhysicsVelocity>(painter).Linear.x - 20) < 0.001f, "Out-of-range command was accepted.");
         ObjectCommandActions.Assign(new VariableCommand("create", "circle", "Entity", target), context, execution);
         Check(context.Resolve(new ObjectExpression("get", ObjectQuery.Variable, variable: "circle")) == painter, "Object variable lost reference.");
         manager.SetComponentData(painter, LocalTransform.FromPosition(new float3(7, 2, 0)));
@@ -83,7 +72,7 @@ public static class PainterLogicChecks
         var diagonal = new Dictionary<int2, TerritoryOwner> { [new int2(0, 0)] = TerritoryOwner.Blue, [new int2(1, 1)] = TerritoryOwner.Blue };
         var sources = new Dictionary<int2, List<Entity>> { [new int2(0, 0)] = new List<Entity> { source } };
         Check(PaintConnection.FindSource(new int2(1, 1), TerritoryOwner.Blue, diagonal, sources) == Entity.Null, "Diagonal cells connected.");
-        return "PASS: connected/empty/disconnected paint, refill, neutral/enemy ownership, impulse angle/addition/radius, object variables and side-only connectivity. No physics or game was started.";
+        return "PASS: connected/empty/disconnected paint, refill, neutral/enemy ownership, object variables and side-only connectivity. No physics or game was started.";
     }
 
     private static Entity Body(EntityManager manager, int id, float3 position, AffiliationColor color)

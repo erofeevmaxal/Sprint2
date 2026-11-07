@@ -11,7 +11,7 @@ namespace Sprint2.Equipment
     public partial class RobotPainterSystem : SystemBase
     {
         private const float PaintInterval = 0.1f;
-        private const float PaintCost = 1;
+        internal const int PaintCost = 1;
 
         protected override void OnUpdate()
         {

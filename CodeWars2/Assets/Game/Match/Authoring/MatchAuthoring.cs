@@ -8,6 +8,7 @@ namespace Sprint2.Match
         public bool Solo = true;
         [Range(0, 1)] public int LocalPlayer;
         [Min(0.01f)] public float RoundDurationSeconds = 120;
+        [Min(0)] public float RequestCooldownSeconds = 5;
 
         private sealed class MatchBaker : Baker<MatchAuthoring>
         {
@@ -18,6 +19,7 @@ namespace Sprint2.Match
                 {
                     Solo = authoring.Solo,
                     LocalPlayer = authoring.LocalPlayer,
+                    RequestCooldownSeconds = authoring.RequestCooldownSeconds,
                     PlayerOneReady = authoring.Solo && authoring.LocalPlayer != 0,
                     PlayerTwoReady = authoring.Solo && authoring.LocalPlayer != 1
                 });
