@@ -3,13 +3,13 @@ using Sprint2.Equipment;
 using Sprint2.Robots;
 using Unity.Collections;
 using Unity.Entities;
-using Unity.Physics;
 using Unity.Transforms;
 using UnityEngine;
 
 namespace Sprint2.Presentation.Robots
 {
     [RequireComponent(typeof(RobotIdleView))]
+    [ExecuteAlways]
     public sealed class RobotEntityView : MonoBehaviour
     {
         [Range(0, 1)] public int Player;
@@ -20,17 +20,23 @@ namespace Sprint2.Presentation.Robots
         private EntityQuery query;
         private RobotIdleView appearance;
         private RobotEquipmentView equipmentView;
-        private Pose startPose;
 
         private void Awake()
         {
             appearance = GetComponent<RobotIdleView>();
             equipmentView = GetComponent<RobotEquipmentView>();
-            startPose = new Pose(transform.position, transform.rotation);
         }
 
         private void LateUpdate()
         {
+            if (!Application.isPlaying)
+            {
+#if UNITY_EDITOR
+                UpdateEditorPose();
+#endif
+                return;
+            }
+
             var current = World.DefaultGameObjectInjectionWorld;
             if (current == null || !current.IsCreated) return;
             if (world != current)
@@ -49,7 +55,6 @@ namespace Sprint2.Presentation.Robots
                     var identity = world.EntityManager.GetComponentData<RobotIdentity>(candidate);
                     if (identity.Player == Player && identity.Slot == Slot)
                     {
-                        ApplyStartPose(candidate);
                         entity = candidate;
                         break;
                     }
@@ -62,20 +67,30 @@ namespace Sprint2.Presentation.Robots
             transform.SetPositionAndRotation(new Vector3(pose.Position.x, pose.Position.y, transform.position.z), pose.Rotation);
             if (equipmentView != null && world.EntityManager.HasComponent<RobotEquipment>(entity))
             {
-                var velocity = world.EntityManager.GetComponentData<PhysicsVelocity>(entity).Linear;
-                equipmentView.Show(world.EntityManager.GetComponentData<RobotEquipment>(entity).Kind,
-                    new Vector2(velocity.x, velocity.y));
+                equipmentView.Show(world.EntityManager.GetComponentData<RobotEquipment>(entity).Kind);
             }
         }
 
-        private void ApplyStartPose(Entity robot)
+#if UNITY_EDITOR
+        private void UpdateEditorPose()
         {
-            var pose = world.EntityManager.GetComponentData<LocalTransform>(robot);
-            pose.Position.x = startPose.position.x;
-            pose.Position.y = startPose.position.y;
-            pose.Rotation = startPose.rotation;
-            world.EntityManager.SetComponentData(robot, pose);
+            if (gameObject.scene.name != "Main") return;
+            foreach (var body in FindObjectsByType<RobotBodyAuthoring>(FindObjectsSortMode.None))
+            {
+                if (body.gameObject.scene.name != "Simulation" || body.Player != Player || body.Slot != Slot) continue;
+
+                var position = body.transform.position;
+                position.z = transform.position.z;
+                var rotation = body.transform.rotation;
+                if (transform.position != position || transform.rotation != rotation)
+                {
+                    transform.SetPositionAndRotation(position, rotation);
+                    UnityEditor.PrefabUtility.RecordPrefabInstancePropertyModifications(transform);
+                }
+                return;
+            }
         }
+#endif
 
         private void OnDisable()
         {

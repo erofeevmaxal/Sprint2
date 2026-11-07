@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4579866530164681298}
   - component: {fileID: 6086040567907449156}
+  - component: {fileID: 8975260245185016415}
   m_Layer: 0
   m_Name: RobotBody
   m_TagString: Untagged
@@ -46,8 +47,30 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Robots.RobotBodyAuthoring
   Player: 0
   Slot: 0
-  Radius: 0.55
+  Color: 0
   Speed: 4
   AccelerationTime: 0.2
   BrakingTime: 0.2
   TurnSpeed: 180
+  PaintCapacity: 20
+--- !u!135 &8975260245185016415
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8261562793969369292}
+  m_Material: {fileID: 13400000, guid: b218644c818869649af4e616aad17fb8, type: 2}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 1
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 0.55
+  m_Center: {x: 0, y: 0, z: 0}

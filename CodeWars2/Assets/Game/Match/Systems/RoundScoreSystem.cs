@@ -25,6 +25,7 @@ namespace Sprint2.Match
 
             foreach (var (cell, owner) in SystemAPI.Query<RefRO<ArenaCell>, RefRW<CellOwner>>())
             {
+                if (cell.ValueRO.Blocked) continue;
                 var value = owner.ValueRO.Value;
                 if (value == TerritoryOwner.Blue) blue++;
                 else if (value == TerritoryOwner.Red) red++;

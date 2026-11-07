@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Sprint2.Arena.Zones;
 using Sprint2.Programming.Model;
 using Sprint2.Programming.Model.Expressions;
 using UnityEngine;
@@ -120,11 +121,13 @@ namespace Sprint2.Programming
                     return true;
                 case MapReferenceKind.Zone:
                     if (!areas.TryGetZone(reference.Id, out var zone)) return false;
-                    bounds = Project(camera, viewport, zone);
+                    float outset = ZoneBounds.BorderOutset;
+                    var visualZone = Rect.MinMaxRect(zone.xMin - outset, zone.yMin - outset, zone.xMax + outset, zone.yMax + outset);
+                    bounds = AreaOutline(Project(camera, viewport, visualZone));
                     return true;
                 case MapReferenceKind.Rectangle:
                     var minimum = Point(reference.Minimum);
-                    bounds = Project(camera, viewport, new Rect(minimum, Point(reference.Maximum) - minimum));
+                    bounds = AreaOutline(Project(camera, viewport, new Rect(minimum, Point(reference.Maximum) - minimum)));
                     return true;
                 default:
                     return false;
@@ -132,6 +135,12 @@ namespace Sprint2.Programming
         }
 
         private static bool IsArea(MapReferenceKind kind) => kind == MapReferenceKind.Zone || kind == MapReferenceKind.Rectangle;
+
+        private static Rect AreaOutline(Rect bounds)
+        {
+            const float outset = 3.5f;
+            return Rect.MinMaxRect(bounds.xMin - outset, bounds.yMin - outset, bounds.xMax + outset, bounds.yMax + outset);
+        }
         private static Vector2 Point(PositionValue point) => new Vector2(point.X, point.Y);
 
         private static Vector2 Project(Camera camera, Rect viewport, Vector2 position) =>

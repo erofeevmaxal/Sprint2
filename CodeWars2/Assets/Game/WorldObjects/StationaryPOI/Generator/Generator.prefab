@@ -78,8 +78,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: 184003503
+  m_SortingLayer: 4
   m_SortingOrder: 3
   m_MaskInteraction: 0
   m_Sprite: {fileID: 1181252525069640397, guid: 40f6075074b5c34488ffadae6a070b34, type: 3}
@@ -185,8 +185,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: 184003503
+  m_SortingLayer: 4
   m_SortingOrder: 1
   m_MaskInteraction: 0
   m_Sprite: {fileID: 5703032624573298590, guid: 40f6075074b5c34488ffadae6a070b34, type: 3}
@@ -225,6 +225,7 @@ GameObject:
   - component: {fileID: 5947442904284055690}
   - component: {fileID: 2801994162750600037}
   - component: {fileID: 8478173749588401144}
+  - component: {fileID: 319290143433751262}
   m_Layer: 0
   m_Name: Generator
   m_TagString: Untagged
@@ -264,7 +265,6 @@ MonoBehaviour:
   Type: 1
   HasDirection: 0
   Color: -1
-  Radius: 0.7
 --- !u!114 &8478173749588401144
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -278,6 +278,27 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.WorldObjects.Capture.BuildingCaptureAuthoring
   Config: {fileID: 11400000, guid: c5e28712cbb7cde41aad430233fa2e41, type: 2}
+--- !u!65 &319290143433751262
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3048504001946969910}
+  m_Material: {fileID: 13400000, guid: b218644c818869649af4e616aad17fb8, type: 2}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 1
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 2, y: 2, z: 2}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &6226615923778540691
 GameObject:
   m_ObjectHideFlags: 0
@@ -357,8 +378,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: 184003503
+  m_SortingLayer: 4
   m_SortingOrder: 2
   m_MaskInteraction: 0
   m_Sprite: {fileID: -1192589644395779335, guid: 40f6075074b5c34488ffadae6a070b34, type: 3}

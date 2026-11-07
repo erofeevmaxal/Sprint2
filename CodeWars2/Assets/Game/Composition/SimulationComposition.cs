@@ -1,3 +1,4 @@
+using Sprint2.Arena.Cells;
 using Sprint2.Arena.Spawning;
 using Sprint2.Arena.Zones;
 using Sprint2.Equipment;
@@ -22,6 +23,7 @@ namespace Sprint2.Composition
             var initialization = world.GetOrCreateSystemManaged<InitializationSystemGroup>();
             var worldInitialization = world.GetOrCreateSystemManaged<WorldInitializationGroup>();
             worldInitialization.AddSystemToUpdateList(world.GetOrCreateSystemManaged<InitialWorldSpawnSystem>());
+            worldInitialization.AddSystemToUpdateList(world.GetOrCreateSystemManaged<ArenaCellOccupancySystem>());
             worldInitialization.AddSystemToUpdateList(world.GetOrCreateSystemManaged<PermanentZoneColorSystem>());
             worldInitialization.AddSystemToUpdateList(world.GetOrCreateSystemManaged<MovableOwnershipSystem>());
             worldInitialization.AddSystemToUpdateList(world.GetOrCreateSystemManaged<NavigationMeshSystem>());

@@ -13,28 +13,24 @@ namespace Sprint2.Presentation.Robots
 
         private ModuleKind displayed;
 
-        public void Show(ModuleKind kind, Vector2 velocity = default)
+        public void Show(ModuleKind kind)
         {
-            if (displayed != kind)
-            {
-                displayed = kind;
-                Module.sprite = kind switch
-                {
-                    ModuleKind.Builder => Builder,
-                    ModuleKind.Pusher => Pusher,
-                    ModuleKind.Painter => Painter,
-                    ModuleKind.Dash => Dash,
-                    _ => null
-                };
-                Module.enabled = Module.sprite != null;
-            }
+            if (displayed == kind) return;
 
-            if (kind == ModuleKind.None) return;
-            float heading = velocity.sqrMagnitude > 0.01f
-                ? Mathf.Atan2(velocity.y, velocity.x) * Mathf.Rad2Deg
-                : transform.eulerAngles.z - 90;
-            float artHeading = kind == ModuleKind.Pusher || kind == ModuleKind.Dash ? 0 : 90;
-            Module.transform.rotation = Quaternion.Euler(0, 0, heading - artHeading);
+            displayed = kind;
+            Module.sprite = kind switch
+            {
+                ModuleKind.Builder => Builder,
+                ModuleKind.Pusher => Pusher,
+                ModuleKind.Painter => Painter,
+                ModuleKind.Dash => Dash,
+                _ => null
+            };
+            Module.enabled = Module.sprite != null;
+
+            if (!Module.enabled) return;
+            float localAngle = kind is ModuleKind.Pusher or ModuleKind.Dash ? -90f : 180f;
+            Module.transform.localRotation = Quaternion.Euler(0, 0, localAngle);
         }
     }
 }

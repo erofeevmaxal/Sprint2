@@ -1,4 +1,5 @@
 using Sprint2.Affiliation;
+using Sprint2.Arena.Cells;
 using Sprint2.WorldObjects;
 using Unity.Entities;
 using UnityEngine;
@@ -6,6 +7,7 @@ using UnityEngine.Serialization;
 
 namespace Sprint2.Arena.Spawning
 {
+    [ExecuteAlways]
     public sealed class SpawnPointAuthoring : MonoBehaviour
     {
         public WorldObjectType Type = WorldObjectType.StationaryPoi;
@@ -13,6 +15,8 @@ namespace Sprint2.Arena.Spawning
         [Range(0, 1)] public float Probability = 1;
         public SpawnPrefabPool Pool;
         public int ObjectId;
+
+        private void Update() => ArenaPlacement.SnapInScene(transform, ArenaPlacement.Side(Type));
 
         private sealed class SpawnPointBaker : Baker<SpawnPointAuthoring>
         {

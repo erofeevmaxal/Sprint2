@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 5607386617540532252}
   - component: {fileID: 139678185286043188}
   - component: {fileID: 2092370251172094092}
+  - component: {fileID: 5746702086819573021}
   m_Layer: 0
   m_Name: NorthGate
   m_TagString: Untagged
@@ -28,7 +29,7 @@ Transform:
   m_GameObject: {fileID: 270134550894396744}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -0.06}
+  m_LocalPosition: {x: 0, y: 0, z: 0.1}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -41,7 +42,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 270134550894396744}
-  m_Mesh: {fileID: 4300000, guid: 0ead653e7c4f1a44bb8f2b83615312f1, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 4aa4bcaea8693c644ae38d319171fe46, type: 2}
 --- !u!23 &139678185286043188
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -86,8 +87,8 @@ MeshRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: 184003503
+  m_SortingLayer: 4
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
@@ -103,6 +104,28 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d14c87afc19c19d43892439af2466d40, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Arena.ArenaCollisionAuthoring
+--- !u!64 &5746702086819573021
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 270134550894396744}
+  m_Material: {fileID: 13400000, guid: b218644c818869649af4e616aad17fb8, type: 2}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 1
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 4300000, guid: a44e581e98c46e84da600f8e517de5c6, type: 2}
 --- !u!1 &1066479466699965457
 GameObject:
   m_ObjectHideFlags: 0
@@ -115,6 +138,7 @@ GameObject:
   - component: {fileID: 5303373181317369377}
   - component: {fileID: 7819668149717091071}
   - component: {fileID: 8989916911051217407}
+  - component: {fileID: 7850589471696333682}
   m_Layer: 0
   m_Name: SouthGate
   m_TagString: Untagged
@@ -131,7 +155,7 @@ Transform:
   m_GameObject: {fileID: 1066479466699965457}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -0.06}
+  m_LocalPosition: {x: 0, y: 0, z: 0.1}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -144,7 +168,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1066479466699965457}
-  m_Mesh: {fileID: 4300000, guid: 5b96103b270175f41b6082dcfe75d76c, type: 2}
+  m_Mesh: {fileID: 4300000, guid: f877933571f563948a47e53d6392f624, type: 2}
 --- !u!23 &7819668149717091071
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -189,8 +213,8 @@ MeshRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: 184003503
+  m_SortingLayer: 4
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
@@ -206,6 +230,28 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d14c87afc19c19d43892439af2466d40, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Arena.ArenaCollisionAuthoring
+--- !u!64 &7850589471696333682
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1066479466699965457}
+  m_Material: {fileID: 13400000, guid: b218644c818869649af4e616aad17fb8, type: 2}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 1
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 4300000, guid: 0f798065149eb4045aa7f59083cc5bb2, type: 2}
 --- !u!1 &3190605931170235170
 GameObject:
   m_ObjectHideFlags: 0
@@ -233,7 +279,7 @@ Transform:
   m_GameObject: {fileID: 3190605931170235170}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0.3}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -291,9 +337,9 @@ MeshRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: -2
+  m_SortingLayerID: 184003500
+  m_SortingLayer: 1
+  m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!1 &3604500395213162100
@@ -308,6 +354,7 @@ GameObject:
   - component: {fileID: 17978228124591439}
   - component: {fileID: 2821180535934999514}
   - component: {fileID: 2430780625037166540}
+  - component: {fileID: 7158179882267745000}
   m_Layer: 0
   m_Name: Perimeter
   m_TagString: Untagged
@@ -324,7 +371,7 @@ Transform:
   m_GameObject: {fileID: 3604500395213162100}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -0.04}
+  m_LocalPosition: {x: 0, y: 0, z: 0.1}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -337,7 +384,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3604500395213162100}
-  m_Mesh: {fileID: 4300000, guid: bd27fad6a1460e045b420631284f6f81, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 58b0f6a66a2bd994ca6b97d3dfc583fe, type: 2}
 --- !u!23 &2821180535934999514
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -382,8 +429,8 @@ MeshRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: 184003503
+  m_SortingLayer: 4
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
@@ -399,6 +446,28 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d14c87afc19c19d43892439af2466d40, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Arena.ArenaCollisionAuthoring
+--- !u!64 &7158179882267745000
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3604500395213162100}
+  m_Material: {fileID: 13400000, guid: b218644c818869649af4e616aad17fb8, type: 2}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 1
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 4300000, guid: 89b0c22e640530d4096c98386ec0b6f9, type: 2}
 --- !u!1 &4136222560918588185
 GameObject:
   m_ObjectHideFlags: 0
@@ -468,7 +537,7 @@ Transform:
   m_GameObject: {fileID: 5022196769458177392}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -0.01}
+  m_LocalPosition: {x: 0, y: 0, z: 0.25}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -526,9 +595,9 @@ MeshRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingLayerID: 184003500
+  m_SortingLayer: 1
+  m_SortingOrder: 1
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!1 &6102127695445635660
@@ -543,6 +612,7 @@ GameObject:
   - component: {fileID: 9104282443754126192}
   - component: {fileID: 7058872707106827114}
   - component: {fileID: 8299241260603389684}
+  - component: {fileID: 6048527221505593591}
   m_Layer: 0
   m_Name: SouthWest
   m_TagString: Untagged
@@ -559,7 +629,7 @@ Transform:
   m_GameObject: {fileID: 6102127695445635660}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -0.06}
+  m_LocalPosition: {x: 0, y: 0, z: 0.1}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -572,7 +642,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6102127695445635660}
-  m_Mesh: {fileID: 4300000, guid: 7d9bc4a0bf9dbc842a8a5ae3768186d7, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 97722f26dc93c8644a63b39d2b883583, type: 2}
 --- !u!23 &7058872707106827114
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -617,8 +687,8 @@ MeshRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: 184003503
+  m_SortingLayer: 4
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
@@ -634,6 +704,28 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d14c87afc19c19d43892439af2466d40, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Arena.ArenaCollisionAuthoring
+--- !u!64 &6048527221505593591
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6102127695445635660}
+  m_Material: {fileID: 13400000, guid: b218644c818869649af4e616aad17fb8, type: 2}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 1
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 4300000, guid: c142f3478a6e2f640976d9c370139f58, type: 2}
 --- !u!1 &7235505275007601648
 GameObject:
   m_ObjectHideFlags: 0
@@ -646,6 +738,7 @@ GameObject:
   - component: {fileID: 1790973374676163755}
   - component: {fileID: 3115880146859455338}
   - component: {fileID: 3385363159446490630}
+  - component: {fileID: 4333470472531518507}
   m_Layer: 0
   m_Name: SouthEast
   m_TagString: Untagged
@@ -662,7 +755,7 @@ Transform:
   m_GameObject: {fileID: 7235505275007601648}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -0.06}
+  m_LocalPosition: {x: 0, y: 0, z: 0.1}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -675,7 +768,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7235505275007601648}
-  m_Mesh: {fileID: 4300000, guid: e0827910fa203114790f775d59b21704, type: 2}
+  m_Mesh: {fileID: 4300000, guid: e693278d9245cdd48bc4de86cb7d105e, type: 2}
 --- !u!23 &3115880146859455338
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -720,8 +813,8 @@ MeshRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: 184003503
+  m_SortingLayer: 4
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
@@ -737,6 +830,28 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d14c87afc19c19d43892439af2466d40, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Arena.ArenaCollisionAuthoring
+--- !u!64 &4333470472531518507
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7235505275007601648}
+  m_Material: {fileID: 13400000, guid: b218644c818869649af4e616aad17fb8, type: 2}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 1
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 4300000, guid: 20405977f332b6b43a860df6cef15383, type: 2}
 --- !u!1 &7467646624670646194
 GameObject:
   m_ObjectHideFlags: 0
@@ -749,6 +864,7 @@ GameObject:
   - component: {fileID: 8852344858811000505}
   - component: {fileID: 6207114753861954641}
   - component: {fileID: 3017841766147814799}
+  - component: {fileID: 3910774016768224709}
   m_Layer: 0
   m_Name: NorthEast
   m_TagString: Untagged
@@ -765,7 +881,7 @@ Transform:
   m_GameObject: {fileID: 7467646624670646194}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -0.06}
+  m_LocalPosition: {x: 0, y: 0, z: 0.1}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -778,7 +894,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7467646624670646194}
-  m_Mesh: {fileID: 4300000, guid: f1fdb526eaa359841b4b534b9379abb2, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 44271deef0698e546b2381e1bd8b75f6, type: 2}
 --- !u!23 &6207114753861954641
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -823,8 +939,8 @@ MeshRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: 184003503
+  m_SortingLayer: 4
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
@@ -840,6 +956,28 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d14c87afc19c19d43892439af2466d40, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Arena.ArenaCollisionAuthoring
+--- !u!64 &3910774016768224709
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7467646624670646194}
+  m_Material: {fileID: 13400000, guid: b218644c818869649af4e616aad17fb8, type: 2}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 1
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 4300000, guid: e594ecb1aa8fa154bbd684a08827961f, type: 2}
 --- !u!1 &7650810576357297732
 GameObject:
   m_ObjectHideFlags: 0
@@ -852,6 +990,7 @@ GameObject:
   - component: {fileID: 7675195505603907743}
   - component: {fileID: 8243088759707593572}
   - component: {fileID: 9198113855104907975}
+  - component: {fileID: 666316960685558470}
   m_Layer: 0
   m_Name: NorthCenter
   m_TagString: Untagged
@@ -868,7 +1007,7 @@ Transform:
   m_GameObject: {fileID: 7650810576357297732}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -0.06}
+  m_LocalPosition: {x: 0, y: 0, z: 0.1}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -881,7 +1020,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7650810576357297732}
-  m_Mesh: {fileID: 4300000, guid: fafe4788d2a92124dabcde9f80e844a8, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 6def13fe9a28c51408c3d5d9aacb3e73, type: 2}
 --- !u!23 &8243088759707593572
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -926,8 +1065,8 @@ MeshRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: 184003503
+  m_SortingLayer: 4
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
@@ -943,6 +1082,28 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d14c87afc19c19d43892439af2466d40, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Arena.ArenaCollisionAuthoring
+--- !u!64 &666316960685558470
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7650810576357297732}
+  m_Material: {fileID: 13400000, guid: b218644c818869649af4e616aad17fb8, type: 2}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 1
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 4300000, guid: c43b5801f030ed9419ee6fe3b6878eb6, type: 2}
 --- !u!1 &7654074138665150672
 GameObject:
   m_ObjectHideFlags: 0
@@ -955,6 +1116,7 @@ GameObject:
   - component: {fileID: 4128300398085091783}
   - component: {fileID: 7993484554814071636}
   - component: {fileID: 4531368729035734717}
+  - component: {fileID: 8456490070853176726}
   m_Layer: 0
   m_Name: SouthCenter
   m_TagString: Untagged
@@ -971,7 +1133,7 @@ Transform:
   m_GameObject: {fileID: 7654074138665150672}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -0.06}
+  m_LocalPosition: {x: 0, y: 0, z: 0.1}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -984,7 +1146,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7654074138665150672}
-  m_Mesh: {fileID: 4300000, guid: 70c41f6029da5154f85465ad45c0142a, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 9cee6191274b72e42875acd48ab36bce, type: 2}
 --- !u!23 &7993484554814071636
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -1029,8 +1191,8 @@ MeshRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: 184003503
+  m_SortingLayer: 4
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
@@ -1046,6 +1208,28 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d14c87afc19c19d43892439af2466d40, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Arena.ArenaCollisionAuthoring
+--- !u!64 &8456490070853176726
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7654074138665150672}
+  m_Material: {fileID: 13400000, guid: b218644c818869649af4e616aad17fb8, type: 2}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 1
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 4300000, guid: d99476059726cea40b4405b97b7afb58, type: 2}
 --- !u!1 &8475513622089692570
 GameObject:
   m_ObjectHideFlags: 0
@@ -1058,6 +1242,7 @@ GameObject:
   - component: {fileID: 5480990965016385283}
   - component: {fileID: 6076731971170257339}
   - component: {fileID: 4396272603020771533}
+  - component: {fileID: 6580136760958954818}
   m_Layer: 0
   m_Name: NorthWest
   m_TagString: Untagged
@@ -1074,7 +1259,7 @@ Transform:
   m_GameObject: {fileID: 8475513622089692570}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -0.06}
+  m_LocalPosition: {x: 0, y: 0, z: 0.1}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1087,7 +1272,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8475513622089692570}
-  m_Mesh: {fileID: 4300000, guid: 8da51311454b37e49a98a5dfa8c182c5, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 9b5c71b3735efbe4d9aee812cdd16f5d, type: 2}
 --- !u!23 &6076731971170257339
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -1132,8 +1317,8 @@ MeshRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: 184003503
+  m_SortingLayer: 4
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
@@ -1149,3 +1334,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d14c87afc19c19d43892439af2466d40, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Arena.ArenaCollisionAuthoring
+--- !u!64 &6580136760958954818
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8475513622089692570}
+  m_Material: {fileID: 13400000, guid: b218644c818869649af4e616aad17fb8, type: 2}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 1
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 4300000, guid: 5644a36099c67c64d8a9fc1bcd4d365b, type: 2}

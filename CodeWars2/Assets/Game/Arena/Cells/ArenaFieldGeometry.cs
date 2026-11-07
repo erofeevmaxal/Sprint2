@@ -24,9 +24,18 @@ namespace Sprint2.Arena.Cells
             var extent = (maximum - minimum) * 0.5f;
             foreach (var entity in walls)
                 foreach (var triangle in manager.GetBuffer<ArenaWallTriangle>(entity, true))
-                    if (Overlaps(triangle.A - center, triangle.B - center, triangle.C - center, extent)) return true;
+                    if (Overlaps(triangle, center, extent)) return true;
             return false;
         }
+
+        internal static bool OverlapsCell(ArenaWallTriangle triangle, int2 coordinate)
+        {
+            // A wall that only touches the cell boundary leaves that cell available.
+            return Overlaps(triangle, CellCoordinates.Center(coordinate), new float2(0.4999f));
+        }
+
+        private static bool Overlaps(ArenaWallTriangle triangle, float2 center, float2 extent)
+            => Overlaps(triangle.A - center, triangle.B - center, triangle.C - center, extent);
 
         private static bool Overlaps(float2 a, float2 b, float2 c, float2 extent)
         {

@@ -45,8 +45,8 @@ public static class PainterResourceChecks
             foreach (var home in homes)
             {
                 var zone = home.GetComponent<BuildingZoneAuthoring>();
-                Check(zone != null && zone.Config.AlwaysOwnColor && !zone.SnapToGrid, "Base permanent zone missing.");
-                Check(Mathf.Abs(home.transform.position.x) == 21.5f && home.transform.position.y == 0, "Base position changed.");
+                Check(zone != null && zone.Config.AlwaysOwnColor, "Base permanent zone missing.");
+                Check(Mathf.Abs(home.transform.position.x) == 21 && home.transform.position.y == 0, "Base position changed.");
                 var minimum = ZoneBounds.Minimum(new Unity.Mathematics.float2(home.transform.position.x, home.transform.position.y), zone.Config.SideCells);
                 var nearby = movable.Where(point => Mathf.Sign(point.transform.position.x) == Mathf.Sign(home.transform.position.x)).ToArray();
                 Check(nearby.Length == 3, "Expected three points by each base.");

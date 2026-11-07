@@ -1,4 +1,5 @@
 using Sprint2.Affiliation;
+using Sprint2.Arena.Cells;
 using Sprint2.Arena.Spawning;
 using Sprint2.WorldObjects;
 using UnityEditor;
@@ -26,7 +27,8 @@ namespace Sprint2.Editor
 
             using (new Handles.DrawingScope(color))
             {
-                Handles.DrawWireDisc(position, Vector3.forward, 1, 2);
+                int side = ArenaPlacement.Side(point.Type);
+                Handles.DrawWireCube(position, new Vector3(side, side, 0));
                 Handles.DrawLine(position - Vector3.right * 0.25f, position + Vector3.right * 0.25f, 2);
                 Handles.DrawLine(position - Vector3.up * 0.25f, position + Vector3.up * 0.25f, 2);
                 Handles.DrawLine(position, position + rotation * Vector3.down, 2);

@@ -1,4 +1,5 @@
 using Sprint2.Affiliation;
+using Sprint2.Arena.Cells;
 using Sprint2.WorldObjects;
 using Sprint2.WorldObjects.Selection;
 using Unity.Collections;
@@ -58,10 +59,12 @@ namespace Sprint2.Arena.Spawning
                 var instance = commands.Instantiate(prefab);
                 var transform = pose.ValueRO;
                 var prefabTransform = EntityManager.GetComponentData<LocalTransform>(prefab);
+                transform.Position = new float3(CellCoordinates.Snap(transform.Position.xy, ArenaPlacement.Side(completed.Type)), 0);
                 transform.Rotation = EntityManager.GetComponentData<WorldObject>(prefab).HasDirection
                     ? SpawnOrientation.FaceCenter(transform.Position)
                     : prefabTransform.Rotation;
-                transform.Scale *= prefabTransform.Scale * sizeMultiplier;
+                transform.Scale = ArenaPlacement.IsBuilding(completed.Type)
+                    ? 1 : transform.Scale * prefabTransform.Scale * sizeMultiplier;
                 commands.SetComponent(instance, transform);
                 commands.SetComponent(instance, new ColorAffiliation { Color = point.ValueRO.Color });
                 commands.SetComponent(instance, new ObjectReferenceId { Value = point.ValueRO.ObjectId });

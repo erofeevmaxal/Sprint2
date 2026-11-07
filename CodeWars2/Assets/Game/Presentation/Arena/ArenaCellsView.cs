@@ -48,16 +48,14 @@ namespace Sprint2.Presentation.Arena
             {
                 var coordinate = cells[i].Coordinate;
                 if (!indices.TryGetValue(new Vector2Int(coordinate.x, coordinate.y), out int index)) continue;
-                var owner = ownership[i].Value;
+                var owner = cells[i].Blocked ? TerritoryOwner.Neutral : ownership[i].Value;
                 if (!opacityChanged && owners[index] == owner) continue;
 
                 owners[index] = owner;
                 var visual = Cells[index];
                 Color tint = TerritoryPalette.Color(owner);
                 if (owner != TerritoryOwner.Neutral) tint.a = PaintOpacity;
-                Color32 color = tint;
-                for (int vertex = visual.FirstVertex; vertex < visual.FirstVertex + visual.VertexCount; vertex++)
-                    colors[vertex] = color;
+                System.Array.Fill(colors, (Color32)tint, visual.FirstVertex, visual.VertexCount);
                 changed = true;
             }
             if (changed) mesh.colors32 = colors;

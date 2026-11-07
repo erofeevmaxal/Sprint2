@@ -9,8 +9,8 @@ namespace Sprint2.Presentation.Arena
         {
             switch (owner)
             {
-                case TerritoryOwner.Blue: return new Color(0.22f, 0.65f, 1f, 0.9f);
-                case TerritoryOwner.Red: return new Color(1f, 0.3f, 0.35f, 0.9f);
+                case TerritoryOwner.Blue: return new Color32(37, 101, 113, 230);
+                case TerritoryOwner.Red: return new Color32(140, 67, 55, 230);
                 default: return UnityEngine.Color.clear;
             }
         }

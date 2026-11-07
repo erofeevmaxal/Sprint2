@@ -1,5 +1,6 @@
 using Sprint2.Arena.Spawning;
-using Sprint2.WorldObjects;
+using Sprint2.Arena.Cells;
+using Sprint2.Presentation.Arena;
 using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
@@ -12,23 +13,18 @@ namespace Sprint2.Arena.Zones
     {
         public ArenaZoneConfig Config;
         public MeshFilter Border;
-        public bool SnapToGrid = true;
-
-        private void OnValidate() => Update();
 
         private void Update()
         {
             if (Application.isPlaying || Config == null) return;
 
             int size = Config.SideCells;
-            var position = transform.position;
+            var position = ArenaPlacement.Snap(transform.position, ArenaPlacement.Side(GetComponent<SpawnPointAuthoring>().Type));
             var minimum = ZoneBounds.Minimum(new float2(position.x, position.y), size);
-            var snappedPosition = new Vector3(minimum.x + size * 0.5f, minimum.y + size * 0.5f, position.z);
-            if (SnapToGrid && position != snappedPosition) transform.position = snappedPosition;
 
             if (Border == null) return;
 
-            var center = new Vector3(minimum.x + size * 0.5f, minimum.y + size * 0.5f, -0.15f);
+            var center = new Vector3(minimum.x + size * 0.5f, minimum.y + size * 0.5f, ArenaRenderOrder.ZoneDepth);
             var scale = transform.lossyScale;
             var localPosition = transform.InverseTransformPoint(center);
             var localRotation = Quaternion.Inverse(transform.rotation);
@@ -46,7 +42,8 @@ namespace Sprint2.Arena.Zones
                 if (authoring.Config == null) return;
 
                 DependsOn(authoring.Config);
-                var position = GetComponent<Transform>().position;
+                var point = GetComponent<SpawnPointAuthoring>();
+                var position = ArenaPlacement.Snap(GetComponent<Transform>().position, ArenaPlacement.Side(point.Type));
                 int size = authoring.Config.SideCells;
                 AddComponent(GetEntity(TransformUsageFlags.Dynamic), new BuildingZone
                 {

@@ -10,8 +10,8 @@ namespace Sprint2.Editor
             var mesh = config.BorderMesh;
             if (mesh == null) return;
 
-            float outer = config.SideCells * 0.5f;
-            float inner = Mathf.Max(0, outer - config.BorderWidth);
+            float inner = config.SideCells * 0.5f + ZoneBounds.BorderOutset;
+            float outer = inner + config.BorderWidth;
             mesh.Clear();
             mesh.vertices = new[]
             {

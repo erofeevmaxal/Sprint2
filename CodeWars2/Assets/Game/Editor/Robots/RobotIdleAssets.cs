@@ -1,5 +1,6 @@
 using System.Linq;
 using Sprint2.Affiliation;
+using Sprint2.Presentation.Arena;
 using Sprint2.Presentation.Robots;
 using UnityEditor;
 using UnityEngine;
@@ -16,6 +17,7 @@ namespace Sprint2.Editor
             var root = new GameObject(color + "Robot", typeof(SpriteRenderer), typeof(RobotIdleView));
             var renderer = root.GetComponent<SpriteRenderer>();
             var view = root.GetComponent<RobotIdleView>();
+            root.transform.localScale = new Vector3(0.6f, 0.6f, 1);
 
             view.Renderer = renderer;
             view.InitialColor = color == "Blue" ? AffiliationColor.Blue : AffiliationColor.Red;
@@ -25,6 +27,7 @@ namespace Sprint2.Editor
 
             renderer.sprite = view.Idle;
             renderer.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(art + "Robot.mat");
+            renderer.sortingLayerName = ArenaRenderOrder.Objects;
             renderer.sortingOrder = 1;
             AddEquipmentView(root, renderer.sharedMaterial);
 
@@ -40,11 +43,12 @@ namespace Sprint2.Editor
             var module = new GameObject("EquippedModule", typeof(SpriteRenderer));
             module.transform.SetParent(robot.transform, false);
             module.transform.localPosition = new Vector3(0, 0.12f, -0.01f);
-            module.transform.localScale = Vector3.one * 0.58f;
+            module.transform.localScale = Vector3.one * 1.1f;
 
             var view = robot.AddComponent<RobotEquipmentView>();
             view.Module = module.GetComponent<SpriteRenderer>();
             view.Module.sharedMaterial = material;
+            view.Module.sortingLayerName = ArenaRenderOrder.Objects;
             view.Module.sortingOrder = 3;
             view.Module.enabled = false;
             view.Builder = sprites["Builder"];

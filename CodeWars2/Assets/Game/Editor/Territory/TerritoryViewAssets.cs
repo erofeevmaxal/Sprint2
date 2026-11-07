@@ -45,10 +45,12 @@ namespace Sprint2.Editor
             {
                 root.GetComponent<MeshFilter>().sharedMesh = mesh;
                 root.GetComponent<ArenaCellsView>().Cells = visuals;
+                root.transform.localPosition = new Vector3(0, 0, ArenaRenderOrder.CellDepth);
                 var renderer = root.GetComponent<MeshRenderer>();
                 var templateRenderer = paintedCell.GetComponent<MeshRenderer>();
                 renderer.sharedMaterial = templateRenderer.sharedMaterial;
-                renderer.sortingOrder = templateRenderer.sortingOrder;
+                renderer.sortingLayerName = ArenaRenderOrder.Cells;
+                renderer.sortingOrder = 0;
                 renderer.shadowCastingMode = ShadowCastingMode.Off;
                 renderer.receiveShadows = false;
                 return PrefabUtility.SaveAsPrefabAsset(root, ViewPath);

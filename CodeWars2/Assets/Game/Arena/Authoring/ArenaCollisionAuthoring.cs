@@ -1,14 +1,17 @@
+using Sprint2.Arena.Cells;
+using Sprint2.Presentation.Arena;
 using Unity.Entities;
 using Unity.Mathematics;
-using Unity.Physics;
-using Unity.Transforms;
 using UnityEngine;
 
 namespace Sprint2.Arena
 {
-    [RequireComponent(typeof(MeshFilter))]
+    [ExecuteAlways]
+    [RequireComponent(typeof(MeshFilter), typeof(MeshCollider))]
     public sealed class ArenaCollisionAuthoring : MonoBehaviour
     {
+        private void Update() => ArenaPlacement.SnapInScene(transform, CellCoordinates.BuildingSide, ArenaRenderOrder.WallDepth);
+
         private sealed class CollisionBaker : Baker<ArenaCollisionAuthoring>
         {
             public override void Bake(ArenaCollisionAuthoring authoring)
@@ -18,14 +21,7 @@ namespace Sprint2.Arena
                 foreach (var ancestor in GetComponentsInParent<Transform>()) DependsOn(ancestor);
 
                 float4x4 worldFromMesh = GetComponent<Transform>().localToWorldMatrix;
-                var bodyPose = Unity.Physics.Math.DecomposeRigidBodyTransform(worldFromMesh);
-                var bodyFromMesh = math.mul(math.inverse(new float4x4(bodyPose)), worldFromMesh);
-                var collider = ArenaColliderGeometry.Create(mesh, bodyFromMesh);
-                AddBlobAsset(ref collider, out _);
-
-                // Physics uses a rigid pose. Bake scale/shear into its geometry while
-                // the same entity renders the mesh through PostTransformMatrix.
-                var entity = GetEntity(TransformUsageFlags.ManualOverride);
+                var entity = GetEntity(TransformUsageFlags.Renderable);
                 var footprint = AddBuffer<ArenaWallTriangle>(entity);
                 var vertices = mesh.vertices;
                 var indices = mesh.triangles;
@@ -38,11 +34,6 @@ namespace Sprint2.Arena
 
                     footprint.Add(new ArenaWallTriangle { A = a, B = b, C = c });
                 }
-                AddComponent(entity, LocalTransform.FromPositionRotation(bodyPose.pos, bodyPose.rot));
-                AddComponent(entity, new LocalToWorld { Value = worldFromMesh });
-                AddComponent(entity, new PostTransformMatrix { Value = bodyFromMesh });
-                AddComponent(entity, new PhysicsCollider { Value = collider });
-                AddSharedComponent(entity, new PhysicsWorldIndex());
             }
         }
     }

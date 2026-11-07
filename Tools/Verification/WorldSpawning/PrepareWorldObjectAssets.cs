@@ -99,7 +99,9 @@ public static class PrepareWorldObjectAssets
             var authoring = root.GetComponent<WorldObjectAuthoring>();
             authoring.Type = WorldObjectType.PlayerBase;
             root.AddComponent<ColorMaterialAuthoring>();
-            authoring.Radius = 0.9f;
+            var collider = root.AddComponent<BoxCollider>();
+            collider.size = new Vector3(2, 2, 2);
+            collider.providesContacts = true;
             root.GetComponent<MeshFilter>().sharedMesh = mesh;
             root.GetComponent<MeshRenderer>().sharedMaterial = material;
             PrefabUtility.SaveAsPrefabAsset(root, BaseFolder + "PlayerBase.prefab");

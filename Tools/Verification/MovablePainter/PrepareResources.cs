@@ -81,7 +81,9 @@ public static class PreparePainterResources
         var definition = root.GetComponent<WorldObjectAuthoring>();
         definition.Type = WorldObjectType.MovablePoi;
         definition.Color = AffiliationColor.Neutral;
-        definition.Radius = 0.55f;
+        var collider = root.AddComponent<SphereCollider>();
+        collider.radius = 0.55f;
+        collider.providesContacts = true;
         root.GetComponent<MovablePainterAuthoring>().Config = painterConfig;
         float multiplier = AssetDatabase.LoadAssetAtPath<StartingSpawnSystemConfig>(Spawn + "Configuration/StartingSpawnSystemConfig.asset").SizeMultiplier;
         root.transform.localScale = Vector3.one / multiplier;
@@ -141,7 +143,7 @@ public static class PreparePainterResources
         ZoneBorderMesh.Update(baseZone);
         EditorUtility.SetDirty(baseZone);
         var basePoint = PrefabUtility.LoadPrefabContents(Spawn + "Prefabs/BaseSpawnPoint.prefab");
-        AddZone(basePoint, baseZone).SnapToGrid = false;
+        AddZone(basePoint, baseZone);
         PrefabUtility.SaveAsPrefabAsset(basePoint, Spawn + "Prefabs/BaseSpawnPoint.prefab");
         PrefabUtility.UnloadPrefabContents(basePoint);
 

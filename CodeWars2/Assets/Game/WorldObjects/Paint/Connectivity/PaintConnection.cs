@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using Sprint2.Affiliation;
 using Sprint2.Arena.Cells;
+using Sprint2.Arena.Spawning;
+using Sprint2.Arena.Zones;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -35,6 +37,7 @@ namespace Sprint2.WorldObjects.Paint
         {
             using var query = manager.CreateEntityQuery(typeof(PaintSource), typeof(ColorAffiliation), typeof(LocalTransform));
             using var entities = query.ToEntityArray(Allocator.Temp);
+            var baseZones = BaseZones(manager);
             var sources = new Dictionary<int2, List<Entity>>();
 
             foreach (var entity in entities)
@@ -43,14 +46,45 @@ namespace Sprint2.WorldObjects.Paint
                 var source = manager.GetComponentData<PaintSource>(entity);
                 if (source.Amount < minimumPaint) continue;
 
-                var origin = CellCoordinates.FromPosition(manager.GetComponentData<LocalTransform>(entity).Position.xy);
-                if (!cells.TryGetValue(origin, out var owner) || owner != territory) continue;
-                if (!sources.TryGetValue(origin, out var candidates))
-                    sources.Add(origin, candidates = new List<Entity>());
-                candidates.Add(entity);
+                if (baseZones.TryGetValue(entity, out var zone))
+                {
+                    for (int y = 0; y < zone.SideCells; y++)
+                    for (int x = 0; x < zone.SideCells; x++)
+                        AddSource(zone.Minimum + new int2(x, y), entity);
+                }
+                else
+                {
+                    var origin = CellCoordinates.FromPosition(manager.GetComponentData<LocalTransform>(entity).Position.xy);
+                    AddSource(origin, entity);
+                }
             }
 
             return sources;
+
+            void AddSource(int2 cell, Entity entity)
+            {
+                if (!cells.TryGetValue(cell, out var owner) || owner != territory) return;
+                if (!sources.TryGetValue(cell, out var candidates))
+                    sources.Add(cell, candidates = new List<Entity>());
+                candidates.Add(entity);
+            }
+        }
+
+        private static Dictionary<Entity, BuildingZone> BaseZones(EntityManager manager)
+        {
+            using var query = manager.CreateEntityQuery(typeof(SpawnPoint), typeof(BuildingZone));
+            using var points = query.ToComponentDataArray<SpawnPoint>(Allocator.Temp);
+            using var zones = query.ToComponentDataArray<BuildingZone>(Allocator.Temp);
+            var baseZones = new Dictionary<Entity, BuildingZone>();
+
+            for (int i = 0; i < points.Length; i++)
+            {
+                var point = points[i];
+                if (point.Type == WorldObjectType.PlayerBase && point.SpawnedEntity != Entity.Null)
+                    baseZones[point.SpawnedEntity] = zones[i];
+            }
+
+            return baseZones;
         }
 
         // Start at the target cell, then enter only cells already painted in this color.

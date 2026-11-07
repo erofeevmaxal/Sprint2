@@ -15,7 +15,7 @@ namespace Sprint2.Arena.Zones
                 if (point.ValueRO.Color == AffiliationColor.Neutral) continue;
                 var color = point.ValueRO.Color == AffiliationColor.Blue ? TerritoryOwner.Blue : TerritoryOwner.Red;
                 foreach (var (cell, owner) in SystemAPI.Query<RefRO<ArenaCell>, RefRW<CellOwner>>())
-                    if (ZoneBounds.Contains(zone.ValueRO.Minimum, zone.ValueRO.SideCells, cell.ValueRO.Coordinate))
+                    if (!cell.ValueRO.Blocked && ZoneBounds.Contains(zone.ValueRO.Minimum, zone.ValueRO.SideCells, cell.ValueRO.Coordinate))
                         owner.ValueRW.Value = color;
             }
         }

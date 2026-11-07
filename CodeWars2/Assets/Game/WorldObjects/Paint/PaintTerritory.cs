@@ -28,6 +28,7 @@ namespace Sprint2.WorldObjects.Paint
 
             for (int i = 0; i < cells.Length; i++)
             {
+                if (cells[i].Blocked) continue;
                 var coordinate = cells[i].Coordinate;
                 Colors[coordinate] = owners[i].Value;
                 entities[coordinate] = cellEntities[i];

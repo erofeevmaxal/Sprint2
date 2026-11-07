@@ -1,4 +1,5 @@
 using Sprint2.Equipment;
+using Sprint2.Presentation.Arena;
 using Unity.Entities;
 using UnityEngine;
 
@@ -24,11 +25,13 @@ namespace Sprint2.Presentation.Equipment
                         restored.a = 1;
                         renderer.color = restored;
                         renderer.size = renderer.sprite.bounds.size;
+                        renderer.sortingLayerName = ArenaRenderOrder.Objects;
                         renderer.enabled = true;
                     }
                     continue;
                 }
                 if (!renderer.enabled) continue;
+                renderer.sortingLayerName = ArenaRenderOrder.RaisedAbilities;
 
                 float t = Mathf.Clamp01((float)(SystemAPI.Time.ElapsedTime - pickup.ValueRO.CollectedAt) / Duration);
                 float pop = Mathf.Sin(Mathf.PI * t) * 0.38f;

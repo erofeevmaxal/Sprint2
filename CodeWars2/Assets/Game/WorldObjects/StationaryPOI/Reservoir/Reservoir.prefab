@@ -27,8 +27,8 @@ Transform:
   m_GameObject: {fileID: 1229280578350899940}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -0.2}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: -0.19438004, y: -0.030573906, z: -0.2}
+  m_LocalScale: {x: 0.8840222, y: 0.8840222, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 5707174809522620300}
@@ -78,8 +78,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: 184003503
+  m_SortingLayer: 4
   m_SortingOrder: 1
   m_MaskInteraction: 0
   m_Sprite: {fileID: -8007395980459447746, guid: 5a90af63d3b8f7b45912f984fa0291d3, type: 3}
@@ -118,6 +118,7 @@ GameObject:
   - component: {fileID: 5707174809522620300}
   - component: {fileID: 4892915543848172098}
   - component: {fileID: 7107264859099438242}
+  - component: {fileID: 7453260905829816561}
   m_Layer: 0
   m_Name: Reservoir
   m_TagString: Untagged
@@ -159,7 +160,6 @@ MonoBehaviour:
   Type: 1
   HasDirection: 0
   Color: -1
-  Radius: 0.7
 --- !u!114 &7107264859099438242
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -173,6 +173,27 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.WorldObjects.Capture.BuildingCaptureAuthoring
   Config: {fileID: 11400000, guid: 66ebc20571dda0147b23cff21310e09f, type: 2}
+--- !u!65 &7453260905829816561
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1864586370486117294}
+  m_Material: {fileID: 13400000, guid: b218644c818869649af4e616aad17fb8, type: 2}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 1
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 2, y: 2, z: 2}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &3646785189789100643
 GameObject:
   m_ObjectHideFlags: 0
@@ -200,8 +221,8 @@ Transform:
   m_GameObject: {fileID: 3646785189789100643}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -0.2}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: -0.19438004, y: -0.030573906, z: -0.2}
+  m_LocalScale: {x: 0.8840222, y: 0.8840222, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 5707174809522620300}
@@ -251,8 +272,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: 184003503
+  m_SortingLayer: 4
   m_SortingOrder: 2
   m_MaskInteraction: 0
   m_Sprite: {fileID: 5482711757570348898, guid: 5a90af63d3b8f7b45912f984fa0291d3, type: 3}
@@ -307,8 +328,8 @@ Transform:
   m_GameObject: {fileID: 4504431885927850682}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.8, z: -0.2}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: -0.19438004, y: 0.67664385, z: -0.2}
+  m_LocalScale: {x: 0.8840222, y: 0.8840222, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 5707174809522620300}
@@ -358,8 +379,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: 184003503
+  m_SortingLayer: 4
   m_SortingOrder: 3
   m_MaskInteraction: 0
   m_Sprite: {fileID: -3224666914638960686, guid: 5a90af63d3b8f7b45912f984fa0291d3, type: 3}
@@ -414,8 +435,8 @@ Transform:
   m_GameObject: {fileID: 8882380234257398373}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.92, y: -0.4, z: -0.2}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: 0.6189204, y: -0.38418278, z: -0.2}
+  m_LocalScale: {x: 0.8840222, y: 0.8840222, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 5707174809522620300}
@@ -465,8 +486,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: 184003503
+  m_SortingLayer: 4
   m_SortingOrder: 4
   m_MaskInteraction: 0
   m_Sprite: {fileID: 8066967039733071839, guid: 5a90af63d3b8f7b45912f984fa0291d3, type: 3}

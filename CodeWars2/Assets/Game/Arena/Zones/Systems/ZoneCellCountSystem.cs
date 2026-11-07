@@ -28,7 +28,7 @@ namespace Sprint2.Arena.Zones
 
                 for (int i = 0; i < coordinates.Length; i++)
                 {
-                    if (!ZoneBounds.Contains(value.Minimum, value.SideCells, coordinates[i].Coordinate)) continue;
+                    if (coordinates[i].Blocked || !ZoneBounds.Contains(value.Minimum, value.SideCells, coordinates[i].Coordinate)) continue;
 
                     switch (owners[i].Value)
                     {

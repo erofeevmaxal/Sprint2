@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 8554900623198614351}
   - component: {fileID: 3343155131936875718}
   - component: {fileID: 756096502630458568}
+  - component: {fileID: 6996650266958681187}
   m_Layer: 0
   m_Name: Painter
   m_TagString: Untagged
@@ -89,8 +90,8 @@ MeshRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: 184003503
+  m_SortingLayer: 4
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
@@ -109,7 +110,6 @@ MonoBehaviour:
   Type: 2
   HasDirection: 0
   Color: -1
-  Radius: 0.55
 --- !u!114 &3343155131936875718
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -135,6 +135,27 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 888373b5483cf8b4aa2e385b6f33993e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Presentation.Affiliation.ColorMaterialAuthoring
+--- !u!135 &6996650266958681187
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3939271966502439394}
+  m_Material: {fileID: 13400000, guid: b218644c818869649af4e616aad17fb8, type: 2}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 1
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 0.55
+  m_Center: {x: 0, y: 0, z: -0.3}
 --- !u!1 &7814423611451593681
 GameObject:
   m_ObjectHideFlags: 0
@@ -220,8 +241,8 @@ MeshRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: 184003503
+  m_SortingLayer: 4
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
