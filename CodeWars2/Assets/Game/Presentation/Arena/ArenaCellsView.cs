@@ -48,7 +48,7 @@ namespace Sprint2.Presentation.Arena
             {
                 var coordinate = cells[i].Coordinate;
                 if (!indices.TryGetValue(new Vector2Int(coordinate.x, coordinate.y), out int index)) continue;
-                var owner = cells[i].Blocked ? TerritoryOwner.Neutral : ownership[i].Value;
+                var owner = cells[i].OccupiedByWall ? TerritoryOwner.Neutral : ownership[i].Value;
                 if (!opacityChanged && owners[index] == owner) continue;
 
                 owners[index] = owner;

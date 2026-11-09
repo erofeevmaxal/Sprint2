@@ -47,10 +47,10 @@ namespace Sprint2.Editor
             var warning = Box("ProgramWarning", root.transform, Hex("513b1d"));
             warning.raycastTarget = false;
             warning.rectTransform.anchorMin = new Vector2(0, 0);
-            warning.rectTransform.anchorMax = new Vector2(1, 0);
-            warning.rectTransform.pivot = new Vector2(0.5f, 0);
-            warning.rectTransform.sizeDelta = new Vector2(0, 64);
-            warning.rectTransform.anchoredPosition = new Vector2(0, 48);
+            warning.rectTransform.anchorMax = new Vector2(0.33f, 0);
+            warning.rectTransform.pivot = Vector2.zero;
+            warning.rectTransform.sizeDelta = new Vector2(-24, 64);
+            warning.rectTransform.anchoredPosition = new Vector2(12, 48);
             view.WarningPanel = warning.gameObject;
             view.WarningText = MenuAssets.Label("Message", warning.transform, "", 16,
                 Vector2.zero, Vector2.zero, Hex("ffe6ae"));
@@ -58,6 +58,9 @@ namespace Sprint2.Editor
             view.WarningText.rectTransform.offsetMin = new Vector2(16, 6);
             view.WarningText.rectTransform.offsetMax = new Vector2(-16, -6);
             view.WarningText.alignment = TextAnchor.MiddleLeft;
+            view.WarningText.resizeTextForBestFit = true;
+            view.WarningText.resizeTextMinSize = 12;
+            view.WarningText.resizeTextMaxSize = 16;
             view.WarningText.supportRichText = false;
             warning.gameObject.SetActive(false);
 

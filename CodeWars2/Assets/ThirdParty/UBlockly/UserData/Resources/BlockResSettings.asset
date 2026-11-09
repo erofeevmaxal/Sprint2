@@ -212,6 +212,15 @@ MonoBehaviour:
   - IndexName: unit_nearest_building
     ResName: Block_unit_nearest_building
     Prefab: {fileID: 7589147072159850555, guid: a05685204201d3d44b58ea96ea32e338, type: 3}
+  - IndexName: unit_building_kind
+    ResName: Block_unit_building_kind
+    Prefab: {fileID: 3615887779460104771, guid: 8ea2f4a2e60d94d0e77c9d945d5b41d4, type: 3}
+  - IndexName: unit_building_kind_value
+    ResName: Block_unit_building_kind_value
+    Prefab: {fileID: 9048888253149085696, guid: ec924233ef21598e169bab8ef656dfc3, type: 3}
+  - IndexName: unit_building_area
+    ResName: Block_unit_building_area
+    Prefab: {fileID: 3615887779460104771, guid: 18764282812ab85b5509d084d664e240, type: 3}
   - IndexName: unit_building_owner
     ResName: Block_unit_building_owner
     Prefab: {fileID: 3273992770918182658, guid: ecce4bb3259a6664abfcecc409b64b90, type: 3}

@@ -60,11 +60,11 @@ namespace Sprint2.WorldObjects.Cannon
                     continue;
                 }
 
-                if (paintCell.HasValue && territory.CanPaint(paintCell.Value, bullet.Color))
+                if (paintCell is int2 cell && territory.CanPaint(cell, bullet.Color))
                 {
-                    territory.Apply(paintCell.Value, bullet.Color);
-                    var cell = (float2)paintCell.Value;
-                    SpawnSplash(commands, bullet, math.clamp(impact, cell + 0.13f, cell + 0.87f));
+                    territory.Apply(cell, bullet.Color);
+                    var minimum = (float2)cell;
+                    SpawnSplash(commands, bullet, math.clamp(impact, minimum + 0.13f, minimum + 0.87f));
                 }
 
                 commands.DestroyEntity(entity);

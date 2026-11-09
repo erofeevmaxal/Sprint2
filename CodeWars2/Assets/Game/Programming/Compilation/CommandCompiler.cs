@@ -39,7 +39,7 @@ namespace Sprint2.Programming.Compilation
                     var value = ObjectExpressionCompiler.Value(BlockXml.Value(block, "VALUE"));
                     string type = ProgramBlockTypes.DisplayType(types.InitializerType(block));
                     if (type is not ("Entity" or "Object" or "Int" or "Bool" or "Position" or "Area"
-                        or "ObjectList" or "Team" or "ObjectKind" or "AbilityKind"))
+                        or "ObjectList" or "Team" or "ObjectKind" or "AbilityKind" or "BuildingKind"))
                         throw new BlockCompilationException(block, "Не удалось определить тип переменной по значению.");
                     return new VariableCommand(id, BlockXml.Field(block, "NAME"), type, value);
                 case "unit_set":

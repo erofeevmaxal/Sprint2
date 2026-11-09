@@ -2,6 +2,7 @@ using System;
 using System.Xml.Linq;
 using Sprint2.Programming.Model;
 using Sprint2.Programming.Model.Expressions;
+using Sprint2.WorldObjects;
 
 namespace Sprint2.Programming.Compilation
 {
@@ -23,6 +24,8 @@ namespace Sprint2.Programming.Compilation
                     _ => throw new BlockCompilationException(block, "Неизвестный параметр объекта.")
                 },
                 "unit_building_owner" => new WorldExpression<TeamColor>(id, WorldValue.BuildingOwner, Target()),
+                "unit_building_kind" => new WorldExpression<BuildingKind>(id, WorldValue.BuildingKind, Target()),
+                "unit_building_kind_value" => new LiteralExpression<BuildingKind>(id, Option<BuildingKind>(block, "KIND")),
                 "unit_building_percent" => new WorldExpression<int>(id, WorldValue.BuildingPercent, Target(),
                     share: Option<TerritoryShare>(block, "SHARE")),
                 "unit_team_value" => new LiteralExpression<TeamColor>(id, Option<TeamColor>(block, "TEAM")),

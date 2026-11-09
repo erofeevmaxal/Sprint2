@@ -46,7 +46,7 @@ namespace Sprint2.Programming.Compilation
                 case "unit_base": case "unit_candidate": case "unit_request_object": case "unit_list_get": return Object(block);
                 case "unit_get": return new VariableExpression<object>(BlockXml.Id(block), BlockXml.Field(block, "NAME"));
                 case "unit_entity_position": case "unit_position": case MapReference.PointBlock: case "unit_request_point": return Position(block);
-                case MapReference.AreaBlock: case "unit_area_from_points": return Area(block);
+                case MapReference.AreaBlock: case "unit_area_from_points": case "unit_building_area": return Area(block);
                 case "unit_bool": case "unit_not": case "unit_compare": case "unit_logic": case "unit_object_near": case "unit_action_succeeded":
                     return ExpressionCompiler.Boolean(block);
                 default: return WorldExpressionCompiler.Read(block) ?? ExpressionCompiler.Number(block);
@@ -88,6 +88,8 @@ namespace Sprint2.Programming.Compilation
                     return new LiteralExpression<MapReference>(id, area);
                 case "unit_area_from_points":
                     return new AreaExpression(id, Position(BlockXml.Value(block, "FIRST")), Position(BlockXml.Value(block, "SECOND")));
+                case "unit_building_area":
+                    return new WorldExpression<MapReference>(id, WorldValue.BuildingArea, Object(BlockXml.Value(block, "ENTITY")));
                 case "unit_get": return new VariableExpression<MapReference>(id, BlockXml.Field(block, "NAME"));
                 default: throw new BlockCompilationException(block, "Ожидается область.");
             }

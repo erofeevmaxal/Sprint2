@@ -60,9 +60,11 @@ namespace Sprint2.Arena.Cells
             foreach (var (cell, owner) in SystemAPI.Query<RefRW<ArenaCell>, RefRW<CellOwner>>())
             {
                 var coordinate = cell.ValueRO.Coordinate;
+                bool occupied = buildingCells.Contains(coordinate);
+                bool buildingChanged = cell.ValueRO.OccupiedByBuilding != occupied;
                 cell.ValueRW.OccupiedByWall = coverage.IsCovered(coordinate, wallTriangles);
-                cell.ValueRW.OccupiedByBuilding = buildingCells.Contains(coordinate);
-                if (cell.ValueRO.Blocked) owner.ValueRW.Value = TerritoryOwner.Neutral;
+                cell.ValueRW.OccupiedByBuilding = occupied;
+                if (cell.ValueRO.OccupiedByWall || buildingChanged) owner.ValueRW.Value = TerritoryOwner.Neutral;
             }
         }
     }

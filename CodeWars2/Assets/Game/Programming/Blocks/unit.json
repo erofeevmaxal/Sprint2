@@ -201,6 +201,10 @@
             "AbilityKind"
           ],
           [
+            "Вид постройки",
+            "BuildingKind"
+          ],
+          [
             "Entity (старый тип)",
             "Entity"
           ]
@@ -1052,6 +1056,52 @@
     "args0": [],
     "colour": 30,
     "output": "Entity"
+  },
+  {
+    "type": "unit_building_kind",
+    "message0": "Вид постройки %1",
+    "args0": [
+      {
+        "type": "input_value",
+        "name": "ENTITY",
+        "check": "Entity"
+      }
+    ],
+    "colour": 30,
+    "output": "BuildingKind"
+  },
+  {
+    "type": "unit_building_kind_value",
+    "message0": "Постройка %1",
+    "args0": [
+      {
+        "type": "field_dropdown",
+        "name": "KIND",
+        "options": [
+          ["База", "Base"],
+          ["Пушка", "Cannon"],
+          ["Маяк", "Beacon"],
+          ["Генератор", "Generator"],
+          ["Резервуар", "Reservoir"],
+          ["Нет", "None"]
+        ]
+      }
+    ],
+    "colour": 30,
+    "output": "BuildingKind"
+  },
+  {
+    "type": "unit_building_area",
+    "message0": "Зона постройки %1",
+    "args0": [
+      {
+        "type": "input_value",
+        "name": "ENTITY",
+        "check": "Entity"
+      }
+    ],
+    "colour": 180,
+    "output": "Area"
   },
   {
     "type": "unit_building_owner",

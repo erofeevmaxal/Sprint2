@@ -10,6 +10,8 @@ namespace Sprint2.WorldObjects.Cannon
         public Entity PaintDrop;
         public TerritoryOwner Color;
         public int2 SourceMinimum;
+        public int2 SourceZoneMinimum;
+        public int SourceZoneSide;
         public float2 Velocity;
     }
 }

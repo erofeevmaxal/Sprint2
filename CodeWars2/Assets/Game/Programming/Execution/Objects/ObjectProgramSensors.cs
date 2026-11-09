@@ -23,6 +23,10 @@ namespace Sprint2.Programming.Execution
                 WorldValue.ObjectTeam => (TeamColor)ColorOf(RequireObject(target, expression)),
                 WorldValue.ObjectType => KindOf(RequireObject(target, expression)),
                 WorldValue.BuildingOwner => (TeamColor)ColorOf(RequireBuilding(target, expression)),
+                WorldValue.BuildingKind => manager.HasComponent<WorldObject>(target)
+                    ? manager.GetComponentData<WorldObject>(target).Building : BuildingKind.None,
+                WorldValue.BuildingArea => target == Entity.Null
+                    ? default(MapReference) : new MapReference(MapReferenceKind.Zone, Token(target).Id),
                 WorldValue.BuildingPercent => BuildingPercent(target, expression.Share, expression),
                 WorldValue.NearbyObjects => ListObjects(null, math.max(0, ProgramExpressionEvaluator.Number(expression.Radius, this))),
                 WorldValue.MatchingObjects => ListObjects(expression.Predicate, float.PositiveInfinity),

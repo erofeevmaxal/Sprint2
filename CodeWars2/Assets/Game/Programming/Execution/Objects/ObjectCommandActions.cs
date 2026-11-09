@@ -4,6 +4,7 @@ using Sprint2.Programming.Model.Commands;
 using Sprint2.Programming.Model.Expressions;
 using Sprint2.Robots;
 using Sprint2.Robots.Navigation;
+using Sprint2.WorldObjects;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Physics;
@@ -34,6 +35,7 @@ namespace Sprint2.Programming.Execution
                     "Team" => value is TeamColor,
                     "ObjectKind" => value is ObjectKind,
                     "AbilityKind" => value is AbilityKind,
+                    "BuildingKind" => value is BuildingKind,
                     _ => false
                 };
                 if (!valid) throw new ProgramEvaluationException(command.SourceBlockId, "Тип значения не совпадает с типом переменной.");

@@ -1,5 +1,6 @@
 using Sprint2.Programming.Model;
 using Sprint2.Programming.Model.Expressions;
+using Sprint2.WorldObjects;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
@@ -63,9 +64,12 @@ namespace Sprint2.Programming.Execution
                         maximum: new PositionValue(math.max(first.X, second.X), math.max(first.Y, second.Y)));
                 case LiteralExpression<TeamColor> team: return team.Value;
                 case LiteralExpression<ObjectKind> kind: return kind.Value;
+                case LiteralExpression<BuildingKind> kind: return kind.Value;
                 case LiteralExpression<AbilityKind> ability: return ability.Value;
                 case WorldExpression<TeamColor> team: return ReadWorld(team);
                 case WorldExpression<ObjectKind> kind: return ReadWorld(kind);
+                case WorldExpression<BuildingKind> kind: return ReadWorld(kind);
+                case WorldExpression<MapReference> area: return ReadWorld(area);
                 case WorldExpression<AbilityKind> ability: return ReadWorld(ability);
                 case WorldExpression<PositionValue> point: return ReadWorld(point);
                 case WorldExpression<ObjectToken[]> objects: return ReadWorld(objects);

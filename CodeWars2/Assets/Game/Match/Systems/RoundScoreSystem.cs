@@ -25,15 +25,15 @@ namespace Sprint2.Match
 
             foreach (var (cell, owner) in SystemAPI.Query<RefRO<ArenaCell>, RefRW<CellOwner>>())
             {
-                if (cell.ValueRO.Blocked) continue;
                 var value = owner.ValueRO.Value;
+                owner.ValueRW.Value = TerritoryOwner.Neutral;
+                if (cell.ValueRO.Blocked) continue;
                 if (value == TerritoryOwner.Blue) blue++;
                 else if (value == TerritoryOwner.Red) red++;
 
                 if (value != TerritoryOwner.Neutral)
                     snapshot.Add(new ScoredCell { Coordinate = cell.ValueRO.Coordinate, Owner = value });
 
-                owner.ValueRW.Value = TerritoryOwner.Neutral;
             }
 
             result.ValueRW = new RoundResult { Counted = true, BlueCells = blue, RedCells = red };

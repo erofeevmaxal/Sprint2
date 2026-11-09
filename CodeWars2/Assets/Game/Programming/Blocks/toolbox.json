@@ -31,6 +31,9 @@
         "unit_nearest_enemy",
         "unit_base",
         "unit_nearest_building",
+        "unit_building_kind",
+        "unit_building_kind_value",
+        "unit_building_area",
         "unit_building_owner",
         "unit_building_percent",
         "unit_object_near"
