@@ -15,11 +15,11 @@ namespace Sprint2.WorldObjects.Paint
         private static readonly int2[] Neighbors = { new int2(1, 0), new int2(-1, 0), new int2(0, 1), new int2(0, -1) };
 
         internal static Entity FindAvailableSource(EntityManager manager, int2 target, AffiliationColor color,
-            Dictionary<int2, TerritoryOwner> cells, float minimumPaint)
+            Dictionary<int2, TerritoryOwner> cells, float minimumPaint, int targetSide = 1)
         {
             var territory = color == AffiliationColor.Blue ? TerritoryOwner.Blue : TerritoryOwner.Red;
             var sources = Sources(manager, color, territory, cells, minimumPaint);
-            return sources.Count == 0 ? Entity.Null : FindSource(target, territory, cells, sources);
+            return sources.Count == 0 ? Entity.Null : FindSource(target, territory, cells, sources, targetSide);
         }
 
         internal static HashSet<int2> ConnectedCells(EntityManager manager, AffiliationColor color,
@@ -87,14 +87,19 @@ namespace Sprint2.WorldObjects.Paint
             return baseZones;
         }
 
-        // Start at the target cell, then enter only cells already painted in this color.
-        // This lets the painter extend a connected trail into the cell it just entered.
+        // Start at the target footprint, then enter only cells already painted in this color.
         public static Entity FindSource(int2 target, TerritoryOwner color, Dictionary<int2, TerritoryOwner> cells,
-            Dictionary<int2, List<Entity>> sources)
+            Dictionary<int2, List<Entity>> sources, int targetSide = 1)
         {
-            var visited = new HashSet<int2> { target };
+            var visited = new HashSet<int2>();
             var queue = new Queue<int2>();
-            queue.Enqueue(target);
+            for (int y = 0; y < targetSide; y++)
+            for (int x = 0; x < targetSide; x++)
+            {
+                var cell = target + new int2(x, y);
+                visited.Add(cell);
+                queue.Enqueue(cell);
+            }
 
             while (queue.Count > 0)
             {

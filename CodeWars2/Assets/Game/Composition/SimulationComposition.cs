@@ -34,6 +34,7 @@ namespace Sprint2.Composition
             presentation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<AffiliationSpriteSystem>());
             presentation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<AffiliationMaterialSystem>());
             presentation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<ModulePickupVisualSystem>());
+            presentation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<CannonPaintCostPopupSystem>());
         }
 
         public static void Install(World world)
