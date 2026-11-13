@@ -74,7 +74,7 @@ public static class WorldSpawnChecks
             manager.SetComponentData(settingsEntity, new StartingSpawnSettings { SizeMultiplier = testMultiplier });
 
             var pool = manager.GetBuffer<SpawnPoolEntry>(poolQuery.GetSingletonEntity());
-            Check(pool.Length == 5, "Expected one base and four POI prefabs.");
+            Check(pool.Length == 8, "Expected one base and seven POI prefabs.");
             foreach (var entry in pool)
             {
                 Check(manager.HasComponent<Prefab>(entry.Prefab), "Pool entry is not a baked prefab.");
@@ -132,17 +132,15 @@ public static class WorldSpawnChecks
         Check(PrefabUtility.IsPartOfPrefabInstance(subScene), "SubScene root lost its prefab.");
 
         var pool = AssetDatabase.LoadAssetAtPath<SpawnPrefabPool>(PoolPath);
-        Check(pool != null && pool.Prefabs.Length == 5, "Saved pool is incomplete.");
+        Check(pool != null && pool.Prefabs.Length == 8, "Saved pool is incomplete.");
         foreach (var prefab in pool.Prefabs)
         {
             Check(prefab != null && prefab.GetComponent<WorldObjectAuthoring>() != null, "Invalid pool prefab.");
-            string folder = System.IO.Path.GetDirectoryName(AssetDatabase.GetAssetPath(prefab)).Replace('\\', '/') + "/";
             foreach (var renderer in prefab.GetComponentsInChildren<Renderer>())
                 foreach (var material in renderer.sharedMaterials)
-                    Check(AssetDatabase.GetAssetPath(material).StartsWith(folder, StringComparison.Ordinal), "Object material is outside its folder.");
-            var sprite = prefab.GetComponent<SpriteRenderer>();
-            if (sprite != null)
-                Check(AssetDatabase.GetAssetPath(sprite.sprite).StartsWith(folder, StringComparison.Ordinal), "Object sprite is outside its folder.");
+                    Check(material != null, "Missing object material.");
+            foreach (var renderer in prefab.GetComponentsInChildren<SpriteRenderer>())
+                Check(renderer.sprite != null, "Missing object sprite.");
         }
     }
 

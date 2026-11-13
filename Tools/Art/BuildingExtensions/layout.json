@@ -1,0 +1,67 @@
+{
+  "Mortar": {
+    "file": "MortarParts.png",
+    "columns": [
+      "Mount",
+      "Cradle",
+      "Barrel",
+      "Muzzle",
+      "Flash",
+      "Eyes"
+    ],
+    "rows": [
+      "Neutral",
+      "Blue",
+      "Red"
+    ],
+    "cellSize": 384,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "pixelsPerUnit": 173.33333
+  },
+  "Lighthouse": {
+    "file": "LighthouseParts.png",
+    "columns": [
+      "Base",
+      "Tower",
+      "Lantern",
+      "Cap",
+      "Light"
+    ],
+    "rows": [
+      "Neutral",
+      "Blue",
+      "Red"
+    ],
+    "cellSize": 384,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "pixelsPerUnit": 173.33333
+  },
+  "LaserCannon": {
+    "file": "LaserCannonParts.png",
+    "columns": [
+      "Mount",
+      "Turret",
+      "Emitter",
+      "Lens",
+      "Charge",
+      "Eyes"
+    ],
+    "rows": [
+      "Neutral",
+      "Blue",
+      "Red"
+    ],
+    "cellSize": 384,
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "pixelsPerUnit": 173.33333
+  }
+}

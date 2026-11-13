@@ -7,6 +7,8 @@ namespace Sprint2.WorldObjects
         Cannon,
         Beacon,
         Generator,
-        Reservoir
+        Reservoir,
+        Mortar,
+        LaserCannon = 8
     }
 }
