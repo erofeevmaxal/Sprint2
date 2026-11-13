@@ -1,9 +1,12 @@
+using System.Collections.Generic;
 using Sprint2.Affiliation;
 using Sprint2.Arena.Cells;
 using Sprint2.Robots;
+using Sprint2.Robots.Navigation;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
+using UnityEngine;
 
 namespace Sprint2.WorldObjects.Paint
 {
@@ -39,7 +42,8 @@ namespace Sprint2.WorldObjects.Paint
                 ? PaintConnection.FindAvailableSource(manager, target, color, cells, minimumPaint) : Entity.Null;
         }
 
-        public static bool TryNearestConnectedPoint(EntityManager manager, Entity robot, out float2 result)
+        public static bool TryNearestConnectedPoint(EntityManager manager, Entity robot, out float2 result,
+            bool requireReachable = false)
         {
             result = default;
             var color = manager.GetComponentData<ColorAffiliation>(robot).Color;
@@ -48,17 +52,30 @@ namespace Sprint2.WorldObjects.Paint
             var position = manager.GetComponentData<LocalTransform>(robot).Position.xy;
             var territory = color == AffiliationColor.Blue ? TerritoryOwner.Blue : TerritoryOwner.Red;
             var cells = new PaintTerritory(manager).Colors;
-            float best = float.PositiveInfinity;
-            foreach (var cell in PaintConnection.ConnectedCells(manager, color, territory, cells))
+            var connected = new List<int2>(PaintConnection.ConnectedCells(manager, color, territory, cells));
+            connected.Sort((left, right) =>
+            {
+                int distance = math.distancesq(position, CellCoordinates.Center(left))
+                    .CompareTo(math.distancesq(position, CellCoordinates.Center(right)));
+                if (distance != 0) return distance;
+                int row = left.y.CompareTo(right.y);
+                return row != 0 ? row : left.x.CompareTo(right.x);
+            });
+
+            var path = requireReachable ? new List<Vector3>() : null;
+            var start = new Vector3(position.x, position.y, 0);
+            foreach (var cell in connected)
             {
                 var point = CellCoordinates.Center(cell);
-                float distance = math.distancesq(position, point);
-                if (distance > best || (distance == best &&
-                    (point.y > result.y || (point.y == result.y && point.x >= result.x)))) continue;
-                best = distance;
+                if (requireReachable && (!CellNavigationTarget.TryGetPoint(cell, out point) ||
+                    !SmoothNavigationPath.Build(start, new Vector3(point.x, point.y, 0), CellNavigationTarget.StopDistance, path)))
+                    continue;
+
                 result = point;
+                return true;
             }
-            return !float.IsPositiveInfinity(best);
+
+            return false;
         }
     }
 }

@@ -120,9 +120,10 @@ namespace Sprint2.Programming.Execution
 
         private PositionValue NearestConnectedPoint(ProgramNode source)
         {
-            if (RobotPaintTransfer.TryNearestConnectedPoint(manager, robot, out var position))
+            if (RobotPaintTransfer.TryNearestConnectedPoint(manager, robot, out var position,
+                    requireReachable: executor != Entity.Null))
                 return new PositionValue(position.x, position.y);
-            throw new ProgramEvaluationException(source.SourceBlockId, "На поле нет клетки, подключённой к источнику.");
+            throw new ProgramEvaluationException(source.SourceBlockId, "Нет доступной клетки, подключённой к источнику.");
         }
 
         private ModuleKind ModuleOf(Entity entity)

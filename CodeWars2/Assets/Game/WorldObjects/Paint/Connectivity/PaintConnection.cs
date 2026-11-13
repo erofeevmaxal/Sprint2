@@ -12,7 +12,11 @@ namespace Sprint2.WorldObjects.Paint
 {
     public static class PaintConnection
     {
-        private static readonly int2[] Neighbors = { new int2(1, 0), new int2(-1, 0), new int2(0, 1), new int2(0, -1) };
+        private static readonly int2[] Neighbors =
+        {
+            new int2(1, 0), new int2(-1, 0), new int2(0, 1), new int2(0, -1),
+            new int2(1, 1), new int2(-1, 1), new int2(1, -1), new int2(-1, -1)
+        };
 
         internal static Entity FindAvailableSource(EntityManager manager, int2 target, AffiliationColor color,
             Dictionary<int2, TerritoryOwner> cells, float minimumPaint, int targetSide = 1)

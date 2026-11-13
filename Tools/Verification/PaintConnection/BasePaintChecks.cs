@@ -72,7 +72,14 @@ public static class BasePaintChecks
         MoveRobot(new int2(6, 3));
         Check(!RobotPaintTransfer.Take(manager, robot), "An isolated cell outside the base zone could take paint.");
 
-        return "PASS: every free base cell connects to its source, including an isolated corner. Paint transfer and the trail outside the zone work in Edit Mode.";
+        var diagonal = new int2(5, 4);
+        AddCell(new ArenaCell { Coordinate = diagonal });
+        MoveRobot(diagonal);
+        Check(RobotPaintTransfer.FindSource(manager, robot) == source, "The diagonal trail did not connect to the source.");
+        Check(RobotPaintTransfer.TryNearestConnectedPoint(manager, robot, out point) && point.Equals(CellCoordinates.Center(diagonal)),
+            "The nearest-cell search missed the diagonal trail.");
+
+        return "PASS: free base cells and edge-connected and diagonal trails can take paint. Isolated cells cannot.";
 
         void AddCell(ArenaCell cell)
         {

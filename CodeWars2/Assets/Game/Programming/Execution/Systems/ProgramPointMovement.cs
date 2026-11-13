@@ -1,4 +1,3 @@
-using Sprint2.Arena.Cells;
 using Sprint2.Programming.Model;
 using Sprint2.Programming.Model.Commands;
 using Sprint2.Programming.Model.Expressions;
@@ -53,17 +52,21 @@ namespace Sprint2.Programming.Execution
                 }
                 execution.Movement = movement = new ProgramMovement(EntityManager, min, max);
             }
-            if (movement.Next > 0 && !execution.LastActionSucceeded) movement.Failed = true;
-            if (movement.Next == movement.Cells.Count)
+            if (movement.Next > 0 && execution.LastActionSucceeded) movement.ReachedCell = true;
+            if (movement.Next == movement.Points.Count)
             {
-                execution.Movement = null;
-                Result(execution, !movement.Failed && movement.Cells.Count > 0,
-                    movement.Cells.Count == 0 ? "В области нет клеток"
-                    : movement.Failed ? "В области остались недоступные клетки" : "Область исследована");
-                return Dispatch.Yield;
+                if (!movement.ReachedCell)
+                {
+                    execution.Movement = null;
+                    Result(execution, false, "В области нет доступных клеток");
+                    return Dispatch.Yield;
+                }
+
+                movement.Next = 0;
+                movement.ReachedCell = false;
             }
 
-            NavigatePoint(execution, executor, CellCoordinates.Center(movement.Cells[movement.Next++]), false);
+            NavigatePoint(execution, executor, movement.Points[movement.Next++], false);
             return Dispatch.Retry;
         }
 
@@ -74,7 +77,7 @@ namespace Sprint2.Programming.Execution
                 Point = point,
                 FixedPoint = true,
                 Away = away,
-                StopDistance = 0.1f,
+                StopDistance = CellNavigationTarget.StopDistance,
                 AvoidObstacles = !away
             });
             EntityManager.SetComponentEnabled<NavigateIntent>(executor, true);
