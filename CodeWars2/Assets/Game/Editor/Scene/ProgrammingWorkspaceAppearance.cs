@@ -49,6 +49,21 @@ namespace Sprint2.Editor
             tip.anchoredPosition = new Vector2(10, 0);
             var flyout = toolbox.transform.Find("BlockScrollList");
             flyout.GetComponent<Image>().color = Panel;
+
+            var toolboxRect = (RectTransform)toolbox.transform;
+            toolboxRect.anchorMin = new Vector2(1, 0);
+            toolboxRect.anchorMax = Vector2.one;
+            toolboxRect.pivot = new Vector2(1, 0.5f);
+            toolboxRect.anchoredPosition = Vector2.zero;
+            var flyoutRect = (RectTransform)flyout;
+            flyoutRect.anchorMin = Vector2.zero;
+            flyoutRect.anchorMax = new Vector2(0, 1);
+            flyoutRect.pivot = new Vector2(1, 0.5f);
+            flyoutRect.anchoredPosition = Vector2.zero;
+
+            var scrollRect = workspace.CodingArea.GetComponentInParent<ScrollRect>().GetComponent<RectTransform>();
+            scrollRect.offsetMin = Vector2.zero;
+            scrollRect.offsetMax = new Vector2(-toolboxRect.rect.width, 0);
         }
 
         internal static void Fields()

@@ -16,12 +16,14 @@ namespace Sprint2.Programming
         public Color IdleTextColor;
 
         private MatchViewLayout viewLayout;
+        private ProgrammingToolboxPanel toolbox;
         private int mode = 1;
         private float splitPosition = 0.6f;
 
         private void Start()
         {
             viewLayout = GetComponent<MatchViewLayout>();
+            toolbox = Editor.GetComponent<ProgrammingToolboxPanel>();
             CodeButton.onClick.AddListener(ShowCode);
             SplitButton.onClick.AddListener(ShowSplit);
             SimulationButton.onClick.AddListener(ShowSimulation);
@@ -37,10 +39,11 @@ namespace Sprint2.Programming
         private void ApplyLayout()
         {
             if (mode == 1) splitPosition = Splitter.Position;
-            Splitter.Apply();
-            viewLayout.Apply(Splitter.Position);
-            Editor.gameObject.SetActive(Splitter.Position > 0);
-            Splitter.gameObject.SetActive(mode == 1);
+            float width = mode == 1 && toolbox.IsOpen ? 1 : Splitter.Position;
+            Splitter.Apply(width);
+            viewLayout.Apply(width);
+            Editor.gameObject.SetActive(width > 0);
+            Splitter.gameObject.SetActive(mode == 1 && !toolbox.IsOpen);
         }
 
         public void ShowCode() => SetMode(0);

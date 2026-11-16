@@ -35,7 +35,8 @@ namespace Sprint2.Editor
             toolbar.rectTransform.offsetMax = Vector2.zero;
             var toolbox = root.GetComponent<ProgrammingToolboxPanel>();
             if (toolbox == null) toolbox = root.AddComponent<ProgrammingToolboxPanel>();
-            toolbox.Toggle = Button("BlocksToggle", toolbar.transform, "‹ Блоки", 12);
+            if (toolbox.Toggle != null) Object.DestroyImmediate(toolbox.Toggle.gameObject);
+            toolbox.Toggle = Button("BlocksToggle", toolbar.transform, "Блоки ›", 12);
             AllowReadOnlyInput(toolbox.Toggle.gameObject);
             var toggleRect = (RectTransform)toolbox.Toggle.transform;
             toggleRect.anchorMin = toggleRect.anchorMax = new Vector2(0, 0.5f);
@@ -98,6 +99,7 @@ namespace Sprint2.Editor
             dismiss.gameObject.SetActive(false);
 
             Zoom(root, editor);
+            ProgrammingHeaderLayout.ApplyEditor(root);
         }
 
         private static void Zoom(GameObject root, NativeProgrammingEditor editor)

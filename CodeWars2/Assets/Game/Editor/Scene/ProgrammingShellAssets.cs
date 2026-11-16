@@ -68,12 +68,6 @@ namespace Sprint2.Editor
             Top(header.rectTransform, 0, 1, 0, 64);
             header.rectTransform.offsetMin = new Vector2(0, -64);
             header.rectTransform.offsetMax = Vector2.zero;
-            var title = MenuAssets.Label("Title", header.transform, "Paints", 24,
-                new Vector2(120, 40), Vector2.zero, Ink);
-            title.rectTransform.anchorMin = title.rectTransform.anchorMax = new Vector2(0, 0.5f);
-            title.rectTransform.anchoredPosition = new Vector2(76, 0);
-            title.alignment = TextAnchor.MiddleLeft;
-
             var views = Rect("ViewModes", header.transform);
             views.anchorMin = views.anchorMax = new Vector2(1, 0.5f);
             views.sizeDelta = new Vector2(408, 40);

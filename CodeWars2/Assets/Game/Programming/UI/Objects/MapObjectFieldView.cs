@@ -53,6 +53,8 @@ namespace Sprint2.Programming
             picker = menu.GetComponentInChildren<MapObjectPicker>(true);
             if (picker == null) return;
 
+            var toolbox = menu.Editor.GetComponent<ProgrammingToolboxPanel>();
+            if (toolbox.IsOpen) toolbox.TogglePanel();
             if (!picker.isActiveAndEnabled) menu.ShowSplit();
             picker.Begin(this);
             ShowLabel("Укажи на карте");

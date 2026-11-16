@@ -20,12 +20,11 @@ namespace Sprint2.Editor
 
             var old = root.transform.Find("MatchControls");
             if (old != null) Object.DestroyImmediate(old.gameObject);
-            var bar = Box("MatchControls", root.transform, Panel);
-            bar.rectTransform.anchorMin = new Vector2(0, 0);
-            bar.rectTransform.anchorMax = new Vector2(1, 0);
-            bar.rectTransform.pivot = new Vector2(0.5f, 0);
-            bar.rectTransform.sizeDelta = new Vector2(0, 48);
-            bar.rectTransform.anchoredPosition = Vector2.zero;
+            old = root.transform.Find("Header/MatchControls");
+            if (old != null) Object.DestroyImmediate(old.gameObject);
+            var bar = Box("MatchControls", root.transform.Find("Header"), Panel);
+            Fill(bar.rectTransform);
+            bar.rectTransform.offsetMax = new Vector2(-448, 0);
 
             view.ReadyButton = Button("Ready", bar.transform, "Готов", 17);
             var buttonRect = (RectTransform)view.ReadyButton.transform;
@@ -50,7 +49,7 @@ namespace Sprint2.Editor
             warning.rectTransform.anchorMax = new Vector2(0.33f, 0);
             warning.rectTransform.pivot = Vector2.zero;
             warning.rectTransform.sizeDelta = new Vector2(-24, 64);
-            warning.rectTransform.anchoredPosition = new Vector2(12, 48);
+            warning.rectTransform.anchoredPosition = new Vector2(12, 12);
             view.WarningPanel = warning.gameObject;
             view.WarningText = MenuAssets.Label("Message", warning.transform, "", 16,
                 Vector2.zero, Vector2.zero, Hex("ffe6ae"));
@@ -65,7 +64,8 @@ namespace Sprint2.Editor
             warning.gameObject.SetActive(false);
 
             var content = (RectTransform)root.transform.Find("Content");
-            content.offsetMin = new Vector2(0, 48);
+            content.offsetMin = Vector2.zero;
+            ProgrammingHeaderLayout.ApplyShell(root);
         }
 
         internal static void LimitRobotTabs(GameObject root)

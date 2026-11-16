@@ -26,10 +26,8 @@ namespace Sprint2.Programming
             Position = Mathf.Clamp(fraction, minimum, maximum);
         }
 
-        public void Apply()
+        public void Apply(float width)
         {
-            float width = Position;
-
             if (Mathf.Approximately(width, appliedWidth)) return;
             appliedWidth = width;
 

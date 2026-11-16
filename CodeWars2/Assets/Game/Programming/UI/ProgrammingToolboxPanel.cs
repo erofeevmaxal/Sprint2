@@ -13,17 +13,31 @@ namespace Sprint2.Programming
 
         private bool open = true;
 
-        private void Awake() => Toggle.onClick.AddListener(TogglePanel);
+        public bool IsOpen => open;
+
+        private void Awake()
+        {
+            Toggle.onClick.AddListener(TogglePanel);
+            UpdateToggle();
+        }
 
         public void TogglePanel()
         {
             open = !open;
             Toolbox.HideBlockCategory();
             var rect = (RectTransform)Toolbox.transform;
-            rect.anchoredPosition = new Vector2(open ? 0 : -rect.rect.width, 0);
+            rect.anchoredPosition = new Vector2(open ? 0 : rect.rect.width, 0);
             Toolbox.gameObject.SetActive(open);
-            Scroll.GetComponent<RectTransform>().offsetMin = new Vector2(open ? rect.rect.width : 0, 0);
-            Caption.text = open ? "‹ Блоки" : "Блоки ›";
+            Scroll.GetComponent<RectTransform>().offsetMax = new Vector2(open ? -rect.rect.width : 0, 0);
+            UpdateToggle();
+        }
+
+        private void UpdateToggle()
+        {
+            Caption.text = open ? "›" : "‹";
+            var rect = (RectTransform)Toggle.transform;
+            float width = ((RectTransform)Toolbox.transform).rect.width;
+            rect.anchoredPosition = new Vector2(open ? -width - 18 : -18, -24);
         }
     }
 }
