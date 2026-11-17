@@ -117,19 +117,29 @@ namespace UBlockly.UGUI
 
         protected override Vector2 CalculateSize()
         {
-            //accumulate size of all inputs
+            var settings = BlockViewSettings.Get();
             Vector2 size = Vector2.zero;
+            Vector2 position = ChildStartXY;
+            float rowHeight = 0;
             for (int i = 0; i < Childs.Count; i++)
             {
-                //calculate x: get the last child's right, as input view may align right
-                if (i == Childs.Count - 1)
-                    size.x = Childs[i].XY.x + Childs[i].Width;
-                
-                size.y = Mathf.Max(size.y, Childs[i].Height);
+                var child = Childs[i];
+                if (position.x > mMarginLeft && position.x + child.Width > settings.ContentWrapWidth + mMarginLeft)
+                {
+                    position.x = mMarginLeft;
+                    position.y -= rowHeight + settings.ContentSpace.y;
+                    rowHeight = 0;
+                }
+
+                child.XY = position;
+                size.x = Mathf.Max(size.x, position.x + child.Width);
+                size.y = Mathf.Max(size.y, -position.y + child.Height);
+                rowHeight = Mathf.Max(rowHeight, child.Height);
+                position.x += child.Width + settings.ContentSpace.x;
             }
 
             size.x += mMarginRight;
-            size.y += mMarginTop + mMarginBottom;
+            size.y += mMarginBottom;
             return size;
         }
 
@@ -150,6 +160,8 @@ namespace UBlockly.UGUI
             }
             else
             {
+                if (LastChild.XY.y < -mMarginTop) return;
+
                 float startX = this.XY.x + width;
                 for (int i = Childs.Count - 1; i >= 0; i--)
                 {

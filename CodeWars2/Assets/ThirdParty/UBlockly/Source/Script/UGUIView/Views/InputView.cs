@@ -90,16 +90,25 @@ namespace UBlockly.UGUI
 
         protected override Vector2 CalculateSize()
         {
-            //accumulate size of all fields and input connection slot
+            var settings = BlockViewSettings.Get();
             Vector2 size = Vector2.zero;
+            Vector2 position = Vector2.zero;
+            float rowHeight = 0;
             for (int i = 0; i < Childs.Count; i++)
             {
-                //calculate x: get the last child's right
-                if (i == Childs.Count - 1)
+                var child = Childs[i];
+                if (position.x > 0 && position.x + child.Width > settings.ContentWrapWidth)
                 {
-                    size.x = Childs[i].XY.x + Childs[i].Width;
+                    position.x = 0;
+                    position.y -= rowHeight + settings.ContentSpace.y;
+                    rowHeight = 0;
                 }
-                size.y = Mathf.Max(size.y, Childs[i].Height);
+
+                child.XY = position;
+                size.x = Mathf.Max(size.x, position.x + child.Width);
+                size.y = Mathf.Max(size.y, -position.y + child.Height);
+                rowHeight = Mathf.Max(rowHeight, child.Height);
+                position.x += child.Width + settings.ContentSpace.x;
             }
             return size;
         }

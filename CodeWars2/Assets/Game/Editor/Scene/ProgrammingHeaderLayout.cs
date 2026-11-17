@@ -56,9 +56,11 @@ namespace Sprint2.Editor
             var toolbox = root.GetComponent<ProgrammingToolboxPanel>();
             var toggle = (RectTransform)toolbox.Toggle.transform;
             toggle.SetParent(toolbox.Toolbox.transform.parent, false);
-            Place(toggle, Vector2.one, new Vector2(-((RectTransform)toolbox.Toolbox.transform).rect.width - 18, -24), new Vector2(36, 40));
-            toolbox.Caption.text = "›";
-            toolbox.Caption.fontSize = 28;
+            float width = ((RectTransform)toolbox.Toolbox.transform).rect.width;
+            Place(toggle, new Vector2(0, 1), new Vector2(width + 14, -24), new Vector2(28, 40));
+            toggle.SetAsLastSibling();
+            toolbox.Caption.text = "◀";
+            toolbox.Caption.fontSize = 18;
             var tabs = (RectTransform)toolbar.Find("Programs");
             tabs.anchorMin = new Vector2(0, 0);
             tabs.anchorMax = new Vector2(1, 1);

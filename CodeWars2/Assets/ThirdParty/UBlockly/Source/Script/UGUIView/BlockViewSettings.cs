@@ -31,6 +31,8 @@ namespace UBlockly.UGUI
         [SerializeField] public RectOffset ContentMargin;
         [SerializeField] public Vector2 ContentSpace;
         [SerializeField] public int ColorFieldWidth;
+        [SerializeField] public float ContentWrapWidth = 260;
+        [SerializeField] public float LabelWrapWidth = 156;
 
         [Tooltip("Whether block pattern views in toolbox have masks and are unable to receive input.")]
         [SerializeField] public bool MaskedInToolbox = true;

@@ -21,6 +21,8 @@ MonoBehaviour:
     m_Bottom: 10
   ContentSpace: {x: 20, y: 0}
   ColorFieldWidth: 80
+  ContentWrapWidth: 260
+  LabelWrapWidth: 156
   MaskedInToolbox: 1
   ConnectSearchRange: 60
   BumpAwayOffset: {x: 40, y: -40}

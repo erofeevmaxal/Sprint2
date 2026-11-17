@@ -40,9 +40,9 @@ namespace Sprint2.Editor
             toolbox.GetComponent<Image>().color = Panel;
             var item = toolbox.transform.Find("MenuList/MenuItem");
             var title = item.GetComponentInChildren<Text>();
-            title.fontSize = 18;
+            title.fontSize = 16;
             title.color = Ink;
-            title.rectTransform.offsetMin = new Vector2(26, 0);
+            title.rectTransform.offsetMin = new Vector2(18, 0);
             title.rectTransform.offsetMax = new Vector2(-8, 0);
             var tip = (RectTransform)item.Find("ColorTip");
             tip.sizeDelta = new Vector2(6, -22);
@@ -51,19 +51,10 @@ namespace Sprint2.Editor
             flyout.GetComponent<Image>().color = Panel;
 
             var toolboxRect = (RectTransform)toolbox.transform;
-            toolboxRect.anchorMin = new Vector2(1, 0);
-            toolboxRect.anchorMax = Vector2.one;
-            toolboxRect.pivot = new Vector2(1, 0.5f);
-            toolboxRect.anchoredPosition = Vector2.zero;
-            var flyoutRect = (RectTransform)flyout;
-            flyoutRect.anchorMin = Vector2.zero;
-            flyoutRect.anchorMax = new Vector2(0, 1);
-            flyoutRect.pivot = new Vector2(1, 0.5f);
-            flyoutRect.anchoredPosition = Vector2.zero;
-
+            toolboxRect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 136);
             var scrollRect = workspace.CodingArea.GetComponentInParent<ScrollRect>().GetComponent<RectTransform>();
-            scrollRect.offsetMin = Vector2.zero;
-            scrollRect.offsetMax = new Vector2(-toolboxRect.rect.width, 0);
+            scrollRect.offsetMin = new Vector2(136, 0);
+            scrollRect.offsetMax = Vector2.zero;
         }
 
         internal static void Fields()
