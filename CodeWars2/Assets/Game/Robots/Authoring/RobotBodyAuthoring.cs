@@ -41,6 +41,7 @@ namespace Sprint2.Robots
                 AddComponent(entity, new ColorAffiliation { Color = authoring.Color });
                 AddComponent(entity, new RobotPaint { Capacity = authoring.PaintCapacity });
                 AddComponent<RobotEquipment>(entity);
+                AddBuffer<CollectedUpgrade>(entity);
                 if (authoring.ShootingConfig != null)
                 {
                     var config = authoring.ShootingConfig;

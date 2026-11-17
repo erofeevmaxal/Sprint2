@@ -23,6 +23,7 @@ namespace Sprint2.Programming.Compilation
                     "Kind" => new WorldExpression<ObjectKind>(id, WorldValue.ObjectType, Target()),
                     _ => throw new BlockCompilationException(block, "Неизвестный параметр объекта.")
                 },
+                "unit_building_available" => new WorldExpression<bool>(id, WorldValue.BuildingAvailable, Target()),
                 "unit_building_owner" => new WorldExpression<TeamColor>(id, WorldValue.BuildingOwner, Target()),
                 "unit_building_kind" => new WorldExpression<BuildingKind>(id, WorldValue.BuildingKind, Target()),
                 "unit_building_kind_value" => new LiteralExpression<BuildingKind>(id, Option<BuildingKind>(block, "KIND")),

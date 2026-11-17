@@ -116,3 +116,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 42c2a3e08573dfe45bc993f4d75e3551, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Robots.Shooting.RobotBulletAuthoring
+  SplashPrefab: {fileID: 1000, guid: c903f23dd0cc435591b8378540c95481, type: 3}

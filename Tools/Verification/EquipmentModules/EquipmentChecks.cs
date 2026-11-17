@@ -39,9 +39,8 @@ public static class EquipmentChecks
         try
         {
             var roots = main.GetRootGameObjects();
-            var views = roots.SelectMany(root => root.GetComponentsInChildren<RobotEquipmentView>(true)).ToArray();
-            Check(views.Length == 4 && views.All(view => view.Painter != null && !view.Module.enabled),
-                "Saved robots are missing equipment displays.");
+            Check(!roots.SelectMany(root => root.GetComponentsInChildren<Transform>(true))
+                .Any(view => view.name == "EquippedModule"), "Saved robots still have back icons.");
             var badge = roots.SelectMany(root => root.GetComponentsInChildren<RobotPaintHover>(true)).Single();
             Check(!badge.Badge.gameObject.activeSelf && !badge.Label.raycastTarget, "Paint badge intercepts the pointer.");
             var toolbox = roots.SelectMany(root => root.GetComponentsInChildren<ProgrammingToolboxPanel>(true)).Single();
@@ -78,7 +77,7 @@ public static class EquipmentChecks
             if (closeSimulation) EditorSceneManager.CloseScene(simulation, true);
         }
 
-        return "PASS: saved prefabs and UI, 18 unique spawns, both base connections, compiled paint command, pickup, pop and local paint consumption. No Play Mode.";
+        return "PASS: saved prefabs and UI, 18 unique spawns, both base connections, compiled paint command, solid pickups, pop and collected upgrade buffer. No Play Mode.";
     }
 
     private static void CheckBakedWorld(GameObject[] roots)
@@ -102,8 +101,9 @@ public static class EquipmentChecks
         spawn.Update();
         Check(pickups.CalculateEntityCount() == 18, "Initialization duplicated modules.");
         foreach (var entity in moduleEntities)
-            Check(manager.HasComponent<SpriteRenderer>(entity) && !manager.HasComponent<PhysicsCollider>(entity),
-                "A pickup lacks a baked sprite or blocks robot movement.");
+            Check(manager.HasComponent<SpriteRenderer>(entity) && manager.HasComponent<PhysicsCollider>(entity)
+                && manager.GetComponentData<PhysicsCollider>(entity).IsValid,
+                "A pickup lacks a baked sprite or solid collider.");
 
         using var robots = manager.CreateEntityQuery(typeof(RobotIdentity), typeof(RobotPaint), typeof(RobotEquipment));
         using var bodies = robots.ToEntityArray(Allocator.Temp);
@@ -158,8 +158,8 @@ public static class EquipmentChecks
         manager.SetComponentData(contender, LocalTransform.FromPosition(pose.Position + new float3(0.4f, 0, 0)));
         world.SetTime(new TimeData(1, 1f / 60));
         world.GetOrCreateSystemManaged<ModulePickupSystem>().Update();
-        Check(manager.GetComponentData<RobotEquipment>(collector).Kind == ModuleKind.Painter &&
-            manager.GetComponentData<RobotEquipment>(contender).Kind == ModuleKind.None, "Pickup did not choose the closest robot once.");
+        Check(manager.GetBuffer<CollectedUpgrade>(collector).Length > 0 &&
+            manager.GetBuffer<CollectedUpgrade>(contender).Length == 0, "Pickup did not choose the closest robot once.");
         Check(manager.GetComponentData<ModulePickup>(pickup).Collected &&
             manager.GetComponentData<ObjectReferenceId>(pickup).Value == 0, "Consumed pickup remains selectable.");
 
@@ -173,20 +173,7 @@ public static class EquipmentChecks
         visual.Update();
         Check(!renderer.enabled, "Collected pickup did not disappear.");
 
-        using var cells = manager.CreateEntityQuery(typeof(ArenaCell), typeof(CellOwner));
-        using var cellEntities = cells.ToEntityArray(Allocator.Temp);
-        var coordinate = CellCoordinates.FromPosition(pose.Position.xy);
-        var cell = cellEntities.First(entity => manager.GetComponentData<ArenaCell>(entity).Coordinate.Equals(coordinate));
-        var paint = world.GetOrCreateSystemManaged<RobotPainterSystem>();
-        var before = manager.GetComponentData<RobotPaint>(collector).Amount;
-        world.SetTime(new TimeData(1.36, 1f / 60));
-        paint.Update();
-        var owner = manager.GetComponentData<ColorAffiliation>(collector).Color == AffiliationColor.Blue
-            ? TerritoryOwner.Blue : TerritoryOwner.Red;
-        Check(manager.GetComponentData<CellOwner>(cell).Value == owner &&
-            manager.GetComponentData<RobotPaint>(collector).Amount == before - 1, "Painter did not paint and debit its own tank.");
-        paint.Update();
-        Check(manager.GetComponentData<RobotPaint>(collector).Amount == before - 1, "Revisiting own paint charged the robot.");
+        Check(!manager.GetComponentData<PhysicsCollider>(pickup).IsValid, "Collected pickup still blocks movement.");
     }
 
     private static Scene Open(string path, out bool close)

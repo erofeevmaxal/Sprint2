@@ -8,6 +8,5 @@ namespace Sprint2.Equipment
         public float Radius;
         public bool Collected;
         public double CollectedAt;
-        public int SavedReference;
     }
 }

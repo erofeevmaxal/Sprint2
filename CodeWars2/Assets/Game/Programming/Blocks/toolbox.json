@@ -26,7 +26,8 @@
         "unit_start_shooting",
         "unit_start_shooting_target",
         "unit_stop_shooting",
-        "unit_shooting_range"
+        "unit_shooting_range",
+        "unit_launch_cannon"
       ]
     },
     {
@@ -47,6 +48,7 @@
         "unit_building_kind_value",
         "unit_building_area",
         "unit_building_owner",
+        "unit_building_available",
         "unit_building_percent",
         "unit_object_near"
       ]

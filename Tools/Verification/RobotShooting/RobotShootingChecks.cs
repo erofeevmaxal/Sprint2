@@ -3,6 +3,7 @@ using System.Linq;
 using System.Reflection;
 using Sprint2.Affiliation;
 using Sprint2.Match;
+using Sprint2.WorldObjects.Paint;
 using Sprint2.Programming;
 using Sprint2.Programming.Compilation;
 using Sprint2.Programming.Execution;
@@ -24,6 +25,14 @@ public static class RobotShootingChecks
 {
     public static string Run()
     {
+        string result = RunMechanics();
+        var draft = Newtonsoft.Json.Linq.JObject.Parse(ProgramStorage.Load("Автосохранение-0"));
+        Check((string)draft["programs"][1] == ProgramExamples.PaintFigureBlocks, "Robot 2 demonstration is not installed in the saved draft.");
+        return result;
+    }
+
+    public static string RunMechanics()
+    {
         Check(!EditorApplication.isPlaying, "Edit Mode only.");
         CheckPaint();
         CheckCompiler();
@@ -31,8 +40,6 @@ public static class RobotShootingChecks
         CheckProjectiles();
         CheckRobotBaking();
         CheckWorldKinds();
-        var draft = Newtonsoft.Json.Linq.JObject.Parse(ProgramStorage.Load("Автосохранение-0"));
-        Check((string)draft["programs"][1] == ProgramExamples.PaintFigureBlocks, "Robot 2 demonstration is not installed in the saved draft.");
         return "Passed: 70% capture, full-capacity replacement and neutrality; Blockly demo roundtrip and target types; blocking cooldown, paint cost, continuous stop/restart, aiming and random ranges; first-obstacle hits, ignored ground and range limit; all four baked robots use configured bullet prefabs. No Play Mode or game loop.";
     }
 
@@ -84,7 +91,7 @@ public static class RobotShootingChecks
     {
         using var world = new World("Robot weapon edit-mode checks");
         var manager = world.EntityManager;
-        var prefab = manager.CreateEntity(typeof(Prefab), typeof(RobotBullet), typeof(ColorAffiliation), typeof(LocalTransform));
+        var prefab = manager.CreateEntity(typeof(Prefab), typeof(PaintProjectile), typeof(ColorAffiliation), typeof(LocalTransform));
         var robot = manager.CreateEntity(typeof(RobotWeapon), typeof(RobotPaint), typeof(RobotMotion), typeof(PhysicsVelocity), typeof(LocalTransform), typeof(ColorAffiliation));
         manager.SetComponentData(robot, LocalTransform.Identity);
         manager.SetComponentData(robot, new ColorAffiliation { Color = AffiliationColor.Blue });
@@ -115,8 +122,8 @@ public static class RobotShootingChecks
         Check(Count(manager) == 2, "Aimed shot fired before turning.");
         world.SetTime(new TimeData(2.4, 1)); weapon.Update();
         Check(Count(manager) == 3, "Aimed shot failed after turning.");
-        using (var shots = manager.CreateEntityQuery(typeof(RobotBullet)))
-        using (var bullets = shots.ToComponentDataArray<RobotBullet>(Allocator.Temp))
+        using (var shots = manager.CreateEntityQuery(typeof(PaintProjectile)))
+        using (var bullets = shots.ToComponentDataArray<PaintProjectile>(Allocator.Temp))
             Check(bullets.Any(shot => shot.Direction.x > 0.99f), "Robot did not face its target.");
         world.SetTime(new TimeData(3, 0.1f)); weapon.Update();
         Check(!manager.GetComponentData<RobotWeapon>(robot).Continuous && Count(manager) == 4, "Continuous fire did not stop on empty paint.");
@@ -126,8 +133,8 @@ public static class RobotShootingChecks
         setting = manager.GetComponentData<RobotWeapon>(robot); setting.Continuous = true; setting.RandomRange = true;
         manager.SetComponentData(robot, setting);
         for (int i = 0; i < 20; i++) { world.SetTime(new TimeData(5 + i, 0.1f)); weapon.Update(); }
-        using var query = manager.CreateEntityQuery(typeof(RobotBullet));
-        using var ranges = query.ToComponentDataArray<RobotBullet>(Allocator.Temp);
+        using var query = manager.CreateEntityQuery(typeof(PaintProjectile));
+        using var ranges = query.ToComponentDataArray<PaintProjectile>(Allocator.Temp);
         Check(ranges.All(shot => shot.Remaining >= 1 && shot.Remaining <= 5), "Random range outside limits.");
         Check(ranges.Select(shot => shot.Remaining).Distinct().Count() > 1, "Random range did not vary.");
     }
@@ -159,10 +166,10 @@ public static class RobotShootingChecks
             physics.CollisionWorld.BuildBroadphase(ref physics, 0.1f, float3.zero);
             var singleton = manager.CreateEntity(typeof(PhysicsWorldSingleton));
             manager.SetComponentData(singleton, new PhysicsWorldSingleton { PhysicsWorld = physics });
-            var system = world.GetOrCreateSystemManaged<RobotBulletSystem>();
+            var system = world.GetOrCreateSystemManaged<PaintProjectileSystem>();
             Entity Bullet(float2 direction, float speed) {
-                var entity = manager.CreateEntity(typeof(RobotBullet), typeof(LocalTransform), typeof(ColorAffiliation));
-                manager.SetComponentData(entity, new RobotBullet { Source = source, Direction = direction, Speed = speed, Remaining = 5 });
+                var entity = manager.CreateEntity(typeof(PaintProjectile), typeof(LocalTransform), typeof(ColorAffiliation));
+                manager.SetComponentData(entity, new PaintProjectile { Source = source, Direction = direction, Speed = speed, Remaining = 5 });
                 manager.SetComponentData(entity, LocalTransform.Identity);
                 manager.SetComponentData(entity, new ColorAffiliation { Color = AffiliationColor.Blue });
                 return entity;
@@ -199,13 +206,13 @@ public static class RobotShootingChecks
             using var query = manager.CreateEntityQuery(typeof(RobotIdentity), typeof(RobotWeapon));
             Check(query.CalculateEntityCount() == 4, "Not all robots received their default weapon.");
             using var weapons = query.ToComponentDataArray<RobotWeapon>(Allocator.Temp);
-            foreach (var weapon in weapons) Check(weapon.BulletPrefab != Entity.Null && manager.HasComponent<RobotBullet>(weapon.BulletPrefab)
+            foreach (var weapon in weapons) Check(weapon.BulletPrefab != Entity.Null && manager.HasComponent<PaintProjectile>(weapon.BulletPrefab)
                 && weapon.Range == 5 && weapon.Cooldown == 0.5f, "Weapon prefab/config was not baked.");
         }
         finally { if (opened) UnityEditor.SceneManagement.EditorSceneManager.CloseScene(scene, true); }
     }
 
-    private static int Count(EntityManager manager) { using var query = manager.CreateEntityQuery(typeof(RobotBullet)); return query.CalculateEntityCount(); }
+    private static int Count(EntityManager manager) { using var query = manager.CreateEntityQuery(typeof(PaintProjectile)); return query.CalculateEntityCount(); }
 
     private static void CheckWorldKinds()
     {

@@ -59,12 +59,11 @@ namespace Sprint2.Composition
             fixedStep.RemoveSystemFromUpdateList(physics);
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<MatchReadinessSystem>());
             simulation.AddSystemToUpdateList(actions);
-            simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<RobotBulletSystem>());
+            simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<PaintProjectileSystem>());
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<ZoneCellCountSystem>());
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<BuildingCaptureSystem>());
-            simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<CannonShotSystem>());
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<CannonFireSystem>());
-            simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<CannonSplashSystem>());
+            simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<PaintSplashSystem>());
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<RoundClockSystem>());
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<RoundScoreSystem>());
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<PaintRoundResetSystem>());
@@ -79,7 +78,6 @@ namespace Sprint2.Composition
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<WallGeometrySystem>());
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<WallPaintSystem>());
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<ModulePickupSystem>());
-            actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<RobotPainterSystem>());
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<RobotCollisionSystem>());
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<RobotActionResultSystem>());
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<ProgramActionCompletionSystem>());

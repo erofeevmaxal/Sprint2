@@ -108,6 +108,8 @@ namespace Sprint2.Programming.Execution
         {
             switch (command)
             {
+                case CannonCommand cannon:
+                    return ControlCannon(cannon, execution, context, robot);
                 case ShootingCommand shooting:
                     return Shoot(shooting, execution, context, robot);
                 case VariableCommand variable:
@@ -126,8 +128,8 @@ namespace Sprint2.Programming.Execution
                     }
                     else
                     {
-                        bool changed = ModuleEquipment.TryEquip(EntityManager, robot, context.Resolve(equipment.Target), now, true);
-                        Result(execution, changed, changed ? "Способность заменена" : "Модуль недоступен");
+                        bool changed = ModuleEquipment.TryCollect(EntityManager, robot, context.Resolve(equipment.Target), now, true);
+                        Result(execution, changed, changed ? "Апгрейд подобран" : "Апгрейд недоступен");
                     }
                     return Dispatch.Yield;
                 case TakePaintCommand paint:

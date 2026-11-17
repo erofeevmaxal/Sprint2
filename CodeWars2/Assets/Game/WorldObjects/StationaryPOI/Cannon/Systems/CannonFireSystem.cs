@@ -1,7 +1,6 @@
 using Sprint2.Affiliation;
 using Sprint2.Arena;
 using Sprint2.Arena.Cells;
-using Sprint2.Arena.Spawning;
 using Sprint2.Arena.Zones;
 using Sprint2.Match;
 using Sprint2.WorldObjects.Paint;
@@ -57,7 +56,7 @@ namespace Sprint2.WorldObjects.Cannon
                     gun.ShotsLeft = 0;
                 }
 
-                if (running && gun.Owner != AffiliationColor.Neutral)
+                if (running && gun.Enabled && gun.Owner != AffiliationColor.Neutral)
                     UpdateBurst(commands, obstacles, entity, pose, delta, ref gun, ref field);
 
                 PoseTurret(transforms, gun);
@@ -105,19 +104,16 @@ namespace Sprint2.WorldObjects.Cannon
 
             float2 direction = Direction(pose, gun.Angle);
             var muzzle = Muzzle(pose, gun, direction);
-            var zone = FindSourceZone(source);
             var bullet = commands.Instantiate(gun.PaintDrop);
             commands.SetComponent(bullet, LocalTransform.FromPositionRotationScale(new float3(muzzle, -0.24f), quaternion.identity, 0.25f));
             commands.AddComponent(bullet, new ColorAffiliation { Color = gun.Owner });
-            commands.AddComponent(bullet, new CannonShot
+            commands.AddComponent(bullet, new PaintProjectile
             {
                 Source = source,
-                PaintDrop = gun.PaintDrop,
-                SourceMinimum = minimum,
-                SourceZoneMinimum = zone.Minimum,
-                SourceZoneSide = zone.SideCells,
-                Color = gun.Owner == AffiliationColor.Blue ? TerritoryOwner.Blue : TerritoryOwner.Red,
-                Velocity = direction * gun.ShotSpeed
+                SplashPrefab = gun.PaintDrop,
+                Direction = direction,
+                Speed = gun.ShotSpeed,
+                Remaining = random.NextFloat(gun.MinimumRange, gun.MaximumRange)
             });
             SpawnPaintCostPopup(commands, pose.Position, gun);
 
@@ -139,14 +135,6 @@ namespace Sprint2.WorldObjects.Cannon
             var popup = commands.Instantiate(gun.PaintCostPopup);
             commands.SetComponent(popup, LocalTransform.FromPosition(position));
             commands.AddComponent(popup, new CannonPaintCostPopup { Amount = gun.PaintPerShot });
-        }
-
-        private BuildingZone FindSourceZone(Entity source)
-        {
-            foreach (var (point, zone) in SystemAPI.Query<RefRO<SpawnPoint>, RefRO<BuildingZone>>())
-                if (point.ValueRO.SpawnedEntity == source) return zone.ValueRO;
-
-            return default;
         }
 
         private bool ChooseAim(CannonObstacleQuery obstacles, Entity source, LocalTransform pose, ref CannonLauncher gun)

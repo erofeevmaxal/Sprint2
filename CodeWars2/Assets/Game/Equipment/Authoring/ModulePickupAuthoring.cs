@@ -5,10 +5,11 @@ using Sprint2.WorldObjects;
 namespace Sprint2.Equipment
 {
     [RequireComponent(typeof(SpriteRenderer), typeof(WorldObjectAuthoring))]
+    [RequireComponent(typeof(SphereCollider))]
     public sealed class ModulePickupAuthoring : MonoBehaviour
     {
         public ModuleKind Kind;
-        [Min(0.01f)] public float Radius = 0.8f;
+        [Min(0.01f)] public float Radius = 1.1f;
 
         private sealed class PickupBaker : Baker<ModulePickupAuthoring>
         {

@@ -3,12 +3,12 @@ using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
 
-namespace Sprint2.WorldObjects.Cannon
+namespace Sprint2.WorldObjects.Paint
 {
     [DisableAutoCreation]
-    public partial class CannonSplashSystem : SystemBase
+    public partial class PaintSplashSystem : SystemBase
     {
-        protected override void OnCreate() => RequireForUpdate<CannonSplash>();
+        protected override void OnCreate() => RequireForUpdate<PaintSplash>();
 
         protected override void OnUpdate()
         {
@@ -16,7 +16,7 @@ namespace Sprint2.WorldObjects.Cannon
             using var commands = new EntityCommandBuffer(Allocator.Temp);
 
             foreach (var (splash, transform, entity) in
-                     SystemAPI.Query<RefRW<CannonSplash>, RefRW<LocalTransform>>().WithEntityAccess())
+                     SystemAPI.Query<RefRW<PaintSplash>, RefRW<LocalTransform>>().WithEntityAccess())
             {
                 ref var drop = ref splash.ValueRW;
                 drop.TimeLeft -= delta;

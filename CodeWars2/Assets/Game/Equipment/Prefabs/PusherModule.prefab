@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7576563637833661572}
+  - component: {fileID: 8100000000000000001}
   - component: {fileID: 1114298994120601049}
   - component: {fileID: 4983048119495475361}
   - component: {fileID: 4373971083400366380}
@@ -34,6 +35,27 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!135 &8100000000000000001
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 76182299256389767}
+  m_Material: {fileID: 13400000, guid: b218644c818869649af4e616aad17fb8, type: 2}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 1
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 0.3
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!212 &1114298994120601049
 SpriteRenderer:
   serializedVersion: 2
@@ -106,6 +128,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.WorldObjects.WorldObjectAuthoring
   Type: 3
+  Building: 0
   HasDirection: 0
   Color: -1
 --- !u!114 &4373971083400366380
@@ -121,4 +144,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Equipment.ModulePickupAuthoring
   Kind: 2
-  Radius: 0.8
+  Radius: 1.1

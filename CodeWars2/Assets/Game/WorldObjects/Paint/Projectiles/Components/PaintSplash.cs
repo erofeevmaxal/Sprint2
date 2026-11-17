@@ -1,9 +1,9 @@
 using Unity.Entities;
 using Unity.Mathematics;
 
-namespace Sprint2.WorldObjects.Cannon
+namespace Sprint2.WorldObjects.Paint
 {
-    internal struct CannonSplash : IComponentData
+    internal struct PaintSplash : IComponentData
     {
         public float2 Velocity;
         public float Duration;

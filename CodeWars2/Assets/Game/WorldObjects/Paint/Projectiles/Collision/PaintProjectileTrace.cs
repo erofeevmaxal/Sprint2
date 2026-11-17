@@ -1,0 +1,34 @@
+using System.Collections.Generic;
+using Sprint2.Arena.Cells;
+using Unity.Mathematics;
+
+namespace Sprint2.WorldObjects.Paint
+{
+    internal static class PaintProjectileTrace
+    {
+        public static bool HitEnemy(IReadOnlyDictionary<int2, TerritoryOwner> colors, TerritoryOwner own,
+            float2 start, float2 end, out int2 cell, out float fraction)
+        {
+            var movement = end - start;
+            cell = CellCoordinates.FromPosition(start);
+            var step = (int2)math.sign(movement);
+            cell -= math.select(new int2(0), new int2(1), (step < 0) & (start == (float2)cell));
+            var boundary = (float2)cell + math.select(new float2(0), new float2(1), step > 0);
+            var next = math.select(new float2(float.PositiveInfinity), (boundary - start) / movement, step != 0);
+            var stride = math.abs(1 / movement);
+            fraction = 0;
+
+            while (true)
+            {
+                if (colors.TryGetValue(cell, out var color) && color != TerritoryOwner.Neutral && color != own)
+                    return true;
+
+                fraction = math.cmin(next);
+                if (fraction > 1) return false;
+                var crossed = next == fraction;
+                cell += math.select(new int2(0), step, crossed);
+                next += math.select(new float2(0), stride, crossed);
+            }
+        }
+    }
+}

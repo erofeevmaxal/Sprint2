@@ -21,7 +21,7 @@ namespace Sprint2.Equipment
                 foreach (var (equipment, robotPose, robot) in
                          SystemAPI.Query<RefRO<RobotEquipment>, RefRO<LocalTransform>>().WithEntityAccess())
                 {
-                    if (equipment.ValueRO.Kind != ModuleKind.None || equipment.ValueRO.AutoPickupDisabled) continue;
+                    if (equipment.ValueRO.AutoPickupDisabled) continue;
                     float distance = math.distancesq(pose.ValueRO.Position.xy, robotPose.ValueRO.Position.xy);
                     if (distance >= bestDistance) continue;
                     nearest = robot;
@@ -29,7 +29,7 @@ namespace Sprint2.Equipment
                 }
 
                 if (nearest == Entity.Null) continue;
-                ModuleEquipment.TryEquip(EntityManager, nearest, item, SystemAPI.Time.ElapsedTime, false);
+                ModuleEquipment.TryCollect(EntityManager, nearest, item, SystemAPI.Time.ElapsedTime, false);
             }
         }
     }

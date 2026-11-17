@@ -1,4 +1,5 @@
 using Sprint2.Affiliation;
+using Sprint2.WorldObjects.Paint;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -68,9 +69,10 @@ namespace Sprint2.Robots.Shooting
                     // Start at the robot centre and ignore its body during collision tests.
                     commands.SetComponent(bullet, LocalTransform.FromPositionRotationScale(
                         new float3(pose.Position.xy, -0.3f), pose.Rotation, 0.16f));
-                    commands.SetComponent(bullet, new RobotBullet
+                    commands.SetComponent(bullet, new PaintProjectile
                     {
                         Source = entity,
+                        SplashPrefab = EntityManager.GetComponentData<PaintProjectile>(weapon.BulletPrefab).SplashPrefab,
                         Direction = direction,
                         Speed = weapon.BulletSpeed,
                         Remaining = range

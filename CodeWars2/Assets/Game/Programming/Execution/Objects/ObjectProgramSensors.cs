@@ -22,6 +22,7 @@ namespace Sprint2.Programming.Execution
             {
                 WorldValue.ObjectTeam => (TeamColor)ColorOf(RequireObject(target, expression)),
                 WorldValue.ObjectType => KindOf(RequireObject(target, expression)),
+                WorldValue.BuildingAvailable => BuildingInteraction.IsAvailable(manager, robot, target),
                 WorldValue.BuildingOwner => (TeamColor)ColorOf(RequireBuilding(target, expression)),
                 WorldValue.BuildingKind => manager.HasComponent<WorldObject>(target)
                     ? manager.GetComponentData<WorldObject>(target).Building : BuildingKind.None,
@@ -34,9 +35,8 @@ namespace Sprint2.Programming.Execution
                 WorldValue.SourceConnected => RobotPaintTransfer.FindSource(manager, robot) != Entity.Null,
                 WorldValue.NearestConnectedPoint => NearestConnectedPoint(expression),
                 WorldValue.AbilityKind => (AbilityKind)ModuleOf(RequireObject(target, expression)),
-                WorldValue.AbilityCost => ModuleCost(ModuleOf(robot)),
-                WorldValue.AbilityReady => ModuleOf(robot) != ModuleKind.None && manager.HasComponent<RobotPaint>(robot)
-                    && manager.GetComponentData<RobotPaint>(robot).Amount >= ModuleCost(ModuleOf(robot)),
+                WorldValue.AbilityCost => 0,
+                WorldValue.AbilityReady => false,
                 WorldValue.RequestReady => execution.CanRequest,
                 _ => throw new ProgramEvaluationException(expression.SourceBlockId, "Параметр не поддерживается.")
             };
@@ -129,10 +129,8 @@ namespace Sprint2.Programming.Execution
         private ModuleKind ModuleOf(Entity entity)
         {
             if (manager.HasComponent<ModulePickup>(entity)) return manager.GetComponentData<ModulePickup>(entity).Kind;
-            return manager.HasComponent<RobotEquipment>(entity)
-                ? manager.GetComponentData<RobotEquipment>(entity).Kind : ModuleKind.None;
+            return ModuleKind.None;
         }
 
-        private static int ModuleCost(ModuleKind kind) => kind == ModuleKind.Painter ? RobotPainterSystem.PaintCost : 0;
     }
 }

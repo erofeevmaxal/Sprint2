@@ -17,6 +17,9 @@ namespace Sprint2.WorldObjects.Cannon
         public float WallClearance;
         public float MuzzleDistance;
         public float ShotSpeed;
+        public float MinimumRange;
+        public float MaximumRange;
+        public bool Enabled;
         public float ShotInterval;
         public float BurstInterval;
         public int BurstSize;

@@ -128,20 +128,20 @@ public static class CommandCatalogChecks
         var manager = world.EntityManager;
         var robot = Body(manager, 100, float2.zero, AffiliationColor.Blue);
         manager.AddComponentData(robot, new RobotEquipment { AutoPickupDisabled = true });
+        manager.AddBuffer<CollectedUpgrade>(robot);
         var painter = Body(manager, 201, new float2(0.3f, 0), AffiliationColor.Neutral);
         var dash = Body(manager, 202, new float2(0.6f, 0), AffiliationColor.Neutral);
         manager.AddComponentData(painter, new ModulePickup { Kind = ModuleKind.Painter, Radius = 1 });
         manager.AddComponentData(dash, new ModulePickup { Kind = ModuleKind.Dash, Radius = 1 });
 
-        Require(!ModuleEquipment.TryEquip(manager, robot, painter, 1, false), "Disabled automatic pickup was accepted.");
-        Require(ModuleEquipment.TryEquip(manager, robot, painter, 1, true), "Explicit pickup failed.");
-        Require(ModuleEquipment.TryEquip(manager, robot, dash, 2, true), "Explicit swap failed.");
-        Require(!manager.GetComponentData<ModulePickup>(painter).Collected
-            && manager.GetComponentData<ObjectReferenceId>(painter).Value == 201
-            && manager.GetComponentData<LocalTransform>(painter).Position.x == 0.6f,
-            "The previous module was not restored at the pickup location.");
-        Require(manager.GetComponentData<RobotEquipment>(robot).Kind == ModuleKind.Dash
-            && manager.GetComponentData<RobotEquipment>(robot).AutoPickupDisabled, "New module or pickup setting was lost.");
+        Require(!ModuleEquipment.TryCollect(manager, robot, painter, 1, false), "Disabled automatic pickup was accepted.");
+        Require(ModuleEquipment.TryCollect(manager, robot, painter, 1, true), "Explicit pickup failed.");
+        Require(ModuleEquipment.TryCollect(manager, robot, dash, 2, true), "Second pickup failed.");
+        Require(manager.GetComponentData<ModulePickup>(painter).Collected
+            && manager.GetComponentData<ObjectReferenceId>(painter).Value == 0, "Previous pickup was dropped.");
+        var upgrades = manager.GetBuffer<CollectedUpgrade>(robot);
+        Require(upgrades.Length == 2 && upgrades[0].Kind == ModuleKind.Painter && upgrades[1].Kind == ModuleKind.Dash
+            && manager.GetComponentData<RobotEquipment>(robot).AutoPickupDisabled, "Upgrades or pickup setting were lost.");
     }
 
     private static Entity Body(EntityManager manager, int id, float2 point, AffiliationColor color)

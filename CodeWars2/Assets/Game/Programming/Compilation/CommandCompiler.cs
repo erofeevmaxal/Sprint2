@@ -39,6 +39,9 @@ namespace Sprint2.Programming.Compilation
                 case "unit_start_shooting": case "unit_start_shooting_target":
                 case "unit_stop_shooting": case "unit_shooting_range":
                     return ShootingCommandCompiler.Compile(block);
+                case "unit_launch_cannon":
+                    return new CannonCommand(id, ObjectExpressionCompiler.Object(BlockXml.Value(block, "ENTITY")),
+                        BlockXml.Flag(block, "ENABLED"));
                 case "unit_create":
                     var value = ObjectExpressionCompiler.Value(BlockXml.Value(block, "VALUE"));
                     string type = ProgramBlockTypes.DisplayType(types.InitializerType(block));

@@ -107,6 +107,8 @@ MonoBehaviour:
   BurstSpreadDegrees: 8
   WallClearance: 4.5
   MuzzleDistance: 1
+  MinimumRange: 3
+  MaximumRange: 12
   ShotSpeed: 17
   ShotInterval: 0.13
   BurstInterval: 1.3

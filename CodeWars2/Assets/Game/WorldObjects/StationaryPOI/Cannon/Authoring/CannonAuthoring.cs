@@ -17,6 +17,8 @@ namespace Sprint2.WorldObjects.Cannon
         [Min(0)] public float WallClearance = 4.5f;
         [Min(0)] public float MuzzleDistance = 1;
         [Min(1)] public float ShotSpeed = 17;
+        [Min(0.1f)] public float MinimumRange = 3;
+        [Min(0.1f)] public float MaximumRange = 12;
         [Min(0.01f)] public float ShotInterval = 0.13f;
         [Min(0.01f)] public float BurstInterval = 1.3f;
         [Min(1)] public int BurstSize = 3;
@@ -43,6 +45,8 @@ namespace Sprint2.WorldObjects.Cannon
                     WallClearance = authoring.WallClearance,
                     MuzzleDistance = authoring.MuzzleDistance,
                     ShotSpeed = authoring.ShotSpeed,
+                    MinimumRange = math.max(0.1f, authoring.MinimumRange),
+                    MaximumRange = math.max(authoring.MinimumRange, authoring.MaximumRange),
                     ShotInterval = authoring.ShotInterval,
                     BurstInterval = authoring.BurstInterval,
                     BurstSize = authoring.BurstSize,

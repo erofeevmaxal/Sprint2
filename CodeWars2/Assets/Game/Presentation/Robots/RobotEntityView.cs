@@ -1,5 +1,4 @@
 using Sprint2.Affiliation;
-using Sprint2.Equipment;
 using Sprint2.Robots;
 using Unity.Collections;
 using Unity.Entities;
@@ -19,12 +18,10 @@ namespace Sprint2.Presentation.Robots
         private Entity entity;
         private EntityQuery query;
         private RobotIdleView appearance;
-        private RobotEquipmentView equipmentView;
 
         private void Awake()
         {
             appearance = GetComponent<RobotIdleView>();
-            equipmentView = GetComponent<RobotEquipmentView>();
         }
 
         private void LateUpdate()
@@ -65,10 +62,6 @@ namespace Sprint2.Presentation.Robots
             var pose = world.EntityManager.GetComponentData<LocalTransform>(entity);
             appearance.SetColor(world.EntityManager.GetComponentData<ColorAffiliation>(entity).Color);
             transform.SetPositionAndRotation(new Vector3(pose.Position.x, pose.Position.y, transform.position.z), pose.Rotation);
-            if (equipmentView != null && world.EntityManager.HasComponent<RobotEquipment>(entity))
-            {
-                equipmentView.Show(world.EntityManager.GetComponentData<RobotEquipment>(entity).Kind);
-            }
         }
 
 #if UNITY_EDITOR
@@ -92,11 +85,6 @@ namespace Sprint2.Presentation.Robots
         }
 #endif
 
-        private void OnDisable()
-        {
-            if (equipmentView != null) equipmentView.Show(ModuleKind.None);
-        }
-
         private void OnDestroy() => Disconnect();
 
         private void Disconnect()
@@ -104,7 +92,6 @@ namespace Sprint2.Presentation.Robots
             if (world != null && world.IsCreated) query.Dispose();
             world = null;
             entity = Entity.Null;
-            if (equipmentView != null) equipmentView.Show(ModuleKind.None);
         }
     }
 }

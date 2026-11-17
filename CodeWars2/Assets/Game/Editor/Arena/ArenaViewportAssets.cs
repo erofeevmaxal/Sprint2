@@ -40,6 +40,7 @@ namespace Sprint2.Editor
                 CreatePaintBadge(image);
             MapSelectionAssets.Configure(image.transform);
             ProgramRequestAssets.Configure(image.transform);
+            WallPaintBarsAssets.Configure(image);
         }
 
         private static void CreatePaintBadge(RawImage viewport)

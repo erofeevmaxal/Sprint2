@@ -1,11 +1,12 @@
 using Sprint2.Arena;
+using Sprint2.Robots;
 using Sprint2.WorldObjects;
 using Unity.Entities;
 using Unity.Physics;
 
-namespace Sprint2.Robots.Shooting
+namespace Sprint2.WorldObjects.Paint
 {
-    internal struct RobotBulletCollision : ICollector<RaycastHit>
+    internal struct PaintProjectileCollision : ICollector<RaycastHit>
     {
         public Entity Source;
         public BufferLookup<ArenaWallTriangle> Walls;
