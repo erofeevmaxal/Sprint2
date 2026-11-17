@@ -121,6 +121,9 @@ namespace Sprint2.Programming.Compilation
                 case "unit_switch": return CompileSwitch(block);
 
                 case "unit_repeat":
+                    if (BlockXml.HasField(block, "MODE") && BlockXml.Field(block, "MODE") == "CONDITION")
+                        return new WhileCommand(id, ExpressionCompiler.Boolean(BlockXml.Value(block, "CONDITION")),
+                            Sequence(block, BlockXml.Connection(block, "statement", "BODY")));
                     return new RepeatCommand(id, BlockXml.Integer(block, "COUNT", 1, 64),
                         Sequence(block, BlockXml.Connection(block, "statement", "BODY")));
 

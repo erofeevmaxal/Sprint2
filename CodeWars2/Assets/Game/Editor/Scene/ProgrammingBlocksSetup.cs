@@ -18,7 +18,7 @@ namespace Sprint2.Editor
         {
             var changed = new HashSet<string>
             {
-                "unit_create", "unit_wait", "unit_take_paint", "unit_compare", "unit_self", "unit_entity_position",
+                "unit_create", "unit_wait", "unit_repeat", "unit_take_paint", "unit_compare", "unit_self", "unit_entity_position",
                 "unit_entity_type", "unit_nearby", "unit_list_get", "unit_list_count"
             };
 

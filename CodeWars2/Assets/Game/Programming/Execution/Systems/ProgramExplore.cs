@@ -79,6 +79,17 @@ namespace Sprint2.Programming.Execution
                 var loop = execution.Frames[index];
                 if (loop.LoopSource == null) continue;
                 execution.Frames.RemoveRange(index, execution.Frames.Count - index);
+                if (index > 0)
+                {
+                    var parent = execution.Frames[index - 1];
+                    if (parent.Index < parent.Sequence.Commands.Count
+                        && parent.Sequence.Commands[parent.Index] is WhileCommand)
+                    {
+                        parent.Index++;
+                        execution.Frames[index - 1] = parent;
+                    }
+                }
+
                 if (execution.Explorations.TryGetValue(loop.LoopSource, out var movement))
                 {
                     movement.BodyRunning = false;

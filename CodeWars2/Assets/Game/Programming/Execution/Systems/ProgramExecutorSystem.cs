@@ -173,6 +173,8 @@ namespace Sprint2.Programming.Execution
                     return Dispatch.Yield;
                 case WaitCommand wait:
                     return Wait(wait, execution, context, now);
+                case WhileCommand loop:
+                    return While(loop, execution, context);
                 case RepeatCommand repeat:
                     execution.Frames.Add(new ExecutionFrame(repeat.Body, repeat.Count, repeat.SourceBlockId));
                     return Dispatch.Continue;

@@ -41,11 +41,12 @@ namespace UBlockly.UGUI
                 blockObj.name = blockPrefab.name;
                 
                 blockView = blockObj.GetComponent<BlockView>();
-                blockView.BindModel(block);
                 
-                // rebuild inputs for mutation blocks
+                // Restore the saved input shape before binding fields from the prefab.
                 if (block.Mutator != null)
                     BlockViewBuilder.BuildInputViews(block, blockView);
+
+                blockView.BindModel(block);
                 
                 blockView.BuildLayout();
             }
