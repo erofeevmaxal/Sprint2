@@ -83,7 +83,7 @@ namespace Sprint2.WorldObjects.Paint
                 else if (solid && EntityManager.HasComponent<WallPaint>(hit.Target))
                 {
                     var paint = EntityManager.GetComponentData<WallPaint>(hit.Target);
-                    var owner = paint.Add(affiliation.ValueRO.Color);
+                    var owner = paint.Add(affiliation.ValueRO.Color, math.max(1, bullet.ValueRO.WallStrength));
                     EntityManager.SetComponentData(hit.Target, paint);
                     EntityManager.SetComponentData(hit.Target, new ColorAffiliation { Color = owner });
                     PaintProjectileSplash.Spawn(commands, bullet.ValueRO.SplashPrefab, impact,
@@ -100,7 +100,15 @@ namespace Sprint2.WorldObjects.Paint
                     }
                 }
 
-                if (enemy || solid || bullet.ValueRO.Remaining <= 0) commands.DestroyEntity(entity);
+                bool bounce = !enemy && solid && walls.HasBuffer(hit.Target) &&
+                    bullet.ValueRO.BouncesLeft > 0 && bullet.ValueRO.Remaining > 0 && math.lengthsq(hit.Normal) > 0;
+                if (bounce)
+                {
+                    bullet.ValueRW.Direction = math.reflect(bullet.ValueRO.Direction, hit.Normal);
+                    bullet.ValueRW.BouncesLeft--;
+                    pose.ValueRW.Position.xy = impact + hit.Normal * 0.01f;
+                }
+                else if (enemy || solid || bullet.ValueRO.Remaining <= 0) commands.DestroyEntity(entity);
             }
             commands.Playback(EntityManager);
         }

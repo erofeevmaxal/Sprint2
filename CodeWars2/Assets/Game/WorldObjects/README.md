@@ -40,7 +40,8 @@ Entity точки POI также хранит `BuildingZone`: границы, к
 иначе она нейтральная. Цветная фигура красит клетки под всей своей формой.
 Подробности: [walls.md](../../../../docs/walls.md).
 
-`StationaryPOI/Beacon`, `Generator`, `Reservoir` и `Cannon` — четыре неподвижных POI.
+`StationaryPOI/Cannon`, `LaserCannon`, `DiscLauncher`, `Generator`, `Mortar`
+и `Beacon` — шесть неподвижных POI в пуле. Reservoir и Lighthouse исключены.
 В папке каждого объекта находятся его prefab, материал и изображения.
 `PlayerBase/` содержит prefab базы и его простую временную геометрию.
 Общие ECS-компоненты и authoring находятся в `Components/` и `Authoring/`.
@@ -48,7 +49,8 @@ Entity точки POI также хранит `BuildingZone`: границы, к
 `WorldObject` хранит категорию объекта. Общий с роботами ECS-компонент
 `Affiliation/Components/ColorAffiliation` хранит `Color`: `Neutral`, `Blue` или `Red`.
 `WorldObjectAuthoring` задаёт цвет и коллайдер Unity Physics; физика фигур настраивается отдельным `WallAuthoring`.
-Радиус коллайдера задаётся в prefab. Способности неподвижных POI пока не реализованы.
+Радиус коллайдера задаётся в prefab. Поведение построек, параметры и пассивные
+улучшения описаны в [passive-upgrades-and-buildings.md](../../../../docs/passive-upgrades-and-buildings.md).
 Пять префабов построек собраны из дочерних частей с `SpriteRenderer` и
 `ColorSpritesAuthoring`. Листы деталей лежат в `Assets/Art/Buildings`.
 `ColorAffiliation` хранится на корневой сущности; `ColorSpriteSet.ColorSource`

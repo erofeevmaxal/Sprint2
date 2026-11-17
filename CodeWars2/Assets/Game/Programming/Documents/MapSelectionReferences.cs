@@ -44,6 +44,21 @@ namespace Sprint2.Programming
             return changed ? xml.ToString(SaveOptions.DisableFormatting) : program;
         }
 
+        internal static string ClearObjectReferences(string program)
+        {
+            var xml = XElement.Parse(program);
+            bool changed = false;
+            foreach (var field in SavedFields(xml))
+            {
+                var kind = ReadField(field).Kind;
+                if (kind != MapReferenceKind.Object && kind != MapReferenceKind.Zone) continue;
+
+                field.Value = MapReference.Empty;
+                changed = true;
+            }
+            return changed ? xml.ToString(SaveOptions.DisableFormatting) : program;
+        }
+
         internal static void ClearWorkspace(Workspace workspace, MapReference reference)
         {
             foreach (var block in workspace.BlockDB.Values)

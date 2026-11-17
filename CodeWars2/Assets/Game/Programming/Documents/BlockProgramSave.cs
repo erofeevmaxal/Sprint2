@@ -8,12 +8,16 @@ namespace Sprint2.Programming
     internal sealed class BlockProgramSave
     {
         public const string Empty = "<xml><block type=\"unit_state\" x=\"30\" y=\"-30\">"
-            + "<field name=\"NAME\">Основное</field>"
+            + "<field name=\"NAME\">start</field>"
             + "<field name=\"INITIAL\">TRUE</field>"
+            + "<field name=\"DEFAULT\">FALSE</field></block>"
+            + "<block type=\"unit_state\" x=\"350\" y=\"-30\">"
+            + "<field name=\"NAME\">update</field>"
+            + "<field name=\"INITIAL\">FALSE</field>"
             + "<field name=\"DEFAULT\">TRUE</field></block></xml>";
 
         public int version = 3;
-        public string[] programs = { Empty, ProgramExamples.PaintFigureBlocks };
+        public string[] programs = { Empty, Empty };
 
         public static BlockProgramSave Read(string json)
         {

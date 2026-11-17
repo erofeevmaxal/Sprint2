@@ -658,6 +658,7 @@ GameObject:
   - component: {fileID: 4389479305712399280}
   - component: {fileID: 4591114139727206961}
   - component: {fileID: 8373803847916574216}
+  - component: {fileID: 4678663057995048302}
   m_Layer: 0
   m_Name: LaserCannon
   m_TagString: Untagged
@@ -732,3 +733,20 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 2, y: 2, z: 2}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &4678663057995048302
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6458687860808578516}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6163d82b0c70037419104a9b7616565c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Sprint2.WorldObjects.LaserCannon.LaserAuthoring
+  BeamPrefab: {fileID: 1000, guid: 2ea7d1ee209861744adca9a9cae30e9a, type: 3}
+  Range: 18
+  Interval: 0.35
+  PaintCost: 3
+  MuzzleDistance: 1.2

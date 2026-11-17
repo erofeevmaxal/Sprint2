@@ -2,6 +2,7 @@ using Sprint2.Programming.Model.Commands;
 using Sprint2.Programming.Model.Expressions;
 using Sprint2.Robots;
 using Sprint2.Robots.Shooting;
+using Sprint2.Equipment;
 using Unity.Entities;
 using Unity.Mathematics;
 
@@ -80,7 +81,7 @@ namespace Sprint2.Programming.Execution
                 else throw new ProgramEvaluationException(command.SourceBlockId, "Цель выстрела — объект или позиция.");
             }
 
-            if (EntityManager.GetComponentData<RobotPaint>(robot).Amount < 1)
+            if (EntityManager.GetComponentData<RobotPaint>(robot).Amount + 0.00001f < UpgradeEffects.Read(EntityManager, robot).ShotCost)
             {
                 weapon.Continuous = false;
                 EntityManager.SetComponentData(robot, weapon);

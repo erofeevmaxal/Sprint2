@@ -1,4 +1,5 @@
 using Sprint2.WorldObjects.Selection;
+using Sprint2.Robots;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Physics;
@@ -31,6 +32,13 @@ namespace Sprint2.Equipment
             manager.SetComponentData(target, pickup);
             manager.SetComponentData(target, new ObjectReferenceId());
             manager.GetBuffer<CollectedUpgrade>(robot).Add(new CollectedUpgrade { Kind = pickup.Kind });
+            if (pickup.Kind == ModuleKind.PaintStorage && manager.HasComponent<RobotPaint>(robot))
+            {
+                var paint = manager.GetComponentData<RobotPaint>(robot);
+                if (paint.BaseCapacity <= 0) paint.BaseCapacity = paint.Capacity;
+                paint.Capacity = paint.BaseCapacity * (1 + 0.3f * UpgradeEffects.Read(manager, robot).Storage);
+                manager.SetComponentData(robot, paint);
+            }
             return true;
         }
     }

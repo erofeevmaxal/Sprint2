@@ -658,6 +658,7 @@ GameObject:
   - component: {fileID: 4389479305712399280}
   - component: {fileID: 4591114139727206961}
   - component: {fileID: 8373803847916574216}
+  - component: {fileID: 2068907420861161363}
   m_Layer: 0
   m_Name: Mortar
   m_TagString: Untagged
@@ -732,3 +733,23 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 2, y: 2, z: 2}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &2068907420861161363
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6458687860808578516}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 137e042a812fbc54b81e886a40c14212, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Sprint2.WorldObjects.Mortar.MortarAuthoring
+  ShellPrefab: {fileID: 1000, guid: 2a4a4e4bc89ed9340b0670c7e4fd0948, type: 3}
+  Interval: 3
+  PaintCost: 10
+  MinimumRange: 6
+  MaximumRange: 18
+  FlightTime: 1.2
+  Radius: 2.5
+  ArcHeight: 3

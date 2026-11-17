@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Sprint2.Affiliation;
 using Sprint2.Arena.Cells;
 using Sprint2.Robots;
+using Sprint2.Equipment;
 using Sprint2.Robots.Navigation;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -35,11 +36,31 @@ namespace Sprint2.WorldObjects.Paint
             var color = manager.GetComponentData<ColorAffiliation>(robot).Color;
             if (color == AffiliationColor.Neutral) return Entity.Null;
 
-            var target = CellCoordinates.FromPosition(manager.GetComponentData<LocalTransform>(robot).Position.xy);
+            var position = manager.GetComponentData<LocalTransform>(robot).Position.xy;
+            var target = CellCoordinates.FromPosition(position);
             var territory = color == AffiliationColor.Blue ? TerritoryOwner.Blue : TerritoryOwner.Red;
             var cells = new PaintTerritory(manager).Colors;
-            return cells.TryGetValue(target, out var owner) && owner == territory
-                ? PaintConnection.FindAvailableSource(manager, target, color, cells, minimumPaint) : Entity.Null;
+            if (cells.TryGetValue(target, out var owner) && owner == territory)
+            {
+                var source = PaintConnection.FindAvailableSource(manager, target, color, cells, minimumPaint);
+                if (source != Entity.Null) return source;
+            }
+
+            float radius = UpgradeEffects.Read(manager, robot).PaintRadius;
+            if (radius <= 0) return Entity.Null;
+            var connected = PaintConnection.ConnectedCells(manager, color, territory, cells, minimumPaint);
+            float best = radius * radius;
+            bool found = false;
+            var nearest = default(int2);
+            foreach (var cell in connected)
+            {
+                float distance = math.distancesq(position, CellCoordinates.Center(cell));
+                if (distance > best) continue;
+                best = distance;
+                nearest = cell;
+                found = true;
+            }
+            return found ? PaintConnection.FindAvailableSource(manager, nearest, color, cells, minimumPaint) : Entity.Null;
         }
 
         public static bool TryNearestConnectedPoint(EntityManager manager, Entity robot, out float2 result,
@@ -50,6 +71,7 @@ namespace Sprint2.WorldObjects.Paint
             if (color == AffiliationColor.Neutral) return false;
 
             var position = manager.GetComponentData<LocalTransform>(robot).Position.xy;
+            float radius = UpgradeEffects.Read(manager, robot).PaintRadius;
             var territory = color == AffiliationColor.Blue ? TerritoryOwner.Blue : TerritoryOwner.Red;
             var cells = new PaintTerritory(manager).Colors;
             var connected = new List<int2>(PaintConnection.ConnectedCells(manager, color, territory, cells));
@@ -67,9 +89,29 @@ namespace Sprint2.WorldObjects.Paint
             foreach (var cell in connected)
             {
                 var point = CellCoordinates.Center(cell);
-                if (requireReachable && (!CellNavigationTarget.TryGetPoint(cell, out point) ||
-                    !SmoothNavigationPath.Build(start, new Vector3(point.x, point.y, 0), CellNavigationTarget.StopDistance, path)))
-                    continue;
+                if (radius > 0)
+                {
+                    var offset = position - point;
+                    point += math.normalizesafe(offset) * math.min(math.length(offset), math.max(0, radius - 0.05f));
+                }
+                if (requireReachable)
+                {
+                    bool reachable;
+                    if (radius > 0)
+                    {
+                        reachable = SmoothNavigationPath.Build(start, new Vector3(point.x, point.y, 0),
+                            CellNavigationTarget.StopDistance, path);
+                        if (!reachable && CellNavigationTarget.TryGetPoint(cell, out point))
+                            reachable = SmoothNavigationPath.Build(start, new Vector3(point.x, point.y, 0),
+                                CellNavigationTarget.StopDistance, path);
+                    }
+                    else
+                        reachable = CellNavigationTarget.TryGetPoint(cell, out point) &&
+                            SmoothNavigationPath.Build(start, new Vector3(point.x, point.y, 0),
+                                CellNavigationTarget.StopDistance, path);
+
+                    if (!reachable) continue;
+                }
 
                 result = point;
                 return true;

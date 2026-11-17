@@ -3,6 +3,7 @@ using Sprint2.Robots;
 using Sprint2.WorldObjects;
 using Unity.Entities;
 using Unity.Physics;
+using Unity.Mathematics;
 
 namespace Sprint2.WorldObjects.Paint
 {
@@ -13,6 +14,7 @@ namespace Sprint2.WorldObjects.Paint
         public ComponentLookup<WorldObject> Objects;
         public ComponentLookup<RobotIdentity> Robots;
         public Entity Target;
+        public float2 Normal;
 
         public bool EarlyOutOnFirstHit => false;
         public float MaxFraction { get; set; }
@@ -26,6 +28,7 @@ namespace Sprint2.WorldObjects.Paint
             if (!obstacle) return false;
 
             Target = hit.Entity;
+            Normal = math.normalizesafe(hit.SurfaceNormal.xy);
             MaxFraction = hit.Fraction;
             NumHits = 1;
             return true;

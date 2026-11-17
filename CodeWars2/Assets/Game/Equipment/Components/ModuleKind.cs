@@ -6,6 +6,14 @@ namespace Sprint2.Equipment
         Builder,
         Pusher,
         Painter,
-        Dash
+        Dash,
+        ExtraBullet,
+        ParallelLayer,
+        SideSpray,
+        Ricochet,
+        WallPainting,
+        PaintStorage,
+        PaintEfficiency,
+        RemotePaint
     }
 }

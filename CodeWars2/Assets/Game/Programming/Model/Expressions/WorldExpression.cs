@@ -11,7 +11,12 @@ namespace Sprint2.Programming.Model.Expressions
     public enum ObjectKind { Building, Robot, Upgrade, Wall, Ability = Upgrade }
     public enum TeamColor { Neutral = -1, Blue, Red }
     public enum TerritoryShare { Own, Enemy, Neutral }
-    public enum AbilityKind { None, Builder, Pusher, Painter, Dash }
+    public enum AbilityKind
+    {
+        None, Builder, Pusher, Painter, Dash,
+        ExtraBullet, ParallelLayer, SideSpray, Ricochet,
+        WallPainting, PaintStorage, PaintEfficiency, RemotePaint
+    }
 
     public sealed class WorldExpression<T> : Expression<T>
     {

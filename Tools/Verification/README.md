@@ -1,5 +1,12 @@
 # Вспомогательные проверки
 
+## Пассивные улучшения и новые постройки
+
+`PassiveBuildings/UpgradeChecks.cs`, `BuildingChecks.cs` и `AssetChecks.cs`
+проверяют сочетания предметов, расход краски, рикошеты, дистанционный забор,
+орудия, генератор, пулы и baking. Запускаются через Unity CLI `run_script`
+без Play Mode. Команды и параметры: [passive-upgrades-and-buildings.md](../../docs/passive-upgrades-and-buildings.md).
+
 ## Стрельба роботов
 
 Настройки и программа робота 2: [robot-shooting.md](../../docs/robot-shooting.md).

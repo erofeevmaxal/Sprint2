@@ -13,10 +13,9 @@ MonoBehaviour:
   m_Name: StationaryPoiPool
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Arena.Spawning.SpawnPrefabPool
   Prefabs:
-  - {fileID: 6458687860808578516, guid: be7fa139cbcebd348acee11914fc390d, type: 3}
-  - {fileID: 3048504001946969910, guid: 4fa426377db694c42872facc54f56c16, type: 3}
-  - {fileID: 1864586370486117294, guid: 281c039e80058a54a87a6b722e4a1ec7, type: 3}
   - {fileID: 2568655533714685957, guid: d944c0a9e7100c84f90eee861533e73c, type: 3}
-  - {fileID: 6458687860808578516, guid: d14781e96b065c3d896b056f89f9c6f4, type: 3}
-  - {fileID: 6458687860808578516, guid: 6988176b23ac5643a3197b375b8176e6, type: 3}
   - {fileID: 6458687860808578516, guid: 11c21609499e585481cf451730638727, type: 3}
+  - {fileID: 6458687860808578516, guid: 3e4755c2def93b84aa4900f55bb590f7, type: 3}
+  - {fileID: 3048504001946969910, guid: 4fa426377db694c42872facc54f56c16, type: 3}
+  - {fileID: 6458687860808578516, guid: d14781e96b065c3d896b056f89f9c6f4, type: 3}
+  - {fileID: 6458687860808578516, guid: be7fa139cbcebd348acee11914fc390d, type: 3}

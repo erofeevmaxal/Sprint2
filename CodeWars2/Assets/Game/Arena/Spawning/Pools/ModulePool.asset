@@ -13,7 +13,11 @@ MonoBehaviour:
   m_Name: ModulePool
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Arena.Spawning.SpawnPrefabPool
   Prefabs:
-  - {fileID: 3155483419822395187, guid: 0a63fd888356ebd4586d08d5439249a7, type: 3}
-  - {fileID: 76182299256389767, guid: ddb0abd327e64254fa49a6f502f6c04c, type: 3}
-  - {fileID: 6093082446974945739, guid: f9619228d1010c14dbe595ce8728c6f9, type: 3}
-  - {fileID: 394889829354539425, guid: 36826b112a2650d44993088eb2f42556, type: 3}
+  - {fileID: 3155483419822395187, guid: f729e4e543b8ae84fb0c7da50fbb4b94, type: 3}
+  - {fileID: 3155483419822395187, guid: 5dfbb8f215e580c4e9bb1c1b81382798, type: 3}
+  - {fileID: 3155483419822395187, guid: 841ae4acd140d69469a194a1ccc9cd48, type: 3}
+  - {fileID: 3155483419822395187, guid: 310606bdbdd85e34ab927113f689affc, type: 3}
+  - {fileID: 3155483419822395187, guid: d220d346fe87bfb40b0b45cc43c19059, type: 3}
+  - {fileID: 3155483419822395187, guid: 56cc8773dcbbdde48abe7513258ab6f2, type: 3}
+  - {fileID: 3155483419822395187, guid: 7474501522d361d449c2f5df5737b7b3, type: 3}
+  - {fileID: 3155483419822395187, guid: d4c0956def2077642829db2163b6a671, type: 3}

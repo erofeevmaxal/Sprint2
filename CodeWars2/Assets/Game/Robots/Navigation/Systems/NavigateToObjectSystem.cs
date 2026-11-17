@@ -48,10 +48,12 @@ namespace Sprint2.Robots.Navigation
                 float stopDistance = request.StopDistance;
                 float remaining = Vector2.Distance(position, destination) - stopDistance;
                 bool approachContact = false;
+                Vector3 targetCenter = destination;
+                float contactDistance = 0;
                 if (!request.FixedPoint && TargetContactDistance.TryGetApproach(EntityManager, robot, request.Target,
                         out var contactPoint, out float gap))
                 {
-                    float contactDistance = Vector2.Distance(position, destination) - gap;
+                    contactDistance = Vector2.Distance(position, destination) - gap;
                     approachContact = request.TouchTarget || stopDistance <= contactDistance;
                     if (approachContact)
                     {
@@ -78,8 +80,13 @@ namespace Sprint2.Robots.Navigation
                      (Vector3.Distance(route.Destination, destination) > 0.4f ||
                       (route.Next >= route.Points.Count - 1 && Vector3.Distance(position, route.Points[route.Points.Count - 1]) < 0.2f)))))
                 {
-                    if (!SmoothNavigationPath.Build(position, destination, stopDistance, route.Points,
-                            approachContact ? ContactApproachTolerance : 0.05f))
+                    bool found = SmoothNavigationPath.Build(position, destination, stopDistance, route.Points,
+                        approachContact ? ContactApproachTolerance : 0.05f);
+                    // The nearest contact point can face a wall. Route around it toward
+                    // the object's center, allowing the robot to stop at its surface.
+                    if (!found && approachContact)
+                        found = SmoothNavigationPath.Build(position, targetCenter, contactDistance, route.Points);
+                    if (!found)
                     {
                         Finish(robot, progress, execution, "Путь не найден");
                         continue;

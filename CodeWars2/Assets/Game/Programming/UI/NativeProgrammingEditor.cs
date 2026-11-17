@@ -78,6 +78,9 @@ namespace Sprint2.Programming
             catch (Exception error) when (error is IOException || error is Newtonsoft.Json.JsonException || error is InvalidOperationException)
             { Feedback.text = error.Message; }
 
+            for (int i = 0; i < data.programs.Length; i++)
+                data.programs[i] = MapSelectionReferences.ClearObjectReferences(data.programs[i]);
+
             Show();
             RefreshFiles();
             initialized = true;

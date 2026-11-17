@@ -18,5 +18,9 @@ namespace Sprint2.Robots.Shooting
         public Entity Target;
         public float2 Position;
         public bool AimAtPosition;
+        public int SalvosLeft;
+        public double NextSalvoAt;
+        public float2 BurstDirection;
+        public int BurstRange;
     }
 }

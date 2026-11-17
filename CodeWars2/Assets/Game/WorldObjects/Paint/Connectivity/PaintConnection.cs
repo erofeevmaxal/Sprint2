@@ -27,9 +27,9 @@ namespace Sprint2.WorldObjects.Paint
         }
 
         internal static HashSet<int2> ConnectedCells(EntityManager manager, AffiliationColor color,
-            TerritoryOwner territory, Dictionary<int2, TerritoryOwner> cells)
+            TerritoryOwner territory, Dictionary<int2, TerritoryOwner> cells, float minimumPaint = 0)
         {
-            var sources = Sources(manager, color, territory, cells, 0);
+            var sources = Sources(manager, color, territory, cells, minimumPaint);
             var visited = new HashSet<int2>(sources.Keys);
             var queue = new Queue<int2>(sources.Keys);
             while (queue.Count > 0) VisitNeighbors(queue.Dequeue(), territory, cells, visited, queue);
@@ -41,7 +41,7 @@ namespace Sprint2.WorldObjects.Paint
         {
             using var query = manager.CreateEntityQuery(typeof(PaintSource), typeof(ColorAffiliation), typeof(LocalTransform));
             using var entities = query.ToEntityArray(Allocator.Temp);
-            var baseZones = BaseZones(manager);
+            var sourceZones = SourceZones(manager);
             var sources = new Dictionary<int2, List<Entity>>();
 
             foreach (var entity in entities)
@@ -50,7 +50,7 @@ namespace Sprint2.WorldObjects.Paint
                 var source = manager.GetComponentData<PaintSource>(entity);
                 if (source.Amount < minimumPaint) continue;
 
-                if (baseZones.TryGetValue(entity, out var zone))
+                if (sourceZones.TryGetValue(entity, out var zone))
                 {
                     for (int y = 0; y < zone.SideCells; y++)
                     for (int x = 0; x < zone.SideCells; x++)
@@ -74,21 +74,21 @@ namespace Sprint2.WorldObjects.Paint
             }
         }
 
-        private static Dictionary<Entity, BuildingZone> BaseZones(EntityManager manager)
+        private static Dictionary<Entity, BuildingZone> SourceZones(EntityManager manager)
         {
             using var query = manager.CreateEntityQuery(typeof(SpawnPoint), typeof(BuildingZone));
             using var points = query.ToComponentDataArray<SpawnPoint>(Allocator.Temp);
             using var zones = query.ToComponentDataArray<BuildingZone>(Allocator.Temp);
-            var baseZones = new Dictionary<Entity, BuildingZone>();
+            var sourceZones = new Dictionary<Entity, BuildingZone>();
 
             for (int i = 0; i < points.Length; i++)
             {
                 var point = points[i];
-                if (point.Building == BuildingKind.Base && point.SpawnedEntity != Entity.Null)
-                    baseZones[point.SpawnedEntity] = zones[i];
+                if (point.SpawnedEntity != Entity.Null && manager.HasComponent<PaintSource>(point.SpawnedEntity))
+                    sourceZones[point.SpawnedEntity] = zones[i];
             }
 
-            return baseZones;
+            return sourceZones;
         }
 
         // Start at the target footprint, then enter only cells already painted in this color.

@@ -43,7 +43,7 @@ namespace Sprint2.Robots
                 AddComponent(entity, new WorldObject { Type = WorldObjectType.Robot });
                 AddComponent(entity, new ObjectReferenceId { Value = 10000 + authoring.Player * 100 + authoring.Slot });
                 AddComponent(entity, new ColorAffiliation { Color = authoring.Color });
-                AddComponent(entity, new RobotPaint { Capacity = authoring.PaintCapacity });
+                AddComponent(entity, new RobotPaint { Capacity = authoring.PaintCapacity, BaseCapacity = authoring.PaintCapacity });
                 AddComponent<RobotEquipment>(entity);
                 AddBuffer<CollectedUpgrade>(entity);
                 if (authoring.ShootingConfig != null)

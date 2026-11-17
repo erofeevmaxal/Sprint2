@@ -9,6 +9,7 @@ namespace Sprint2.WorldObjects
         Generator,
         Reservoir,
         Mortar,
-        LaserCannon = 8
+        LaserCannon = 8,
+        DiscLauncher = 9
     }
 }

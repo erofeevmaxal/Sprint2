@@ -7,7 +7,7 @@ namespace Sprint2.WorldObjects.Paint
     internal static class PaintProjectileTrace
     {
         public static bool HitEnemy(IReadOnlyDictionary<int2, TerritoryOwner> colors, TerritoryOwner own,
-            float2 start, float2 end, out int2 cell, out float fraction)
+            float2 start, float2 end, out int2 cell, out float fraction, bool includeNeutral = false)
         {
             var movement = end - start;
             cell = CellCoordinates.FromPosition(start);
@@ -20,7 +20,7 @@ namespace Sprint2.WorldObjects.Paint
 
             while (true)
             {
-                if (colors.TryGetValue(cell, out var color) && color != TerritoryOwner.Neutral && color != own)
+                if (colors.TryGetValue(cell, out var color) && color != own && (includeNeutral || color != TerritoryOwner.Neutral))
                     return true;
 
                 fraction = math.cmin(next);

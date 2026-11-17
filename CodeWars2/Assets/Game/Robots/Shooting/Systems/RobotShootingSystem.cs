@@ -1,4 +1,5 @@
 using Sprint2.Affiliation;
+using Sprint2.Equipment;
 using Sprint2.WorldObjects.Paint;
 using Unity.Collections;
 using Unity.Entities;
@@ -24,8 +25,23 @@ namespace Sprint2.Robots.Shooting
                          RefRO<ColorAffiliation>>().WithEntityAccess())
             {
                 var weapon = weaponRef.ValueRO;
+                var effects = UpgradeEffects.Read(EntityManager, entity);
+                if (weapon.SalvosLeft > 0)
+                {
+                    if (now >= weapon.NextSalvoAt)
+                    {
+                        var reserve = paint.ValueRO;
+                        RobotShotPattern.Fire(commands, EntityManager, entity, poseRef.ValueRO.Position.xy,
+                            affiliation.ValueRO.Color, weapon, effects, ref reserve);
+                        paint.ValueRW = reserve;
+                        weapon.SalvosLeft = reserve.Amount + 0.00001f >= effects.ShotCost ? weapon.SalvosLeft - 1 : 0;
+                        weapon.NextSalvoAt = now + RobotShotPattern.SalvoInterval;
+                    }
+                    weaponRef.ValueRW = weapon;
+                    continue;
+                }
                 if (!weapon.Continuous && !weapon.SingleRequested) continue;
-                if (paint.ValueRO.Amount < 1 || affiliation.ValueRO.Color == AffiliationColor.Neutral)
+                if (paint.ValueRO.Amount + 0.00001f < effects.ShotCost || affiliation.ValueRO.Color == AffiliationColor.Neutral)
                 {
                     weapon.Continuous = false;
                     weapon.SingleRequested = false;
@@ -73,26 +89,18 @@ namespace Sprint2.Robots.Shooting
 
                 if (aligned && now >= weapon.ReadyAt)
                 {
-                    var direction = math.rotate(pose.Rotation, new float3(0, -1, 0)).xy;
-                    int range = weapon.RandomRange ? random.NextInt(1, weapon.MaximumRange + 1) : weapon.Range;
-                    var bullet = commands.Instantiate(weapon.BulletPrefab);
-                    // Start at the robot centre and ignore its body during collision tests.
-                    commands.SetComponent(bullet, LocalTransform.FromPositionRotationScale(
-                        new float3(pose.Position.xy, -0.3f), pose.Rotation, 0.16f));
-                    commands.SetComponent(bullet, new PaintProjectile
-                    {
-                        Source = entity,
-                        SplashPrefab = EntityManager.GetComponentData<PaintProjectile>(weapon.BulletPrefab).SplashPrefab,
-                        Direction = direction,
-                        Speed = weapon.BulletSpeed,
-                        Remaining = range
-                    });
-                    commands.SetComponent(bullet, new ColorAffiliation { Color = affiliation.ValueRO.Color });
-                    paint.ValueRW.Amount -= 1;
+                    weapon.BurstDirection = math.rotate(pose.Rotation, new float3(0, -1, 0)).xy;
+                    weapon.BurstRange = weapon.RandomRange ? random.NextInt(1, weapon.MaximumRange + 1) : weapon.Range;
+                    var reserve = paint.ValueRO;
+                    RobotShotPattern.Fire(commands, EntityManager, entity, pose.Position.xy,
+                        affiliation.ValueRO.Color, weapon, effects, ref reserve);
+                    paint.ValueRW = reserve;
+                    weapon.SalvosLeft = effects.ExtraBullets;
+                    weapon.NextSalvoAt = now + RobotShotPattern.SalvoInterval;
                     weapon.ReadyAt = now + weapon.Cooldown;
                     weapon.ShotsFired++;
                     weapon.SingleRequested = false;
-                    if (paint.ValueRO.Amount < 1) weapon.Continuous = false;
+                    if (paint.ValueRO.Amount + 0.00001f < effects.ShotCost) weapon.Continuous = false;
                 }
 
                 weaponRef.ValueRW = weapon;
