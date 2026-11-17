@@ -108,6 +108,13 @@ namespace Sprint2.Programming.Execution
         {
             switch (command)
             {
+                case TargetMovementCommand targetMovement:
+                    return MoveTarget(targetMovement, execution, context, entity, robot, now);
+                case ExploreCommand explore:
+                    return ExploreArea(explore, execution, context, entity, robot, now);
+                case BreakCommand:
+                    BreakLoop(execution, entity, robot);
+                    return Dispatch.Continue;
                 case CannonCommand cannon:
                     return ControlCannon(cannon, execution, context, robot);
                 case ShootingCommand shooting:
@@ -149,18 +156,25 @@ namespace Sprint2.Programming.Execution
                     Request(execution, entity);
                     return Dispatch.Yield;
                 case TurnCommand turn:
-                    Turn(execution, entity, turn.Degrees);
+                    float degrees = turn.Degrees;
+                    if (turn.Absolute)
+                    {
+                        float angle = math.radians(degrees);
+                        degrees = TurnIntentSystem.ClockwiseDegreesTo(EntityManager.GetComponentData<LocalTransform>(robot).Rotation,
+                            new float2(math.sin(angle), math.cos(angle)));
+                    }
+                    Turn(execution, entity, degrees);
                     return Dispatch.Yield;
                 case TurnToCommand turnTo:
-                    var point = (PositionValue)context.Evaluate(turnTo.Target);
+                    var point = context.TargetPosition(turnTo.Target);
                     var pose = EntityManager.GetComponentData<LocalTransform>(robot);
-                    var offset = new float2(point.X, point.Y) - pose.Position.xy;
+                    var offset = point - pose.Position.xy;
                     Turn(execution, entity, TurnIntentSystem.ClockwiseDegreesTo(pose.Rotation, offset));
                     return Dispatch.Yield;
                 case WaitCommand wait:
                     return Wait(wait, execution, context, now);
                 case RepeatCommand repeat:
-                    execution.Frames.Add(new ExecutionFrame(repeat.Body, repeat.Count));
+                    execution.Frames.Add(new ExecutionFrame(repeat.Body, repeat.Count, repeat.SourceBlockId));
                     return Dispatch.Continue;
                 case IfCommand condition:
                     execution.Frames.Add(new ExecutionFrame(ProgramExpressionEvaluator.Boolean(condition.Condition, context)
@@ -170,6 +184,17 @@ namespace Sprint2.Programming.Execution
                     execution.Frames.Add(new ExecutionFrame(SelectCase(choice, context), 1));
                     return Dispatch.Continue;
                 case ChangeStateCommand change:
+                    if (execution.Movement != null)
+                    {
+                        foreach (var movement in execution.Explorations.Values)
+                        {
+                            movement.Navigating = false;
+                            movement.BodyRunning = false;
+                            movement.NextActionAt = double.NaN;
+                        }
+                        PauseExplore(execution, entity, robot);
+                    }
+                    execution.ResumeAt = double.NaN;
                     execution.EnterState(execution.Program.States[change.TargetStateName]);
                     return Dispatch.Continue;
                 case SequenceCommand sequence:
@@ -197,7 +222,8 @@ namespace Sprint2.Programming.Execution
                 return Dispatch.Retry;
             }
 
-            if (double.IsNaN(execution.ResumeAt)) execution.ResumeAt = now + command.Seconds;
+            if (double.IsNaN(execution.ResumeAt)) execution.ResumeAt = now + (command.Duration == null ? command.Seconds
+                : math.max(0, ProgramExpressionEvaluator.Number(command.Duration, context)));
             if (now < execution.ResumeAt) return Dispatch.Retry;
             execution.ResumeAt = double.NaN;
             return Dispatch.Continue;

@@ -20,7 +20,11 @@ namespace Sprint2.Programming.Compilation
                 case "unit_request_object": return new ObjectExpression(id, ObjectQuery.PlayerAnswer);
                 case "unit_list_get": return new ObjectExpression(id, ObjectQuery.ListItem,
                     list: ObjectList(BlockXml.Value(block, "LIST")), index: ExpressionCompiler.Number(BlockXml.Value(block, "INDEX")));
-                case "unit_nearest_object": return new ObjectExpression(id, ObjectQuery.Nearest);
+                case "unit_nearest_object":
+                    var kind = BlockXml.Connection(block, "value", "KIND");
+                    return new ObjectExpression(id, ObjectQuery.Nearest, predicate: kind == null ? null :
+                        new ValueEqualityExpression(id, new WorldExpression<ObjectKind>(id, WorldValue.ObjectType,
+                            new ObjectExpression(id, ObjectQuery.Candidate)), Value(kind)));
                 case "unit_nearest_enemy": return new ObjectExpression(id, ObjectQuery.Enemy);
                 case "unit_nearest_building": return new ObjectExpression(id, ObjectQuery.Building);
                 case "unit_nearest_matching": return new ObjectExpression(id, ObjectQuery.Nearest,

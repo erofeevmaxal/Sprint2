@@ -11,6 +11,7 @@ namespace Sprint2.Programming.Compilation
 
             switch (BlockXml.Type(block))
             {
+                case "unit_distance": return new DistanceExpression(id, ObjectExpressionCompiler.Value(BlockXml.Value(block, "TARGET")));
                 case "unit_get": return new VariableExpression<int>(id, BlockXml.Field(block, "NAME"));
                 case "unit_int":
                     return new LiteralExpression<int>(id, BlockXml.Integer(block, "VALUE"));

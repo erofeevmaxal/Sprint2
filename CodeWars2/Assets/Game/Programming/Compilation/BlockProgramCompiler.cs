@@ -89,7 +89,7 @@ namespace Sprint2.Programming.Compilation
                 throw new BlockCompilationException(blocks.FirstOrDefault() ?? document,
                     "Отметь одно начальное состояние и одно по умолчанию. Можно отметить одно состояние обеими метками.");
 
-            var compiler = new CommandCompiler(names, types);
+            var compiler = new CommandCompiler(names, types, document);
             var states = new Dictionary<string, ProgramState>(StringComparer.Ordinal);
 
             foreach (var block in blocks)

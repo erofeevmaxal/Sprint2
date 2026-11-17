@@ -36,6 +36,7 @@ namespace Sprint2.Programming.Compilation
                 "unit_matching_objects" => new WorldExpression<ObjectToken[]>(id, WorldValue.MatchingObjects,
                     predicate: ExpressionCompiler.Boolean(BlockXml.Value(block, "PREDICATE"))),
                 "unit_source_paint" => new WorldExpression<int>(id, WorldValue.SourcePaint),
+                "unit_has_paint" => new WorldExpression<bool>(id, WorldValue.HasPaint),
                 "unit_source_connected" => new WorldExpression<bool>(id, WorldValue.SourceConnected),
                 "unit_nearest_connected_point" => new WorldExpression<PositionValue>(id, WorldValue.NearestConnectedPoint),
                 "unit_ability_kind" => new WorldExpression<AbilityKind>(id, WorldValue.AbilityKind, Target()),

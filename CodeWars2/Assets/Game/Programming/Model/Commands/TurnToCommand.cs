@@ -4,9 +4,9 @@ namespace Sprint2.Programming.Model.Commands
 {
     public sealed class TurnToCommand : Command
     {
-        public Expression<PositionValue> Target { get; }
+        public ProgramNode Target { get; }
 
-        public TurnToCommand(string sourceBlockId, Expression<PositionValue> target) : base(sourceBlockId)
+        public TurnToCommand(string sourceBlockId, ProgramNode target) : base(sourceBlockId)
         {
             Target = target;
         }

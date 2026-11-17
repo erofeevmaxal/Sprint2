@@ -151,7 +151,7 @@ namespace UBlockly.UGUI
         /// <summary>
         /// Get the background color for block view
         /// </summary>
-        public Color GetColorOfBlockView(BlockView view)
+        public virtual Color GetColorOfBlockView(BlockView view)
         {
             foreach (var category in mConfig.BlockCategoryList)
             {

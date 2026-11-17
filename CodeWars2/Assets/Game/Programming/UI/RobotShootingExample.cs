@@ -8,12 +8,13 @@ namespace Sprint2.Programming
     <field name=""INITIAL"">TRUE</field>
     <field name=""DEFAULT"">FALSE</field>
     <next>
-      <block type=""unit_move_to_point"" id=""figure-2"">
-        <value name=""POSITION"">
+      <block type=""unit_navigate_to_object"" id=""figure-2"">
+        <value name=""ENTITY"">
           <block type=""unit_nearest_connected_point"" id=""figure-1"" />
         </value>
         <next>
           <block type=""unit_take_paint"" id=""figure-4"">
+            <mutation inputs=""AMOUNT"" />
             <value name=""AMOUNT"">
               <block type=""unit_int"" id=""figure-3"">
                 <field name=""VALUE"">20</field>
@@ -45,6 +46,7 @@ namespace Sprint2.Programming
                 </value>
                 <next>
                   <block type=""unit_navigate_to_object"" id=""figure-13"">
+                    <mutation inputs=""DISTANCE"" />
                     <value name=""ENTITY"">
                       <block type=""unit_get"" id=""figure-11"">
                         <field name=""NAME"">фигура</field>
@@ -56,7 +58,8 @@ namespace Sprint2.Programming
                       </block>
                     </value>
                     <next>
-                      <block type=""unit_start_shooting_target"" id=""figure-15"">
+                      <block type=""unit_start_shooting"" id=""figure-15"">
+                        <mutation inputs=""TARGET"" />
                         <value name=""TARGET"">
                           <block type=""unit_get"" id=""figure-14"">
                             <field name=""NAME"">фигура</field>
@@ -83,7 +86,8 @@ namespace Sprint2.Programming
     <field name=""INITIAL"">FALSE</field>
     <field name=""DEFAULT"">FALSE</field>
     <next>
-      <block type=""unit_wait_until"" id=""figure-23"">
+      <block type=""unit_wait"" id=""figure-23"">
+        <mutation inputs=""PREDICATE"" />
         <value name=""PREDICATE"">
           <block type=""unit_compare"" id=""figure-22"">
             <field name=""OP"">EQ</field>
@@ -114,6 +118,7 @@ namespace Sprint2.Programming
             </next>
           </block>
         </next>
+        <field name=""MODE"">CONDITION</field>
       </block>
     </next>
   </block>
@@ -123,7 +128,12 @@ namespace Sprint2.Programming
     <field name=""DEFAULT"">TRUE</field>
     <next>
       <block type=""unit_wait"" id=""figure-27"">
-        <field name=""SECONDS"">1</field>
+        <field name=""MODE"">TIME</field>
+        <value name=""SECONDS_VALUE"">
+          <block type=""unit_int"" id=""figure-27-seconds"">
+            <field name=""VALUE"">1</field>
+          </block>
+        </value>
       </block>
     </next>
   </block>

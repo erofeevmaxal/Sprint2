@@ -32,6 +32,15 @@ namespace Sprint2.Programming.Execution
 
             if (execution.ShotQueued)
             {
+                if (command.Action == ShootingAction.Start)
+                {
+                    if (weapon.Target != Entity.Null || weapon.AimAtPosition) return Dispatch.Retry;
+                    execution.ShotQueued = false;
+                    Result(execution, weapon.Continuous, weapon.Continuous
+                        ? "Непрерывная стрельба вперёд включена" : "Стрельба отменена: нет краски или цели");
+                    return Dispatch.Yield;
+                }
+
                 if (weapon.ShotsFired != execution.ShotsBefore)
                 {
                     execution.ShotQueued = false;
@@ -45,6 +54,11 @@ namespace Sprint2.Programming.Execution
             }
 
             weapon.Target = Entity.Null;
+            if (command.Range != null)
+            {
+                weapon.RandomRange = false;
+                weapon.Range = math.clamp(ProgramExpressionEvaluator.Number(command.Range, context), 1, weapon.MaximumRange);
+            }
             weapon.AimAtPosition = false;
             if (command.Target != null)
             {
@@ -79,6 +93,12 @@ namespace Sprint2.Programming.Execution
             EntityManager.SetComponentData(robot, weapon);
             if (!weapon.SingleRequested)
             {
+                if (weapon.Target != Entity.Null || weapon.AimAtPosition)
+                {
+                    execution.ShotQueued = true;
+                    return Dispatch.Retry;
+                }
+
                 Result(execution, true, "Непрерывная стрельба включена");
                 return Dispatch.Yield;
             }

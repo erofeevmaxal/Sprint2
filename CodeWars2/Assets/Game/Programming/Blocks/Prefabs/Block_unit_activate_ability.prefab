@@ -35,7 +35,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 10, y: -0}
-  m_SizeDelta: {x: 224, y: 60}
+  m_SizeDelta: {x: 121, y: 60}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &3165342466689196940
 MonoBehaviour:
@@ -88,10 +88,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 3799559497585349027}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -10}
-  m_SizeDelta: {x: 0, y: 40}
+  m_AnchoredPosition: {x: 2, y: 0}
+  m_SizeDelta: {x: -4, y: 0}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &6442242150178803554
 CanvasRenderer:
@@ -132,10 +132,9 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 1
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: "\u0410\u043A\u0442\u0438\u0432\u0438\u0440\u043E\u0432\u0430\u0442\u044C
-    \u0441\u043F\u043E\u0441\u043E\u0431\u043D\u043E\u0441\u0442\u044C"
+  m_Text: "\u0410\u043A\u0442\u0438\u0432\u0438\u0440\u043E\u0432\u0430\u0442\u044C\n\u0441\u043F\u043E\u0441\u043E\u0431\u043D\u043E\u0441\u0442\u044C"
 --- !u!1 &1539849466449826920
 GameObject:
   m_ObjectHideFlags: 0
@@ -171,7 +170,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 244, y: 60}
+  m_SizeDelta: {x: 141, y: 60}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &9102439220664858056
 MonoBehaviour:
@@ -227,7 +226,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 224, y: 60}
+  m_SizeDelta: {x: 121, y: 60}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1576971438003487823
 MonoBehaviour:
@@ -287,7 +286,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 244, y: 60}
+  m_SizeDelta: {x: 141, y: 60}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &1627657347151949164
 CanvasRenderer:
@@ -328,7 +327,8 @@ MonoBehaviour:
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
   m_DrawDimensions:
-  - {x: 0, y: -60, z: 244, w: 0}
+  - {x: 0, y: -60, z: 141, w: 0}
+  m_HeaderRadius: 0
 --- !u!114 &2604187387807729604
 MonoBehaviour:
   m_ObjectHideFlags: 0

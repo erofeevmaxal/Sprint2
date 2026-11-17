@@ -8,6 +8,7 @@ namespace Sprint2.Programming.Execution
         public static int Number(Expression<int> expression, IProgramEvaluationContext context = null)
         {
             if (expression is LiteralExpression<int> literal) return literal.Value;
+            if (expression is DistanceExpression) return (int)context.Evaluate(expression);
             if (expression is VariableExpression<int> variable) return Read<int>(context, variable.Name, expression.SourceBlockId);
             if (expression is WorldExpression<int> world) return context.ReadWorld(world);
             if (expression is ObjectListLengthExpression length) return ((ObjectToken[])context.Evaluate(length.List)).Length;

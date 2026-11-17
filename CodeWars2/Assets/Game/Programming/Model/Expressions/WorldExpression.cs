@@ -4,10 +4,11 @@ namespace Sprint2.Programming.Model.Expressions
     {
         ObjectTeam, ObjectType, BuildingOwner, BuildingPercent, NearbyObjects, MatchingObjects,
         SourcePaint, SourceConnected, NearestConnectedPoint,
-        AbilityKind, AbilityReady, AbilityCost, RequestReady, BuildingKind, BuildingArea, BuildingAvailable
+        AbilityKind, AbilityReady, AbilityCost, RequestReady, BuildingKind, BuildingArea, BuildingAvailable,
+        HasPaint
     }
 
-    public enum ObjectKind { Building, Robot, Ability, Wall }
+    public enum ObjectKind { Building, Robot, Upgrade, Wall, Ability = Upgrade }
     public enum TeamColor { Neutral = -1, Blue, Red }
     public enum TerritoryShare { Own, Enemy, Neutral }
     public enum AbilityKind { None, Builder, Pusher, Painter, Dash }

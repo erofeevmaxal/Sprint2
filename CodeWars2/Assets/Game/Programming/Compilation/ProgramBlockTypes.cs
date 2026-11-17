@@ -23,7 +23,8 @@ namespace Sprint2.Programming.Compilation
             if (!definitions.ContainsKey("unit_create"))
                 BlockResMgr.Get().LoadJsonDefinitions();
 
-            var activeBlocks = states.SelectMany(ActiveBlocks).ToArray();
+            var activeBlocks = states.Concat(document.Elements().Where(block => BlockXml.Type(block) == "procedures_defnoreturn"))
+                .SelectMany(ActiveBlocks).ToArray();
             foreach (var block in activeBlocks.Where(block => BlockXml.Type(block) == "unit_create"))
             {
                 string name = Name(block);

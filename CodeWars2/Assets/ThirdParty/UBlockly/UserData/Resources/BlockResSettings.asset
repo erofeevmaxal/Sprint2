@@ -251,6 +251,9 @@ MonoBehaviour:
   - IndexName: unit_source_paint
     ResName: Block_unit_source_paint
     Prefab: {fileID: 1763265080255993286, guid: 1105edf6c18b0e341b5b03777df3c574, type: 3}
+  - IndexName: unit_has_paint
+    ResName: Block_unit_has_paint
+    Prefab: {fileID: 565177953316009894, guid: 96649a4752034f6face81d14503192d5, type: 3}
   - IndexName: unit_source_connected
     ResName: Block_unit_source_connected
     Prefab: {fileID: 565177953316009894, guid: 4f713b8bf445a254a91ca7180fbfd91a, type: 3}
@@ -290,6 +293,18 @@ MonoBehaviour:
   - IndexName: unit_building_available
     ResName: Block_unit_building_available
     Prefab: {fileID: 7450986540798979686, guid: 81b7c7aacdc258746a2f116615758b97, type: 3}
+  - IndexName: unit_break
+    ResName: Block_unit_break
+    Prefab: {fileID: 7130408226464286940, guid: 3fd79691a4ca3aa48a150840de9aebbc, type: 3}
+  - IndexName: unit_distance
+    ResName: Block_unit_distance
+    Prefab: {fileID: 4482560647874198576, guid: 9fa498239f643b141b63401865b7e454, type: 3}
+  - IndexName: procedures_defnoreturn
+    ResName: Block_procedures_defnoreturn
+    Prefab: {fileID: 280041466857709218, guid: 899ac56e93ad15d4fa7c46d138eb2efa, type: 3}
+  - IndexName: procedures_callnoreturn
+    ResName: Block_procedures_callnoreturn
+    Prefab: {fileID: 8555376506902752639, guid: 67f62104005075e4fab374e98c352363, type: 3}
   m_DialogPrefabs:
   - IndexName: variable_name
     ResName: Dialog_variable_name

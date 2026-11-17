@@ -37,6 +37,8 @@ namespace Sprint2.Programming
         private string lastSnapshot;
         private string lastSavedJson;
         private Canvas canvas;
+        private readonly ProgramBlockDefaults blockDefaults = new();
+        private readonly ProgramEditHistory history = new();
 
         public bool IsInitialized => initialized;
         internal int SelectedProgramSlot => selected;
@@ -85,6 +87,7 @@ namespace Sprint2.Programming
         private void Update()
         {
             if (!initialized) return;
+            if (CanEditBlocks) blockDefaults.Refresh(Workspace);
 
             if ((Mouse.current != null && Mouse.current.leftButton.wasReleasedThisFrame) ||
                 (Keyboard.current != null && Keyboard.current.anyKey.wasReleasedThisFrame))
@@ -115,6 +118,18 @@ namespace Sprint2.Programming
         {
             lastSnapshot = snapshot ?? Snapshot();
             data.programs[selected] = lastSnapshot;
+            history.Remember(selected, lastSnapshot);
+        }
+
+        internal void CaptureBlockEdit() => SaveDraft();
+
+        internal void UndoBlocks()
+        {
+            string previous = history.Undo(selected, Snapshot());
+            if (previous == null) return;
+            data.programs[selected] = previous;
+            Show();
+            SaveDraft(feedback: "Изменение отменено.");
         }
 
         private void Select(int index)

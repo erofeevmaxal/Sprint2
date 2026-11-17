@@ -32,6 +32,7 @@ namespace Sprint2.Programming.Execution
                 WorldValue.NearbyObjects => ListObjects(null, math.max(0, ProgramExpressionEvaluator.Number(expression.Radius, this))),
                 WorldValue.MatchingObjects => ListObjects(expression.Predicate, float.PositiveInfinity),
                 WorldValue.SourcePaint => SourcePaint(),
+                WorldValue.HasPaint => manager.GetComponentData<RobotPaint>(robot).Amount > 0,
                 WorldValue.SourceConnected => RobotPaintTransfer.FindSource(manager, robot) != Entity.Null,
                 WorldValue.NearestConnectedPoint => NearestConnectedPoint(expression),
                 WorldValue.AbilityKind => (AbilityKind)ModuleOf(RequireObject(target, expression)),
@@ -68,9 +69,10 @@ namespace Sprint2.Programming.Execution
         private ObjectKind KindOf(Entity target)
         {
             if (manager.HasComponent<RobotIdentity>(target)) return ObjectKind.Robot;
+            if (manager.HasComponent<ModulePickup>(target)) return ObjectKind.Upgrade;
             return manager.GetComponentData<WorldObject>(target).Type switch
             {
-                WorldObjectType.Module => ObjectKind.Ability,
+                WorldObjectType.Module => ObjectKind.Upgrade,
                 WorldObjectType.Wall => ObjectKind.Wall,
                 _ => ObjectKind.Building
             };

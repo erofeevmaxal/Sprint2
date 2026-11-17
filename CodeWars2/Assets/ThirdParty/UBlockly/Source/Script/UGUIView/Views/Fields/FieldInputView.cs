@@ -68,7 +68,7 @@ namespace UBlockly.UGUI
         protected override Vector2 CalculateSize()
         {
             float width = m_InputField.textComponent.CalculateTextWidth(m_InputField.text);
-            width += mHorizontalMargin;
+            width = Mathf.Ceil(width) + mHorizontalMargin + 12;
 
             //Debug.LogFormat(">>>>> CalculateSize-TextInput: text: {0}, width: {1}", m_InputField.text, width);
             return new Vector2(width, BlockViewSettings.Get().ContentHeight);

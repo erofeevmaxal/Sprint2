@@ -21,6 +21,9 @@ namespace Sprint2.Programming.Execution
         internal bool AwaitingPlayer;
         internal double ResumeAt = double.NaN;
         internal ProgramMovement Movement;
+        internal readonly Dictionary<string, ProgramMovement> Explorations = new();
+        internal double PushStarted = double.NaN;
+        internal Unity.Mathematics.float2 PushDirection;
         internal bool ShotQueued;
         internal uint ShotsBefore;
 
@@ -39,6 +42,8 @@ namespace Sprint2.Programming.Execution
             AwaitingPlayer = false;
             ResumeAt = double.NaN;
             Movement = null;
+            Explorations.Clear();
+            PushStarted = double.NaN;
             ShotQueued = false;
 
             if (program != null) EnterState(program.InitialState);
@@ -57,12 +62,14 @@ namespace Sprint2.Programming.Execution
         public SequenceCommand Sequence;
         public int Index;
         public int Remaining;
+        public string LoopSource;
 
-        public ExecutionFrame(SequenceCommand sequence, int remaining)
+        public ExecutionFrame(SequenceCommand sequence, int remaining, string loopSource = null)
         {
             Sequence = sequence;
             Index = 0;
             Remaining = remaining;
+            LoopSource = loopSource;
         }
     }
 }

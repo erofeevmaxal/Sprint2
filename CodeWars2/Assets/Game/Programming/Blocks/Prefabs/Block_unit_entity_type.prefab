@@ -149,7 +149,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 145, y: 60}
+  m_SizeDelta: {x: 151, y: 60}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &7963173893047970512
 CanvasRenderer:
@@ -190,7 +190,8 @@ MonoBehaviour:
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
   m_DrawDimensions:
-  - {x: 0, y: -60, z: 133, w: 0}
+  - {x: 0, y: -60, z: 139, w: 0}
+  m_HeaderRadius: 0
 --- !u!114 &8134658640637323081
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -264,7 +265,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 145, y: 60}
+  m_SizeDelta: {x: 151, y: 60}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &16932477759654423
 MonoBehaviour:
@@ -320,7 +321,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 103, y: 60}
+  m_SizeDelta: {x: 109, y: 60}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &4601901221400678178
 MonoBehaviour:
@@ -376,7 +377,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 10, y: -0}
-  m_SizeDelta: {x: 135, y: 60}
+  m_SizeDelta: {x: 141, y: 60}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &836925907842407920
 MonoBehaviour:
@@ -430,10 +431,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 7880273951796441091}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -10}
-  m_SizeDelta: {x: 0, y: 40}
+  m_AnchoredPosition: {x: 2, y: 0}
+  m_SizeDelta: {x: -4, y: 0}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &2258980148334786028
 CanvasRenderer:
@@ -474,7 +475,7 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 1
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "\u0422\u0438\u043F \u043E\u0431\u044A\u0435\u043A\u0442\u0430"
 --- !u!1 &8997723841602580807
@@ -513,7 +514,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 123, y: 0}
+  m_AnchoredPosition: {x: 129, y: 0}
   m_SizeDelta: {x: 12, y: 60}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &7986946136808604517
@@ -556,6 +557,7 @@ MonoBehaviour:
   m_PixelsPerUnitMultiplier: 1
   m_DrawDimensions:
   - {x: -8, y: -60, z: 12, w: 0}
+  m_HeaderRadius: 0
 --- !u!114 &142067817492446812
 MonoBehaviour:
   m_ObjectHideFlags: 0

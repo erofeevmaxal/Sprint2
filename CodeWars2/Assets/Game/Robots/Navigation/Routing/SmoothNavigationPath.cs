@@ -10,14 +10,15 @@ namespace Sprint2.Robots.Navigation
         public static Vector3 ToNav(Vector3 point) => new Vector3(point.x, 0, point.y);
         public static Vector3 ToGame(Vector3 point) => new Vector3(point.x, point.z, 0);
 
-        public static bool Build(Vector3 start, Vector3 target, float stopDistance, List<Vector3> result)
+        public static bool Build(Vector3 start, Vector3 target, float stopDistance, List<Vector3> result,
+            float endpointTolerance = 0.05f)
         {
             result.Clear();
             if (!NavMesh.SamplePosition(ToNav(start), out var from, 0.8f, NavMesh.AllAreas)) return false;
             // The target's center can be blocked (a building); only accept a nearby
             // reachable endpoint if it actually lies within the requested distance.
-            if (!NavMesh.SamplePosition(ToNav(target), out var to, Mathf.Max(0.8f, stopDistance), NavMesh.AllAreas)) return false;
-            if (Vector3.Distance(to.position, ToNav(target)) > stopDistance + 0.05f) return false;
+            if (!NavMesh.SamplePosition(ToNav(target), out var to, Mathf.Max(0.8f, stopDistance + endpointTolerance), NavMesh.AllAreas)) return false;
+            if (Vector3.Distance(to.position, ToNav(target)) > stopDistance + endpointTolerance) return false;
             var path = new NavMeshPath();
             if (!NavMesh.CalculatePath(from.position, to.position, NavMesh.AllAreas, path)
                 || path.status != NavMeshPathStatus.PathComplete) return false;

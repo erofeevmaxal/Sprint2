@@ -29,6 +29,8 @@ namespace Sprint2.Robots.Shooting
                 {
                     weapon.Continuous = false;
                     weapon.SingleRequested = false;
+                    weapon.Target = Entity.Null;
+                    weapon.AimAtPosition = false;
                     weaponRef.ValueRW = weapon;
                     continue;
                 }
@@ -40,6 +42,8 @@ namespace Sprint2.Robots.Shooting
                     {
                         weapon.Continuous = false;
                         weapon.SingleRequested = false;
+                        weapon.Target = Entity.Null;
+                        weapon.AimAtPosition = false;
                         weaponRef.ValueRW = weapon;
                         continue;
                     }
@@ -59,6 +63,12 @@ namespace Sprint2.Robots.Shooting
                     var velocity = EntityManager.GetComponentData<PhysicsVelocity>(entity);
                     velocity.Angular = float3.zero;
                     EntityManager.SetComponentData(entity, velocity);
+
+                    if (aligned)
+                    {
+                        weapon.Target = Entity.Null;
+                        weapon.AimAtPosition = false;
+                    }
                 }
 
                 if (aligned && now >= weapon.ReadyAt)

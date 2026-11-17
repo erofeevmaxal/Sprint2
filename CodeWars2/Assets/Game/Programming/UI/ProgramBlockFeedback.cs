@@ -28,9 +28,6 @@ namespace Sprint2.Programming
                     switch (block.Type)
                     {
                         case "unit_create":
-                            string display = ProgramBlockTypes.DisplayType(type);
-                            if (display != null && display != block.GetFieldValue("TYPE"))
-                                block.SetFieldValue("TYPE", display);
                             break;
                         case "unit_get":
                         case "unit_object_property":

@@ -2048,6 +2048,7 @@ MonoBehaviour:
   m_ButtonOK: {fileID: 114789280068267596}
   m_CommitOnDismiss: 0
   m_NameInput: {fileID: 114490882489011216}
+  m_CommandsOnly: 1
   m_NameTitle: {fileID: 114201076869267364}
   m_StatementToggle: {fileID: 114353567110343146}
   m_StatementTitle: {fileID: 114364758048558440}

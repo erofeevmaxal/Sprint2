@@ -119,7 +119,7 @@ namespace UBlockly.UGUI
             }
         }
 
-        private BlockView BuildBlockView(Block block)
+        public BlockView BuildBlockView(Block block)
         {
             BlockView view = BlockViewFactory.CreateView(block);
             view.InToolbox = false;

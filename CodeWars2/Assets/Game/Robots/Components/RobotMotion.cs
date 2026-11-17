@@ -8,5 +8,8 @@ namespace Sprint2.Robots
         public float AccelerationTime;
         public float BrakingTime;
         public float TurnSpeed;
+        public float PushDistance;
+        public float PushSpeed;
+        public float PushRecoil;
     }
 }

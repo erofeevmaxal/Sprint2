@@ -195,11 +195,14 @@ namespace UBlockly
         public void AddDefinition(Block block)
         {
             string procedureName = GetProcedureName(block);
-            if (string.IsNullOrEmpty(procedureName) || mProcedureDefinitions.ContainsKey(procedureName))
+            if (string.IsNullOrEmpty(procedureName) ||
+                (mProcedureDefinitions.TryGetValue(procedureName, out var registered) && registered == block))
                 return;
             
             procedureName = mNameMgr.GetDistinctName(procedureName);
-            SetProcedureName(block, procedureName);
+            var mutator = (ProcedureMutator)block.Mutator;
+            if (mutator.ProcedureInfo.Name != procedureName)
+                mutator.Mutate(mutator.ProcedureInfo.CloneWithName(procedureName));
             mProcedureDefinitions.Add(procedureName, block);
             mProcedureCallers.Add(procedureName, new List<Block>());
 
@@ -213,7 +216,7 @@ namespace UBlockly
         public List<Block> RemoveDefinition(Block block)
         {
             string procedureName = GetProcedureName(block);
-            if (string.IsNullOrEmpty(procedureName) || !mProcedureDefinitions.ContainsKey(procedureName))
+            if (string.IsNullOrEmpty(procedureName) || !mProcedureDefinitions.TryGetValue(procedureName, out var registered) || registered != block)
                 return null;
 
             List<Block> callers = mProcedureCallers[procedureName];
@@ -260,7 +263,7 @@ namespace UBlockly
             mProcedureCallers.TryGetValue(procedureName, out callers);
             if (callers != null)
             {
-                callers.Add(block);
+                if (!callers.Contains(block)) callers.Add(block);
             }
         }
 

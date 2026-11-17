@@ -7,6 +7,7 @@ namespace Sprint2.Robots.Navigation
     {
         public Entity Target;
         public float StopDistance;
+        public bool TouchTarget;
         public bool AvoidObstacles;
         public bool FixedPoint;
         public bool Away;

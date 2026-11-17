@@ -32,10 +32,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 4518256829476293433}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -10}
-  m_SizeDelta: {x: 0, y: 40}
+  m_AnchoredPosition: {x: 2, y: 0}
+  m_SizeDelta: {x: -4, y: 0}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &7867460871233042841
 CanvasRenderer:
@@ -76,7 +76,7 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 1
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "\u0417\u0430\u043F\u0440\u043E\u0441\u0438\u0442\u044C \u0442\u043E\u0447\u043A\u0443"
 --- !u!1 &705278018214390871
@@ -114,7 +114,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 136, y: 60}
+  m_SizeDelta: {x: 142, y: 60}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &599956680606372325
 MonoBehaviour:
@@ -169,7 +169,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 156, y: 60}
+  m_SizeDelta: {x: 162, y: 60}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &7654502085268242257
 MonoBehaviour:
@@ -339,7 +339,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 156, y: 60}
+  m_SizeDelta: {x: 162, y: 60}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &3468696591091462563
 CanvasRenderer:
@@ -380,7 +380,8 @@ MonoBehaviour:
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
   m_DrawDimensions:
-  - {x: 0, y: -60, z: 156, w: 0}
+  - {x: 0, y: -60, z: 162, w: 0}
+  m_HeaderRadius: 0
 --- !u!114 &5479355624393340067
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -453,7 +454,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 10, y: -0}
-  m_SizeDelta: {x: 136, y: 60}
+  m_SizeDelta: {x: 142, y: 60}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &7432867422274433592
 MonoBehaviour:

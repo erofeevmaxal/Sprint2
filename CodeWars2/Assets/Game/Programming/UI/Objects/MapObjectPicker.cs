@@ -68,6 +68,7 @@ namespace Sprint2.Programming
 
             if (!Editor.CanEditBlocks || !keyboard.deleteKey.wasPressedThisFrame ||
                 selected.Kind == MapReferenceKind.None || overlay == null || !overlay.Visible) return;
+            if (Editor.GetComponent<ProgramBlockSelection>() is { HandlesDelete: true }) return;
 
             var focus = EventSystem.current?.currentSelectedGameObject;
             if (focus != null && focus.GetComponentInParent<InputField>() != null) return;
@@ -103,21 +104,32 @@ namespace Sprint2.Programming
                     eventData.pressEventCamera, out var local) || !viewport.rect.Contains(local)) return;
 
             var hit = overlay == null ? default : overlay.Hit(local, pending != null);
+            var world = World.DefaultGameObjectInjectionWorld;
+            if (world == null || !world.IsCreated) return;
+            var rect = viewport.rect;
+            Vector2 location = ArenaCamera.ViewportToWorldPoint(new Vector3(
+                (local.x - rect.xMin) / rect.width, (local.y - rect.yMin) / rect.height, -ArenaCamera.transform.position.z));
             if (!IsPendingValid())
             {
                 ResetPick();
                 selected = hit;
+                objects.Refresh();
+                int objectId = objects.Find(location);
+                if (objects.TryGet(objectId, out var clicked))
+                {
+                    if (Editor.Workspace.Toolbox is ProgrammingToolbox toolbox) toolbox.ShowRelated(clicked.Label);
+                    if (eventData.clickCount == 2)
+                        CreateReference(MapReference.ObjectBlock, "OBJECT", new MapReference(MapReferenceKind.Object, objectId), $"{clicked.Label} №{objectId}");
+                }
+                else if (eventData.clickCount == 2 && MapAreaTargets.OnField(world.EntityManager, location))
+                {
+                    var point = Position(location);
+                    CreateReference(MapReference.PointBlock, "POINT", new MapReference(MapReferenceKind.Point, minimum: point), PointLabel(point));
+                }
                 if (selected.Kind != MapReferenceKind.None)
                     Editor.Feedback.text = "Delete — убрать выделение и все ссылки на него.";
                 return;
             }
-
-            var world = World.DefaultGameObjectInjectionWorld;
-            if (world == null || !world.IsCreated) return;
-
-            var rect = viewport.rect;
-            Vector2 location = ArenaCamera.ViewportToWorldPoint(new Vector3(
-                (local.x - rect.xMin) / rect.width, (local.y - rect.yMin) / rect.height, -ArenaCamera.transform.position.z));
 
             switch (pendingField.SourceBlock.Type)
             {
@@ -191,6 +203,18 @@ namespace Sprint2.Programming
 
             Bind(new MapReference(MapReferenceKind.Rectangle, minimum: Position(minimum), maximum: Position(maximum)),
                 "Прямоугольник");
+        }
+
+        private void CreateReference(string type, string field, MapReference reference, string label)
+        {
+            Editor.CaptureBlockEdit();
+            var block = ProgramBlockDefaults.New(Editor.Workspace, type);
+            block.SetFieldValue(field, reference.Encode() + "|" + label);
+            var content = Editor.Workspace.CodingArea;
+            var scroll = content.GetComponentInParent<ScrollRect>();
+            var center = content.InverseTransformPoint(scroll.viewport.TransformPoint(scroll.viewport.rect.center));
+            Editor.Workspace.GetBlockView(block).XY = new Vector2(center.x, center.y) + new Vector2(20, -20);
+            Editor.CaptureBlockEdit();
         }
 
         private bool IsPendingValid() => pending != null && pending.CanPick && pending.Field == pendingField;

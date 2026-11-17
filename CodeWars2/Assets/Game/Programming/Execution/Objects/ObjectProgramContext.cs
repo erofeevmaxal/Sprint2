@@ -30,6 +30,18 @@ namespace Sprint2.Programming.Execution
         public object ReadVariable(string name) => execution.Variables.TryGetValue(name, out var value) ? value : null;
         public bool LastActionSucceeded => execution.LastActionSucceeded;
 
+        public float2 TargetPosition(ProgramNode target)
+        {
+            var value = Evaluate(target);
+            if (value is PositionValue point) return new float2(point.X, point.Y);
+            if (value is ObjectToken token)
+            {
+                var entity = Resolve(new ObjectExpression(target.SourceBlockId, ObjectQuery.Reference, token.Id));
+                if (entity != Entity.Null) return manager.GetComponentData<LocalTransform>(entity).Position.xy;
+            }
+            throw new ProgramEvaluationException(target.SourceBlockId, "Цель не найдена: нужен объект или позиция.");
+        }
+
         public bool IsNear(ObjectExpression target, float radius)
         {
             var entity = Resolve(target);
@@ -41,6 +53,8 @@ namespace Sprint2.Programming.Execution
         {
             switch (node)
             {
+                case DistanceExpression distance:
+                    return (int)math.floor(math.distance(TargetPosition(distance.Target), manager.GetComponentData<LocalTransform>(robot).Position.xy));
                 case Expression<int> number: return ProgramExpressionEvaluator.Number(number, this);
                 case Expression<bool> boolean: return ProgramExpressionEvaluator.Boolean(boolean, this);
                 case VariableExpression<object> variable:

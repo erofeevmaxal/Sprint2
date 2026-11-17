@@ -34,6 +34,7 @@ namespace UBlockly.UGUI
         }
 
         [SerializeField] private InputField m_NameInput;
+        [SerializeField] private bool m_CommandsOnly;
         [SerializeField] private Text m_NameTitle;
         
         [SerializeField] private Toggle m_StatementToggle;
@@ -89,10 +90,20 @@ namespace UBlockly.UGUI
             {
                 AddInput(i, mArgumentList[i]);
             }
+
+            if (m_CommandsOnly)
+            {
+                mArgumentList.Clear();
+                m_InputTitle.gameObject.SetActive(false);
+                m_InputCount.gameObject.SetActive(false);
+                m_InputAddButton.gameObject.SetActive(false);
+                mInputParent.gameObject.SetActive(false);
+            }
             
             AddCloseEvent(() =>
             {
-                Procedure info = new Procedure(m_NameInput.text, mArgumentList, m_StatementToggle.isOn);
+                Procedure info = new Procedure(m_NameInput.text, mArgumentList,
+                    mProcedureDefMutator.Block.Type.Equals(Define.DEFINE_NO_RETURN_BLOCK_TYPE) || m_StatementToggle.isOn);
                 mProcedureDefMutator.ProcedureDB.MutateProcedure(mProcedureDefMutator.ProcedureInfo.Name, info);
             });
         }

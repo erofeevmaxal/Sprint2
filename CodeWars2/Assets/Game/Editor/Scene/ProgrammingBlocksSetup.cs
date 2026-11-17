@@ -12,7 +12,9 @@ namespace Sprint2.Editor
         private const string Folder = "Assets/Game/Programming/Blocks/Prefabs/";
 
         [MenuItem("Sprint2/Rebuild Program Command Blocks")]
-        public static void Rebuild()
+        public static void Rebuild() => RebuildCatalog(false);
+
+        public static void RebuildCatalog(bool rebuildAll)
         {
             var changed = new HashSet<string>
             {
@@ -37,7 +39,7 @@ namespace Sprint2.Editor
                     string path = Folder + "Block_" + type + ".prefab";
                     var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
 
-                    if (changed.Contains(type) || prefab == null)
+                    if (rebuildAll || changed.Contains(type) || prefab == null)
                     {
                         prefab = SaveBlock(workspace, type);
                     }

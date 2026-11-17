@@ -59,7 +59,7 @@ namespace UBlockly.UGUI
         protected override Vector2 CalculateSize()
         {
             var settings = BlockViewSettings.Get();
-            string text = mField != null ? mField.GetValue() : m_TextUI.text;
+            string text = (mField != null ? mField.GetValue() : m_TextUI.text) ?? "";
             string[] words = text.Split((char[])null, System.StringSplitOptions.RemoveEmptyEntries);
             float available = settings.LabelWrapWidth - 6;
             m_TextUI.resizeTextForBestFit = false;

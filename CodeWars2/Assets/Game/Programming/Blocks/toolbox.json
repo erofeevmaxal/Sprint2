@@ -5,16 +5,12 @@
       "CategoryName": "unit",
       "ColorHex": "#355B75",
       "BlockList": [
-        "unit_state",
-        "unit_change_state",
-        "unit_move_to_point",
-        "unit_flee",
-        "unit_chase",
+        "unit_move_to_object",
+        "unit_navigate_to_object",
         "unit_explore",
-        "unit_move_seconds",
-        "unit_move_distance",
         "unit_turn",
-        "unit_turn_to"
+        "unit_turn_to",
+        "unit_push_object"
       ]
     },
     {
@@ -24,43 +20,45 @@
         "unit_shoot",
         "unit_shoot_target",
         "unit_start_shooting",
-        "unit_start_shooting_target",
-        "unit_stop_shooting",
-        "unit_shooting_range",
-        "unit_launch_cannon"
+        "unit_stop_shooting"
+      ]
+    },
+    {
+      "CategoryName": "buildings",
+      "ColorHex": "#71512F",
+      "BlockList": [
+        "unit_base",
+        "unit_launch_cannon",
+        "unit_building_available",
+        "unit_building_percent"
+      ]
+    },
+    {
+      "CategoryName": "map",
+      "ColorHex": "#355B75",
+      "BlockList": [
+        "unit_map_point",
+        "unit_map_area"
       ]
     },
     {
       "CategoryName": "entities",
       "ColorHex": "#71512F",
       "BlockList": [
-        "unit_self",
-        "unit_map_object",
         "unit_nearest_object",
         "unit_nearest_matching",
         "unit_matching_objects",
         "unit_candidate",
         "unit_nearby",
-        "unit_nearest_enemy",
-        "unit_base",
-        "unit_nearest_building",
-        "unit_building_kind",
-        "unit_building_kind_value",
-        "unit_building_area",
-        "unit_building_owner",
-        "unit_building_available",
-        "unit_building_percent",
-        "unit_object_near"
+        "unit_nearest_enemy"
       ]
     },
     {
       "CategoryName": "values",
       "ColorHex": "#494F7D",
       "BlockList": [
-        "unit_map_point",
-        "unit_map_area",
+        "unit_self",
         "unit_area_from_points",
-        "unit_object_property",
         "unit_entity_position",
         "unit_entity_team",
         "unit_entity_type",
@@ -68,20 +66,22 @@
         "unit_kind_value",
         "unit_int",
         "unit_bool",
-        "unit_math"
+        "unit_building_kind",
+        "unit_building_area"
       ]
     },
     {
-      "CategoryName": "abilities",
-      "ColorHex": "#744768",
+      "CategoryName": "calculation",
+      "ColorHex": "#46613D",
       "BlockList": [
-        "unit_activate_ability",
-        "unit_change_ability",
-        "unit_auto_ability",
-        "unit_ability_ready",
-        "unit_ability_cost",
-        "unit_ability_kind",
-        "unit_ability_kind_value"
+        "unit_distance",
+        "unit_list_count",
+        "unit_compare",
+        "unit_logic",
+        "unit_not",
+        "unit_switch",
+        "unit_case",
+        "unit_action_succeeded"
       ]
     },
     {
@@ -89,6 +89,7 @@
       "ColorHex": "#3D665F",
       "BlockList": [
         "unit_take_paint",
+        "unit_has_paint",
         "unit_source_paint",
         "unit_source_connected",
         "unit_nearest_connected_point"
@@ -108,33 +109,33 @@
       "ColorHex": "#67425D",
       "BlockList": [
         "unit_create",
-        "unit_set",
         "unit_get"
-      ]
-    },
-    {
-      "CategoryName": "lists",
-      "ColorHex": "#5C4776",
-      "BlockList": [
-        "unit_list_get",
-        "unit_list_count"
       ]
     },
     {
       "CategoryName": "control",
       "ColorHex": "#46613D",
       "BlockList": [
+        "unit_state",
+        "unit_change_state",
         "unit_if",
-        "unit_compare",
-        "unit_logic",
-        "unit_not",
         "unit_repeat",
         "unit_wait",
-        "unit_wait_until",
-        "unit_switch",
-        "unit_case",
-        "unit_action_succeeded"
+        "unit_break"
       ]
+    },
+    {
+      "CategoryName": "PROCEDURE",
+      "ColorHex": "#805898",
+      "BlockList": [
+        "procedures_defnoreturn",
+        "procedures_callnoreturn"
+      ]
+    },
+    {
+      "CategoryName": "context",
+      "ColorHex": "#71512F",
+      "BlockList": []
     }
   ]
 }

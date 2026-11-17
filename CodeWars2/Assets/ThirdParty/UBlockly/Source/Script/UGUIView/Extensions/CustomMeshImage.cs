@@ -29,6 +29,7 @@ namespace UBlockly.UGUI
         /// local draw dimensions
         /// </summary>
         [SerializeField] private Vector4[] m_DrawDimensions;
+        [SerializeField] private float m_HeaderRadius;
 
         private float[] mVert_X = new float[4];
         private float[] mVert_Y = new float[4];
@@ -71,6 +72,11 @@ namespace UBlockly.UGUI
         
         protected override void OnPopulateMesh(VertexHelper toFill)
         {
+            if (m_HeaderRadius > 0)
+            {
+                PopulateRoundedHeader(toFill);
+                return;
+            }
             if (m_DrawDimensions == null || m_DrawDimensions.Length == 0)
             {
                 base.OnPopulateMesh(toFill);
@@ -203,6 +209,30 @@ namespace UBlockly.UGUI
             }
         }
         
+        private void PopulateRoundedHeader(VertexHelper helper)
+        {
+            helper.Clear();
+            Rect bounds = GetPixelAdjustedRect();
+            float radius = Mathf.Min(m_HeaderRadius, bounds.width * 0.5f, bounds.height * 0.5f);
+            var points = new List<Vector2> { new Vector2(bounds.xMin, bounds.yMin), new Vector2(bounds.xMax, bounds.yMin) };
+            for (int step = 0; step <= 8; step++)
+            {
+                float angle = step * Mathf.PI / 16;
+                points.Add(new Vector2(bounds.xMax - radius + Mathf.Cos(angle) * radius,
+                    bounds.yMax - radius + Mathf.Sin(angle) * radius));
+            }
+            for (int step = 0; step <= 8; step++)
+            {
+                float angle = Mathf.PI * 0.5f + step * Mathf.PI / 16;
+                points.Add(new Vector2(bounds.xMin + radius + Mathf.Cos(angle) * radius,
+                    bounds.yMax - radius + Mathf.Sin(angle) * radius));
+            }
+            Vector2 uv = overrideSprite == null ? Vector2.zero : (Vector2)DataUtility.GetInnerUV(overrideSprite);
+            helper.AddVert(bounds.center, color, uv);
+            foreach (var point in points) helper.AddVert(point, color, uv);
+            for (int index = 0; index < points.Count; index++) helper.AddTriangle(0, index + 1, (index + 1) % points.Count + 1);
+        }
+
         private void AddQuad(VertexHelper vertexHelper, Vector4 pos, Vector4 uv)
         {
             int currentVertCount = vertexHelper.currentVertCount;

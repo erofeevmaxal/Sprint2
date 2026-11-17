@@ -24,6 +24,10 @@ namespace Sprint2.Robots
         [Min(1)] public float TurnSpeed = 180;
         [Min(1)] public float PaintCapacity = 20;
         public RobotShootingConfig ShootingConfig;
+        [Header("Толчок")]
+        [Min(0.1f)] public float PushDistance = 2;
+        [Min(0.1f)] public float PushSpeed = 12;
+        [Min(0)] public float PushRecoil = 0.35f;
 
         private void Update() => ArenaPlacement.SnapInScene(transform, 1);
 
@@ -60,7 +64,10 @@ namespace Sprint2.Robots
                     Speed = authoring.Speed,
                     AccelerationTime = authoring.AccelerationTime,
                     BrakingTime = authoring.BrakingTime,
-                    TurnSpeed = math.radians(authoring.TurnSpeed)
+                    TurnSpeed = math.radians(authoring.TurnSpeed),
+                    PushDistance = authoring.PushDistance,
+                    PushSpeed = authoring.PushSpeed,
+                    PushRecoil = authoring.PushRecoil
                 });
                 AddComponent(entity, mass);
                 AddComponent<PhysicsVelocity>(entity);

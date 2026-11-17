@@ -110,7 +110,7 @@ namespace Sprint2.Programming
         private static string ObjectLabel(WorldObjectType type) => type switch
         {
             WorldObjectType.Wall => "Фигура (стена)",
-            WorldObjectType.Module => "Улучшение",
+            WorldObjectType.Module => "Апгрейд",
             _ => "Постройка"
         };
     }

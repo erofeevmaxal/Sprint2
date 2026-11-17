@@ -1,12 +1,19 @@
 {
-  "unit": "Команды",
-  "variables": "Переменные",
-  "values": "Значения",
-  "entities": "Обнаружение",
+  "unit": "Перемещение",
   "shooting": "Стрельба",
-  "abilities": "Способности",
+  "buildings": "Строения",
+  "map": "Указать на карте",
+  "entities": "Поиск",
+  "values": "Значения типа",
+  "calculation": "Вычисление",
   "paint": "Краска",
   "requests": "Запросы",
-  "lists": "Списки",
-  "control": "Условия и циклы"
+  "variables": "Переменные",
+  "control": "Логика",
+  "procedures": "Свои блоки",
+  "context": "Выбранный объект",
+  "PROCEDURES_NAME": "Название",
+  "PROCEDURES_MUTATORCONTAINER_TITLE": "Параметры",
+  "PROCEDURES_MUTATORARG_TITLE": "Параметр",
+  "PROCEDURE": "Свои блоки"
 }

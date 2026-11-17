@@ -12,6 +12,9 @@ namespace Sprint2.Programming.Execution
         internal readonly List<float2> Points = new List<float2>();
         internal int Next;
         internal bool ReachedCell;
+        internal bool Navigating;
+        internal bool BodyRunning;
+        internal double NextActionAt = double.NaN;
 
         internal ProgramMovement() { }
 

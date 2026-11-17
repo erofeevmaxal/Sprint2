@@ -145,7 +145,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 209, y: 60}
+  m_SizeDelta: {x: 125, y: 60}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &2483740597584762076
 MonoBehaviour:
@@ -198,10 +198,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 4607385070766677103}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -10}
-  m_SizeDelta: {x: 0, y: 40}
+  m_AnchoredPosition: {x: 2, y: 0}
+  m_SizeDelta: {x: -4, y: 0}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &1911773988992635489
 CanvasRenderer:
@@ -242,9 +242,9 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 1
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: "\u0411\u043B\u0438\u0436\u0430\u0439\u0448\u0430\u044F \u043F\u043E\u0441\u0442\u0440\u043E\u0439\u043A\u0430"
+  m_Text: "\u0411\u043B\u0438\u0436\u0430\u0439\u0448\u0430\u044F\n\u043F\u043E\u0441\u0442\u0440\u043E\u0439\u043A\u0430"
 --- !u!1 &3205074689280369545
 GameObject:
   m_ObjectHideFlags: 0
@@ -280,7 +280,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 10, y: -0}
-  m_SizeDelta: {x: 189, y: 60}
+  m_SizeDelta: {x: 105, y: 60}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &5458801258646279816
 MonoBehaviour:
@@ -336,7 +336,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 189, y: 60}
+  m_SizeDelta: {x: 105, y: 60}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &7208631382330202648
 MonoBehaviour:
@@ -395,7 +395,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 209, y: 60}
+  m_SizeDelta: {x: 125, y: 60}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &3875949495931769981
 CanvasRenderer:
@@ -436,7 +436,8 @@ MonoBehaviour:
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
   m_DrawDimensions:
-  - {x: 0, y: -60, z: 209, w: 0}
+  - {x: 0, y: -60, z: 125, w: 0}
+  m_HeaderRadius: 0
 --- !u!114 &5319289537585017117
 MonoBehaviour:
   m_ObjectHideFlags: 0

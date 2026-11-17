@@ -157,6 +157,8 @@ namespace UBlockly.UGUI
             {
                 if (!block.InputList.Contains(view.Input))
                 {
+                    if (view.Parent != null) view.Parent.RemoveChild(view);
+                    view.SetNext(null);
                     view.UnBindModel();
                     GameObject.DestroyImmediate(view.gameObject);
                 }
@@ -203,7 +205,7 @@ namespace UBlockly.UGUI
                 {
                     InputView inputView = BuildInputView(input, groupView, blockView);
                     groupView.AddChild(inputView, newLine ? 0 : i);
-                    if (Application.isPlaying)
+                    if (Application.isPlaying || blockView.Block != null)
                     {
                         inputView.BindModel(input);
                     }

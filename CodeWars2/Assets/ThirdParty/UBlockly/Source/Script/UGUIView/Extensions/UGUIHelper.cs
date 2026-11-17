@@ -37,7 +37,7 @@ namespace UBlockly.UGUI
             CharacterInfo characterInfo;
             for (int i = 0; i < text.Length; i++)
             {
-                font.GetCharacterInfo(text[i], out characterInfo, fontSize);
+                font.GetCharacterInfo(text[i], out characterInfo, fontSize, textComponent.fontStyle);
                 width += characterInfo.advance;
             }
             return width;

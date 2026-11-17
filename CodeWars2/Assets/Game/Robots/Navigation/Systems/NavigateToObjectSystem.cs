@@ -11,6 +11,9 @@ namespace Sprint2.Robots.Navigation
     [DisableAutoCreation]
     public partial class NavigateToObjectSystem : SystemBase
     {
+        // The navigation mesh reserves slightly more space than the physical robot.
+        private const float ContactApproachTolerance = 0.5f;
+
         protected override void OnUpdate()
         {
             float dt = SystemAPI.Time.DeltaTime;
@@ -42,7 +45,21 @@ namespace Sprint2.Robots.Navigation
                     var away = math.normalizesafe(pose.Position.xy - request.Point, fallback);
                     destination = position + new Vector3(away.x, away.y, 0) * 3;
                 }
-                float remaining = Vector2.Distance(position, destination) - intent.ValueRO.StopDistance;
+                float stopDistance = request.StopDistance;
+                float remaining = Vector2.Distance(position, destination) - stopDistance;
+                bool approachContact = false;
+                if (!request.FixedPoint && TargetContactDistance.TryGetApproach(EntityManager, robot, request.Target,
+                        out var contactPoint, out float gap))
+                {
+                    float contactDistance = Vector2.Distance(position, destination) - gap;
+                    approachContact = request.TouchTarget || stopDistance <= contactDistance;
+                    if (approachContact)
+                    {
+                        destination = contactPoint;
+                        stopDistance = 0;
+                        remaining = gap;
+                    }
+                }
                 if (remaining <= 0.03f)
                 {
                     Finish(robot, progress, execution, "Прибыл");
@@ -61,7 +78,8 @@ namespace Sprint2.Robots.Navigation
                      (Vector3.Distance(route.Destination, destination) > 0.4f ||
                       (route.Next >= route.Points.Count - 1 && Vector3.Distance(position, route.Points[route.Points.Count - 1]) < 0.2f)))))
                 {
-                    if (!SmoothNavigationPath.Build(position, destination, intent.ValueRO.StopDistance, route.Points))
+                    if (!SmoothNavigationPath.Build(position, destination, stopDistance, route.Points,
+                            approachContact ? ContactApproachTolerance : 0.05f))
                     {
                         Finish(robot, progress, execution, "Путь не найден");
                         continue;
@@ -77,6 +95,9 @@ namespace Sprint2.Robots.Navigation
                     while (route.Next < route.Points.Count - 1 && Vector3.Distance(position, route.Points[route.Next]) < 0.12f)
                         route.Next++;
                     waypoint = route.Points[Mathf.Min(route.Next, route.Points.Count - 1)];
+                    if (approachContact && route.Next >= route.Points.Count - 1 &&
+                        Vector2.Distance(position, waypoint) <= ContactApproachTolerance)
+                        waypoint = destination;
                 }
                 var offset = (float3)(waypoint - position);
                 offset.z = 0;

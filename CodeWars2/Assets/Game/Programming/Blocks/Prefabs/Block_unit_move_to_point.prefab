@@ -36,7 +36,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 10, y: -0}
-  m_SizeDelta: {x: 223, y: 60}
+  m_SizeDelta: {x: 179, y: 60}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1258490247570668882
 MonoBehaviour:
@@ -148,7 +148,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 211, y: 0}
+  m_AnchoredPosition: {x: 167, y: 0}
   m_SizeDelta: {x: 12, y: 60}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &7056583364455387668
@@ -191,6 +191,7 @@ MonoBehaviour:
   m_PixelsPerUnitMultiplier: 1
   m_DrawDimensions:
   - {x: -8, y: -60, z: 12, w: 0}
+  m_HeaderRadius: 0
 --- !u!114 &7388507524241450309
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -262,7 +263,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 191, y: 60}
+  m_SizeDelta: {x: 147, y: 60}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &4162036228190731044
 MonoBehaviour:
@@ -432,7 +433,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 233, y: 60}
+  m_SizeDelta: {x: 189, y: 60}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &622435925725403657
 CanvasRenderer:
@@ -473,7 +474,8 @@ MonoBehaviour:
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
   m_DrawDimensions:
-  - {x: 0, y: -60, z: 221, w: 0}
+  - {x: 0, y: -60, z: 177, w: 0}
+  m_HeaderRadius: 0
 --- !u!114 &4821679519760976956
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -545,10 +547,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1387869378660812879}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -10}
-  m_SizeDelta: {x: 0, y: 40}
+  m_AnchoredPosition: {x: 2, y: 0}
+  m_SizeDelta: {x: -4, y: 0}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &7790508933733161591
 CanvasRenderer:
@@ -589,10 +591,10 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 1
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "\u041F\u0435\u0440\u0435\u043C\u0435\u0441\u0442\u0438\u0442\u044C\u0441\u044F
-    \u043A \u0442\u043E\u0447\u043A\u0435"
+    \u043A\n\u0442\u043E\u0447\u043A\u0435"
 --- !u!1 &7953024640198121491
 GameObject:
   m_ObjectHideFlags: 0
@@ -628,7 +630,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 233, y: 60}
+  m_SizeDelta: {x: 189, y: 60}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &6051036420983829372
 MonoBehaviour:

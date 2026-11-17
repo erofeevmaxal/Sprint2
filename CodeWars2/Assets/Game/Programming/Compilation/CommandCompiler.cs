@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Xml.Linq;
 using Sprint2.Programming.Model.Commands;
 using Sprint2.Programming.Model.Expressions;
@@ -9,11 +10,15 @@ namespace Sprint2.Programming.Compilation
     {
         private readonly HashSet<string> stateNames;
         private readonly ProgramBlockTypes types;
+        private readonly Dictionary<string, XElement> procedures;
+        private readonly HashSet<string> compilingProcedures = new();
 
-        public CommandCompiler(HashSet<string> stateNames, ProgramBlockTypes types)
+        public CommandCompiler(HashSet<string> stateNames, ProgramBlockTypes types, XElement document)
         {
             this.stateNames = stateNames;
             this.types = types;
+            procedures = document.Elements().Where(b => BlockXml.Type(b) == "procedures_defnoreturn" && BlockXml.IsEnabled(b))
+                .GroupBy(b => BlockXml.Field(b, "NAME")).ToDictionary(g => g.Key, g => g.First());
         }
 
         public SequenceCommand Sequence(XElement owner, XElement first)
@@ -35,6 +40,16 @@ namespace Sprint2.Programming.Compilation
 
             switch (BlockXml.Type(block))
             {
+                case "procedures_callnoreturn":
+                    string procedureName = BlockXml.Field(block, "NAME");
+                    if (!procedures.TryGetValue(procedureName, out var definition))
+                        throw new BlockCompilationException(block, $"Свой блок «{procedureName}» не найден.");
+                    if (!compilingProcedures.Add(procedureName))
+                        throw new BlockCompilationException(block, "Свой блок не может вызывать сам себя.");
+                    var body = Sequence(definition, BlockXml.Connection(definition, "statement", "STACK"));
+                    compilingProcedures.Remove(procedureName);
+                    return body;
+                case "unit_break": return new BreakCommand(id);
                 case "unit_shoot": case "unit_shoot_target":
                 case "unit_start_shooting": case "unit_start_shooting_target":
                 case "unit_stop_shooting": case "unit_shooting_range":
@@ -53,7 +68,8 @@ namespace Sprint2.Programming.Compilation
                     return new VariableCommand(id, BlockXml.Field(block, "NAME"), null,
                         ObjectExpressionCompiler.Value(BlockXml.Value(block, "VALUE")));
                 case "unit_build_barrier": return AbilityCommandCompiler.Compile(block, AbilityAction.BuildBarrier);
-                case "unit_push_object": return AbilityCommandCompiler.Compile(block, AbilityAction.Push);
+                case "unit_push_object":
+                    return new TargetMovementCommand(id, ObjectExpressionCompiler.Value(BlockXml.Value(block, "TARGET")), push: true);
                 case "unit_dash": return AbilityCommandCompiler.Compile(block, AbilityAction.Dash);
                 case "unit_activate_ability": return AbilityCommandCompiler.Compile(block, AbilityAction.ActivateEquipment);
                 case "unit_change_ability":
@@ -68,15 +84,16 @@ namespace Sprint2.Programming.Compilation
                         point: ObjectExpressionCompiler.Position(BlockXml.Value(block, "POSITION")),
                         predicate: ExpressionCompiler.Boolean(BlockXml.Value(block, "PREDICATE")));
                 case "unit_explore":
-                    return new PointMovementCommand(id, PointMovement.Explore,
-                        area: ObjectExpressionCompiler.Area(BlockXml.Value(block, "AREA")),
-                        predicate: ExpressionCompiler.Boolean(BlockXml.Value(block, "PREDICATE")));
+                    return new ExploreCommand(id, ObjectExpressionCompiler.Area(BlockXml.Value(block, "AREA")),
+                        ExpressionCompiler.Number(BlockXml.Value(block, "INTERVAL")),
+                        Sequence(block, BlockXml.Connection(block, "statement", "BODY")));
                 case "unit_chase":
                     return new MoveToObjectCommand(id, ObjectExpressionCompiler.Object(BlockXml.Value(block, "ENTITY")),
                         new LiteralExpression<int>(id, 1), true, chase: true);
                 case "unit_move_to_object": case "unit_navigate_to_object":
-                    return new MoveToObjectCommand(id, ObjectExpressionCompiler.Object(BlockXml.Value(block, "ENTITY")),
-                        ExpressionCompiler.Number(BlockXml.Value(block, "DISTANCE")), BlockXml.Type(block) == "unit_navigate_to_object");
+                    var stop = BlockXml.Connection(block, "value", "DISTANCE");
+                    return new TargetMovementCommand(id, ObjectExpressionCompiler.Value(BlockXml.Value(block, "ENTITY")),
+                        stop == null ? null : ExpressionCompiler.Number(stop), BlockXml.Type(block) == "unit_navigate_to_object");
                 case "unit_move_seconds":
                     return new MoveCommand(id, MoveLimit.Seconds, BlockXml.Number(block, "SECONDS", true));
 
@@ -84,15 +101,20 @@ namespace Sprint2.Programming.Compilation
                     return new MoveCommand(id, MoveLimit.DistanceOrCollision, BlockXml.Number(block, "DISTANCE", true));
 
                 case "unit_turn":
-                    return new TurnCommand(id, BlockXml.Number(block, "DEGREES", false));
+                    return new TurnCommand(id, BlockXml.Number(block, "DEGREES", false),
+                        BlockXml.HasField(block, "MODE") && BlockXml.Field(block, "MODE") == "ABSOLUTE");
 
                 case "unit_turn_to":
-                    return new TurnToCommand(id, ObjectExpressionCompiler.Position(BlockXml.Value(block, "POSITION")));
+                    return new TurnToCommand(id, ObjectExpressionCompiler.Value(BlockXml.Value(block, "POSITION")));
 
                 case "unit_take_paint":
                     var amount = BlockXml.Connection(block, "value", "AMOUNT");
                     return new TakePaintCommand(id, amount == null ? null : ExpressionCompiler.Number(BlockXml.Value(block, "AMOUNT")));
                 case "unit_wait":
+                    if (BlockXml.HasField(block, "MODE"))
+                        return BlockXml.Field(block, "MODE") == "CONDITION"
+                            ? new WaitCommand(id, condition: ExpressionCompiler.Boolean(BlockXml.Value(block, "PREDICATE")))
+                            : new WaitCommand(id, duration: ExpressionCompiler.Number(BlockXml.Value(block, "SECONDS_VALUE")));
                     return new WaitCommand(id, BlockXml.HasField(block, "SECONDS") ? BlockXml.Number(block, "SECONDS", true) : 0.5f);
                 case "unit_wait_until":
                     return new WaitCommand(id, condition: ExpressionCompiler.Boolean(BlockXml.Value(block, "PREDICATE")));
