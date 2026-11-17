@@ -1,17 +1,12 @@
-using Sprint2.Arena.Cells;
-using Sprint2.Presentation.Arena;
 using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
 
 namespace Sprint2.Arena
 {
-    [ExecuteAlways]
     [RequireComponent(typeof(MeshFilter), typeof(MeshCollider))]
     public sealed class ArenaCollisionAuthoring : MonoBehaviour
     {
-        private void Update() => ArenaPlacement.SnapInScene(transform, CellCoordinates.BuildingSide, ArenaRenderOrder.WallDepth);
-
         private sealed class CollisionBaker : Baker<ArenaCollisionAuthoring>
         {
             public override void Bake(ArenaCollisionAuthoring authoring)

@@ -1,8 +1,6 @@
 using Sprint2.Affiliation;
 using Sprint2.Arena;
-using Sprint2.Arena.Cells;
 using Sprint2.Presentation.Affiliation;
-using Sprint2.Presentation.Arena;
 using Sprint2.WorldObjects.Selection;
 using Unity.Collections;
 using Unity.Entities;
@@ -12,7 +10,6 @@ using UnityEngine;
 
 namespace Sprint2.WorldObjects.Walls
 {
-    [ExecuteAlways]
     [RequireComponent(typeof(MeshFilter), typeof(ColorMaterialAuthoring))]
     public sealed class WallAuthoring : MonoBehaviour
     {
@@ -20,8 +17,6 @@ namespace Sprint2.WorldObjects.Walls
         [Min(1)] public int PaintCapacity = 10;
         [Min(1)] public int ObjectId = 20000;
         public AffiliationColor Color = AffiliationColor.Neutral;
-
-        private void Update() => ArenaPlacement.SnapInScene(transform, 1, ArenaRenderOrder.WallDepth);
 
         private sealed class WallBaker : Baker<WallAuthoring>
         {
