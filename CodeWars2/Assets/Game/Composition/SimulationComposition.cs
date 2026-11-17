@@ -73,6 +73,7 @@ namespace Sprint2.Composition
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<RoundClockSystem>());
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<RoundScoreSystem>());
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<PaintRoundResetSystem>());
+            simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<NextRoundSystem>());
 
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<PaintRefillSystem>());
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<ProgramExecutorSystem>());

@@ -32,6 +32,7 @@ namespace Sprint2.Presentation.Results
         private bool shown;
         private bool complete;
         private Vector2 lastPileSize;
+        private float completedAt;
 
         private void Start() => SkipButton.onClick.AddListener(Skip);
 
@@ -47,11 +48,16 @@ namespace Sprint2.Presentation.Results
                 shown = false;
             }
             if (query.IsEmptyIgnoreFilter) return;
+            if (!query.GetSingleton<RoundResult>().Counted)
+            {
+                shown = false;
+                Panel.SetActive(false);
+                return;
+            }
 
             if (!shown)
             {
                 result = query.GetSingleton<RoundResult>();
-                if (!result.Counted) return;
                 var buffer = world.EntityManager.GetBuffer<ScoredCell>(query.GetSingletonEntity());
                 using var cells = buffer.ToNativeArray(Allocator.Temp);
                 snapshot = cells.ToArray();
@@ -59,12 +65,20 @@ namespace Sprint2.Presentation.Results
             }
             elapsed += Time.unscaledDeltaTime;
             if (!complete || lastPileSize != PileArea.rect.size) Animate();
+            if (complete && elapsed >= completedAt + 1.5f)
+            {
+                var entity = query.GetSingletonEntity();
+                var state = world.EntityManager.GetComponentData<MatchState>(entity);
+                state.NextRoundRequested = true;
+                world.EntityManager.SetComponentData(entity, state);
+            }
         }
 
         private void Show()
         {
             shown = true;
             complete = false;
+            completedAt = float.PositiveInfinity;
             elapsed = 0;
             Panel.SetActive(true);
             Canvas.ForceUpdateCanvases();
@@ -121,6 +135,7 @@ namespace Sprint2.Presentation.Results
             BlueCount.text = blueArrived.ToString();
             RedCount.text = redArrived.ToString();
             complete = blueArrived == result.BlueCells && redArrived == result.RedCells;
+            if (complete && float.IsPositiveInfinity(completedAt)) completedAt = elapsed;
             lastPileSize = PileArea.rect.size;
             Heading.text = complete
                 ? result.BlueCells == result.RedCells ? "НИЧЬЯ" : result.BlueCells > result.RedCells ? "ПОБЕДА СИНИХ" : "ПОБЕДА КРАСНЫХ"

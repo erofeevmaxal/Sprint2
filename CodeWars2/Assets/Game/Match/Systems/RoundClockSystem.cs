@@ -22,7 +22,7 @@ namespace Sprint2.Match
             var clock = SystemAPI.GetSingletonRW<RoundClock>();
             clock.ValueRW.Elapsed += SystemAPI.Time.DeltaTime;
             clock.ValueRW.Remaining = (float)math.max(0, clock.ValueRO.Duration - clock.ValueRO.Elapsed);
-            if (clock.ValueRO.Remaining > 0.00001f) return;
+            if (clock.ValueRO.Remaining > 0.00001f && !match.ValueRO.SurrenderRequested) return;
 
             clock.ValueRW.Remaining = 0;
             match.ValueRW.Running = false;

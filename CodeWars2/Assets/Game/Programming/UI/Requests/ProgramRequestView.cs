@@ -35,11 +35,14 @@ namespace Sprint2.Programming
             var manager = world.EntityManager;
             using var query = manager.CreateEntityQuery(typeof(ProgramExecutor), typeof(ProgramExecution), typeof(PlayerProgramInput));
             using var entities = query.ToEntityArray(Allocator.Temp);
+            int waiting = 0;
             foreach (var entity in entities)
             {
                 var executor = manager.GetComponentData<ProgramExecutor>(entity);
-                if (executor.Player == player && executor.ProgramSlot >= 0 && executor.ProgramSlot < slots.Length)
-                    slots[executor.ProgramSlot] = entity;
+                if (executor.Player != player) continue;
+                var execution = manager.GetComponentObject<ProgramExecution>(entity);
+                if (execution.Request.Pending != PlayerRequestKind.None && waiting < slots.Length)
+                    slots[waiting++] = entity;
             }
 
             for (int i = 0; i < slots.Length; i++)
@@ -50,12 +53,13 @@ namespace Sprint2.Programming
                 float progress = state.RequestCooldownSeconds <= 0
                     ? 1 : 1 - Mathf.Clamp01((float)(remaining / state.RequestCooldownSeconds));
                 Rings[i].Show(progress, pending != PlayerRequestKind.None);
-                Captions[i].text = pending switch
+                string robot = slots[i] == Entity.Null ? "" : $"Р{manager.GetComponentData<ProgramExecutor>(slots[i]).ProgramSlot + 1} · ";
+                Captions[i].text = robot + (pending switch
                 {
                     PlayerRequestKind.Point => $"{Buttons[i]} · точка",
                     PlayerRequestKind.Object => $"{Buttons[i]} · объект",
                     _ => Buttons[i]
-                };
+                });
             }
         }
 

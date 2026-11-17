@@ -14,6 +14,7 @@ namespace Sprint2.Presentation.Simulation
         public NativeProgrammingEditor Editor;
         public CanvasGroup EditorInput;
         public Button ReadyButton;
+        public Button SurrenderButton;
         public Text Status;
         public Text Timer;
         public GameObject WarningPanel;
@@ -24,8 +25,22 @@ namespace Sprint2.Presentation.Simulation
         private EntityQuery matchQuery;
         private EntityQuery executorQuery;
         private float nextValidation;
+        private int roundNumber;
 
-        private void Start() => ReadyButton.onClick.AddListener(ToggleReady);
+        private void Start()
+        {
+            ReadyButton.onClick.AddListener(ToggleReady);
+            SurrenderButton.onClick.AddListener(Surrender);
+        }
+
+        private void Surrender()
+        {
+            if (!Connect()) return;
+            var state = matchQuery.GetSingleton<MatchState>();
+            if (!state.Running) return;
+            state.SurrenderRequested = true;
+            world.EntityManager.SetComponentData(matchQuery.GetSingletonEntity(), state);
+        }
 
         private bool Connect()
         {
@@ -66,6 +81,16 @@ namespace Sprint2.Presentation.Simulation
             }
 
             var state = matchQuery.GetSingleton<MatchState>();
+            if (roundNumber != state.RoundNumber)
+            {
+                if (roundNumber != 0) GetComponent<ProgrammingMenu>().ShowSplit();
+                Editor.SetRobotCount(state.RobotsPerPlayer);
+                roundNumber = state.RoundNumber;
+                validation = Editor.ValidatePrograms();
+            }
+            warning = validation.Warning(Editor.SelectedProgramSlot);
+            SurrenderButton.gameObject.SetActive(state.Running);
+            if (state.Finished) GetComponent<ProgrammingMenu>().ShowSimulation();
             int player = matchQuery.GetSingleton<LocalMatchSettings>().Player;
             bool ready = player == 0 ? state.PlayerOneReady : state.PlayerTwoReady;
             bool editable = !ready && !state.Running && !state.Finished;
@@ -81,7 +106,7 @@ namespace Sprint2.Presentation.Simulation
 
             if (state.Finished) Status.text = "Раунд завершён · территория подсчитана";
             else if (state.Running) Status.text = "Симуляция";
-            else Status.text = ready ? "Ожидаем готовность соперника" : "Подготовь программы своих роботов";
+            else Status.text = $"Раунд {state.RoundNumber} · " + (ready ? "Ожидаем соперника" : "Подготовь программы роботов");
 
             ReadyButton.GetComponentInChildren<Text>().text = state.Finished ? "Завершено" : state.Running ? "Запущено" : ready ? "Не готов" : "Готов";
             ReadyButton.interactable = !state.Running && !state.Finished && (ready || warning == null);

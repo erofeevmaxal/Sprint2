@@ -40,6 +40,11 @@ namespace Sprint2.Robots
                 mass.InverseInertia = float3.zero;
 
                 AddComponent(entity, new RobotIdentity { Player = authoring.Player, Slot = authoring.Slot });
+                AddComponent(entity, new RobotHome
+                {
+                    Pose = Unity.Transforms.LocalTransform.FromPositionRotation(
+                        authoring.transform.position, authoring.transform.rotation)
+                });
                 AddComponent(entity, new WorldObject { Type = WorldObjectType.Robot });
                 AddComponent(entity, new ObjectReferenceId { Value = 10000 + authoring.Player * 100 + authoring.Slot });
                 AddComponent(entity, new ColorAffiliation { Color = authoring.Color });

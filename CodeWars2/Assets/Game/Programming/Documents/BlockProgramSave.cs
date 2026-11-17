@@ -19,6 +19,14 @@ namespace Sprint2.Programming
         public int version = 3;
         public string[] programs = { Empty, Empty };
 
+        internal void EnsureCount(int count)
+        {
+            int previous = programs.Length;
+            if (previous >= count) return;
+            Array.Resize(ref programs, count);
+            for (int i = previous; i < count; i++) programs[i] = Empty;
+        }
+
         public static BlockProgramSave Read(string json)
         {
             if (string.IsNullOrEmpty(json) || json == "null")

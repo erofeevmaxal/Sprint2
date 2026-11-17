@@ -14,6 +14,7 @@ namespace Sprint2.Programming
         public WorkspaceView Workspace;
         public CanvasGroup BlockInput;
         public Button[] UnitButtons;
+        public Button UnitButtonPrefab;
         public Button NewButton;
         public Button ExampleButton;
         public Button SaveButton;
@@ -80,6 +81,7 @@ namespace Sprint2.Programming
 
             for (int i = 0; i < data.programs.Length; i++)
                 data.programs[i] = MapSelectionReferences.ClearObjectReferences(data.programs[i]);
+            data.EnsureCount(UnitButtons.Length);
 
             Show();
             RefreshFiles();
@@ -143,6 +145,36 @@ namespace Sprint2.Programming
             selected = index;
             Show();
             Feedback.text = $"Программа {selected + 1}. Редактирование блоков.";
+        }
+
+        internal void SetRobotCount(int count)
+        {
+            data.EnsureCount(count);
+            if (UnitButtons.Length == count) return;
+            SaveDraft();
+            int previous = UnitButtons.Length;
+            Array.Resize(ref UnitButtons, count);
+            for (int i = previous; i < count; i++)
+            {
+                int index = i;
+                var button = Instantiate(UnitButtonPrefab, UnitButtons[0].transform.parent);
+                button.GetComponentInChildren<Text>().text = $"Робот {i + 1}";
+                button.onClick.AddListener(() => Select(index));
+                UnitButtons[i] = button;
+            }
+            for (int i = 0; i < count; i++)
+            {
+                var rect = (RectTransform)UnitButtons[i].transform;
+                rect.anchorMin = new Vector2(i / (float)count, 0);
+                rect.anchorMax = new Vector2((i + 1) / (float)count, 1);
+                rect.offsetMin = new Vector2(3, 0);
+                rect.offsetMax = new Vector2(-3, 0);
+            }
+            selected = count - 1;
+            Show();
+            Canvas.ForceUpdateCanvases();
+            Workspace.CodingArea.GetComponentInParent<ProgrammingWorkspaceZoom>().FrameAll();
+            SaveDraft();
         }
 
         private void Replace(string xml)
@@ -222,6 +254,7 @@ namespace Sprint2.Programming
             try
             {
                 data = BlockProgramSave.Read(ProgramStorage.Load(Files.options[Files.value].text));
+                data.EnsureCount(UnitButtons.Length);
                 Show();
                 SaveDraft();
             }

@@ -8,6 +8,10 @@ namespace Sprint2.Match
         public bool PlayerTwoReady;
         public bool Running;
         public bool Finished;
+        public int RoundNumber;
+        public int RobotsPerPlayer;
+        public bool SurrenderRequested;
+        public bool NextRoundRequested;
         public float RequestCooldownSeconds;
     }
 }

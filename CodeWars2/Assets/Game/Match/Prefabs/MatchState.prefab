@@ -45,6 +45,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Match.MatchAuthoring
   Solo: 1
+  RoundRobotPrefab: {fileID: 3309773386364783166, guid: 6f462ad531d88a74cba37114c055aec4, type: 3}
   LocalPlayer: 0
   RoundDurationSeconds: 120
   RequestCooldownSeconds: 5

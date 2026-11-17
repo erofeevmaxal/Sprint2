@@ -6,6 +6,7 @@ namespace Sprint2.Match
     public sealed class MatchAuthoring : MonoBehaviour
     {
         public bool Solo = true;
+        public GameObject RoundRobotPrefab;
         [Range(0, 1)] public int LocalPlayer;
         [Min(0.01f)] public float RoundDurationSeconds = 120;
         [Min(0)] public float RequestCooldownSeconds = 5;
@@ -17,7 +18,13 @@ namespace Sprint2.Match
                 var entity = GetEntity(TransformUsageFlags.None);
                 AddComponent(entity, new MatchState
                 {
+                    RoundNumber = 1,
+                    RobotsPerPlayer = 2,
                     RequestCooldownSeconds = authoring.RequestCooldownSeconds
+                });
+                AddComponent(entity, new RoundRoster
+                {
+                    RobotPrefab = GetEntity(authoring.RoundRobotPrefab, TransformUsageFlags.Dynamic)
                 });
                 AddComponent(entity, new LocalMatchSettings
                 {

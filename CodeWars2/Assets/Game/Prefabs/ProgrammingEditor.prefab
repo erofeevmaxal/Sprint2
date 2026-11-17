@@ -4310,6 +4310,7 @@ MonoBehaviour:
   UnitButtons:
   - {fileID: 9132931899633497712}
   - {fileID: 2901857570780461743}
+  UnitButtonPrefab: {fileID: 8220302424330200476, guid: 6e2d6c94c7847b84e82c7ebd0cc27ac1, type: 3}
   NewButton: {fileID: 2434834730565171895}
   ExampleButton: {fileID: 7875375382196482777}
   SaveButton: {fileID: 4764287104866091578}
