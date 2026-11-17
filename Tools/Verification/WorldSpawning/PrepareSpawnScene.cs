@@ -26,8 +26,8 @@ public static class PrepareSpawnScene
         Directory.CreateDirectory(Folder + "Pools");
         AssetDatabase.Refresh();
         var pool = CreatePool();
-        var basePoint = CreatePointPrefab("BaseSpawnPoint", WorldObjectType.PlayerBase);
-        var poiPoint = CreatePointPrefab("StationaryPoiSpawnPoint", WorldObjectType.StationaryPoi);
+        var basePoint = CreatePointPrefab("BaseSpawnPoint", WorldObjectType.Building);
+        var poiPoint = CreatePointPrefab("StationaryPoiSpawnPoint", WorldObjectType.Building);
         var poolPrefab = CreatePoolPrefab(pool);
         var subScenePrefab = CreateSubScenePrefab();
 
@@ -75,6 +75,7 @@ public static class PrepareSpawnScene
     {
         var root = new GameObject(name, typeof(SpawnPointAuthoring));
         root.GetComponent<SpawnPointAuthoring>().Type = type;
+        root.GetComponent<SpawnPointAuthoring>().Building = name == "BaseSpawnPoint" ? BuildingKind.Base : BuildingKind.None;
         var prefab = PrefabUtility.SaveAsPrefabAsset(root, Folder + "Prefabs/" + name + ".prefab");
         Object.DestroyImmediate(root);
         return prefab;

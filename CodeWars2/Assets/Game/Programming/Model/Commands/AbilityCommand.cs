@@ -4,9 +4,6 @@ namespace Sprint2.Programming.Model.Commands
 {
     public enum AbilityAction
     {
-        ActivateMovable,
-        TurnMovable,
-        DeactivateMovable,
         BuildBarrier,
         Push,
         Dash,

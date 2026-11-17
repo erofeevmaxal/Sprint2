@@ -47,7 +47,7 @@ public static class AffiliationChecks
             using var poolQuery = manager.CreateEntityQuery(typeof(SpawnPoolEntry));
             using var pool = manager.GetBuffer<SpawnPoolEntry>(poolQuery.GetSingletonEntity()).ToNativeArray(Allocator.Temp);
             foreach (var entry in pool)
-                if (entry.Type == WorldObjectType.StationaryPoi) manager.Instantiate(entry.Prefab);
+                if (entry.Type == WorldObjectType.Building) manager.Instantiate(entry.Prefab);
 
             using var spriteQuery = manager.CreateEntityQuery(typeof(ColorAffiliation), typeof(ColorSpriteSet), typeof(SpriteRenderer));
             using var sprites = spriteQuery.ToEntityArray(Allocator.Temp);

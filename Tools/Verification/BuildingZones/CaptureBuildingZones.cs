@@ -39,7 +39,7 @@ public static class CaptureBuildingZones
             var arena = UnityEngine.Object.Instantiate(source.GetRootGameObjects().Single(root => root.name == "Arena"));
             SceneManager.MoveGameObjectToScene(arena, scene);
             var points = source.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<SpawnPointAuthoring>())
-                .Where(point => point.Type == WorldObjectType.StationaryPoi).ToArray();
+                .Where(point => point.Type == WorldObjectType.Building && point.Building != Sprint2.WorldObjects.BuildingKind.Base).ToArray();
             var names = new[] { "Beacon", "Cannon", "Generator", "Reservoir", "Beacon" };
             for (int i = 0; i < points.Length; i++)
             {

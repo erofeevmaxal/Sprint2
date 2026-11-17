@@ -3,7 +3,6 @@ using Sprint2.Affiliation;
 using Sprint2.Programming.Model.Expressions;
 using Sprint2.Robots;
 using Sprint2.WorldObjects;
-using Sprint2.WorldObjects.MovablePOI;
 using Sprint2.WorldObjects.Selection;
 using Unity.Collections;
 using Unity.Entities;
@@ -89,16 +88,14 @@ namespace Sprint2.Programming.Execution
             var color = ColorOf(entity);
             if (kind == ObjectQuery.Enemy)
                 return color != ownColor && color != AffiliationColor.Neutral && manager.HasComponent<RobotIdentity>(entity);
-            if (kind == ObjectQuery.NearestPainter)
-                return (color == ownColor || color == AffiliationColor.Neutral) && manager.HasComponent<MovablePainter>(entity);
 
             if (!manager.HasComponent<WorldObject>(entity)) return false;
             var type = manager.GetComponentData<WorldObject>(entity).Type;
             return kind switch
             {
-                ObjectQuery.Building => type is WorldObjectType.PlayerBase or WorldObjectType.StationaryPoi,
-                ObjectQuery.OwnBase => type == WorldObjectType.PlayerBase && color == ownColor,
-                ObjectQuery.EnemyBase => type == WorldObjectType.PlayerBase && color != ownColor && color != AffiliationColor.Neutral,
+                ObjectQuery.Building => type == WorldObjectType.Building,
+                ObjectQuery.OwnBase => type == WorldObjectType.Building && manager.GetComponentData<WorldObject>(entity).Building == BuildingKind.Base && color == ownColor,
+                ObjectQuery.EnemyBase => type == WorldObjectType.Building && manager.GetComponentData<WorldObject>(entity).Building == BuildingKind.Base && color != ownColor && color != AffiliationColor.Neutral,
                 _ => false
             };
         }

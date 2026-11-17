@@ -50,7 +50,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 305f1ad2915527743bfa29203b010cc7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.WorldObjects.WorldObjectAuthoring
-  Type: 0
+  Type: 1
   Building: 1
   HasDirection: 0
   Color: -1

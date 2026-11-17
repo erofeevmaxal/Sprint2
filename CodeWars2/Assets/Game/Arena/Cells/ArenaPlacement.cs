@@ -7,7 +7,7 @@ namespace Sprint2.Arena.Cells
     public static class ArenaPlacement
     {
         public static bool IsBuilding(WorldObjectType type)
-            => type == WorldObjectType.StationaryPoi || type == WorldObjectType.PlayerBase;
+            => type == WorldObjectType.Building;
 
         public static int Side(WorldObjectType type) => IsBuilding(type) ? CellCoordinates.BuildingSide : 1;
 

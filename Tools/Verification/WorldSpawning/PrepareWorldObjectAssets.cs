@@ -51,7 +51,7 @@ public static class PrepareWorldObjectAssets
         var root = new GameObject(name, typeof(WorldObjectAuthoring), typeof(SpriteRenderer));
         try
         {
-            root.GetComponent<WorldObjectAuthoring>().Type = WorldObjectType.StationaryPoi;
+            root.GetComponent<WorldObjectAuthoring>().Type = WorldObjectType.Building;
             var renderer = root.GetComponent<SpriteRenderer>();
             renderer.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(folder + image);
             var sprites = root.AddComponent<ColorSpritesAuthoring>();
@@ -97,7 +97,8 @@ public static class PrepareWorldObjectAssets
         try
         {
             var authoring = root.GetComponent<WorldObjectAuthoring>();
-            authoring.Type = WorldObjectType.PlayerBase;
+            authoring.Type = WorldObjectType.Building;
+            authoring.Building = BuildingKind.Base;
             root.AddComponent<ColorMaterialAuthoring>();
             var collider = root.AddComponent<BoxCollider>();
             collider.size = new Vector3(2, 2, 2);

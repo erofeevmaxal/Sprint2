@@ -708,37 +708,6 @@
     "output": "Area"
   },
   {
-    "type": "unit_activate_movable",
-    "message0": "Активировать подвижный объект %1",
-    "args0": [
-      { "type": "input_value", "name": "ENTITY", "check": "Entity" }
-    ],
-    "colour": 30,
-    "previousStatement": null,
-    "nextStatement": null
-  },
-  {
-    "type": "unit_turn_movable",
-    "message0": "Повернуть подвижный объект %1 к позиции %2",
-    "args0": [
-      { "type": "input_value", "name": "ENTITY", "check": "Entity" },
-      { "type": "input_value", "name": "POSITION", "check": "Position" }
-    ],
-    "colour": 30,
-    "previousStatement": null,
-    "nextStatement": null
-  },
-  {
-    "type": "unit_deactivate_movable",
-    "message0": "Деактивировать подвижный объект %1",
-    "args0": [
-      { "type": "input_value", "name": "ENTITY", "check": "Entity" }
-    ],
-    "colour": 30,
-    "previousStatement": null,
-    "nextStatement": null
-  },
-  {
     "type": "unit_build_barrier",
     "message0": "Построить барьер на позиции %1",
     "args0": [
@@ -766,13 +735,6 @@
     "nextStatement": null
   },
   {
-    "type": "unit_nearest_painter",
-    "message0": "Ближайший свой или нейтральный кружок",
-    "args0": [],
-    "colour": 30,
-    "output": "Entity"
-  },
-  {
     "type": "unit_object_near",
     "message0": "Объект %1 не дальше %2 клеток",
     "args0": [
@@ -789,49 +751,6 @@
     ],
     "colour": 120,
     "output": "Bool"
-  },
-  {
-    "type": "unit_launch_object",
-    "message0": "Запустить кружок %1 угол %2 сила %3",
-    "args0": [
-      {
-        "type": "input_value",
-        "name": "ENTITY",
-        "check": "Entity"
-      },
-      {
-        "type": "input_value",
-        "name": "ANGLE",
-        "check": "Int"
-      },
-      {
-        "type": "input_value",
-        "name": "FORCE",
-        "check": "Int"
-      }
-    ],
-    "colour": 30,
-    "previousStatement": null,
-    "nextStatement": null
-  },
-  {
-    "type": "unit_launch_nearest",
-    "message0": "Запустить ближайший доступный кружок: угол %1 сила %2",
-    "args0": [
-      {
-        "type": "input_value",
-        "name": "ANGLE",
-        "check": "Int"
-      },
-      {
-        "type": "input_value",
-        "name": "FORCE",
-        "check": "Int"
-      }
-    ],
-    "colour": 30,
-    "previousStatement": null,
-    "nextStatement": null
   },
   {
     "type": "unit_move_to_object",
@@ -1150,35 +1069,35 @@
     "output": "Int"
   },
   {
-    "type": "unit_kind_value",
-    "message0": "Тип %1",
-    "args0": [
-      {
-        "type": "field_dropdown",
-        "name": "KIND",
-        "options": [
-          [
-            "Постройка",
-            "Building"
-          ],
-          [
-            "Робот",
-            "Robot"
-          ],
-          [
-            "Способность",
-            "Ability"
-          ],
-          [
-            "Подвижный",
-            "Movable"
-          ]
+  "type": "unit_kind_value",
+  "message0": "Тип %1",
+  "args0": [
+    {
+      "type": "field_dropdown",
+      "name": "KIND",
+      "options": [
+        [
+          "Робот",
+          "Robot"
+        ],
+        [
+          "Фигура (стена)",
+          "Wall"
+        ],
+        [
+          "Строение",
+          "Building"
+        ],
+        [
+          "Подбираемый предмет (улучшение)",
+          "Ability"
         ]
-      }
-    ],
-    "colour": 30,
-    "output": "ObjectKind"
-  },
+      ]
+    }
+  ],
+  "colour": 30,
+  "output": "ObjectKind"
+},
   {
     "type": "unit_team_value",
     "message0": "Команда %1",
@@ -1413,5 +1332,79 @@
     "args0": [],
     "colour": 30,
     "output": "Bool"
-  }
+  },
+  {
+  "type": "unit_shoot",
+  "message0": "Выстрелить вперёд",
+  "colour": 10,
+  "previousStatement": null,
+  "nextStatement": null
+},
+  {
+  "type": "unit_shoot_target",
+  "message0": "Выстрелить в цель %1",
+  "colour": 10,
+  "previousStatement": null,
+  "nextStatement": null,
+  "args0": [
+    {
+      "type": "input_value",
+      "name": "TARGET",
+      "check": [
+        "Entity",
+        "Position"
+      ]
+    }
+  ]
+},
+  {
+  "type": "unit_start_shooting",
+  "message0": "Начать стрелять вперёд непрерывно",
+  "colour": 10,
+  "previousStatement": null,
+  "nextStatement": null
+},
+  {
+  "type": "unit_start_shooting_target",
+  "message0": "Начать стрелять непрерывно в цель %1",
+  "colour": 10,
+  "previousStatement": null,
+  "nextStatement": null,
+  "args0": [
+    {
+      "type": "input_value",
+      "name": "TARGET",
+      "check": [
+        "Entity",
+        "Position"
+      ]
+    }
+  ]
+},
+  {
+  "type": "unit_stop_shooting",
+  "message0": "Перестать стрелять",
+  "colour": 10,
+  "previousStatement": null,
+  "nextStatement": null
+},
+  {
+  "type": "unit_shooting_range",
+  "message0": "Дальность стрельбы %1 клеток, случайная %2",
+  "colour": 10,
+  "previousStatement": null,
+  "nextStatement": null,
+  "args0": [
+    {
+      "type": "input_value",
+      "name": "RANGE",
+      "check": "Int"
+    },
+    {
+      "type": "field_checkbox",
+      "name": "RANDOM",
+      "checked": false
+    }
+  ]
+}
 ]

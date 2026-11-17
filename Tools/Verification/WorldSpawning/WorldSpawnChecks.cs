@@ -41,14 +41,14 @@ public static class WorldSpawnChecks
                 "Robots must not be in the arena and spawn-point scene.");
             var points = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<SpawnPointAuthoring>()).ToArray();
             Check(points.Length == 7, "Expected seven authored points.");
-            Check(points.Count(point => point.Type == WorldObjectType.PlayerBase) == 2, "Expected two base points.");
-            Check(points.Count(point => point.Type == WorldObjectType.StationaryPoi) == 5, "Expected five stationary POI points.");
+            Check(points.Count(point => point.Building == BuildingKind.Base) == 2, "Expected two base points.");
+            Check(points.Count(point => point.Type == WorldObjectType.Building && point.Building != BuildingKind.Base) == 5, "Expected five stationary POI points.");
             Check(points.All(point => PrefabUtility.IsPartOfPrefabInstance(point)), "Spawn point lost its prefab.");
             foreach (var point in points)
             {
                 Check(point.transform.parent == null, "Spawn points must use scene-space transforms.");
                 Check(point.transform.position.z == 0, "Spawn point left the XY plane.");
-                Check(point.Color == (point.Type == WorldObjectType.PlayerBase
+                Check(point.Color == (point.Building == BuildingKind.Base
                     ? (point.transform.position.x < 0 ? AffiliationColor.Blue : AffiliationColor.Red)
                     : AffiliationColor.Neutral), "Wrong point color.");
             }
@@ -81,7 +81,7 @@ public static class WorldSpawnChecks
                 Check(manager.HasComponent<LocalTransform>(entry.Prefab), "Prefab has no placement transform.");
                 Check(manager.GetComponentData<WorldObject>(entry.Prefab).Type == entry.Type, "Pool type differs from the object type.");
                 Check(manager.HasComponent<PhysicsCollider>(entry.Prefab), "Prefab lost its static collider.");
-                if (entry.Type == WorldObjectType.StationaryPoi)
+                if (entry.Type == WorldObjectType.Building)
                     Check(manager.HasComponent<SpriteRenderer>(entry.Prefab), "POI has no baked sprite companion.");
             }
 

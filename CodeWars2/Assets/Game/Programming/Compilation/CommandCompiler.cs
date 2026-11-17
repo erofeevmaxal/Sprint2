@@ -35,6 +35,10 @@ namespace Sprint2.Programming.Compilation
 
             switch (BlockXml.Type(block))
             {
+                case "unit_shoot": case "unit_shoot_target":
+                case "unit_start_shooting": case "unit_start_shooting_target":
+                case "unit_stop_shooting": case "unit_shooting_range":
+                    return ShootingCommandCompiler.Compile(block);
                 case "unit_create":
                     var value = ObjectExpressionCompiler.Value(BlockXml.Value(block, "VALUE"));
                     string type = ProgramBlockTypes.DisplayType(types.InitializerType(block));
@@ -45,11 +49,6 @@ namespace Sprint2.Programming.Compilation
                 case "unit_set":
                     return new VariableCommand(id, BlockXml.Field(block, "NAME"), null,
                         ObjectExpressionCompiler.Value(BlockXml.Value(block, "VALUE")));
-                case "unit_launch_object": case "unit_launch_nearest":
-                    throw new BlockCompilationException(block, "Запуск кружка удалён. Замени его одной из команд подвижного объекта.");
-                case "unit_activate_movable": return AbilityCommandCompiler.Compile(block, AbilityAction.ActivateMovable);
-                case "unit_turn_movable": return AbilityCommandCompiler.Compile(block, AbilityAction.TurnMovable);
-                case "unit_deactivate_movable": return AbilityCommandCompiler.Compile(block, AbilityAction.DeactivateMovable);
                 case "unit_build_barrier": return AbilityCommandCompiler.Compile(block, AbilityAction.BuildBarrier);
                 case "unit_push_object": return AbilityCommandCompiler.Compile(block, AbilityAction.Push);
                 case "unit_dash": return AbilityCommandCompiler.Compile(block, AbilityAction.Dash);

@@ -18,6 +18,18 @@
       ]
     },
     {
+      "CategoryName": "shooting",
+      "ColorHex": "#8B4C35",
+      "BlockList": [
+        "unit_shoot",
+        "unit_shoot_target",
+        "unit_start_shooting",
+        "unit_start_shooting_target",
+        "unit_stop_shooting",
+        "unit_shooting_range"
+      ]
+    },
+    {
       "CategoryName": "entities",
       "ColorHex": "#71512F",
       "BlockList": [
@@ -67,10 +79,7 @@
         "unit_ability_ready",
         "unit_ability_cost",
         "unit_ability_kind",
-        "unit_ability_kind_value",
-        "unit_activate_movable",
-        "unit_turn_movable",
-        "unit_deactivate_movable"
+        "unit_ability_kind_value"
       ]
     },
     {

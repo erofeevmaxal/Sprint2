@@ -9,7 +9,7 @@ namespace Sprint2.Programming.Compilation
         {
             var target = action is AbilityAction.Dash or AbilityAction.BuildBarrier or AbilityAction.ActivateEquipment
                 ? null : ObjectExpressionCompiler.Object(BlockXml.Value(block, "ENTITY"));
-            var position = action is AbilityAction.BuildBarrier or AbilityAction.TurnMovable
+            var position = action is AbilityAction.BuildBarrier
                 ? ObjectExpressionCompiler.Position(BlockXml.Value(block, "POSITION")) : null;
 
             return new AbilityCommand(BlockXml.Id(block), action, target, position);

@@ -5,13 +5,14 @@ using Sprint2.Equipment;
 using Sprint2.WorldObjects.Cannon;
 using Sprint2.WorldObjects.Capture;
 using Sprint2.WorldObjects.Paint;
-using Sprint2.WorldObjects.MovablePOI;
+using Sprint2.WorldObjects.Walls;
 using Sprint2.Robots.Navigation;
 using Sprint2.Match;
 using Sprint2.Presentation.Affiliation;
 using Sprint2.Presentation.Equipment;
 using Sprint2.Programming.Execution;
 using Sprint2.Robots;
+using Sprint2.Robots.Shooting;
 using Unity.Entities;
 using Unity.Physics.Systems;
 
@@ -44,7 +45,6 @@ namespace Sprint2.Composition
             worldInitialization.AddSystemToUpdateList(world.GetOrCreateSystemManaged<InitialWorldSpawnSystem>());
             worldInitialization.AddSystemToUpdateList(world.GetOrCreateSystemManaged<ArenaCellOccupancySystem>());
             worldInitialization.AddSystemToUpdateList(world.GetOrCreateSystemManaged<PermanentZoneColorSystem>());
-            worldInitialization.AddSystemToUpdateList(world.GetOrCreateSystemManaged<MovableOwnershipSystem>());
             worldInitialization.AddSystemToUpdateList(world.GetOrCreateSystemManaged<NavigationMeshSystem>());
             initialization.AddSystemToUpdateList(worldInitialization);
             initialization.SortSystems();
@@ -59,6 +59,7 @@ namespace Sprint2.Composition
             fixedStep.RemoveSystemFromUpdateList(physics);
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<MatchReadinessSystem>());
             simulation.AddSystemToUpdateList(actions);
+            simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<RobotBulletSystem>());
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<ZoneCellCountSystem>());
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<BuildingCaptureSystem>());
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<CannonShotSystem>());
@@ -73,9 +74,11 @@ namespace Sprint2.Composition
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<MoveIntentSystem>());
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<TurnIntentSystem>());
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<NavigateToObjectSystem>());
+            actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<RobotShootingSystem>());
             actions.AddSystemToUpdateList(physics);
+            actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<WallGeometrySystem>());
+            actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<WallPaintSystem>());
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<ModulePickupSystem>());
-            actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<MovablePaintSystem>());
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<RobotPainterSystem>());
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<RobotCollisionSystem>());
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<RobotActionResultSystem>());

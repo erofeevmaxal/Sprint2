@@ -43,14 +43,14 @@ namespace Sprint2.Arena.Spawning
 
                 int count = 0;
                 foreach (var entry in pool)
-                    if (entry.Type == point.ValueRO.Type) count++;
+                    if (Matches(entry, point.ValueRO)) count++;
                 if (count == 0) continue;
 
                 int choice = random.NextInt(count);
                 Entity prefab = Entity.Null;
                 foreach (var entry in pool)
                 {
-                    if (entry.Type != point.ValueRO.Type) continue;
+                    if (!Matches(entry, point.ValueRO)) continue;
                     if (choice-- != 0) continue;
                     prefab = entry.Prefab;
                     break;
@@ -74,6 +74,15 @@ namespace Sprint2.Arena.Spawning
             }
 
             commands.Playback(EntityManager);
+        }
+
+        private static bool Matches(SpawnPoolEntry entry, SpawnPoint point)
+        {
+            if (entry.Type != point.Type) return false;
+            if (point.Type != WorldObjectType.Building) return true;
+            return point.Building == BuildingKind.None
+                ? entry.Building != BuildingKind.Base
+                : entry.Building == point.Building;
         }
     }
 }

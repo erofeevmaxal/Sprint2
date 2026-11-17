@@ -40,7 +40,7 @@ public static class BuildingZoneChecks
             foreach (var point in points)
             {
                 var zone = point.GetComponent<BuildingZoneAuthoring>();
-                if (point.Type == WorldObjectType.PlayerBase)
+                if (point.Building == BuildingKind.Base)
                 {
                     Check(zone == null, "Base has a zone.");
                     Check(point.Color == (point.transform.position.x < 0 ? AffiliationColor.Blue : AffiliationColor.Red), "Wrong base color.");
@@ -98,7 +98,7 @@ public static class BuildingZoneChecks
             foreach (var entity in pointEntities)
             {
                 var point = manager.GetComponentData<SpawnPoint>(entity);
-                if (point.Type != WorldObjectType.PlayerBase) continue;
+                if (point.Building != BuildingKind.Base) continue;
                 Check(!manager.HasComponent<BuildingZone>(entity), "Base received baked zone.");
                 Check(manager.GetComponentData<ColorAffiliation>(point.SpawnedEntity).Color == point.Color, "Base lost spawn color.");
                 Check(!manager.HasComponent<BuildingCaptureThreshold>(point.SpawnedEntity), "Base became capturable.");

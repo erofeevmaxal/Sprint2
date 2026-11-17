@@ -1,14 +1,13 @@
 # Вспомогательные проверки
 
-## Подвижный краситель
+## Стрельба роботов
 
-Текущий план, настройки и сценарий блоков: [movable-painter.md](../../docs/movable-painter.md).
-`MovablePainter/RunChecks.ps1` проверяет компиляцию, правила краски и команд,
-сохранение ссылок, выбор кликом, свободные маршруты, сброс раунда и baking.
-Все Unity-проверки выполняются через CLI `run_script` без запуска игры.
-Отчёты и статические кадры хранятся в игнорируемой `MovablePainter/Artifacts/`.
-`MovablePainter/ResourceChecks.cs` заменяет старые проверки количества семи точек:
-на карте теперь тринадцать точек и отдельные пулы на точках POI.
+Настройки и программа робота 2: [robot-shooting.md](../../docs/robot-shooting.md).
+`RobotShooting/RobotShootingChecks.cs` проверяет захват фигур, кулдаун, расход
+краски, наведение, дальность, попадания, категории объектов и baking ресурсов.
+`RobotShooting/PrepareRobotShooting.cs` сохраняет готовые ресурсы и пример.
+Проверки выполняются через Unity CLI `run_script` без запуска игры.
+Результаты и резервная копия черновика хранятся в `RobotShooting/Artifacts/`.
 
 ## Клетки и результаты раунда
 
@@ -165,3 +164,4 @@ unity command --project-path CodeWars2 run_script --file ../Tools/Verification/B
 ```
 
 Предпросмотр сохраняется в игнорируемой папке `BuildingZones/Artifacts/`.
+

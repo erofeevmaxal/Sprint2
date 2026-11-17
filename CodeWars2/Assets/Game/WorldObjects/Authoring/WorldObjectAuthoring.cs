@@ -1,8 +1,6 @@
 using Sprint2.Affiliation;
 using Sprint2.Arena.Cells;
 using Unity.Entities;
-using Unity.Physics;
-using Unity.Mathematics;
 using Sprint2.WorldObjects.Selection;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -12,7 +10,7 @@ namespace Sprint2.WorldObjects
     [ExecuteAlways]
     public sealed class WorldObjectAuthoring : MonoBehaviour
     {
-        public WorldObjectType Type = WorldObjectType.StationaryPoi;
+        public WorldObjectType Type = WorldObjectType.Building;
         public BuildingKind Building;
         public bool HasDirection;
         [FormerlySerializedAs("Owner")] public AffiliationColor Color = AffiliationColor.Neutral;
@@ -32,14 +30,6 @@ namespace Sprint2.WorldObjects
                 AddComponent(entity, new ColorAffiliation { Color = authoring.Color });
                 AddComponent<ObjectReferenceId>(entity);
 
-                if (authoring.Type == WorldObjectType.MovablePoi)
-                {
-                    var mass = PhysicsMass.CreateDynamic(MassProperties.UnitSphere, 1);
-                    mass.InverseInertia = float3.zero;
-                    AddComponent(entity, mass);
-                    AddComponent<PhysicsVelocity>(entity);
-                    AddComponent(entity, new PhysicsGravityFactor { Value = 0 });
-                }
             }
         }
     }

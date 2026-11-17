@@ -84,7 +84,7 @@ namespace Sprint2.WorldObjects.Paint
             for (int i = 0; i < points.Length; i++)
             {
                 var point = points[i];
-                if (point.Type == WorldObjectType.PlayerBase && point.SpawnedEntity != Entity.Null)
+                if (point.Building == BuildingKind.Base && point.SpawnedEntity != Entity.Null)
                     baseZones[point.SpawnedEntity] = zones[i];
             }
 

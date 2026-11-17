@@ -1,7 +1,9 @@
 using Sprint2.Affiliation;
 using Sprint2.Arena.Cells;
 using Sprint2.Equipment;
+using Sprint2.Robots.Shooting;
 using Sprint2.WorldObjects.Selection;
+using Sprint2.WorldObjects;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Physics;
@@ -21,6 +23,7 @@ namespace Sprint2.Robots
         [Min(0.01f)] public float BrakingTime = 0.2f;
         [Min(1)] public float TurnSpeed = 180;
         [Min(1)] public float PaintCapacity = 20;
+        public RobotShootingConfig ShootingConfig;
 
         private void Update() => ArenaPlacement.SnapInScene(transform, 1);
 
@@ -33,10 +36,24 @@ namespace Sprint2.Robots
                 mass.InverseInertia = float3.zero;
 
                 AddComponent(entity, new RobotIdentity { Player = authoring.Player, Slot = authoring.Slot });
+                AddComponent(entity, new WorldObject { Type = WorldObjectType.Robot });
                 AddComponent(entity, new ObjectReferenceId { Value = 10000 + authoring.Player * 100 + authoring.Slot });
                 AddComponent(entity, new ColorAffiliation { Color = authoring.Color });
                 AddComponent(entity, new RobotPaint { Capacity = authoring.PaintCapacity });
                 AddComponent<RobotEquipment>(entity);
+                if (authoring.ShootingConfig != null)
+                {
+                    var config = authoring.ShootingConfig;
+                    DependsOn(config);
+                    AddComponent(entity, new RobotWeapon
+                    {
+                        BulletPrefab = GetEntity(config.BulletPrefab, TransformUsageFlags.Dynamic),
+                        Cooldown = config.Cooldown,
+                        BulletSpeed = config.BulletSpeed,
+                        MaximumRange = math.max(1, config.MaximumRange),
+                        Range = math.clamp(config.DefaultRange, 1, math.max(1, config.MaximumRange))
+                    });
+                }
                 AddComponent(entity, new RobotMotion
                 {
                     Speed = authoring.Speed,

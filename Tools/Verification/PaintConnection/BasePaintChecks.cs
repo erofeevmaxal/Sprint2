@@ -27,7 +27,7 @@ public static class BasePaintChecks
         var spawn = manager.CreateEntity(typeof(SpawnPoint), typeof(BuildingZone));
         manager.SetComponentData(spawn, new SpawnPoint
         {
-            Type = WorldObjectType.PlayerBase,
+            Type = WorldObjectType.Building, Building = BuildingKind.Base,
             Color = AffiliationColor.Blue,
             SpawnedEntity = source
         });

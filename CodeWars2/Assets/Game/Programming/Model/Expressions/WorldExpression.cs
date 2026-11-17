@@ -7,7 +7,7 @@ namespace Sprint2.Programming.Model.Expressions
         AbilityKind, AbilityReady, AbilityCost, RequestReady, BuildingKind, BuildingArea
     }
 
-    public enum ObjectKind { Building, Robot, Ability, Movable }
+    public enum ObjectKind { Building, Robot, Ability, Wall }
     public enum TeamColor { Neutral = -1, Blue, Red }
     public enum TerritoryShare { Own, Enemy, Neutral }
     public enum AbilityKind { None, Builder, Pusher, Painter, Dash }

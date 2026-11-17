@@ -71,7 +71,7 @@ namespace Sprint2.Programming.Execution
             return manager.GetComponentData<WorldObject>(target).Type switch
             {
                 WorldObjectType.Module => ObjectKind.Ability,
-                WorldObjectType.MovablePoi => ObjectKind.Movable,
+                WorldObjectType.Wall => ObjectKind.Wall,
                 _ => ObjectKind.Building
             };
         }

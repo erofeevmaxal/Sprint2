@@ -34,6 +34,9 @@ namespace Sprint2.Arena.Cells
             return Overlaps(triangle, CellCoordinates.Center(coordinate), new float2(0.4999f));
         }
 
+        internal static bool ContainsPoint(ArenaWallTriangle triangle, float2 point)
+            => Overlaps(triangle, point, float2.zero);
+
         private static bool Overlaps(ArenaWallTriangle triangle, float2 center, float2 extent)
             => Overlaps(triangle.A - center, triangle.B - center, triangle.C - center, extent);
 

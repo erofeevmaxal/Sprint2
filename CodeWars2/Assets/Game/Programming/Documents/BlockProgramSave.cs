@@ -13,7 +13,7 @@ namespace Sprint2.Programming
             + "<field name=\"DEFAULT\">TRUE</field></block></xml>";
 
         public int version = 3;
-        public string[] programs = { Empty, Empty };
+        public string[] programs = { Empty, ProgramExamples.PaintFigureBlocks };
 
         public static BlockProgramSave Read(string json)
         {

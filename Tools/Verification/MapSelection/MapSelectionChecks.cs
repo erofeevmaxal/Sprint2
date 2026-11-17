@@ -47,8 +47,7 @@ public static class MapSelectionChecks
             var prefab = resources.LoadBlockViewPrefab(type);
             Require(prefab.GetComponentInChildren<MapObjectFieldView>(true) != null, "Missing picker for " + type);
         }
-        foreach (string type in new[] { "unit_activate_movable", "unit_turn_movable", "unit_deactivate_movable",
-                     "unit_build_barrier", "unit_push_object", "unit_dash" })
+        foreach (string type in new[] { "unit_build_barrier", "unit_push_object", "unit_dash" })
             Require(resources.LoadBlockViewPrefab(type) != null, "Missing prefab for " + type);
     }
 
@@ -57,9 +56,6 @@ public static class MapSelectionChecks
         var target = Value("ENTITY", Reference);
         var position = Value("POSITION", Point);
         foreach (var action in new[] {
-                     ("unit_activate_movable", target, AbilityAction.ActivateMovable),
-                     ("unit_turn_movable", target + position, AbilityAction.TurnMovable),
-                     ("unit_deactivate_movable", target, AbilityAction.DeactivateMovable),
                      ("unit_build_barrier", position, AbilityAction.BuildBarrier),
                      ("unit_push_object", target, AbilityAction.Push),
                      ("unit_dash", "", AbilityAction.Dash) })
@@ -97,8 +93,6 @@ public static class MapSelectionChecks
         }
         finally { workspace.Dispose(); }
 
-        Require(!BlockProgramCompiler.TryCompile(Document(Command("unit_launch_nearest", "")), out _, out _),
-            "Retired launch still compiles.");
     }
 
     private static void CheckLivePosition()

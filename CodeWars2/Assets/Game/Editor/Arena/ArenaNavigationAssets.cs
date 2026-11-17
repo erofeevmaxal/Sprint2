@@ -4,6 +4,7 @@ using Sprint2.Arena;
 using Sprint2.Arena.Cells;
 using Sprint2.Arena.Spawning;
 using Sprint2.Robots.Navigation;
+using Sprint2.WorldObjects.Walls;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -28,7 +29,8 @@ namespace Sprint2.Editor
                 var roots = scene.GetRootGameObjects();
                 var arena = roots.Single(root => root.name == "Arena");
                 var floor = arena.transform.Find("Floor").GetComponent<MeshFilter>();
-                var walls = arena.GetComponentsInChildren<ArenaCollisionAuthoring>();
+                var walls = roots.SelectMany(root => root.GetComponentsInChildren<MeshFilter>())
+                    .Where(filter => filter.GetComponent<ArenaCollisionAuthoring>() != null || filter.GetComponent<WallAuthoring>() != null).ToArray();
                 var points = roots.SelectMany(root => root.GetComponentsInChildren<SpawnPointAuthoring>());
                 Rebuild(floor, walls, points);
             }
@@ -38,15 +40,16 @@ namespace Sprint2.Editor
             }
         }
 
-        private static void Rebuild(MeshFilter floor, ArenaCollisionAuthoring[] walls, IEnumerable<SpawnPointAuthoring> points)
+        private static void Rebuild(MeshFilter floor, MeshFilter[] walls, IEnumerable<SpawnPointAuthoring> points)
         {
             var sources = new List<NavMeshBuildSource>();
             var temporaryMeshes = new List<Mesh>();
             try
             {
                 AddMesh(floor, 0, 0, sources, temporaryMeshes);
+                SaveFloor(temporaryMeshes[0]);
                 foreach (var wall in walls)
-                    AddMesh(wall.GetComponent<MeshFilter>(), 0.2f, 1, sources, temporaryMeshes);
+                    AddMesh(wall, 0.2f, 1, sources, temporaryMeshes);
 
                 foreach (var point in points)
                 {
@@ -62,14 +65,7 @@ namespace Sprint2.Editor
                     });
                 }
 
-                var settings = NavMesh.GetSettingsByIndex(0);
-                settings.agentRadius = 0.65f;
-                settings.agentHeight = 1;
-                settings.agentClimb = 0.05f;
-                settings.agentSlope = 45;
-                settings.overrideVoxelSize = true;
-                settings.voxelSize = 0.08f;
-                settings.minRegionArea = 0.1f;
+                var settings = ArenaNavigationSettings.Create();
 
                 var floorBounds = floor.GetComponent<MeshRenderer>().bounds;
                 var bounds = new Bounds(SmoothNavigationPath.ToNav(floorBounds.center),
@@ -88,6 +84,32 @@ namespace Sprint2.Editor
             {
                 foreach (var mesh in temporaryMeshes) Object.DestroyImmediate(mesh);
             }
+        }
+
+        private static void SaveFloor(Mesh mesh)
+        {
+            const string path = "Assets/Game/Robots/Navigation/Assets/ArenaFloor.asset";
+            const string prefabPath = "Assets/Game/Robots/Navigation/Assets/ArenaNavigation.prefab";
+            var floor = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (floor == null)
+            {
+                floor = Object.Instantiate(mesh);
+                floor.name = "ArenaFloor";
+                AssetDatabase.CreateAsset(floor, path);
+            }
+            else
+            {
+                EditorUtility.CopySerialized(mesh, floor);
+                EditorUtility.SetDirty(floor);
+                AssetDatabase.SaveAssetIfDirty(floor);
+            }
+            var prefab = PrefabUtility.LoadPrefabContents(prefabPath);
+            try
+            {
+                prefab.GetComponent<ArenaNavigationAuthoring>().Floor = floor;
+                PrefabUtility.SaveAsPrefabAsset(prefab, prefabPath);
+            }
+            finally { PrefabUtility.UnloadPrefabContents(prefab); }
         }
 
         private static void AddMesh(MeshFilter filter, float height, int area,

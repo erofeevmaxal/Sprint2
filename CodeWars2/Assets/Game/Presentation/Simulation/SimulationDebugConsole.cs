@@ -1,5 +1,4 @@
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-using System.Globalization;
 using Unity.Entities;
 using UnityEngine;
 
@@ -9,7 +8,7 @@ namespace Sprint2.Presentation.Simulation
     {
         private bool expanded;
         private string command = "";
-        private string feedback = "Пример: spawn 0 0";
+        private string feedback = "Команды: finish, restart";
 
         private void OnGUI()
         {
@@ -20,7 +19,7 @@ namespace Sprint2.Presentation.Simulation
             if (!expanded) return;
 
             GUILayout.BeginArea(new Rect(left, 84, 314, 108), GUI.skin.box);
-            GUILayout.Label("spawn X Y · finish · restart");
+            GUILayout.Label("finish · restart");
             GUILayout.BeginHorizontal();
             var currentEvent = Event.current;
             bool enter = currentEvent.type == EventType.KeyDown
@@ -53,17 +52,10 @@ namespace Sprint2.Presentation.Simulation
                 case "restart": return Restart(manager);
             }
 
-            var parts = input.Split(' ', System.StringSplitOptions.RemoveEmptyEntries);
-            if (parts.Length == 3 && parts[0] == "spawn"
-                && TryCoordinate(parts[1], out float x) && TryCoordinate(parts[2], out float y))
-                return SpawnPainter(manager, x, y);
-
-            return "Команды: spawn X Y, finish, restart.";
+            return "Команды: finish, restart.";
         }
 
-        private static bool TryCoordinate(string text, out float value) =>
-            float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value)
-            && !float.IsNaN(value) && !float.IsInfinity(value);
+
     }
 }
 #else

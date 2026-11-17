@@ -68,7 +68,7 @@ namespace Sprint2.Programming
             }
 
             NewButton.onClick.AddListener(() => Replace(BlockProgramSave.Empty));
-            ExampleButton.onClick.AddListener(() => Replace(ProgramExamples.BasicBlocks));
+            ExampleButton.onClick.AddListener(() => Replace(selected == 1 ? ProgramExamples.PaintFigureBlocks : ProgramExamples.BasicBlocks));
             SaveButton.onClick.AddListener(Save);
             LoadButton.onClick.AddListener(Load);
 

@@ -31,6 +31,7 @@ namespace Sprint2.Arena.Spawning
                     buffer.Add(new SpawnPoolEntry
                     {
                         Type = definition.Type,
+                        Building = definition.Building,
                         Prefab = GetEntity(prefab, TransformUsageFlags.Dynamic)
                     });
                 }

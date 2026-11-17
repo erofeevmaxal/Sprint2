@@ -16,7 +16,6 @@ namespace Sprint2.Programming.Compilation
                     if (reference.Kind == MapReferenceKind.None) throw new BlockCompilationException(block, "Выбери объект на карте.");
                     return new ObjectExpression(id, ObjectQuery.Reference, reference.Id);
                 case "unit_get": return new ObjectExpression(id, ObjectQuery.Variable, variable: BlockXml.Field(block, "NAME"));
-                case "unit_nearest_painter": return new ObjectExpression(id, ObjectQuery.NearestPainter);
                 case "unit_self": return new ObjectExpression(id, ObjectQuery.Self);
                 case "unit_request_object": return new ObjectExpression(id, ObjectQuery.PlayerAnswer);
                 case "unit_list_get": return new ObjectExpression(id, ObjectQuery.ListItem,
@@ -41,7 +40,7 @@ namespace Sprint2.Programming.Compilation
         {
             switch (BlockXml.Type(block))
             {
-                case "unit_map_object": case "unit_nearest_painter": case "unit_self": case "unit_nearest_object":
+                case "unit_map_object": case "unit_self": case "unit_nearest_object":
                 case "unit_nearest_enemy": case "unit_nearest_building": case "unit_nearest_matching":
                 case "unit_base": case "unit_candidate": case "unit_request_object": case "unit_list_get": return Object(block);
                 case "unit_get": return new VariableExpression<object>(BlockXml.Id(block), BlockXml.Field(block, "NAME"));

@@ -17,7 +17,7 @@ namespace Sprint2.Editor
                 || Camera.current == null || Camera.current.cameraType != CameraType.SceneView)
                 return;
 
-            var color = point.Type == WorldObjectType.PlayerBase
+            var color = point.Building == BuildingKind.Base
                 ? (point.Color == AffiliationColor.Blue ? new Color(0.3f, 0.6f, 1) : new Color(1, 0.35f, 0.4f))
                 : new Color(1, 0.85f, 0.2f);
             var position = point.transform.position;

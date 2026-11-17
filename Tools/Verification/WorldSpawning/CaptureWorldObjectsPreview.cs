@@ -33,7 +33,7 @@ public static class CaptureWorldObjectsPreview
             {
                 var choices = pool.Prefabs.Where(prefab => prefab.GetComponent<WorldObjectAuthoring>().Type == point.Type).ToArray();
                 // Fixed sample layout for inspecting all four imported objects, not a game run.
-                var prefab = choices[point.Type == WorldObjectType.PlayerBase ? 0 : index++ % choices.Length];
+                var prefab = choices[point.Building == BuildingKind.Base ? 0 : index++ % choices.Length];
                 var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, preview);
                 var rotation = prefab.GetComponent<WorldObjectAuthoring>().HasDirection
                     ? (Quaternion)SpawnOrientation.FaceCenter(point.transform.position)

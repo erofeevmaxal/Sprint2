@@ -108,6 +108,8 @@ namespace Sprint2.Programming.Execution
         {
             switch (command)
             {
+                case ShootingCommand shooting:
+                    return Shoot(shooting, execution, context, robot);
                 case VariableCommand variable:
                     ObjectCommandActions.Assign(variable, context, execution);
                     return Dispatch.Continue;

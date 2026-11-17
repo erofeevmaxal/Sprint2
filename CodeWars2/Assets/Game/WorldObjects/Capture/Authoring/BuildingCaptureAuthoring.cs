@@ -13,7 +13,7 @@ namespace Sprint2.WorldObjects.Capture
             public override void Bake(BuildingCaptureAuthoring authoring)
             {
                 if (authoring.Config == null) return;
-                if (GetComponent<WorldObjectAuthoring>().Type == WorldObjectType.PlayerBase) return;
+                if (GetComponent<WorldObjectAuthoring>().Building == BuildingKind.Base) return;
 
                 DependsOn(authoring.Config);
                 AddComponent(GetEntity(TransformUsageFlags.Dynamic), new BuildingCaptureThreshold

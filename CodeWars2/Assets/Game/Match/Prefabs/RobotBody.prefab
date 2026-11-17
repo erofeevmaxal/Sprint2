@@ -53,6 +53,7 @@ MonoBehaviour:
   BrakingTime: 0.2
   TurnSpeed: 180
   PaintCapacity: 20
+  ShootingConfig: {fileID: 11400000, guid: a46cbf08606305b4c9c3e052a2bd5475, type: 2}
 --- !u!135 &8975260245185016415
 SphereCollider:
   m_ObjectHideFlags: 0

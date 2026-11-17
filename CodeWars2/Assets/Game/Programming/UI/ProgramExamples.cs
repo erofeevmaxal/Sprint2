@@ -1,6 +1,6 @@
 namespace Sprint2.Programming
 {
-    public static class ProgramExamples
+    public static partial class ProgramExamples
     {
         public const string BasicBlocks = @"<xml>
   <block type=""unit_state"" id=""state-start"" x=""30"" y=""-30"">

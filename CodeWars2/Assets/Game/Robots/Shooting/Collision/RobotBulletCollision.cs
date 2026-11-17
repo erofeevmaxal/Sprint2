@@ -1,0 +1,33 @@
+using Sprint2.Arena;
+using Sprint2.WorldObjects;
+using Unity.Entities;
+using Unity.Physics;
+
+namespace Sprint2.Robots.Shooting
+{
+    internal struct RobotBulletCollision : ICollector<RaycastHit>
+    {
+        public Entity Source;
+        public BufferLookup<ArenaWallTriangle> Walls;
+        public ComponentLookup<WorldObject> Objects;
+        public ComponentLookup<RobotIdentity> Robots;
+        public Entity Target;
+
+        public bool EarlyOutOnFirstHit => false;
+        public float MaxFraction { get; set; }
+        public int NumHits { get; private set; }
+
+        public bool AddHit(RaycastHit hit)
+        {
+            if (hit.Entity == Source || hit.Fraction > MaxFraction) return false;
+            bool obstacle = Walls.HasBuffer(hit.Entity) || Robots.HasComponent(hit.Entity) ||
+                (Objects.TryGetComponent(hit.Entity, out var item) && item.Type != WorldObjectType.Module);
+            if (!obstacle) return false;
+
+            Target = hit.Entity;
+            MaxFraction = hit.Fraction;
+            NumHits = 1;
+            return true;
+        }
+    }
+}

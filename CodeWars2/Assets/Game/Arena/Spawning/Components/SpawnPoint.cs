@@ -7,6 +7,7 @@ namespace Sprint2.Arena.Spawning
     public struct SpawnPoint : IComponentData
     {
         public WorldObjectType Type;
+        public BuildingKind Building;
         public AffiliationColor Color;
         public Entity SpawnedEntity;
         public float Probability;

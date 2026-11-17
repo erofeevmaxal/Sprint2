@@ -21,6 +21,8 @@ namespace Sprint2.Programming.Execution
         internal bool AwaitingPlayer;
         internal double ResumeAt = double.NaN;
         internal ProgramMovement Movement;
+        internal bool ShotQueued;
+        internal uint ShotsBefore;
 
         public void SetProgram(RobotProgram program)
         {
@@ -37,6 +39,7 @@ namespace Sprint2.Programming.Execution
             AwaitingPlayer = false;
             ResumeAt = double.NaN;
             Movement = null;
+            ShotQueued = false;
 
             if (program != null) EnterState(program.InitialState);
         }

@@ -85,7 +85,7 @@ public static class CommandCatalogChecks
         var enemy = Body(manager, 11, new float2(3.5f, 0.5f), AffiliationColor.Red);
         manager.AddComponent<RobotIdentity>(enemy);
         var building = Body(manager, 12, new float2(0.5f, 0.5f), AffiliationColor.Blue);
-        manager.AddComponentData(building, new WorldObject { Type = WorldObjectType.PlayerBase });
+        manager.AddComponentData(building, new WorldObject { Type = WorldObjectType.Building, Building = BuildingKind.Base });
         manager.AddComponentData(building, new PaintSource { Amount = 5 });
         var zone = manager.CreateEntity(typeof(SpawnPoint), typeof(BuildingZone));
         manager.SetComponentData(zone, new SpawnPoint { ObjectId = 12, SpawnedEntity = building });

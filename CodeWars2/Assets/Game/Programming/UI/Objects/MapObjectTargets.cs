@@ -1,9 +1,12 @@
 using System.Collections.Generic;
 using Sprint2.Affiliation;
+using Sprint2.Arena;
+using Sprint2.Arena.Cells;
 using Sprint2.Equipment;
 using Sprint2.Robots;
 using Sprint2.WorldObjects;
 using Sprint2.WorldObjects.Selection;
+using Sprint2.WorldObjects.Walls;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Transforms;
@@ -18,12 +21,22 @@ namespace Sprint2.Programming
             internal readonly Vector2 Center;
             internal readonly float Radius;
             internal readonly string Label;
+            private readonly ArenaWallTriangle[] triangles;
 
-            internal Target(Vector2 center, float radius, string label)
+            internal Target(Vector2 center, float radius, string label, ArenaWallTriangle[] triangles = null)
             {
                 Center = center;
                 Radius = radius;
                 Label = label;
+                this.triangles = triangles;
+            }
+
+            internal bool Contains(Vector2 point)
+            {
+                if (triangles == null) return (point - Center).sqrMagnitude <= Radius * Radius;
+                foreach (var triangle in triangles)
+                    if (ArenaFieldGeometry.ContainsPoint(triangle, new Unity.Mathematics.float2(point.x, point.y))) return true;
+                return false;
             }
         }
 
@@ -56,10 +69,25 @@ namespace Sprint2.Programming
                 bool isWorldObject = manager.HasComponent<WorldObject>(entity);
                 float radius = manager.HasComponent<ModulePickup>(entity)
                     ? manager.GetComponentData<ModulePickup>(entity).Radius
-                    : isWorldObject ? 1.2f * pose.Scale : 0.8f;
+                    : manager.HasComponent<RobotIdentity>(entity) ? 0.8f : isWorldObject ? 1.2f * pose.Scale : 0.8f;
                 string label = manager.HasComponent<RobotIdentity>(entity) ? "Робот" :
                     isWorldObject ? ObjectLabel(manager.GetComponentData<WorldObject>(entity).Type) : "Объект";
-                targets[id] = new Target(new Vector2(pose.Position.x, pose.Position.y), radius, label);
+                ArenaWallTriangle[] footprint = null;
+                var center = new Vector2(pose.Position.x, pose.Position.y);
+                if (manager.HasComponent<Wall>(entity))
+                {
+                    var triangles = manager.GetBuffer<ArenaWallTriangle>(entity, true);
+                    footprint = new ArenaWallTriangle[triangles.Length];
+                    radius = 0;
+                    for (int i = 0; i < triangles.Length; i++)
+                    {
+                        var triangle = footprint[i] = triangles[i];
+                        radius = Mathf.Max(radius, Vector2.Distance(center, new Vector2(triangle.A.x, triangle.A.y)),
+                            Vector2.Distance(center, new Vector2(triangle.B.x, triangle.B.y)),
+                            Vector2.Distance(center, new Vector2(triangle.C.x, triangle.C.y)));
+                    }
+                }
+                targets[id] = new Target(center, radius, label, footprint);
             }
         }
 
@@ -71,7 +99,7 @@ namespace Sprint2.Programming
             {
                 var target = pair.Value;
                 float distance = (target.Center - location).sqrMagnitude;
-                if (distance > target.Radius * target.Radius || distance >= best) continue;
+                if (!target.Contains(location) || distance >= best) continue;
 
                 selected = pair.Key;
                 best = distance;
@@ -81,9 +109,8 @@ namespace Sprint2.Programming
 
         private static string ObjectLabel(WorldObjectType type) => type switch
         {
-            WorldObjectType.MovablePoi => "Кружок",
-            WorldObjectType.PlayerBase => "База",
-            WorldObjectType.Module => "Модуль",
+            WorldObjectType.Wall => "Фигура (стена)",
+            WorldObjectType.Module => "Улучшение",
             _ => "Постройка"
         };
     }
