@@ -1,3 +1,4 @@
+using Sprint2.Match;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -8,6 +9,10 @@ namespace Sprint2.Presentation.Menu
     {
         public GameObject MainPanel;
         public GameObject ConnectionPanel;
+        public GameObject SoloModePanel;
+        public Button StandardModeButton;
+        public Button AccumulationModeButton;
+        public Button SoloBackButton;
         public Button SoloButton;
         public Button MultiplayerButton;
         public Button PlayButton;
@@ -36,6 +41,9 @@ namespace Sprint2.Presentation.Menu
             HostButton.onClick.AddListener(Host);
             JoinButton.onClick.AddListener(Join);
             BackButton.onClick.AddListener(Back);
+            StandardModeButton.onClick.AddListener(() => StartSolo(false));
+            AccumulationModeButton.onClick.AddListener(() => StartSolo(true));
+            SoloBackButton.onClick.AddListener(ShowMain);
 
             ShowMain();
         }
@@ -56,7 +64,9 @@ namespace Sprint2.Presentation.Menu
         {
             if (!multiplayer)
             {
-                SceneManager.LoadScene(GameplayScene);
+                MainPanel.SetActive(false);
+                SoloModePanel.SetActive(true);
+                StandardModeButton.Select();
                 return;
             }
 
@@ -97,10 +107,17 @@ namespace Sprint2.Presentation.Menu
 
         private void ShowMain()
         {
+            SoloModePanel.SetActive(false);
             MainPanel.SetActive(true);
             ConnectionPanel.SetActive(false);
             ResetConnection();
             ApplySelection();
+        }
+
+        private void StartSolo(bool accumulation)
+        {
+            SoloSession.Accumulation = accumulation;
+            SceneManager.LoadScene(GameplayScene);
         }
 
         private void ResetConnection()

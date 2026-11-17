@@ -30,6 +30,7 @@ namespace Sprint2.Composition
 
             var initialization = world.GetExistingSystemManaged<WorldInitializationGroup>();
             initialization.AddSystemToUpdateList(world.GetOrCreateSystemManaged<LocalMatchSetupSystem>());
+            initialization.AddSystemToUpdateList(world.GetOrCreateSystemManaged<CaptureSessionWorldSystem>());
         }
 
         public static void InstallPresentation(World world)
@@ -73,6 +74,7 @@ namespace Sprint2.Composition
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<RoundClockSystem>());
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<RoundScoreSystem>());
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<PaintRoundResetSystem>());
+            simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<RestoreSessionWorldSystem>());
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<NextRoundSystem>());
 
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<PaintRefillSystem>());

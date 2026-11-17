@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using Sprint2.Match;
 using Sprint2.Programming.Model;
 using UBlockly.UGUI;
 using UnityEngine;
@@ -9,7 +10,7 @@ using UnityEngine.UI;
 
 namespace Sprint2.Programming
 {
-    public sealed class NativeProgrammingEditor : MonoBehaviour
+    public sealed partial class NativeProgrammingEditor : MonoBehaviour
     {
         public WorkspaceView Workspace;
         public CanvasGroup BlockInput;
@@ -25,7 +26,7 @@ namespace Sprint2.Programming
         public Color SelectedTabColor;
         public Color IdleTabColor;
 
-        private const string AutosaveName = "Автосохранение-0";
+        private static string AutosaveName => SoloSession.Accumulation ? "Автосохранение-Накопление" : "Автосохранение-0";
 
         private readonly ExecutingBlockHighlight executingBlockHighlight = new ExecutingBlockHighlight();
         private readonly ProgramBlockFeedback blockFeedback = new ProgramBlockFeedback();
@@ -105,7 +106,8 @@ namespace Sprint2.Programming
             if (snapshot != lastSnapshot) SaveDraft(snapshot);
         }
 
-        private string Snapshot() => UBlockly.Xml.DomToText(UBlockly.Xml.WorkspaceToDom(Workspace.Workspace));
+        private string Snapshot() => IsSelectedProgramLocked ? data.programs[selected]
+            : UBlockly.Xml.DomToText(UBlockly.Xml.WorkspaceToDom(Workspace.Workspace));
 
         private void OnDisable()
         {
@@ -130,6 +132,7 @@ namespace Sprint2.Programming
 
         internal void UndoBlocks()
         {
+            if (!CanEditBlocks) return;
             string previous = history.Undo(selected, Snapshot());
             if (previous == null) return;
             data.programs[selected] = previous;
@@ -144,7 +147,9 @@ namespace Sprint2.Programming
 
             selected = index;
             Show();
-            Feedback.text = $"Программа {selected + 1}. Редактирование блоков.";
+            ApplyEditing();
+            Feedback.text = IsSelectedProgramLocked ? "Программа зафиксирована. Доступен только просмотр."
+                : $"Программа {selected + 1}. Редактирование блоков.";
         }
 
         internal void SetRobotCount(int count)
@@ -153,6 +158,7 @@ namespace Sprint2.Programming
             if (UnitButtons.Length == count) return;
             SaveDraft();
             int previous = UnitButtons.Length;
+            for (int i = count; i < previous; i++) Destroy(UnitButtons[i].gameObject);
             Array.Resize(ref UnitButtons, count);
             for (int i = previous; i < count; i++)
             {
@@ -179,6 +185,7 @@ namespace Sprint2.Programming
 
         private void Replace(string xml)
         {
+            if (!CanEditBlocks) return;
             data.programs[selected] = xml;
             Show();
             SaveDraft();
@@ -210,7 +217,8 @@ namespace Sprint2.Programming
 
             MapSelectionReferences.ClearWorkspace(Workspace.Workspace, reference);
             for (int i = 0; i < data.programs.Length; i++)
-                if (i != selected) data.programs[i] = MapSelectionReferences.ClearSaved(data.programs[i], reference);
+                if (i != selected && !IsProgramLocked(i))
+                    data.programs[i] = MapSelectionReferences.ClearSaved(data.programs[i], reference);
 
             SaveDraft(feedback: "Выделение и ссылки на него удалены.");
         }
@@ -249,11 +257,14 @@ namespace Sprint2.Programming
 
         private void Load()
         {
-            if (Files.options.Count == 0) return;
+            if (!CanEditBlocks || Files.options.Count == 0) return;
 
             try
             {
-                data = BlockProgramSave.Read(ProgramStorage.Load(Files.options[Files.value].text));
+                var loaded = BlockProgramSave.Read(ProgramStorage.Load(Files.options[Files.value].text));
+                loaded.EnsureCount(UnitButtons.Length);
+                if (accumulation) data.programs[selected] = loaded.programs[selected];
+                else data = loaded;
                 data.EnsureCount(UnitButtons.Length);
                 Show();
                 SaveDraft();

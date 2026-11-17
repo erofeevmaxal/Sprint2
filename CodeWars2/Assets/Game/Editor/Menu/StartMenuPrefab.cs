@@ -31,6 +31,7 @@ namespace Sprint2.Editor
             var menu = root.GetComponent<StartMenuView>();
             Main(menu);
             Connection(menu);
+            SoloModes(menu);
             menu.IdleColor = Panel;
             menu.SelectedColor = Color.Lerp(Panel, Selected, 0.1f);
             menu.IdleBorderColor = Line;
@@ -38,6 +39,7 @@ namespace Sprint2.Editor
             menu.SoloButton.image.color = menu.SelectedColor;
             menu.SoloBorder.color = Selected;
             menu.ConnectionPanel.SetActive(false);
+            menu.SoloModePanel.SetActive(false);
 
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, Path);
             Object.DestroyImmediate(root);
@@ -82,6 +84,21 @@ namespace Sprint2.Editor
             menu.BackButton.GetComponent<Image>().color = Color.clear;
             menu.BackLabel = menu.BackButton.GetComponentInChildren<Text>();
             menu.BackLabel.fontSize = 13;
+        }
+
+        private static void SoloModes(StartMenuView menu)
+        {
+            var panel = Rect("SoloModePanel", menu.transform, new Vector2(500, 360), Vector2.zero);
+            menu.SoloModePanel = panel.gameObject;
+            Label("Title", panel, "Одиночная игра", 32, new Vector2(500, 60), new Vector2(0, 145), Ink);
+            menu.StandardModeButton = Button("Standard", panel, "Обычный", new Vector2(440, 54),
+                new Vector2(0, 66), Accent, AccentInk, false);
+            menu.AccumulationModeButton = Button("Accumulation", panel, "Накопление", new Vector2(440, 54),
+                new Vector2(0, -2), Panel, Ink);
+            Label("Description", panel, "Начни с одного робота. Каждый раунд — новый робот.\nПрограммы предыдущих роботов изменить нельзя.",
+                15, new Vector2(500, 64), new Vector2(0, -75), Muted);
+            menu.SoloBackButton = Button("Back", panel, "Назад", new Vector2(140, 44),
+                new Vector2(0, -145), Color.clear, Muted, false);
         }
 
         private static void Decoration(Transform parent, string name, Vector2 anchor, Vector2 position)

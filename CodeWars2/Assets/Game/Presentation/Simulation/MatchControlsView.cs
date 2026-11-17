@@ -84,7 +84,7 @@ namespace Sprint2.Presentation.Simulation
             if (roundNumber != state.RoundNumber)
             {
                 if (roundNumber != 0) GetComponent<ProgrammingMenu>().ShowSplit();
-                Editor.SetRobotCount(state.RobotsPerPlayer);
+                Editor.ConfigureRound(state.RobotsPerPlayer, state.Accumulation);
                 roundNumber = state.RoundNumber;
                 validation = Editor.ValidatePrograms();
             }
@@ -95,7 +95,7 @@ namespace Sprint2.Presentation.Simulation
             bool ready = player == 0 ? state.PlayerOneReady : state.PlayerTwoReady;
             bool editable = !ready && !state.Running && !state.Finished;
             EditorInput.interactable = EditorInput.blocksRaycasts = editable;
-            Editor.BlockInput.interactable = Editor.BlockInput.blocksRaycasts = editable;
+            Editor.SetEditingAllowed(editable);
             if (state.Running) warning = UpdateExecutionFeedback(player) ?? warning;
             else Editor.ShowExecutingBlock(null);
             ShowWarning(warning);
@@ -106,7 +106,8 @@ namespace Sprint2.Presentation.Simulation
 
             if (state.Finished) Status.text = "Раунд завершён · территория подсчитана";
             else if (state.Running) Status.text = "Симуляция";
-            else Status.text = $"Раунд {state.RoundNumber} · " + (ready ? "Ожидаем соперника" : "Подготовь программы роботов");
+            else Status.text = $"Раунд {state.RoundNumber} · " + (ready ? "Ожидаем соперника"
+                : state.Accumulation ? $"Программа нового робота {state.RobotsPerPlayer}" : "Подготовь программы роботов");
 
             ReadyButton.GetComponentInChildren<Text>().text = state.Finished ? "Завершено" : state.Running ? "Запущено" : ready ? "Не готов" : "Готов";
             ReadyButton.interactable = !state.Running && !state.Finished && (ready || warning == null);
@@ -136,6 +137,7 @@ namespace Sprint2.Presentation.Simulation
                 {
                     var executor = world.EntityManager.GetComponentData<ProgramExecutor>(entity);
                     if (executor.Player != player) continue;
+                    if (state.Accumulation && executor.ProgramSlot < state.RobotsPerPlayer - 1) continue;
                     world.EntityManager.GetComponentObject<ProgramExecution>(entity)
                         .SetProgram(validation.Programs[executor.ProgramSlot]);
                 }

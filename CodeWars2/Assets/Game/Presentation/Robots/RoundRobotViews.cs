@@ -11,6 +11,9 @@ namespace Sprint2.Presentation.Robots
         private readonly List<RobotEntityView> added = new();
         private World world;
         private int count = 2;
+        private RobotEntityView[] initial;
+
+        private void Awake() => initial = GetComponentsInChildren<RobotEntityView>(true);
 
         private void Update()
         {
@@ -25,6 +28,8 @@ namespace Sprint2.Presentation.Robots
             }
             using var query = world.EntityManager.CreateEntityQuery(typeof(MatchState));
             if (!query.TryGetSingleton<MatchState>(out var state)) return;
+            foreach (var view in initial)
+                view.gameObject.SetActive(view.Slot < state.RobotsPerPlayer);
             while (count < state.RobotsPerPlayer)
             {
                 for (int player = 0; player < 2; player++)
