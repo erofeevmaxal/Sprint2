@@ -1,3 +1,4 @@
+using Sprint2.Robots;
 using Unity.Entities;
 using Unity.Mathematics;
 
@@ -8,11 +9,10 @@ namespace Sprint2.WorldObjects.Paint
     {
         protected override void OnUpdate()
         {
-            foreach (var source in SystemAPI.Query<RefRW<PaintSource>>())
+            foreach (var paint in SystemAPI.Query<RefRW<RobotPaint>>())
             {
-                source.ValueRW.Amount = math.min(source.ValueRO.Capacity,
-                    source.ValueRO.Amount + source.ValueRO.RefillPerSecond * SystemAPI.Time.DeltaTime);
-                source.ValueRW.RoundReset = false;
+                paint.ValueRW.Amount = math.min(paint.ValueRO.Capacity,
+                    paint.ValueRO.Amount + paint.ValueRO.RefillPerSecond * SystemAPI.Time.DeltaTime);
             }
         }
     }

@@ -48,7 +48,7 @@ namespace Sprint2.Programming
                         var number = New(workspace, "unit_int");
                         number.SetFieldValue("VALUE", input.Name switch
                         {
-                            "RANGE" => "5", "INTERVAL" => "2", "RADIUS" => "3", _ => "1"
+                            "INTERVAL" => "2", "RADIUS" => "3", _ => "1"
                         });
                         input.Connection.Connect(number.OutputConnection);
                     }

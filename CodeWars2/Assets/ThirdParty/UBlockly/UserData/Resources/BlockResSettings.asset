@@ -248,12 +248,12 @@ MonoBehaviour:
   - IndexName: unit_case
     ResName: Block_unit_case
     Prefab: {fileID: 6678356801594268927, guid: ca5a53537269a234b97b1e0c338bebb5, type: 3}
-  - IndexName: unit_source_paint
-    ResName: Block_unit_source_paint
-    Prefab: {fileID: 1763265080255993286, guid: 1105edf6c18b0e341b5b03777df3c574, type: 3}
   - IndexName: unit_has_paint
     ResName: Block_unit_has_paint
     Prefab: {fileID: 565177953316009894, guid: 96649a4752034f6face81d14503192d5, type: 3}
+  - IndexName: unit_source_paint
+    ResName: Block_unit_source_paint
+    Prefab: {fileID: 1763265080255993286, guid: 1105edf6c18b0e341b5b03777df3c574, type: 3}
   - IndexName: unit_source_connected
     ResName: Block_unit_source_connected
     Prefab: {fileID: 565177953316009894, guid: 4f713b8bf445a254a91ca7180fbfd91a, type: 3}
@@ -284,9 +284,6 @@ MonoBehaviour:
   - IndexName: unit_stop_shooting
     ResName: Block_unit_stop_shooting
     Prefab: {fileID: 6949848637041980527, guid: 0fa5becf198c7324083f71dcb2bebad8, type: 3}
-  - IndexName: unit_shooting_range
-    ResName: Block_unit_shooting_range
-    Prefab: {fileID: 2322695415918439918, guid: 7cdaa580d87c54b408c26c8e7bc23b00, type: 3}
   - IndexName: unit_launch_cannon
     ResName: Block_unit_launch_cannon
     Prefab: {fileID: 344849564754452809, guid: 7a1bda8561466ce4d8afa7044653115c, type: 3}

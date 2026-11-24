@@ -9,7 +9,7 @@ namespace Sprint2.Equipment
     public sealed class ModulePickupAuthoring : MonoBehaviour
     {
         public ModuleKind Kind;
-        [Min(0.01f)] public float Radius = 1.1f;
+        [Min(0.01f)] public float Radius = 1.3f;
 
         private sealed class PickupBaker : Baker<ModulePickupAuthoring>
         {

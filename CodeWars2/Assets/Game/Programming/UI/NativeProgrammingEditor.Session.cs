@@ -34,7 +34,9 @@ namespace Sprint2.Programming
         private void ApplyEditing()
         {
             bool editable = editingAllowed && !IsSelectedProgramLocked;
-            BlockInput.interactable = BlockInput.blocksRaycasts = editable;
+            BlockInput.interactable = editable;
+            BlockInput.blocksRaycasts = editingAllowed;
+            Workspace.BlockEditingEnabled = editable;
             NewButton.interactable = ExampleButton.interactable = LoadButton.interactable = editable;
             for (int i = 0; i < UnitButtons.Length; i++)
                 UnitButtons[i].GetComponentInChildren<UnityEngine.UI.Text>().text = IsProgramLocked(i)

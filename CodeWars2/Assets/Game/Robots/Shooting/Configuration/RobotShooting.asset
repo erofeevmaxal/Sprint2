@@ -14,6 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Robots.Shooting.RobotShootingConfig
   BulletPrefab: {fileID: 1000, guid: fb26398e4a270fa459128a05a06fbb25, type: 3}
   Cooldown: 0.5
-  DefaultRange: 5
-  MaximumRange: 5
   BulletSpeed: 12

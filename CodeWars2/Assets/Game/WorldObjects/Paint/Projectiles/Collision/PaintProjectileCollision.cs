@@ -22,7 +22,8 @@ namespace Sprint2.WorldObjects.Paint
 
         public bool AddHit(RaycastHit hit)
         {
-            if (hit.Entity == Source || hit.Fraction > MaxFraction) return false;
+            if (hit.Fraction > MaxFraction) return false;
+            if (hit.Entity == Source && (Robots.HasComponent(hit.Entity) || hit.Fraction == 0)) return false;
             bool obstacle = Walls.HasBuffer(hit.Entity) || Robots.HasComponent(hit.Entity) ||
                 (Objects.TryGetComponent(hit.Entity, out var item) && item.Type != WorldObjectType.Module);
             if (!obstacle) return false;

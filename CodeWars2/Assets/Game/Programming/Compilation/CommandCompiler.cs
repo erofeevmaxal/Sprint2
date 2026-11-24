@@ -52,7 +52,7 @@ namespace Sprint2.Programming.Compilation
                 case "unit_break": return new BreakCommand(id);
                 case "unit_shoot": case "unit_shoot_target":
                 case "unit_start_shooting": case "unit_start_shooting_target":
-                case "unit_stop_shooting": case "unit_shooting_range":
+                case "unit_stop_shooting":
                     return ShootingCommandCompiler.Compile(block);
                 case "unit_launch_cannon":
                     return new CannonCommand(id, ObjectExpressionCompiler.Object(BlockXml.Value(block, "ENTITY")),
@@ -107,9 +107,6 @@ namespace Sprint2.Programming.Compilation
                 case "unit_turn_to":
                     return new TurnToCommand(id, ObjectExpressionCompiler.Value(BlockXml.Value(block, "POSITION")));
 
-                case "unit_take_paint":
-                    var amount = BlockXml.Connection(block, "value", "AMOUNT");
-                    return new TakePaintCommand(id, amount == null ? null : ExpressionCompiler.Number(BlockXml.Value(block, "AMOUNT")));
                 case "unit_wait":
                     if (BlockXml.HasField(block, "MODE"))
                         return BlockXml.Field(block, "MODE") == "CONDITION"

@@ -23,6 +23,7 @@ namespace Sprint2.Robots
         [Min(0.01f)] public float BrakingTime = 0.2f;
         [Min(1)] public float TurnSpeed = 180;
         [Min(1)] public float PaintCapacity = 20;
+        [Min(0)] public float PaintRefillPerSecond = 5;
         public RobotShootingConfig ShootingConfig;
         [Header("Толчок")]
         [Min(0.1f)] public float PushDistance = 2;
@@ -48,7 +49,13 @@ namespace Sprint2.Robots
                 AddComponent(entity, new WorldObject { Type = WorldObjectType.Robot });
                 AddComponent(entity, new ObjectReferenceId { Value = 10000 + authoring.Player * 100 + authoring.Slot });
                 AddComponent(entity, new ColorAffiliation { Color = authoring.Color });
-                AddComponent(entity, new RobotPaint { Capacity = authoring.PaintCapacity, BaseCapacity = authoring.PaintCapacity });
+                AddComponent(entity, new RobotPaint
+                {
+                    Amount = authoring.PaintCapacity,
+                    Capacity = authoring.PaintCapacity,
+                    BaseCapacity = authoring.PaintCapacity,
+                    RefillPerSecond = authoring.PaintRefillPerSecond
+                });
                 AddComponent<RobotEquipment>(entity);
                 AddBuffer<CollectedUpgrade>(entity);
                 if (authoring.ShootingConfig != null)
@@ -59,9 +66,7 @@ namespace Sprint2.Robots
                     {
                         BulletPrefab = GetEntity(config.BulletPrefab, TransformUsageFlags.Dynamic),
                         Cooldown = config.Cooldown,
-                        BulletSpeed = config.BulletSpeed,
-                        MaximumRange = math.max(1, config.MaximumRange),
-                        Range = math.clamp(config.DefaultRange, 1, math.max(1, config.MaximumRange))
+                        BulletSpeed = config.BulletSpeed
                     });
                 }
                 AddComponent(entity, new RobotMotion

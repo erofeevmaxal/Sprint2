@@ -35,7 +35,10 @@ namespace Sprint2.Programming
             if ((int?)JObject.Parse(json)["version"] != 3)
                 throw new InvalidOperationException("Нужна программа нового формата с состояниями.");
 
-            return JsonUtility.FromJson<BlockProgramSave>(json);
+            var save = JsonUtility.FromJson<BlockProgramSave>(json);
+            for (int i = 0; i < save.programs.Length; i++)
+                save.programs[i] = ShootingBlockCleanup.RemoveRange(save.programs[i]);
+            return save;
         }
     }
 }

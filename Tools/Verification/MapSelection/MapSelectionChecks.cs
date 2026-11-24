@@ -23,6 +23,21 @@ public static class MapSelectionChecks
     private const string Point = "<block type='unit_map_point' id='point'><field name='POINT'>1.25;-2.5|Флажок</field></block>";
     private const string Rectangle = "<block type='unit_map_area' id='area'><field name='AREA'>-1;-2;3;4|Прямоугольник</field></block>";
 
+    public static string RunActiveSlots()
+    {
+        var type = typeof(MapObjectPicker).Assembly.GetType("Sprint2.Programming.MapSelectionReferences", true);
+        var references = Activator.CreateInstance(type, true);
+        var read = type.GetMethod("Read", BindingFlags.Instance | BindingFlags.NonPublic);
+        var programs = new[] { "<xml/>", "<xml>" + Point + "</xml>" };
+        int Markers(int count) => ((System.Collections.IEnumerable)read.Invoke(references, new object[] { programs, count }))
+            .Cast<object>().Count();
+
+        Require(Markers(1) == 0, "A point from an inactive slot appeared on the map.");
+        Require(Markers(2) == 1, "Activating the slot should expose its point.");
+        Require(Markers(1) == 0, "The point remained after the slot became inactive.");
+        return "PASS: map marker cache follows the active robot count.";
+    }
+
     public static string Run()
     {
         Require(!EditorApplication.isPlayingOrWillChangePlaymode, "Edit Mode only.");

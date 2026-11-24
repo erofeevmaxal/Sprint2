@@ -6,7 +6,6 @@ using Sprint2.Programming.Model;
 using Sprint2.Programming.Model.Expressions;
 using Sprint2.Robots;
 using Sprint2.WorldObjects;
-using Sprint2.WorldObjects.Paint;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -31,10 +30,7 @@ namespace Sprint2.Programming.Execution
                 WorldValue.BuildingPercent => BuildingPercent(target, expression.Share, expression),
                 WorldValue.NearbyObjects => ListObjects(null, math.max(0, ProgramExpressionEvaluator.Number(expression.Radius, this))),
                 WorldValue.MatchingObjects => ListObjects(expression.Predicate, float.PositiveInfinity),
-                WorldValue.SourcePaint => SourcePaint(),
                 WorldValue.HasPaint => manager.GetComponentData<RobotPaint>(robot).Amount > 0,
-                WorldValue.SourceConnected => RobotPaintTransfer.FindSource(manager, robot) != Entity.Null,
-                WorldValue.NearestConnectedPoint => NearestConnectedPoint(expression),
                 WorldValue.AbilityKind => (AbilityKind)ModuleOf(RequireObject(target, expression)),
                 WorldValue.AbilityCost => 0,
                 WorldValue.AbilityReady => false,
@@ -112,20 +108,6 @@ namespace Sprint2.Programming.Execution
             var list = new ObjectToken[matches.Count];
             for (int i = 0; i < list.Length; i++) list[i] = new ObjectToken(matches[i].Id);
             return list;
-        }
-
-        private int SourcePaint()
-        {
-            var source = RobotPaintTransfer.FindSource(manager, robot, float.Epsilon);
-            return source == Entity.Null ? 0 : (int)math.floor(manager.GetComponentData<PaintSource>(source).Amount);
-        }
-
-        private PositionValue NearestConnectedPoint(ProgramNode source)
-        {
-            if (RobotPaintTransfer.TryNearestConnectedPoint(manager, robot, out var position,
-                    requireReachable: executor != Entity.Null))
-                return new PositionValue(position.x, position.y);
-            throw new ProgramEvaluationException(source.SourceBlockId, "Нет доступной клетки, подключённой к источнику.");
         }
 
         private ModuleKind ModuleOf(Entity entity)

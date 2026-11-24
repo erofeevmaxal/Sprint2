@@ -39,7 +39,6 @@ namespace Sprint2.Composition
             presentation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<AffiliationSpriteSystem>());
             presentation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<AffiliationMaterialSystem>());
             presentation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<ModulePickupVisualSystem>());
-            presentation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<CannonPaintCostPopupSystem>());
         }
 
         public static void Install(World world)
@@ -73,7 +72,6 @@ namespace Sprint2.Composition
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<PaintSplashSystem>());
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<RoundClockSystem>());
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<RoundScoreSystem>());
-            simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<PaintRoundResetSystem>());
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<RestoreSessionWorldSystem>());
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<NextRoundSystem>());
 

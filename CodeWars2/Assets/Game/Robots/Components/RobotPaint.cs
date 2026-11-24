@@ -7,5 +7,6 @@ namespace Sprint2.Robots
         public float Amount;
         public float Capacity;
         public float BaseCapacity;
+        public float RefillPerSecond;
     }
 }

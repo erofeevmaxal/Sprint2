@@ -34,7 +34,6 @@ namespace Sprint2.Match
             new ComponentSnapshot<BuildingZone>(),
             new ComponentSnapshot<WallPaint>(),
             new ComponentSnapshot<ModulePickup>(),
-            new ComponentSnapshot<PaintSource>(),
             new ComponentSnapshot<CannonLauncher>(),
             new ComponentSnapshot<LaserLauncher>(),
             new ComponentSnapshot<DiscLauncher>(),

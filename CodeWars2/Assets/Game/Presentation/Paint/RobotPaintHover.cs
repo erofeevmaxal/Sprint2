@@ -60,7 +60,7 @@ namespace Sprint2.Presentation.Paint
             var manager = world.EntityManager;
             using var entities = robots.ToEntityArray(Allocator.Temp);
             Entity selected = Entity.Null;
-            float bestDistance = 0.75f * 0.75f;
+            float bestDistance = 1.5f * 1.5f;
             float3 position = default;
             foreach (var entity in entities)
             {
@@ -77,7 +77,7 @@ namespace Sprint2.Presentation.Paint
 
             var paint = manager.GetComponentData<RobotPaint>(selected);
             Label.text = $"Краска  {Mathf.FloorToInt(paint.Amount)} / {Mathf.FloorToInt(paint.Capacity)}";
-            var anchor = arenaCamera.WorldToViewportPoint(new Vector3(position.x, position.y + 0.9f, position.z));
+            var anchor = arenaCamera.WorldToViewportPoint(new Vector3(position.x, position.y + 1.8f, position.z));
             float halfWidth = Badge.rect.width * 0.5f;
             Badge.anchoredPosition = new Vector2(
                 Mathf.Clamp(anchor.x * rect.width, halfWidth, rect.width - halfWidth),

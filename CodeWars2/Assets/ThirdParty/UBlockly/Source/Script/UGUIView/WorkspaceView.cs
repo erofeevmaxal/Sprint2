@@ -41,6 +41,7 @@ namespace UBlockly.UGUI
 
         private Workspace mWorkspace;
         public Workspace Workspace { get { return mWorkspace; } }
+        public bool BlockEditingEnabled { get; set; } = true;
         
         /// <summary>
         /// all block gameobject created currently

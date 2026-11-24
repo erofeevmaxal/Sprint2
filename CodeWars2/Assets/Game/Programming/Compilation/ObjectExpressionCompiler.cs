@@ -29,10 +29,6 @@ namespace Sprint2.Programming.Compilation
                 case "unit_nearest_building": return new ObjectExpression(id, ObjectQuery.Building);
                 case "unit_nearest_matching": return new ObjectExpression(id, ObjectQuery.Nearest,
                     predicate: ExpressionCompiler.Boolean(BlockXml.Value(block, "PREDICATE")));
-                case "unit_base":
-                    string owner = BlockXml.Field(block, "OWNER");
-                    if (owner != "Own" && owner != "Enemy") throw new BlockCompilationException(block, "Выбери чья база.");
-                    return new ObjectExpression(id, owner == "Own" ? ObjectQuery.OwnBase : ObjectQuery.EnemyBase);
                 case "unit_candidate":
                     if (!InsidePredicate(block)) throw new BlockCompilationException(block, "Кандидат доступен внутри фильтра объектов.");
                     return new ObjectExpression(id, ObjectQuery.Candidate);
@@ -46,7 +42,7 @@ namespace Sprint2.Programming.Compilation
             {
                 case "unit_map_object": case "unit_self": case "unit_nearest_object":
                 case "unit_nearest_enemy": case "unit_nearest_building": case "unit_nearest_matching":
-                case "unit_base": case "unit_candidate": case "unit_request_object": case "unit_list_get": return Object(block);
+                case "unit_candidate": case "unit_request_object": case "unit_list_get": return Object(block);
                 case "unit_get": return new VariableExpression<object>(BlockXml.Id(block), BlockXml.Field(block, "NAME"));
                 case "unit_entity_position": case "unit_position": case MapReference.PointBlock: case "unit_request_point": return Position(block);
                 case MapReference.AreaBlock: case "unit_area_from_points": case "unit_building_area": return Area(block);

@@ -3,7 +3,6 @@ using Sprint2.Match;
 using Sprint2.Programming.Model.Commands;
 using Sprint2.Programming.Model.Expressions;
 using Sprint2.Robots;
-using Sprint2.WorldObjects.Paint;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
@@ -138,11 +137,6 @@ namespace Sprint2.Programming.Execution
                         bool changed = ModuleEquipment.TryCollect(EntityManager, robot, context.Resolve(equipment.Target), now, true);
                         Result(execution, changed, changed ? "Апгрейд подобран" : "Апгрейд недоступен");
                     }
-                    return Dispatch.Yield;
-                case TakePaintCommand paint:
-                    float amount = paint.Amount == null ? float.PositiveInfinity : ProgramExpressionEvaluator.Number(paint.Amount, context);
-                    bool taken = RobotPaintTransfer.Take(EntityManager, robot, amount);
-                    Result(execution, taken, taken ? "Краска получена" : "Краска недоступна или запас полон");
                     return Dispatch.Yield;
                 case MoveToObjectCommand navigate:
                     if (ObjectCommandActions.MoveTo(EntityManager, entity, navigate, context, execution))

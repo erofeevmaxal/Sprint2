@@ -12,8 +12,6 @@ namespace Sprint2.Robots.Shooting
     [DisableAutoCreation]
     public partial class RobotShootingSystem : SystemBase
     {
-        private Random random = new Random(0x75f1a3b9);
-
         protected override void OnUpdate()
         {
             using var commands = new EntityCommandBuffer(Allocator.Temp);
@@ -28,20 +26,20 @@ namespace Sprint2.Robots.Shooting
                 var effects = UpgradeEffects.Read(EntityManager, entity);
                 if (weapon.SalvosLeft > 0)
                 {
-                    if (now >= weapon.NextSalvoAt)
+                    if (now >= weapon.NextSalvoAt && paint.ValueRO.Amount + 0.00001f >= effects.ShotCost)
                     {
                         var reserve = paint.ValueRO;
                         RobotShotPattern.Fire(commands, EntityManager, entity, poseRef.ValueRO.Position.xy,
                             affiliation.ValueRO.Color, weapon, effects, ref reserve);
                         paint.ValueRW = reserve;
-                        weapon.SalvosLeft = reserve.Amount + 0.00001f >= effects.ShotCost ? weapon.SalvosLeft - 1 : 0;
+                        weapon.SalvosLeft--;
                         weapon.NextSalvoAt = now + RobotShotPattern.SalvoInterval;
                     }
                     weaponRef.ValueRW = weapon;
                     continue;
                 }
                 if (!weapon.Continuous && !weapon.SingleRequested) continue;
-                if (paint.ValueRO.Amount + 0.00001f < effects.ShotCost || affiliation.ValueRO.Color == AffiliationColor.Neutral)
+                if (affiliation.ValueRO.Color == AffiliationColor.Neutral)
                 {
                     weapon.Continuous = false;
                     weapon.SingleRequested = false;
@@ -87,10 +85,9 @@ namespace Sprint2.Robots.Shooting
                     }
                 }
 
-                if (aligned && now >= weapon.ReadyAt)
+                if (aligned && now >= weapon.ReadyAt && paint.ValueRO.Amount + 0.00001f >= effects.ShotCost)
                 {
                     weapon.BurstDirection = math.rotate(pose.Rotation, new float3(0, -1, 0)).xy;
-                    weapon.BurstRange = weapon.RandomRange ? random.NextInt(1, weapon.MaximumRange + 1) : weapon.Range;
                     var reserve = paint.ValueRO;
                     RobotShotPattern.Fire(commands, EntityManager, entity, pose.Position.xy,
                         affiliation.ValueRO.Color, weapon, effects, ref reserve);
@@ -100,7 +97,6 @@ namespace Sprint2.Robots.Shooting
                     weapon.ReadyAt = now + weapon.Cooldown;
                     weapon.ShotsFired++;
                     weapon.SingleRequested = false;
-                    if (paint.ValueRO.Amount + 0.00001f < effects.ShotCost) weapon.Continuous = false;
                 }
 
                 weaponRef.ValueRW = weapon;

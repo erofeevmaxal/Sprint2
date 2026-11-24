@@ -132,15 +132,17 @@ namespace Sprint2.Presentation.Results
                 else blueArrived++;
             }
 
-            BlueCount.text = blueArrived.ToString();
-            RedCount.text = redArrived.ToString();
+            BlueCount.text = (blueArrived + result.BlueFigurePaint).ToString();
+            RedCount.text = (redArrived + result.RedFigurePaint).ToString();
             complete = blueArrived == result.BlueCells && redArrived == result.RedCells;
             if (complete && float.IsPositiveInfinity(completedAt)) completedAt = elapsed;
             lastPileSize = PileArea.rect.size;
             Heading.text = complete
-                ? result.BlueCells == result.RedCells ? "НИЧЬЯ" : result.BlueCells > result.RedCells ? "ПОБЕДА СИНИХ" : "ПОБЕДА КРАСНЫХ"
+                ? result.BlueScore == result.RedScore ? "НИЧЬЯ" : result.BlueScore > result.RedScore ? "ПОБЕДА СИНИХ" : "ПОБЕДА КРАСНЫХ"
                 : "СОБИРАЕМ ТЕРРИТОРИЮ";
-            Detail.text = complete ? "1 клетка = 1 очко · покраска поля сброшена" : "Каждый квадрат отправляется в кучу своей команды";
+            Detail.text = complete
+                ? $"Клетки: {result.BlueCells} : {result.RedCells} · Фигуры: {result.BlueFigurePaint} : {result.RedFigurePaint}"
+                : "Клетки собираются в кучи · вместимость фигур уже учтена в очках";
             SkipButton.gameObject.SetActive(!complete);
         }
 

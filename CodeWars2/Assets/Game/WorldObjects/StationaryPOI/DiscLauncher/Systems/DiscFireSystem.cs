@@ -1,6 +1,5 @@
 using Sprint2.Affiliation;
 using Sprint2.Match;
-using Sprint2.WorldObjects.Paint;
 using Sprint2.WorldObjects.Selection;
 using Sprint2.WorldObjects.Walls;
 using Unity.Collections;
@@ -21,7 +20,6 @@ namespace Sprint2.WorldObjects.Discs
         protected override void OnUpdate()
         {
             if (!SystemAPI.GetSingleton<MatchState>().Running) return;
-            PaintTerritory field = null;
             using var commands = new EntityCommandBuffer(Allocator.Temp);
             foreach (var (launcher, pose, affiliation) in SystemAPI.Query<RefRW<DiscLauncher>,
                          RefRO<LocalTransform>, RefRO<ColorAffiliation>>())
@@ -29,8 +27,6 @@ namespace Sprint2.WorldObjects.Discs
                 ref var gun = ref launcher.ValueRW;
                 gun.Delay -= SystemAPI.Time.DeltaTime;
                 if (gun.Delay > 0 || affiliation.ValueRO.Color == AffiliationColor.Neutral) continue;
-                if (!BuildingPaintSupply.Spend(EntityManager, pose.ValueRO.Position.xy, affiliation.ValueRO.Color,
-                        gun.PaintCost, ref field)) continue;
 
                 var direction = BuildingPaintSupply.Forward(pose.ValueRO.Rotation);
                 var prefabPose = EntityManager.GetComponentData<LocalTransform>(gun.FigurePrefab);

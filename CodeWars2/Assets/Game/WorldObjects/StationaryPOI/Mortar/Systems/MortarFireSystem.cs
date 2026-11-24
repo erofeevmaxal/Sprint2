@@ -53,8 +53,6 @@ namespace Sprint2.WorldObjects.Mortar
                 ref var gun = ref launcher.ValueRW;
                 gun.Delay -= SystemAPI.Time.DeltaTime;
                 if (gun.Delay > 0 || affiliation.ValueRO.Color == AffiliationColor.Neutral) continue;
-                if (!BuildingPaintSupply.Spend(EntityManager, pose.ValueRO.Position.xy, affiliation.ValueRO.Color,
-                        gun.PaintCost, ref field)) continue;
 
                 float angle = random.NextFloat(-0.55f, 0.55f);
                 var direction = BuildingPaintSupply.Forward(math.mul(pose.ValueRO.Rotation, quaternion.RotateZ(angle)));

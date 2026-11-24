@@ -1443,7 +1443,7 @@
   },
   {
     "type": "unit_shoot_target",
-    "message0": "Выстрелить в цель %1 %2",
+    "message0": "Выстрелить в цель %1",
     "args0": [
       {
         "type": "input_value",
@@ -1452,26 +1452,11 @@
           "Entity",
           "Position"
         ]
-      },
-      {
-        "type": "field_dropdown",
-        "name": "ADD",
-        "options": [
-          [
-            "+",
-            "NONE"
-          ],
-          [
-            "Добавить дальность",
-            "RANGE"
-          ]
-        ]
       }
     ],
     "colour": 210,
     "previousStatement": null,
-    "nextStatement": null,
-    "mutator": "program_options"
+    "nextStatement": null
   },
   {
     "type": "unit_start_shooting",
@@ -1484,10 +1469,6 @@
           [
             "+",
             "NONE"
-          ],
-          [
-            "Добавить дальность",
-            "RANGE"
           ],
           [
             "Добавить цель: объект",
@@ -1528,25 +1509,6 @@
     "colour": 10,
     "previousStatement": null,
     "nextStatement": null
-  },
-  {
-    "type": "unit_shooting_range",
-    "message0": "Дальность стрельбы %1 клеток, случайная %2",
-    "colour": 10,
-    "previousStatement": null,
-    "nextStatement": null,
-    "args0": [
-      {
-        "type": "input_value",
-        "name": "RANGE",
-        "check": "Int"
-      },
-      {
-        "type": "field_checkbox",
-        "name": "RANDOM",
-        "checked": false
-      }
-    ]
   },
   {
     "type": "unit_launch_cannon",

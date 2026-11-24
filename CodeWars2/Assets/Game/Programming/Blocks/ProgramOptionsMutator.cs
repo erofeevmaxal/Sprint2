@@ -37,6 +37,7 @@ namespace Sprint2.Programming
 
         private void Add(string name)
         {
+            if (name == "RANGE") return;
             string targetKind = name == "TARGET_POSITION" ? "Position" : "Entity";
             if (name is "TARGET_OBJECT" or "TARGET_POSITION") name = "TARGET";
             if (mBlock.GetInput(name) != null) return;
@@ -50,7 +51,7 @@ namespace Sprint2.Programming
             var input = InputFactory.Create(Define.EConnection.InputValue, name, Define.EAlign.Left, new List<string>(checks));
             input.AppendField(new FieldLabel(null, name switch
             {
-                "RANGE" => "дальность", "DISTANCE" => "остановиться за", "AMOUNT" => "количество",
+                "DISTANCE" => "остановиться за", "AMOUNT" => "количество",
                 "TARGET" => "цель", "KIND" => "тип", "PREDICATE" => "условие", _ => "секунд"
             }));
             if (name == "TARGET")

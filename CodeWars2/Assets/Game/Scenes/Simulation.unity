@@ -249,17 +249,9 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 137350838968265850, guid: 05bd6a36f828eb74e9f71c53729ab5d6, type: 3}
-      propertyPath: InitialOwner
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 3078692068176527916, guid: 05bd6a36f828eb74e9f71c53729ab5d6, type: 3}
       propertyPath: m_Name
       value: ArenaCells
-      objectReference: {fileID: 0}
-    - target: {fileID: 6261727810320806267, guid: 05bd6a36f828eb74e9f71c53729ab5d6, type: 3}
-      propertyPath: InitialOwner
-      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6508895760877183772, guid: 05bd6a36f828eb74e9f71c53729ab5d6, type: 3}
       propertyPath: m_LocalPosition.x
@@ -299,18 +291,6 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6508895760877183772, guid: 05bd6a36f828eb74e9f71c53729ab5d6, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7332418055598128888, guid: 05bd6a36f828eb74e9f71c53729ab5d6, type: 3}
-      propertyPath: InitialOwner
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8167012893751865374, guid: 05bd6a36f828eb74e9f71c53729ab5d6, type: 3}
-      propertyPath: InitialOwner
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 9110770732728470095, guid: 05bd6a36f828eb74e9f71c53729ab5d6, type: 3}
-      propertyPath: InitialOwner
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []

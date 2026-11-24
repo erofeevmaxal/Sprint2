@@ -13,7 +13,6 @@ MonoBehaviour:
   m_Name: DefaultSpawnPool
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Arena.Spawning.SpawnPrefabPool
   Prefabs:
-  - {fileID: 2199024052822331919, guid: 21fea21e4e268754aa7baf52cb7ec6f9, type: 3}
   - {fileID: 2568655533714685957, guid: d944c0a9e7100c84f90eee861533e73c, type: 3}
   - {fileID: 6458687860808578516, guid: 11c21609499e585481cf451730638727, type: 3}
   - {fileID: 6458687860808578516, guid: 3e4755c2def93b84aa4900f55bb590f7, type: 3}

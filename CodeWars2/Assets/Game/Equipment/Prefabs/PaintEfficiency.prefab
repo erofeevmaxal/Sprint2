@@ -144,4 +144,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Equipment.ModulePickupAuthoring
   Kind: 11
-  Radius: 1.1
+  Radius: 1.3

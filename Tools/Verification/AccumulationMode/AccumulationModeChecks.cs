@@ -13,6 +13,7 @@ using Sprint2.Programming.Compilation;
 using Sprint2.Programming.Execution;
 using Sprint2.Robots;
 using Sprint2.WorldObjects.Paint;
+using UBlockly.UGUI;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -21,6 +22,7 @@ using Unity.Transforms;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 
 public static class AccumulationModeChecks
@@ -58,9 +60,12 @@ public static class AccumulationModeChecks
             var match = matchQuery.GetSingletonEntity();
             var prefab = manager.GetComponentData<RoundRoster>(match).RobotPrefab;
             Check(manager.HasComponent<Prefab>(prefab) && manager.HasComponent<ProgramExecutor>(prefab), "Robot prefab not baked.");
+            CheckFullPaint(manager, prefab);
             using var robots = manager.CreateEntityQuery(typeof(RobotIdentity), typeof(RobotHome));
             using var executors = manager.CreateEntityQuery(typeof(ProgramExecutor), typeof(ProgramExecution));
             Check(robots.CalculateEntityCount() == 2, "Expected one starting robot per player.");
+            using (var bodies = robots.ToEntityArray(Allocator.Temp))
+                foreach (var robot in bodies) CheckFullPaint(manager, robot);
             Check(manager.GetComponentData<MatchState>(match).Accumulation, "Mode not applied to ECS state.");
             using var originalExecutors = executors.ToEntityArray(Allocator.Temp);
             Check(BlockProgramCompiler.TryCompile(ProgramExamples.BasicBlocks, out var retainedProgram, out _), "Invalid sample program.");
@@ -101,6 +106,9 @@ public static class AccumulationModeChecks
                 using (var bodies = robots.ToEntityArray(Allocator.Temp))
                 foreach (var robot in bodies)
                 {
+                    var paint = manager.GetComponentData<RobotPaint>(robot);
+                    paint.Amount = 0;
+                    manager.SetComponentData(robot, paint);
                     manager.GetBuffer<CollectedUpgrade>(robot).Add(new CollectedUpgrade { Kind = ModuleKind.PaintStorage });
                     manager.SetComponentData(robot, LocalTransform.FromPosition(new float3(5, 5, 0)));
                     manager.SetComponentData(robot, new PhysicsVelocity { Linear = new float3(1, 2, 0) });
@@ -158,6 +166,7 @@ public static class AccumulationModeChecks
                 using (var bodies = robots.ToEntityArray(Allocator.Temp))
                 foreach (var robot in bodies)
                 {
+                    CheckFullPaint(manager, robot);
                     Check(math.all(manager.GetComponentData<LocalTransform>(robot).Position == manager.GetComponentData<RobotHome>(robot).Pose.Position),
                         "Robot not returned home.");
                     Check(math.lengthsq(manager.GetComponentData<PhysicsVelocity>(robot).Linear) == 0, "Velocity not reset.");
@@ -180,13 +189,33 @@ public static class AccumulationModeChecks
         return "Passed: read-only old program UI and editable newest program; fixed world restoration across three rounds (module position/collider/reference, building owner/resources, robot upgrades); ordinary mode unaffected; mode selector; accumulation ECS initialization; one starting robot per side; three round transitions; previous programs retained and restarted; one added robot per side; home poses; independent executors; timer/readiness/results reset. No Play Mode.";
     }
 
+    private static void CheckFullPaint(EntityManager manager, Entity robot)
+    {
+        var paint = manager.GetComponentData<RobotPaint>(robot);
+        Check(paint.Amount == paint.Capacity && paint.Capacity == paint.BaseCapacity && paint.Capacity > 0,
+            "Robot did not start the round with a full paint reserve.");
+    }
+
     private static void CheckEditing()
     {
-        const string path = "Assets/Game/Prefabs/ProgrammingEditor.prefab";
+        const string path = "Assets/Game/Prefabs/ProgrammingShell.prefab";
         var root = PrefabUtility.LoadPrefabContents(path);
+        var previousWorkspace = BlocklyUI.WorkspaceView;
+        var previousCanvas = BlocklyUI.UICanvas;
+        string previousClipboard = GUIUtility.systemCopyBuffer;
         try
         {
-            var editor = root.GetComponent<NativeProgrammingEditor>();
+            var editor = root.GetComponentInChildren<NativeProgrammingEditor>(true);
+            BlocklyUI.WorkspaceView = editor.Workspace;
+            BlocklyUI.UICanvas = root.GetComponent<Canvas>();
+            UBlockly.Blockly.Init();
+            editor.Workspace.BindModel(new UBlockly.Workspace());
+            var workspace = editor.Workspace.Workspace;
+            var state = workspace.NewBlock("unit_state");
+            var shot = workspace.NewBlock("unit_shoot");
+            state.NextConnection.Connect(shot.PreviousConnection);
+            editor.Workspace.BuildBlockView(state);
+
             var type = typeof(NativeProgrammingEditor);
             const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
             type.GetField("accumulation", flags).SetValue(editor, true);
@@ -194,18 +223,49 @@ public static class AccumulationModeChecks
             type.GetField("editingAllowed", flags).SetValue(editor, true);
             type.GetField("selected", flags).SetValue(editor, 0);
             type.GetMethod("ApplyEditing", flags).Invoke(editor, null);
-            Check(!editor.BlockInput.interactable && !editor.NewButton.interactable && !editor.LoadButton.interactable
+            Check(!editor.Workspace.BlockEditingEnabled && !editor.BlockInput.interactable
+                && !editor.NewButton.interactable && !editor.LoadButton.interactable
                 && !editor.ExampleButton.interactable, "Previous program can be edited or replaced.");
-            Check(editor.UnitButtons.All(button => button.interactable), "Read-only program cannot be selected.");
+            Check(editor.BlockInput.blocksRaycasts && editor.UnitButtons.All(button => button.interactable),
+                "Read-only program cannot be selected.");
+
+            var shotView = editor.Workspace.GetBlockView(shot);
+            var pointer = new PointerEventData(null) { button = PointerEventData.InputButton.Left };
+            Vector2 position = shotView.XY;
+            shotView.OnBeginDrag(pointer);
+            shotView.OnDrag(pointer);
+            shotView.OnEndDrag(pointer);
+            Check(shot.ParentBlock == state && shotView.XY == position, "Dragging changed a locked block.");
+            int blockCount = workspace.BlockDB.Count;
+            typeof(BaseToolbox).GetMethod("PickBlockView", flags).Invoke(editor.Workspace.Toolbox, new object[] { pointer, shotView });
+            Check(workspace.BlockDB.Count == blockCount, "Toolbox can add a block to a locked program.");
+
+            var selection = editor.GetComponent<ProgramBlockSelection>();
+            var selectionType = typeof(ProgramBlockSelection);
+            var selected = (System.Collections.Generic.HashSet<string>)selectionType.GetField("selected", flags).GetValue(selection);
+            selected.Add(shot.ID);
+            selectionType.GetMethod("Copy", flags).Invoke(selection, null);
+            var copied = System.Xml.Linq.XElement.Parse(GUIUtility.systemCopyBuffer).Element("block");
+            Check((string)copied.Attribute("type") == "unit_shoot" && copied.Attribute("movable") == null
+                && copied.Attribute("editable") == null && copied.Attribute("deletable") == null,
+                "Copying a locked block altered its edit permissions.");
+
             type.GetField("selected", flags).SetValue(editor, 1);
             type.GetMethod("ApplyEditing", flags).Invoke(editor, null);
-            Check(editor.BlockInput.interactable && editor.LoadButton.interactable, "New program cannot be edited.");
+            Check(editor.Workspace.BlockEditingEnabled && editor.BlockInput.interactable && editor.LoadButton.interactable,
+                "New program cannot be edited.");
             type.GetField("accumulation", flags).SetValue(editor, false);
             type.GetField("selected", flags).SetValue(editor, 0);
             type.GetMethod("ApplyEditing", flags).Invoke(editor, null);
             Check(editor.BlockInput.interactable, "Ordinary mode locks old programs.");
         }
-        finally { PrefabUtility.UnloadPrefabContents(root); }
+        finally
+        {
+            PrefabUtility.UnloadPrefabContents(root);
+            BlocklyUI.WorkspaceView = previousWorkspace;
+            BlocklyUI.UICanvas = previousCanvas;
+            GUIUtility.systemCopyBuffer = previousClipboard;
+        }
     }
 
     private static void CheckMenu()

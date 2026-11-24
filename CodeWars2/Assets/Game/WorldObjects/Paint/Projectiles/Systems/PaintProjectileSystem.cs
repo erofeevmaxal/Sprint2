@@ -3,7 +3,6 @@ using Sprint2.Arena;
 using Sprint2.Arena.Cells;
 using Sprint2.Match;
 using Sprint2.Robots;
-using Sprint2.WorldObjects.Walls;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -45,70 +44,61 @@ namespace Sprint2.WorldObjects.Paint
                     continue;
                 }
 
-                float distance = math.min(bullet.ValueRO.Remaining, bullet.ValueRO.Speed * SystemAPI.Time.DeltaTime);
-                var start = pose.ValueRO.Position.xy;
-                var end = start + bullet.ValueRO.Direction * distance;
-                var hit = new PaintProjectileCollision
-                {
-                    Source = bullet.ValueRO.Source,
-                    Walls = walls,
-                    Objects = objects,
-                    Robots = robots,
-                    MaxFraction = 1
-                };
-                bool solid = distance > 0 && physics.CastRay(new RaycastInput
-                {
-                    Start = new float3(start, 0),
-                    End = new float3(end, 0),
-                    Filter = CollisionFilter.Default
-                }, ref hit);
-
                 var color = affiliation.ValueRO.Color == AffiliationColor.Blue ? TerritoryOwner.Blue : TerritoryOwner.Red;
-                bool enemy = PaintProjectileTrace.HitEnemy(territory.Colors, color, start, end, out var cell, out float fraction)
-                    && (!solid || fraction < hit.MaxFraction);
-                float travel = enemy ? fraction : solid ? hit.MaxFraction : 1;
-                var impact = math.lerp(start, end, travel);
-                bullet.ValueRW.Remaining = math.max(0, bullet.ValueRO.Remaining - distance * travel);
-                pose.ValueRW.Position.xy = impact;
-
-                if (enemy)
+                float distance = bullet.ValueRO.Speed * SystemAPI.Time.DeltaTime;
+                while (distance > 0)
                 {
-                    if (territory.CanPaint(cell, color))
+                    var start = pose.ValueRO.Position.xy;
+                    var end = start + bullet.ValueRO.Direction * distance;
+                    var hit = new PaintProjectileCollision
                     {
-                        territory.Apply(cell, color);
+                        Source = bullet.ValueRO.Source,
+                        Walls = walls,
+                        Objects = objects,
+                        Robots = robots,
+                        MaxFraction = 1
+                    };
+                    bool solid = physics.CastRay(new RaycastInput
+                    {
+                        Start = new float3(start, 0),
+                        End = new float3(end, 0),
+                        Filter = CollisionFilter.Default
+                    }, ref hit);
+
+                    bool ground = PaintProjectileTrace.HitEnemy(territory.Colors, color, start, end,
+                        out var cell, out float fraction, true) && (!solid || fraction < hit.MaxFraction);
+                    float travel = ground ? fraction : solid ? hit.MaxFraction : 1;
+                    var impact = math.lerp(start, end, travel);
+                    pose.ValueRW.Position.xy = impact;
+
+                    if (ground)
+                    {
+                        if (territory.CanPaint(cell, color))
+                        {
+                            territory.Apply(cell, color);
+                            PaintProjectileSplash.Spawn(commands, bullet.ValueRO.SplashPrefab, impact,
+                                affiliation.ValueRO.Color, ref random);
+                        }
+                    }
+                    else if (solid && math.lengthsq(hit.Normal) > 0 &&
+                             PaintProjectileImpact.Reflects(EntityManager, hit.Target, affiliation.ValueRO.Color,
+                                 walls.HasBuffer(hit.Target)))
+                    {
+                        bullet.ValueRW.Direction = math.reflect(bullet.ValueRO.Direction, hit.Normal);
+                        // Clear the surface and use the rest of this tick after the reflection.
+                        const float separation = 0.001f;
+                        pose.ValueRW.Position.xy = impact + hit.Normal * separation;
+                        distance = math.max(0, distance * (1 - travel) - separation);
+                        continue;
+                    }
+                    else if (solid && PaintProjectileImpact.PaintFigure(EntityManager, hit.Target,
+                                 affiliation.ValueRO.Color, bullet.ValueRO.WallStrength, bullet.ValueRO.Direction))
                         PaintProjectileSplash.Spawn(commands, bullet.ValueRO.SplashPrefab, impact,
                             affiliation.ValueRO.Color, ref random);
-                    }
-                }
-                else if (solid && EntityManager.HasComponent<WallPaint>(hit.Target))
-                {
-                    var paint = EntityManager.GetComponentData<WallPaint>(hit.Target);
-                    var owner = paint.Add(affiliation.ValueRO.Color, math.max(1, bullet.ValueRO.WallStrength));
-                    EntityManager.SetComponentData(hit.Target, paint);
-                    EntityManager.SetComponentData(hit.Target, new ColorAffiliation { Color = owner });
-                    PaintProjectileSplash.Spawn(commands, bullet.ValueRO.SplashPrefab, impact,
-                        affiliation.ValueRO.Color, ref random);
-                }
-                else if (!solid && bullet.ValueRO.Remaining <= 0)
-                {
-                    cell = CellCoordinates.FromPosition(impact);
-                    if (territory.CanPaint(cell, color))
-                    {
-                        territory.Apply(cell, color);
-                        PaintProjectileSplash.Spawn(commands, bullet.ValueRO.SplashPrefab, impact,
-                            affiliation.ValueRO.Color, ref random);
-                    }
-                }
 
-                bool bounce = !enemy && solid && walls.HasBuffer(hit.Target) &&
-                    bullet.ValueRO.BouncesLeft > 0 && bullet.ValueRO.Remaining > 0 && math.lengthsq(hit.Normal) > 0;
-                if (bounce)
-                {
-                    bullet.ValueRW.Direction = math.reflect(bullet.ValueRO.Direction, hit.Normal);
-                    bullet.ValueRW.BouncesLeft--;
-                    pose.ValueRW.Position.xy = impact + hit.Normal * 0.01f;
+                    if (ground || solid) commands.DestroyEntity(entity);
+                    break;
                 }
-                else if (enemy || solid || bullet.ValueRO.Remaining <= 0) commands.DestroyEntity(entity);
             }
             commands.Playback(EntityManager);
         }

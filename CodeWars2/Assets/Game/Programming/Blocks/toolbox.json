@@ -27,7 +27,6 @@
       "CategoryName": "buildings",
       "ColorHex": "#71512F",
       "BlockList": [
-        "unit_base",
         "unit_launch_cannon",
         "unit_building_available",
         "unit_building_percent"
@@ -88,11 +87,7 @@
       "CategoryName": "paint",
       "ColorHex": "#3D665F",
       "BlockList": [
-        "unit_take_paint",
-        "unit_has_paint",
-        "unit_source_paint",
-        "unit_source_connected",
-        "unit_nearest_connected_point"
+        "unit_has_paint"
       ]
     },
     {

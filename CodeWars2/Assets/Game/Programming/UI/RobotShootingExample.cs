@@ -8,70 +8,53 @@ namespace Sprint2.Programming
     <field name=""INITIAL"">TRUE</field>
     <field name=""DEFAULT"">FALSE</field>
     <next>
-      <block type=""unit_navigate_to_object"" id=""figure-2"">
-        <value name=""ENTITY"">
-          <block type=""unit_nearest_connected_point"" id=""figure-1"" />
-        </value>
-        <next>
-          <block type=""unit_take_paint"" id=""figure-4"">
-            <mutation inputs=""AMOUNT"" />
-            <value name=""AMOUNT"">
-              <block type=""unit_int"" id=""figure-3"">
-                <field name=""VALUE"">20</field>
-              </block>
-            </value>
-            <next>
-              <block type=""unit_create"" id=""figure-10"">
-                <field name=""NAME"">фигура</field>
-                <value name=""VALUE"">
-                  <block type=""unit_nearest_matching"" id=""figure-9"">
-                    <value name=""PREDICATE"">
-                      <block type=""unit_compare"" id=""figure-8"">
-                        <field name=""OP"">EQ</field>
-                        <value name=""A"">
-                          <block type=""unit_entity_type"" id=""figure-6"">
-                            <value name=""ENTITY"">
-                              <block type=""unit_candidate"" id=""figure-5"" />
-                            </value>
-                          </block>
-                        </value>
-                        <value name=""B"">
-                          <block type=""unit_kind_value"" id=""figure-7"">
-                            <field name=""KIND"">Wall</field>
-                          </block>
-                        </value>
-                      </block>
+      <block type=""unit_create"" id=""figure-10"">
+        <field name=""NAME"">фигура</field>
+        <value name=""VALUE"">
+          <block type=""unit_nearest_matching"" id=""figure-9"">
+            <value name=""PREDICATE"">
+              <block type=""unit_compare"" id=""figure-8"">
+                <field name=""OP"">EQ</field>
+                <value name=""A"">
+                  <block type=""unit_entity_type"" id=""figure-6"">
+                    <value name=""ENTITY"">
+                      <block type=""unit_candidate"" id=""figure-5"" />
                     </value>
                   </block>
                 </value>
+                <value name=""B"">
+                  <block type=""unit_kind_value"" id=""figure-7"">
+                    <field name=""KIND"">Wall</field>
+                  </block>
+                </value>
+              </block>
+            </value>
+          </block>
+        </value>
+        <next>
+          <block type=""unit_navigate_to_object"" id=""figure-13"">
+            <mutation inputs=""DISTANCE"" />
+            <value name=""ENTITY"">
+              <block type=""unit_get"" id=""figure-11"">
+                <field name=""NAME"">фигура</field>
+              </block>
+            </value>
+            <value name=""DISTANCE"">
+              <block type=""unit_int"" id=""figure-12"">
+                <field name=""VALUE"">3</field>
+              </block>
+            </value>
+            <next>
+              <block type=""unit_start_shooting"" id=""figure-15"">
+                <mutation inputs=""TARGET"" />
+                <value name=""TARGET"">
+                  <block type=""unit_get"" id=""figure-14"">
+                    <field name=""NAME"">фигура</field>
+                  </block>
+                </value>
                 <next>
-                  <block type=""unit_navigate_to_object"" id=""figure-13"">
-                    <mutation inputs=""DISTANCE"" />
-                    <value name=""ENTITY"">
-                      <block type=""unit_get"" id=""figure-11"">
-                        <field name=""NAME"">фигура</field>
-                      </block>
-                    </value>
-                    <value name=""DISTANCE"">
-                      <block type=""unit_int"" id=""figure-12"">
-                        <field name=""VALUE"">3</field>
-                      </block>
-                    </value>
-                    <next>
-                      <block type=""unit_start_shooting"" id=""figure-15"">
-                        <mutation inputs=""TARGET"" />
-                        <value name=""TARGET"">
-                          <block type=""unit_get"" id=""figure-14"">
-                            <field name=""NAME"">фигура</field>
-                          </block>
-                        </value>
-                        <next>
-                          <block type=""unit_change_state"" id=""figure-16"">
-                            <field name=""STATE"">Покраска</field>
-                          </block>
-                        </next>
-                      </block>
-                    </next>
+                  <block type=""unit_change_state"" id=""figure-16"">
+                    <field name=""STATE"">Покраска</field>
                   </block>
                 </next>
               </block>

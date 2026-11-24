@@ -45,7 +45,9 @@ namespace Sprint2.Programming
         public bool IsInitialized => initialized;
         internal int SelectedProgramSlot => selected;
         internal bool CanEditBlocks => initialized && isActiveAndEnabled && BlockInput.interactable;
-        internal IReadOnlyCollection<MapReference> MapSelections => mapSelections.Read(data.programs);
+        internal bool CanSelectBlocks => initialized && isActiveAndEnabled && BlockInput.blocksRaycasts;
+        internal IReadOnlyCollection<MapReference> MapSelections => SoloSession.Accumulation && !accumulation
+            ? Array.Empty<MapReference>() : mapSelections.Read(data.programs, UnitButtons.Length);
 
         internal void ShowExecutingBlock(string blockId)
         {
@@ -148,7 +150,7 @@ namespace Sprint2.Programming
             selected = index;
             Show();
             ApplyEditing();
-            Feedback.text = IsSelectedProgramLocked ? "Программа зафиксирована. Доступен только просмотр."
+            Feedback.text = IsSelectedProgramLocked ? "Программа зафиксирована. Блоки можно выделять и копировать (Ctrl+C)."
                 : $"Программа {selected + 1}. Редактирование блоков.";
         }
 
@@ -193,6 +195,8 @@ namespace Sprint2.Programming
 
         private void Show()
         {
+            data.programs[selected] = ShootingBlockCleanup.RemoveRange(data.programs[selected]);
+            GetComponent<ProgramBlockSelection>()?.ResetSelection();
             executingBlockHighlight.Clear();
             blockFeedback.Clear();
             Workspace.CleanViews();

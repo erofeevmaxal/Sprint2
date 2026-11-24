@@ -17,7 +17,7 @@ namespace Sprint2.Editor
             var root = new GameObject(color + "Robot", typeof(SpriteRenderer), typeof(RobotIdleView));
             var renderer = root.GetComponent<SpriteRenderer>();
             var view = root.GetComponent<RobotIdleView>();
-            root.transform.localScale = new Vector3(0.6f, 0.6f, 1);
+            root.transform.localScale = new Vector3(1.2f, 1.2f, 1);
 
             view.Renderer = renderer;
             view.InitialColor = color == "Blue" ? AffiliationColor.Blue : AffiliationColor.Red;

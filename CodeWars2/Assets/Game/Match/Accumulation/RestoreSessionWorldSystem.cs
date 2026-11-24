@@ -1,5 +1,4 @@
 using Sprint2.Equipment;
-using Sprint2.WorldObjects.Cannon;
 using Sprint2.WorldObjects.LaserCannon;
 using Sprint2.WorldObjects.Mortar;
 using Sprint2.WorldObjects.Paint;
@@ -29,7 +28,6 @@ namespace Sprint2.Match
             DestroyEffects<PaintSplash>();
             DestroyEffects<LaserBeam>();
             DestroyEffects<MortarShell>();
-            DestroyEffects<CannonPaintCostPopup>();
             using (var walls = EntityManager.CreateEntityQuery(typeof(Wall)))
             using (var entities = walls.ToEntityArray(Allocator.Temp))
                 foreach (var entity in entities)

@@ -102,7 +102,7 @@ namespace Sprint2.Match
             {
                 if (identity.ValueRO.Player != player || identity.ValueRO.Slot != 0) continue;
                 pose = home.ValueRO.Pose;
-                pose.Position += new float3((player == 0 ? 1 : -1) * (slot / 2) * 1.5f,
+                pose.Position += new float3((player == 0 ? 1 : -1) * (slot / 2) * 3,
                     slot % 2 == 0 ? 0 : -3, 0);
                 break;
             }

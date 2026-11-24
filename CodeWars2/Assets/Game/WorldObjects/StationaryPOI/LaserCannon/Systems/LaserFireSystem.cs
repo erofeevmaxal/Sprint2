@@ -42,8 +42,7 @@ namespace Sprint2.WorldObjects.LaserCannon
                 {
                     launcher.ValueRW.Delay -= dt;
                     if (launcher.ValueRO.Delay > 0 || affiliation.ValueRO.Color == AffiliationColor.Neutral) continue;
-                    if (!BuildingPaintSupply.Spend(EntityManager, pose.ValueRO.Position.xy, affiliation.ValueRO.Color,
-                            launcher.ValueRO.PaintCost, ref field)) continue;
+                    field ??= new PaintTerritory(EntityManager);
 
                     var direction = BuildingPaintSupply.Forward(pose.ValueRO.Rotation);
                     var start = pose.ValueRO.Position.xy;

@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Reflection;
 using Sprint2.Affiliation;
+using Sprint2.Equipment;
 using Sprint2.Match;
 using Sprint2.WorldObjects.Paint;
 using Sprint2.Programming;
@@ -40,7 +41,7 @@ public static class RobotShootingChecks
         CheckProjectiles();
         CheckRobotBaking();
         CheckWorldKinds();
-        return "Passed: 70% capture, full-capacity replacement and neutrality; Blockly demo roundtrip and target types; blocking cooldown, paint cost, continuous stop/restart, aiming and random ranges; first-obstacle hits, ignored ground and range limit; all four baked robots use configured bullet prefabs. No Play Mode or game loop.";
+        return "Passed: 70% capture, full-capacity replacement and neutrality; Blockly demo roundtrip and target types; blocking cooldown, paint cost, continuous pause/resume, aiming without range limits; first-obstacle hits, ignored ground and unlimited flight; all four baked robots use configured bullet prefabs. No Play Mode or game loop.";
     }
 
     private static void CheckPaint()
@@ -80,11 +81,10 @@ public static class RobotShootingChecks
         foreach (string target in new[] { position, entity })
         foreach (string type in new[] { "unit_shoot_target", "unit_start_shooting_target" })
             Check(Compile(type, target) is ShootingCommand, "Target command did not compile.");
-        var random = (ShootingCommand)Compile("unit_shooting_range", "<field name='RANDOM'>TRUE</field>");
-        Check(random.RandomRange && random.Range == null, "Random range should not require a numeric input.");
         string wrong = Document("<block type='unit_shoot_target'><value name='TARGET'><block type='unit_int'><field name='VALUE'>1</field></block></value></block>");
         Check(!BlockProgramCompiler.TryCompile(wrong, out _, out _), "Numeric target was accepted.");
-        Check(Enum.GetValues(typeof(Sprint2.Programming.Model.Expressions.ObjectKind)).Length == 4, "Expected four selectable object kinds.");
+        Check(Enum.GetValues(typeof(Sprint2.Programming.Model.Expressions.ObjectKind))
+            .Cast<Sprint2.Programming.Model.Expressions.ObjectKind>().Distinct().Count() == 4, "Expected four selectable object kinds.");
     }
 
     private static void CheckWeapon()
@@ -97,7 +97,7 @@ public static class RobotShootingChecks
         manager.SetComponentData(robot, new ColorAffiliation { Color = AffiliationColor.Blue });
         manager.SetComponentData(robot, new RobotPaint { Amount = 5, Capacity = 20 });
         manager.SetComponentData(robot, new RobotMotion { TurnSpeed = math.PI });
-        manager.SetComponentData(robot, new RobotWeapon { BulletPrefab = prefab, Cooldown = 0.5f, Range = 5, MaximumRange = 5, BulletSpeed = 12, ReadyAt = 1 });
+        manager.SetComponentData(robot, new RobotWeapon { BulletPrefab = prefab, Cooldown = 0.5f, BulletSpeed = 12, ReadyAt = 1 });
         var executor = manager.CreateEntity(typeof(ProgramExecutor));
         manager.SetComponentData(executor, new ProgramExecutor { Robot = robot });
         Check(BlockProgramCompiler.TryCompile(Document("<block type='unit_shoot' id='first'><next><block type='unit_shoot' id='second'><next><block type='unit_wait'><field name='SECONDS'>100</field></block></next></block></next></block>"), out var program, out var error), error?.Message);
@@ -126,17 +126,12 @@ public static class RobotShootingChecks
         using (var bullets = shots.ToComponentDataArray<PaintProjectile>(Allocator.Temp))
             Check(bullets.Any(shot => shot.Direction.x > 0.99f), "Robot did not face its target.");
         world.SetTime(new TimeData(3, 0.1f)); weapon.Update();
-        Check(!manager.GetComponentData<RobotWeapon>(robot).Continuous && Count(manager) == 4, "Continuous fire did not stop on empty paint.");
+        Check(manager.GetComponentData<RobotWeapon>(robot).Continuous && Count(manager) == 4, "Continuous fire request was lost on empty paint.");
+        world.SetTime(new TimeData(3.6, 0.1f)); weapon.Update();
+        Check(Count(manager) == 4, "Empty robot fired before refilling.");
         manager.SetComponentData(robot, new RobotPaint { Amount = 20, Capacity = 20 });
         world.SetTime(new TimeData(4, 0.1f)); weapon.Update();
-        Check(Count(manager) == 4, "Refill unexpectedly restarted fire.");
-        setting = manager.GetComponentData<RobotWeapon>(robot); setting.Continuous = true; setting.RandomRange = true;
-        manager.SetComponentData(robot, setting);
-        for (int i = 0; i < 20; i++) { world.SetTime(new TimeData(5 + i, 0.1f)); weapon.Update(); }
-        using var query = manager.CreateEntityQuery(typeof(PaintProjectile));
-        using var ranges = query.ToComponentDataArray<PaintProjectile>(Allocator.Temp);
-        Check(ranges.All(shot => shot.Remaining >= 1 && shot.Remaining <= 5), "Random range outside limits.");
-        Check(ranges.Select(shot => shot.Remaining).Distinct().Count() > 1, "Random range did not vary.");
+        Check(Count(manager) == 5, "Continuous fire did not resume after refilling.");
     }
 
     private static void CheckProjectiles()
@@ -152,6 +147,7 @@ public static class RobotShootingChecks
         {
             manager.SetComponentData(wall, new WorldObject { Type = WorldObjectType.Wall });
             manager.SetComponentData(wall, new WallPaint { Capacity = 10 });
+            manager.SetComponentData(wall, new ColorAffiliation { Color = AffiliationColor.Neutral });
         }
         var collider = Unity.Physics.SphereCollider.Create(new SphereGeometry { Radius = 0.25f }, CollisionFilter.Default);
         var physics = new PhysicsWorld(4, 0, 0);
@@ -169,7 +165,7 @@ public static class RobotShootingChecks
             var system = world.GetOrCreateSystemManaged<PaintProjectileSystem>();
             Entity Bullet(float2 direction, float speed) {
                 var entity = manager.CreateEntity(typeof(PaintProjectile), typeof(LocalTransform), typeof(ColorAffiliation));
-                manager.SetComponentData(entity, new PaintProjectile { Source = source, Direction = direction, Speed = speed, Remaining = 5 });
+                manager.SetComponentData(entity, new PaintProjectile { Source = source, Direction = direction, Speed = speed });
                 manager.SetComponentData(entity, LocalTransform.Identity);
                 manager.SetComponentData(entity, new ColorAffiliation { Color = AffiliationColor.Blue });
                 return entity;
@@ -182,7 +178,7 @@ public static class RobotShootingChecks
             world.SetTime(new TimeData(0.25, 0.25f)); system.Update();
             Check(manager.Exists(travel) && math.abs(manager.GetComponentData<LocalTransform>(travel).Position.y - 3) < 0.001f, "Free flight failed.");
             world.SetTime(new TimeData(0.5, 0.25f)); system.Update();
-            Check(!manager.Exists(travel), "Bullet exceeded five cells.");
+            Check(manager.Exists(travel) && math.abs(manager.GetComponentData<LocalTransform>(travel).Position.y - 6) < 0.001f, "Bullet stopped at its former range.");
         }
         finally { physics.Dispose(); collider.Dispose(); }
     }
@@ -207,7 +203,7 @@ public static class RobotShootingChecks
             Check(query.CalculateEntityCount() == 4, "Not all robots received their default weapon.");
             using var weapons = query.ToComponentDataArray<RobotWeapon>(Allocator.Temp);
             foreach (var weapon in weapons) Check(weapon.BulletPrefab != Entity.Null && manager.HasComponent<PaintProjectile>(weapon.BulletPrefab)
-                && weapon.Range == 5 && weapon.Cooldown == 0.5f, "Weapon prefab/config was not baked.");
+                && weapon.Cooldown == 0.5f, "Weapon prefab/config was not baked.");
         }
         finally { if (opened) UnityEditor.SceneManagement.EditorSceneManager.CloseScene(scene, true); }
     }
@@ -234,7 +230,7 @@ public static class RobotShootingChecks
             var manager = world.EntityManager;
             using var points = manager.CreateEntityQuery(typeof(Sprint2.Arena.Spawning.SpawnPoint));
             using var entries = points.ToComponentDataArray<Sprint2.Arena.Spawning.SpawnPoint>(Allocator.Temp);
-            Check(entries.Count(point => point.Building == BuildingKind.Base) == 2, "Base points lost their building subtype.");
+            Check(entries.All(point => point.Building != BuildingKind.Base), "Removed bases are still present.");
             foreach (var point in entries)
             {
                 if (point.Type != WorldObjectType.Building) continue;

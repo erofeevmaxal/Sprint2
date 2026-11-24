@@ -26,7 +26,7 @@ namespace Sprint2.Programming
 
         private void Update()
         {
-            if (!Editor.CanEditBlocks) return;
+            if (!Editor.CanSelectBlocks) return;
             var keyboard = Keyboard.current;
             var mouse = Mouse.current;
             if (keyboard == null || mouse == null) return;
@@ -37,12 +37,15 @@ namespace Sprint2.Programming
             if (!editingText && control)
             {
                 if (keyboard.cKey.wasPressedThisFrame) Copy();
-                if (keyboard.xKey.wasPressedThisFrame) { Copy(); DeleteSelection(); }
-                if (keyboard.vKey.wasPressedThisFrame) Paste();
-                if (keyboard.zKey.wasPressedThisFrame) { Clear(); Editor.UndoBlocks(); }
+                if (Editor.CanEditBlocks)
+                {
+                    if (keyboard.xKey.wasPressedThisFrame) { Copy(); DeleteSelection(); }
+                    if (keyboard.vKey.wasPressedThisFrame) Paste();
+                    if (keyboard.zKey.wasPressedThisFrame) { Clear(); Editor.UndoBlocks(); }
+                }
             }
 
-            if (!editingText && keyboard.deleteKey.wasPressedThisFrame) DeleteSelection();
+            if (!editingText && Editor.CanEditBlocks && keyboard.deleteKey.wasPressedThisFrame) DeleteSelection();
 
             if (mouse.leftButton.wasPressedThisFrame)
             {
@@ -183,11 +186,14 @@ namespace Sprint2.Programming
         }
 
         private void Clear() { selected.Clear(); UpdateOutlines(); }
-        private void OnDisable()
+
+        internal void ResetSelection()
         {
             selecting = false;
             selected.Clear();
             if (SelectionFrame != null) SelectionFrame.gameObject.SetActive(false);
         }
+
+        private void OnDisable() => ResetSelection();
     }
 }

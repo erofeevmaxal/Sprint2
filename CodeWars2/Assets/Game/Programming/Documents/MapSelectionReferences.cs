@@ -10,17 +10,18 @@ namespace Sprint2.Programming
         private readonly HashSet<MapReference> references = new HashSet<MapReference>();
         private readonly List<string> snapshots = new List<string>();
 
-        internal IReadOnlyCollection<MapReference> Read(string[] programs)
+        internal IReadOnlyCollection<MapReference> Read(string[] programs, int activeCount)
         {
-            bool changed = snapshots.Count != programs.Length;
-            for (int i = 0; !changed && i < programs.Length; i++)
+            bool changed = snapshots.Count != activeCount;
+            for (int i = 0; !changed && i < activeCount; i++)
                 changed = snapshots[i] != programs[i];
             if (!changed) return references;
 
             references.Clear();
             snapshots.Clear();
-            foreach (string program in programs)
+            for (int i = 0; i < activeCount; i++)
             {
+                string program = programs[i];
                 snapshots.Add(program);
                 foreach (var field in SavedFields(XElement.Parse(program)))
                 {

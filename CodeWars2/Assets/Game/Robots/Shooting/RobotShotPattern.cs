@@ -10,7 +10,7 @@ namespace Sprint2.Robots.Shooting
     public static class RobotShotPattern
     {
         public const float SalvoInterval = 0.1f;
-        public const float LayerSpacing = 0.28f;
+        public const float LayerSpacing = 0.56f;
         public const float SpreadDegrees = 6;
 
         public static float2 Direction(float2 forward, int line)
@@ -21,7 +21,8 @@ namespace Sprint2.Robots.Shooting
         }
 
         public static void Fire(EntityCommandBuffer commands, EntityManager manager, Entity robot,
-            float2 position, AffiliationColor color, in RobotWeapon weapon, in UpgradeEffects effects, ref RobotPaint paint)
+            float2 position, AffiliationColor color, in RobotWeapon weapon, in UpgradeEffects effects,
+            ref RobotPaint paint)
         {
             int pairs = math.min(2, effects.SidePairs);
             // Emit the centre first, then alternating left/right spray lines.
@@ -37,15 +38,13 @@ namespace Sprint2.Robots.Shooting
                     float offset = (layer - (effects.Layers - 1) * 0.5f) * LayerSpacing;
                     var bullet = commands.Instantiate(weapon.BulletPrefab);
                     commands.SetComponent(bullet, LocalTransform.FromPositionRotationScale(
-                        new float3(position + side * offset, -0.3f), quaternion.identity, 0.16f));
+                        new float3(position + side * offset, -0.3f), quaternion.identity, 0.32f));
                     commands.SetComponent(bullet, new PaintProjectile
                     {
                         Source = robot,
                         SplashPrefab = manager.GetComponentData<PaintProjectile>(weapon.BulletPrefab).SplashPrefab,
                         Direction = direction,
                         Speed = weapon.BulletSpeed,
-                        Remaining = weapon.BurstRange,
-                        BouncesLeft = effects.Bounces,
                         WallStrength = effects.WallStrength
                     });
                     commands.SetComponent(bullet, new ColorAffiliation { Color = color });

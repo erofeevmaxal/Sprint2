@@ -8,9 +8,6 @@ namespace Sprint2.Robots.Shooting
         public Entity BulletPrefab;
         public float Cooldown;
         public float BulletSpeed;
-        public int MaximumRange;
-        public int Range;
-        public bool RandomRange;
         public double ReadyAt;
         public bool Continuous;
         public bool SingleRequested;
@@ -21,6 +18,5 @@ namespace Sprint2.Robots.Shooting
         public int SalvosLeft;
         public double NextSalvoAt;
         public float2 BurstDirection;
-        public int BurstRange;
     }
 }

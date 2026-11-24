@@ -1,4 +1,6 @@
+using Sprint2.Affiliation;
 using Sprint2.Arena.Cells;
+using Sprint2.WorldObjects.Walls;
 using Unity.Entities;
 
 namespace Sprint2.Match
@@ -14,29 +16,36 @@ namespace Sprint2.Match
 
         protected override void OnUpdate()
         {
-            if (!SystemAPI.GetSingleton<MatchState>().Finished) return;
+            bool finished = SystemAPI.GetSingleton<MatchState>().Finished;
             var result = SystemAPI.GetSingletonRW<RoundResult>();
             if (result.ValueRO.Counted) return;
 
             var snapshot = SystemAPI.GetSingletonBuffer<ScoredCell>();
-            snapshot.Clear();
-            int blue = 0;
-            int red = 0;
+            if (finished) snapshot.Clear();
+            var score = new RoundResult { Counted = finished };
 
             foreach (var (cell, owner) in SystemAPI.Query<RefRO<ArenaCell>, RefRW<CellOwner>>())
             {
                 var value = owner.ValueRO.Value;
-                owner.ValueRW.Value = TerritoryOwner.Neutral;
+                if (finished) owner.ValueRW.Value = TerritoryOwner.Neutral;
                 if (cell.ValueRO.Blocked) continue;
-                if (value == TerritoryOwner.Blue) blue++;
-                else if (value == TerritoryOwner.Red) red++;
+                score.TotalPoints++;
+                if (value == TerritoryOwner.Blue) score.BlueCells++;
+                else if (value == TerritoryOwner.Red) score.RedCells++;
 
-                if (value != TerritoryOwner.Neutral)
+                if (finished && value != TerritoryOwner.Neutral)
                     snapshot.Add(new ScoredCell { Coordinate = cell.ValueRO.Coordinate, Owner = value });
-
             }
 
-            result.ValueRW = new RoundResult { Counted = true, BlueCells = blue, RedCells = red };
+            foreach (var (paint, affiliation) in SystemAPI.Query<RefRO<WallPaint>, RefRO<ColorAffiliation>>().WithAll<Wall>())
+            {
+                int capacity = paint.ValueRO.Capacity;
+                score.TotalPoints += capacity;
+                if (affiliation.ValueRO.Color == AffiliationColor.Blue) score.BlueFigurePaint += capacity;
+                else if (affiliation.ValueRO.Color == AffiliationColor.Red) score.RedFigurePaint += capacity;
+            }
+
+            result.ValueRW = score;
         }
     }
 }

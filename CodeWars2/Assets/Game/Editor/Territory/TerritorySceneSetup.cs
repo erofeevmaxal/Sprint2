@@ -52,6 +52,7 @@ namespace Sprint2.Editor
                     instance.transform.localPosition = new Vector3(coordinate.x + 0.5f, coordinate.y + 0.5f, 0);
                     var authoring = instance.GetComponent<ArenaCellAuthoring>();
                     authoring.Coordinate = coordinate;
+                    authoring.InitialOwner = coordinate.x < 0 ? TerritoryOwner.Blue : TerritoryOwner.Red;
                     PrefabUtility.RecordPrefabInstancePropertyModifications(instance.transform);
                     PrefabUtility.RecordPrefabInstancePropertyModifications(authoring);
                 }
