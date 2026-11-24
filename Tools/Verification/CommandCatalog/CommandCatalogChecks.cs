@@ -45,9 +45,10 @@ public static class CommandCatalogChecks
             Require(BlockResMgr.Get().LoadBlockViewPrefab(type) != null, "Missing prefab: " + type);
         Require(!types.Contains("unit_navigate_to_object"), "Standalone path selection is still in the palette.");
         var shell = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Prefabs/ProgrammingShell.prefab");
-        var request = shell.GetComponentInChildren<ProgramRequestView>(true);
-        Require(request != null && request.Rings.Length == 2 && request.Rings.All(ring => ring != null && !ring.raycastTarget),
-            "Missing the two independent request indicators.");
+        Require(!types.Any(type => type.StartsWith("unit_request_", StringComparison.Ordinal)),
+            "Retired request blocks are still in the palette.");
+        Require(!shell.GetComponentsInChildren<Transform>(true).Any(item => item.name == "ProgramRequests"),
+            "Request controls are still on the arena.");
     }
 
     private static void CheckCompiler()

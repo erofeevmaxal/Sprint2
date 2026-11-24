@@ -1,4 +1,5 @@
 using Sprint2.Robots;
+using Sprint2.Robots.Shooting;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -49,7 +50,7 @@ namespace Sprint2.Presentation.Paint
             {
                 DisposeQuery();
                 world = current;
-                robots = world.EntityManager.CreateEntityQuery(typeof(RobotIdentity), typeof(RobotPaint), typeof(LocalTransform));
+                robots = world.EntityManager.CreateEntityQuery(typeof(RobotIdentity), typeof(RobotAttack), typeof(LocalTransform));
             }
 
             RectTransformUtility.ScreenPointToLocalPointInRectangle(viewport, Mouse.current.position.ReadValue(), eventCamera, out var point);
@@ -75,9 +76,9 @@ namespace Sprint2.Presentation.Paint
             Badge.gameObject.SetActive(selected != Entity.Null);
             if (selected == Entity.Null) return;
 
-            var paint = manager.GetComponentData<RobotPaint>(selected);
-            Label.text = $"Краска  {Mathf.FloorToInt(paint.Amount)} / {Mathf.FloorToInt(paint.Capacity)}";
-            var anchor = arenaCamera.WorldToViewportPoint(new Vector3(position.x, position.y + 1.8f, position.z));
+            var attack = manager.GetComponentData<RobotAttack>(selected);
+            Label.text = $"Стамина  {Mathf.FloorToInt(attack.Stamina)} / 100";
+            var anchor = arenaCamera.WorldToViewportPoint(new Vector3(position.x, position.y + 2.2f, position.z));
             float halfWidth = Badge.rect.width * 0.5f;
             Badge.anchoredPosition = new Vector2(
                 Mathf.Clamp(anchor.x * rect.width, halfWidth, rect.width - halfWidth),

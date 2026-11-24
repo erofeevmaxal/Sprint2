@@ -99,6 +99,10 @@ namespace Sprint2.Programming.Compilation
 
                 case "unit_move_distance":
                     return new MoveCommand(id, MoveLimit.DistanceOrCollision, BlockXml.Number(block, "DISTANCE", true));
+                case "unit_move_forward":
+                    return new MoveCommand(id, MoveLimit.Distance, BlockXml.Number(block, "DISTANCE", true));
+                case "unit_move_until_collision":
+                    return new MoveCommand(id, MoveLimit.UntilCollision, 0);
 
                 case "unit_turn":
                     return new TurnCommand(id, BlockXml.Number(block, "DEGREES", false),

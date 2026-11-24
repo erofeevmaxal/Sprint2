@@ -10,5 +10,7 @@ namespace Sprint2.WorldObjects.Paint
         public float2 Direction;
         public float Speed;
         public int WallStrength;
+        public float Damage;
+        public int PaintRadius;
     }
 }

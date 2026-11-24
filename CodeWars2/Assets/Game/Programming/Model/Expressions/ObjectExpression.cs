@@ -6,7 +6,7 @@ namespace Sprint2.Programming.Model.Expressions
         public ObjectToken(int id) { Id = id; }
     }
 
-    public enum ObjectQuery { Reference, Variable, Self, Nearest, Enemy, Building, OwnBase, EnemyBase, Candidate, PlayerAnswer, ListItem }
+    public enum ObjectQuery { Reference, Variable, Self, Nearest, Enemy, Building, OwnBase, EnemyBase, Candidate, ListItem = 10 }
 
     public sealed class ObjectExpression : Expression<ObjectToken>
     {

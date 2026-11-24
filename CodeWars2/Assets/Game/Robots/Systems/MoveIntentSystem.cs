@@ -26,9 +26,10 @@ namespace Sprint2.Robots
                         request.ValueRO.Amount, request.ValueRO.Limit == MoveLimit.Seconds);
                 }
 
-                float distance = SpeedProfile.Distance(progress, progress.Elapsed + dt)
-                    - SpeedProfile.Distance(progress, progress.Elapsed);
-                if (request.ValueRO.Limit == MoveLimit.DistanceOrCollision)
+                float distance = request.ValueRO.Limit == MoveLimit.UntilCollision
+                    ? EntityManager.GetComponentData<RobotMotion>(robot).Speed * dt
+                    : SpeedProfile.Distance(progress, progress.Elapsed + dt) - SpeedProfile.Distance(progress, progress.Elapsed);
+                if (request.ValueRO.Limit == MoveLimit.DistanceOrCollision || request.ValueRO.Limit == MoveLimit.Distance)
                     distance = math.min(distance, math.max(0, request.ValueRO.Amount - progress.Travelled));
 
                 EntityManager.SetComponentData(robot, new PhysicsVelocity

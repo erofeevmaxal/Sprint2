@@ -64,9 +64,7 @@ namespace Sprint2.Presentation.Menu
         {
             if (!multiplayer)
             {
-                MainPanel.SetActive(false);
-                SoloModePanel.SetActive(true);
-                StandardModeButton.Select();
+                StartSolo(false);
                 return;
             }
 

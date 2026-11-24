@@ -5,31 +5,20 @@
       "CategoryName": "unit",
       "ColorHex": "#355B75",
       "BlockList": [
+        "unit_move_forward",
+        "unit_move_until_collision",
         "unit_move_to_object",
         "unit_navigate_to_object",
         "unit_explore",
         "unit_turn",
-        "unit_turn_to",
-        "unit_push_object"
+        "unit_turn_to"
       ]
     },
     {
       "CategoryName": "shooting",
       "ColorHex": "#8B4C35",
       "BlockList": [
-        "unit_shoot",
-        "unit_shoot_target",
-        "unit_start_shooting",
-        "unit_stop_shooting"
-      ]
-    },
-    {
-      "CategoryName": "buildings",
-      "ColorHex": "#71512F",
-      "BlockList": [
-        "unit_launch_cannon",
-        "unit_building_available",
-        "unit_building_percent"
+        "unit_shoot"
       ]
     },
     {
@@ -64,9 +53,7 @@
         "unit_team_value",
         "unit_kind_value",
         "unit_int",
-        "unit_bool",
-        "unit_building_kind",
-        "unit_building_area"
+        "unit_bool"
       ]
     },
     {
@@ -88,15 +75,6 @@
       "ColorHex": "#3D665F",
       "BlockList": [
         "unit_has_paint"
-      ]
-    },
-    {
-      "CategoryName": "requests",
-      "ColorHex": "#556A34",
-      "BlockList": [
-        "unit_request_point",
-        "unit_request_object",
-        "unit_request_ready"
       ]
     },
     {

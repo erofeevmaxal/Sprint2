@@ -37,7 +37,7 @@ public static class CaptureTerritoryScore
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Sprint2.Editor.TerritoryScoreAssets.PrefabPath);
             var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, canvas.transform);
             var view = instance.GetComponent<TerritoryScoreView>();
-            view.Display(new RoundResult { BlueCells = 600, RedCells = 260, BlueFigurePaint = 100, RedFigurePaint = 40, TotalPoints = 1000 }, 20);
+            view.Display(new RoundResult { BlueCells = 600, RedCells = 260, TotalPoints = 1000 }, 20);
             Canvas.ForceUpdateCanvases();
             camera.Render();
             Save(target, Path.Combine(folder, "score-wide.png"));

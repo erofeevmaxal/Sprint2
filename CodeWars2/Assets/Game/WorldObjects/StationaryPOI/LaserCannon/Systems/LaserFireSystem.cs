@@ -4,7 +4,6 @@ using Sprint2.Arena.Cells;
 using Sprint2.Match;
 using Sprint2.Robots;
 using Sprint2.WorldObjects.Paint;
-using Sprint2.WorldObjects.Walls;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -64,13 +63,8 @@ namespace Sprint2.WorldObjects.LaserCannon
                         out var cell, out float fraction, true) && (!solid || fraction < hit.MaxFraction);
                     float travel = cellHit ? fraction : solid ? hit.MaxFraction : 1;
                     if (cellHit && field.CanPaint(cell, color)) field.Apply(cell, color);
-                    else if (!cellHit && solid && EntityManager.HasComponent<WallPaint>(hit.Target))
-                    {
-                        var paint = EntityManager.GetComponentData<WallPaint>(hit.Target);
-                        var owner = paint.Add(affiliation.ValueRO.Color);
-                        EntityManager.SetComponentData(hit.Target, paint);
-                        EntityManager.SetComponentData(hit.Target, new ColorAffiliation { Color = owner });
-                    }
+                    else if (!cellHit && solid)
+                        PaintProjectileImpact.PaintFigure(EntityManager, hit.Target, affiliation.ValueRO.Color, 1);
 
                     float length = math.max(0.01f, launcher.ValueRO.Range * travel - launcher.ValueRO.MuzzleDistance);
                     var beam = commands.Instantiate(launcher.ValueRO.BeamPrefab);

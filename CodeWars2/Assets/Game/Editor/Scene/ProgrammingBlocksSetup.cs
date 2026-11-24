@@ -61,7 +61,6 @@ namespace Sprint2.Editor
             {
                 var image = shell.GetComponentInChildren<RawImage>(true);
                 MapSelectionAssets.Configure(image.transform);
-                ProgramRequestAssets.Configure(image.transform);
                 PrefabUtility.SaveAsPrefabAsset(shell, shellPath);
             }
             finally { PrefabUtility.UnloadPrefabContents(shell); }

@@ -34,7 +34,6 @@ namespace Sprint2.Programming.Execution
                 WorldValue.AbilityKind => (AbilityKind)ModuleOf(RequireObject(target, expression)),
                 WorldValue.AbilityCost => 0,
                 WorldValue.AbilityReady => false,
-                WorldValue.RequestReady => execution.CanRequest,
                 _ => throw new ProgramEvaluationException(expression.SourceBlockId, "Параметр не поддерживается.")
             };
             return (T)result;

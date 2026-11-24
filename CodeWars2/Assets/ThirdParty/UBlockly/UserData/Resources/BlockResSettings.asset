@@ -260,15 +260,6 @@ MonoBehaviour:
   - IndexName: unit_nearest_connected_point
     ResName: Block_unit_nearest_connected_point
     Prefab: {fileID: 7420418282763306415, guid: db13eb22b616ef94398a24aa342abc6f, type: 3}
-  - IndexName: unit_request_point
-    ResName: Block_unit_request_point
-    Prefab: {fileID: 2668285334599842141, guid: 8f631a5dfae7e0649a00859b9f8175f3, type: 3}
-  - IndexName: unit_request_object
-    ResName: Block_unit_request_object
-    Prefab: {fileID: 1850964929874214353, guid: 6be066bbec96dc246a6026871f6a23c8, type: 3}
-  - IndexName: unit_request_ready
-    ResName: Block_unit_request_ready
-    Prefab: {fileID: 6491409211106543749, guid: ebbedef34c8622f47a59f526d65f7225, type: 3}
   - IndexName: unit_shoot
     ResName: Block_unit_shoot
     Prefab: {fileID: 3232466858049091809, guid: 564bab68d5c394e4c8e14ed84de0682a, type: 3}

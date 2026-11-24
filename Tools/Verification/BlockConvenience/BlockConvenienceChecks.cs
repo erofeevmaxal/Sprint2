@@ -39,7 +39,6 @@ public static class BlockConvenienceChecks
         CheckCatalog();
         CheckMutations();
         CheckCompilation();
-        CheckExamples();
         CheckHistory();
         try { CheckViews(); }
         catch (TargetInvocationException error) { throw new Exception(error.InnerException.ToString()); }
@@ -119,19 +118,6 @@ public static class BlockConvenienceChecks
         type.GetMethod("Remember", Hidden).Invoke(history, new object[] { 0, "first" });
         Require((string)type.GetMethod("Undo", Hidden).Invoke(history, new object[] { 0, "second" }) == "first", "Undo current unsaved edit");
         Require(type.GetMethod("Undo", Hidden).Invoke(history, new object[] { 1, "other" }) == null, "Undo crossed program slots");
-    }
-
-    private static void CheckExamples()
-    {
-        foreach (string example in new[] { ProgramExamples.BasicBlocks, ProgramExamples.PaintFigureBlocks })
-        {
-            using var workspace = new WorkspaceScope();
-            Xml.DomToWorkspace(Xml.TextToDom(example), workspace.Workspace);
-            string restored = Xml.DomToText(Xml.WorkspaceToDom(workspace.Workspace));
-            Require(BlockProgramCompiler.TryCompile(restored, out _, out var error), error?.Message ?? "Example roundtrip failed");
-            var allowed = ToolboxConfig.Load().BlockCategoryList.SelectMany(category => category.BlockList).ToArray();
-            Require(workspace.Workspace.GetAllBlocks().All(block => allowed.Contains(block.Type)), "Example uses removed palette block");
-        }
     }
 
     private static void CheckViews()

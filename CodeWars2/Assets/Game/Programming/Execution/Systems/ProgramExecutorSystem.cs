@@ -1,5 +1,4 @@
 using Sprint2.Equipment;
-using Sprint2.Match;
 using Sprint2.Programming.Model.Commands;
 using Sprint2.Programming.Model.Expressions;
 using Sprint2.Robots;
@@ -18,41 +17,26 @@ namespace Sprint2.Programming.Execution
         protected override void OnUpdate()
         {
             double now = SystemAPI.Time.ElapsedTime;
-            float cooldown = SystemAPI.TryGetSingleton<MatchState>(out var match) ? match.RequestCooldownSeconds : 5;
             foreach (var (execution, entity) in SystemAPI.Query<ProgramExecution>().WithEntityAccess())
             {
                 if (execution.Program == null || execution.Warning != null) continue;
 
-                execution.CanRequest = now >= execution.Request.ReadyAt && execution.Request.Pending == PlayerRequestKind.None;
                 if (execution.Waiting && execution.Movement == null) continue;
-                if (execution.AwaitingPlayer && !CanContinueRequest(entity, execution, now)) continue;
 
                 var robot = EntityManager.GetComponentData<ProgramExecutor>(entity).Robot;
-                try { Advance(execution, entity, robot, now, cooldown); }
+                try { Advance(execution, entity, robot, now); }
                 catch (ProgramEvaluationException error)
                 {
                     if (execution.Movement != null) StopMovement(execution, entity, robot);
-                    execution.Request.ClearInstruction();
-                    execution.AwaitingPlayer = false;
                     execution.SourceBlockId = error.SourceBlockId;
                     execution.Warning = error.Message;
                 }
             }
         }
 
-        private bool CanContinueRequest(Entity executor, ProgramExecution execution, double now)
+        private void Advance(ProgramExecution execution, Entity entity, Entity robot, double now)
         {
-            var request = execution.Request;
-            if (request.Pending == PlayerRequestKind.None) return now >= request.ReadyAt;
-            if (!EntityManager.HasComponent<PlayerProgramInput>(executor)) return false;
-
-            var input = EntityManager.GetComponentData<PlayerProgramInput>(executor);
-            return input.Kind == request.Pending && input.Sequence == request.Sequence;
-        }
-
-        private void Advance(ProgramExecution execution, Entity entity, Entity robot, double now, float cooldown)
-        {
-            var context = new ObjectProgramContext(EntityManager, robot, execution, entity, now, cooldown);
+            var context = new ObjectProgramContext(EntityManager, robot, execution);
             for (int work = 0; work < InstructionsPerTick; work++)
             {
                 if (execution.Frames.Count == 0)
@@ -79,16 +63,7 @@ namespace Sprint2.Programming.Execution
                 var command = frame.Sequence.Commands[frame.Index++];
                 execution.Frames[top] = frame;
                 execution.SourceBlockId = command.SourceBlockId;
-                execution.Request.Begin(command);
-                execution.AwaitingPlayer = false;
-
-                Dispatch result;
-                try { result = Execute(command, execution, context, entity, robot, now); }
-                catch (PlayerRequestPending)
-                {
-                    execution.AwaitingPlayer = true;
-                    result = Dispatch.Retry;
-                }
+                var result = Execute(command, execution, context, entity, robot, now);
 
                 if (result == Dispatch.Retry)
                 {
@@ -97,7 +72,6 @@ namespace Sprint2.Programming.Execution
                     return;
                 }
 
-                execution.Request.ClearInstruction();
                 if (result == Dispatch.Yield) return;
             }
         }
@@ -117,6 +91,9 @@ namespace Sprint2.Programming.Execution
                 case CannonCommand cannon:
                     return ControlCannon(cannon, execution, context, robot);
                 case ShootingCommand shooting:
+                    if (shooting.Action == ShootingAction.Shoot && shooting.Target == null &&
+                        EntityManager.HasComponent<Sprint2.Robots.Shooting.RobotAttack>(robot))
+                        return Attack(execution, robot, now);
                     return Shoot(shooting, execution, context, robot);
                 case VariableCommand variable:
                     ObjectCommandActions.Assign(variable, context, execution);
@@ -214,7 +191,6 @@ namespace Sprint2.Programming.Execution
             if (command.Condition != null)
             {
                 if (ProgramExpressionEvaluator.Boolean(command.Condition, context)) return Dispatch.Continue;
-                execution.Request.ClearInstruction();
                 return Dispatch.Retry;
             }
 

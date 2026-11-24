@@ -9,7 +9,7 @@ using UnityEngine.UI;
 
 namespace Sprint2.Presentation.Simulation
 {
-    public sealed class MatchControlsView : MonoBehaviour
+    public sealed partial class MatchControlsView : MonoBehaviour
     {
         public NativeProgrammingEditor Editor;
         public CanvasGroup EditorInput;
@@ -59,6 +59,7 @@ namespace Sprint2.Presentation.Simulation
         private void LateUpdate()
         {
             if (!Editor.IsInitialized) return;
+            UpdateDeployment();
             var mouse = Mouse.current;
             var keyboard = Keyboard.current;
             bool released = (mouse != null && mouse.leftButton.wasReleasedThisFrame)
@@ -84,7 +85,6 @@ namespace Sprint2.Presentation.Simulation
             if (roundNumber != state.RoundNumber)
             {
                 if (roundNumber != 0) GetComponent<ProgrammingMenu>().ShowSplit();
-                Editor.ConfigureRound(state.RobotsPerPlayer, state.Accumulation);
                 roundNumber = state.RoundNumber;
                 validation = Editor.ValidatePrograms();
             }
@@ -93,7 +93,7 @@ namespace Sprint2.Presentation.Simulation
             if (state.Finished) GetComponent<ProgrammingMenu>().ShowSimulation();
             int player = matchQuery.GetSingleton<LocalMatchSettings>().Player;
             bool ready = player == 0 ? state.PlayerOneReady : state.PlayerTwoReady;
-            bool editable = !ready && !state.Running && !state.Finished;
+            bool editable = !state.Finished;
             EditorInput.interactable = EditorInput.blocksRaycasts = editable;
             Editor.SetEditingAllowed(editable);
             if (state.Running) warning = UpdateExecutionFeedback(player) ?? warning;
@@ -107,10 +107,10 @@ namespace Sprint2.Presentation.Simulation
             if (state.Finished) Status.text = "Раунд завершён · территория подсчитана";
             else if (state.Running) Status.text = "Симуляция";
             else Status.text = $"Раунд {state.RoundNumber} · " + (ready ? "Ожидаем соперника"
-                : state.Accumulation ? $"Программа нового робота {state.RobotsPerPlayer}" : "Подготовь программы роботов");
+                : "Поставь робота после запуска матча");
 
             ReadyButton.GetComponentInChildren<Text>().text = state.Finished ? "Завершено" : state.Running ? "Запущено" : ready ? "Не готов" : "Готов";
-            ReadyButton.interactable = !state.Running && !state.Finished && (ready || warning == null);
+            ReadyButton.interactable = !state.Running && !state.Finished;
         }
 
         private void ToggleReady()
@@ -120,28 +120,6 @@ namespace Sprint2.Presentation.Simulation
             if (state.Running || state.Finished) return;
             int player = matchQuery.GetSingleton<LocalMatchSettings>().Player;
             bool ready = player == 0 ? state.PlayerOneReady : state.PlayerTwoReady;
-
-            if (!ready)
-            {
-                validation = Editor.ValidatePrograms();
-                string warning = validation.Warning(Editor.SelectedProgramSlot);
-                if (warning != null)
-                {
-                    ShowWarning(warning);
-                    ReadyButton.interactable = false;
-                    return;
-                }
-
-                using var entities = executorQuery.ToEntityArray(Allocator.Temp);
-                foreach (var entity in entities)
-                {
-                    var executor = world.EntityManager.GetComponentData<ProgramExecutor>(entity);
-                    if (executor.Player != player) continue;
-                    if (state.Accumulation && executor.ProgramSlot < state.RobotsPerPlayer - 1) continue;
-                    world.EntityManager.GetComponentObject<ProgramExecution>(entity)
-                        .SetProgram(validation.Programs[executor.ProgramSlot]);
-                }
-            }
 
             if (player == 0) state.PlayerOneReady = !ready;
             else state.PlayerTwoReady = !ready;

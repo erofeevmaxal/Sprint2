@@ -3,6 +3,7 @@ using Sprint2.Arena;
 using Sprint2.Arena.Cells;
 using Sprint2.Match;
 using Sprint2.Robots;
+using Sprint2.WorldObjects.Combat;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -73,14 +74,21 @@ namespace Sprint2.WorldObjects.Paint
 
                     if (ground)
                     {
-                        if (territory.CanPaint(cell, color))
+                        if (bullet.ValueRO.PaintRadius > 0 || territory.CanPaint(cell, color))
                         {
-                            territory.Apply(cell, color);
+                            territory.PaintImpact(cell, bullet.ValueRO.PaintRadius, color);
                             PaintProjectileSplash.Spawn(commands, bullet.ValueRO.SplashPrefab, impact,
                                 affiliation.ValueRO.Color, ref random);
                         }
                     }
-                    else if (solid && math.lengthsq(hit.Normal) > 0 &&
+                    else if (solid && CombatHealth.Hit(EntityManager, hit.Target, affiliation.ValueRO.Color,
+                                 bullet.ValueRO.Direction, bullet.ValueRO.Damage > 0 ? bullet.ValueRO.Damage : 10,
+                                 SystemAPI.Time.ElapsedTime))
+                    {
+                        PaintProjectileSplash.Spawn(commands, bullet.ValueRO.SplashPrefab, impact,
+                            affiliation.ValueRO.Color, ref random);
+                    }
+                    else if (solid && bullet.ValueRO.PaintRadius == 0 && math.lengthsq(hit.Normal) > 0 &&
                              PaintProjectileImpact.Reflects(EntityManager, hit.Target, affiliation.ValueRO.Color,
                                  walls.HasBuffer(hit.Target)))
                     {
@@ -92,10 +100,12 @@ namespace Sprint2.WorldObjects.Paint
                         continue;
                     }
                     else if (solid && PaintProjectileImpact.PaintFigure(EntityManager, hit.Target,
-                                 affiliation.ValueRO.Color, bullet.ValueRO.WallStrength, bullet.ValueRO.Direction))
+                                 affiliation.ValueRO.Color, bullet.ValueRO.WallStrength))
                         PaintProjectileSplash.Spawn(commands, bullet.ValueRO.SplashPrefab, impact,
                             affiliation.ValueRO.Color, ref random);
 
+                    if (solid && !ground && bullet.ValueRO.PaintRadius > 0)
+                        territory.PaintImpact(CellCoordinates.FromPosition(impact), bullet.ValueRO.PaintRadius, color);
                     if (ground || solid) commands.DestroyEntity(entity);
                     break;
                 }

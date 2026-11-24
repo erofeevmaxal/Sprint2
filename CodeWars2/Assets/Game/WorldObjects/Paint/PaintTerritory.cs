@@ -1,8 +1,5 @@
 using System.Collections.Generic;
-using Sprint2.Affiliation;
 using Sprint2.Arena.Cells;
-using Sprint2.Arena.Spawning;
-using Sprint2.Arena.Zones;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -13,7 +10,6 @@ namespace Sprint2.WorldObjects.Paint
     {
         private readonly EntityManager manager;
         private readonly Dictionary<int2, Entity> entities;
-        private HashSet<int2> protectedCells;
         public Dictionary<int2, TerritoryOwner> Colors { get; }
 
         public PaintTerritory(EntityManager manager)
@@ -37,9 +33,7 @@ namespace Sprint2.WorldObjects.Paint
 
         public bool CanPaint(int2 coordinate, TerritoryOwner color)
         {
-            if (!Colors.TryGetValue(coordinate, out var current) || current == color) return false;
-            protectedCells ??= ReadProtectedCells();
-            return !protectedCells.Contains(coordinate);
+            return Colors.TryGetValue(coordinate, out var current) && current != color;
         }
 
         public void Apply(int2 coordinate, TerritoryOwner color)
@@ -48,23 +42,15 @@ namespace Sprint2.WorldObjects.Paint
             Colors[coordinate] = color;
         }
 
-        private HashSet<int2> ReadProtectedCells()
+        public void PaintImpact(int2 center, int radius, TerritoryOwner color)
         {
-            using var query = manager.CreateEntityQuery(typeof(BuildingZone), typeof(SpawnPoint), typeof(PermanentZoneColor));
-            using var zones = query.ToComponentDataArray<BuildingZone>(Allocator.Temp);
-            using var points = query.ToComponentDataArray<SpawnPoint>(Allocator.Temp);
-            var cells = new HashSet<int2>();
-
-            for (int i = 0; i < zones.Length; i++)
+            for (int y = -radius; y <= radius; y++)
+            for (int x = -radius; x <= radius; x++)
             {
-                if (points[i].Color == AffiliationColor.Neutral) continue;
-                var zone = zones[i];
-                foreach (var coordinate in Colors.Keys)
-                    if (ZoneBounds.Contains(zone.Minimum, zone.SideCells, coordinate))
-                        cells.Add(coordinate);
+                var coordinate = center + new int2(x, y);
+                if (CanPaint(coordinate, color)) Apply(coordinate, color);
             }
-
-            return cells;
         }
+
     }
 }

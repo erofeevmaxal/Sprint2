@@ -17,7 +17,6 @@ namespace Sprint2.Programming
         public Button[] UnitButtons;
         public Button UnitButtonPrefab;
         public Button NewButton;
-        public Button ExampleButton;
         public Button SaveButton;
         public Button LoadButton;
         public InputField SaveName;
@@ -69,12 +68,11 @@ namespace Sprint2.Programming
             for (int i = 0; i < UnitButtons.Length; i++)
             {
                 int index = i;
-                UnitButtons[i].GetComponentInChildren<Text>().text = $"Робот {i + 1}";
+                UnitButtons[i].GetComponentInChildren<Text>().text = $"Программа {i + 1}";
                 UnitButtons[i].onClick.AddListener(() => Select(index));
             }
 
             NewButton.onClick.AddListener(() => Replace(BlockProgramSave.Empty));
-            ExampleButton.onClick.AddListener(() => Replace(selected == 1 ? ProgramExamples.PaintFigureBlocks : ProgramExamples.BasicBlocks));
             SaveButton.onClick.AddListener(Save);
             LoadButton.onClick.AddListener(Load);
 
@@ -87,6 +85,7 @@ namespace Sprint2.Programming
             data.EnsureCount(UnitButtons.Length);
 
             Show();
+            if (data.programs.Length > UnitButtons.Length) SetRobotCount(data.programs.Length);
             RefreshFiles();
             initialized = true;
             SaveDraft();
@@ -166,7 +165,7 @@ namespace Sprint2.Programming
             {
                 int index = i;
                 var button = Instantiate(UnitButtonPrefab, UnitButtons[0].transform.parent);
-                button.GetComponentInChildren<Text>().text = $"Робот {i + 1}";
+                button.GetComponentInChildren<Text>().text = ProgramName(i);
                 button.onClick.AddListener(() => Select(index));
                 UnitButtons[i] = button;
             }
@@ -195,7 +194,7 @@ namespace Sprint2.Programming
 
         private void Show()
         {
-            data.programs[selected] = ShootingBlockCleanup.RemoveRange(data.programs[selected]);
+            data.programs[selected] = RetiredBlockCleanup.Update(data.programs[selected]);
             GetComponent<ProgramBlockSelection>()?.ResetSelection();
             executingBlockHighlight.Clear();
             blockFeedback.Clear();
@@ -270,6 +269,7 @@ namespace Sprint2.Programming
                 if (accumulation) data.programs[selected] = loaded.programs[selected];
                 else data = loaded;
                 data.EnsureCount(UnitButtons.Length);
+                if (data.programs.Length > UnitButtons.Length) SetRobotCount(data.programs.Length);
                 Show();
                 SaveDraft();
             }

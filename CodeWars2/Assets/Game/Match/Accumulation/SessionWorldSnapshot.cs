@@ -6,6 +6,7 @@ using Sprint2.Equipment;
 using Sprint2.Robots;
 using Sprint2.Robots.Shooting;
 using Sprint2.WorldObjects.Cannon;
+using Sprint2.WorldObjects.Combat;
 using Sprint2.WorldObjects.Discs;
 using Sprint2.WorldObjects.LaserCannon;
 using Sprint2.WorldObjects.Mortar;
@@ -40,6 +41,7 @@ namespace Sprint2.Match
             new ComponentSnapshot<MortarLauncher>(),
             new ComponentSnapshot<RobotEquipment>(),
             new ComponentSnapshot<RobotPaint>(),
+            new ComponentSnapshot<CombatHealth>(),
             new ComponentSnapshot<RobotWeapon>()
         };
 

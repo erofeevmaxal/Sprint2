@@ -34,13 +34,9 @@ namespace Sprint2.Programming
             }
             var types = new List<string>
             {
-                "unit_move_to_object", "unit_navigate_to_object", "unit_turn_to", "unit_push_object", "unit_shoot_target",
+                "unit_move_to_object", "unit_navigate_to_object", "unit_turn_to", "unit_shoot",
                 "unit_entity_position", "unit_entity_team", "unit_entity_type", "unit_distance"
             };
-            if (label == "Постройка") types.AddRange(new[]
-            {
-                "unit_launch_cannon", "unit_building_available", "unit_building_percent", "unit_building_kind", "unit_building_area"
-            });
             mConfig.GetBlockCategory("context").BlockList = types;
             mMenuList["context"].isOn = true;
             ShowBlockCategory("context");

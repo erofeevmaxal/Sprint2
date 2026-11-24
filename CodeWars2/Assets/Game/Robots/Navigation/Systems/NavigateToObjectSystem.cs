@@ -21,11 +21,6 @@ namespace Sprint2.Robots.Navigation
                      SystemAPI.Query<RefRO<NavigateIntent>, RefRO<ProgramExecutor>, RefRW<ActionProgress>, RobotRoute, ProgramExecution>())
             {
                 var robot = executor.ValueRO.Robot;
-                if (execution.AwaitingPlayer)
-                {
-                    EntityManager.SetComponentData(robot, new PhysicsVelocity());
-                    continue;
-                }
                 var request = intent.ValueRO;
                 if (!request.FixedPoint && (!EntityManager.Exists(request.Target) ||
                     !EntityManager.HasComponent<LocalTransform>(request.Target) || (request.Chase &&

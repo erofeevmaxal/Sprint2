@@ -117,10 +117,11 @@ public static class RoundFlowChecks
         var save = Activator.CreateInstance(type);
         var field = type.GetField("programs");
         var original = (string[])field.GetValue(save);
-        original[0] = ProgramExamples.BasicBlocks;
+        string previous = xml.Replace(">start<", ">custom<");
+        original[0] = previous;
         type.GetMethod("EnsureCount", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(save, new object[] { 5 });
         var documents = (string[])field.GetValue(save);
-        Check(documents.Length == 5 && documents[0] == ProgramExamples.BasicBlocks && documents.Skip(1).All(d => d == xml),
+        Check(documents.Length == 5 && documents[0] == previous && documents.Skip(1).All(d => d == xml),
             "Adding robot lost previous program or copied another robot's program.");
     }
 

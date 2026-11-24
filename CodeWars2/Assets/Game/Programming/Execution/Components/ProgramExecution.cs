@@ -16,9 +16,6 @@ namespace Sprint2.Programming.Execution
         public readonly Dictionary<string, object> Variables = new Dictionary<string, object>();
         public string LastActionResult;
         public bool LastActionSucceeded;
-        internal readonly ProgramRequestState Request = new ProgramRequestState();
-        internal bool CanRequest;
-        internal bool AwaitingPlayer;
         internal double ResumeAt = double.NaN;
         internal ProgramMovement Movement;
         internal readonly Dictionary<string, ProgramMovement> Explorations = new();
@@ -37,9 +34,6 @@ namespace Sprint2.Programming.Execution
             Variables.Clear();
             LastActionResult = null;
             LastActionSucceeded = false;
-            Request.Reset();
-            CanRequest = true;
-            AwaitingPlayer = false;
             ResumeAt = double.NaN;
             Movement = null;
             Explorations.Clear();

@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using Sprint2.Programming;
+using System.IO;
 using Sprint2.Programming.Compilation;
 using Sprint2.Programming.Model;
 using Sprint2.Programming.Model.Commands;
@@ -11,7 +11,12 @@ public static class BlockProgramCompilerChecks
     public static string[] Run()
     {
         var checks = new List<string>();
-        var example = Compile(ProgramExamples.BasicBlocks);
+#if UNITY_EDITOR
+        string fixture = Path.Combine(UnityEngine.Application.dataPath, "../../Tools/Verification/BlockCompiler/NestedProgram.xml");
+#else
+        string fixture = Path.Combine(AppContext.BaseDirectory, "NestedProgram.xml");
+#endif
+        var example = Compile(File.ReadAllText(fixture));
         Require(example.States.Count == 2 && example.InitialState.Name == "Начало"
             && example.DefaultState.Name == "Патруль", "State selection");
 

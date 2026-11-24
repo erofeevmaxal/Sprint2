@@ -4,6 +4,7 @@ using Sprint2.Equipment;
 using Sprint2.Robots.Shooting;
 using Sprint2.WorldObjects.Selection;
 using Sprint2.WorldObjects;
+using Sprint2.WorldObjects.Combat;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Physics;
@@ -25,6 +26,14 @@ namespace Sprint2.Robots
         [Min(1)] public float PaintCapacity = 20;
         [Min(0)] public float PaintRefillPerSecond = 5;
         public RobotShootingConfig ShootingConfig;
+        [Min(1)] public float Health = 100;
+        [Min(0)] public float EnemyTerritoryDamagePerSecond = 5;
+        public RobotKind Kind;
+        [Min(0.1f)] public float Mass = 1;
+        [Min(0)] public float AttackRecharge = 20;
+        [Range(0, 100)] public float AttackCost = 4;
+        [Min(0)] public float AttackCooldown = 0.5f;
+        [Min(1)] public float AttackDamage = 10;
         [Header("Толчок")]
         [Min(0.1f)] public float PushDistance = 2;
         [Min(0.1f)] public float PushSpeed = 12;
@@ -37,7 +46,7 @@ namespace Sprint2.Robots
             public override void Bake(RobotBodyAuthoring authoring)
             {
                 var entity = GetEntity(TransformUsageFlags.Dynamic);
-                var mass = PhysicsMass.CreateDynamic(MassProperties.UnitSphere, 1);
+                var mass = PhysicsMass.CreateDynamic(MassProperties.UnitSphere, authoring.Mass);
                 mass.InverseInertia = float3.zero;
 
                 AddComponent(entity, new RobotIdentity { Player = authoring.Player, Slot = authoring.Slot });
@@ -47,6 +56,17 @@ namespace Sprint2.Robots
                         authoring.transform.position, authoring.transform.rotation)
                 });
                 AddComponent(entity, new WorldObject { Type = WorldObjectType.Robot });
+                AddComponent(entity, CombatHealth.Full(authoring.Health, authoring.EnemyTerritoryDamagePerSecond));
+                AddComponent(entity, new RobotAttack
+                {
+                    Kind = authoring.Kind,
+                    Stamina = 100,
+                    Recharge = authoring.AttackRecharge,
+                    Cost = authoring.AttackCost,
+                    Cooldown = authoring.AttackCooldown,
+                    Damage = authoring.AttackDamage,
+                    BlockedAt = double.NegativeInfinity
+                });
                 AddComponent(entity, new ObjectReferenceId { Value = 10000 + authoring.Player * 100 + authoring.Slot });
                 AddComponent(entity, new ColorAffiliation { Color = authoring.Color });
                 AddComponent(entity, new RobotPaint

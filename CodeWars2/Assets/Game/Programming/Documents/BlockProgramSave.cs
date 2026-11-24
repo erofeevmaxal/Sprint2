@@ -18,6 +18,7 @@ namespace Sprint2.Programming
 
         public int version = 3;
         public string[] programs = { Empty, Empty };
+        public string[] names = Array.Empty<string>();
 
         internal void EnsureCount(int count)
         {
@@ -36,8 +37,9 @@ namespace Sprint2.Programming
                 throw new InvalidOperationException("Нужна программа нового формата с состояниями.");
 
             var save = JsonUtility.FromJson<BlockProgramSave>(json);
+            save.names ??= Array.Empty<string>();
             for (int i = 0; i < save.programs.Length; i++)
-                save.programs[i] = ShootingBlockCleanup.RemoveRange(save.programs[i]);
+                save.programs[i] = RetiredBlockCleanup.Update(save.programs[i]);
             return save;
         }
     }

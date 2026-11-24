@@ -3,7 +3,9 @@ namespace Sprint2.Programming.Model.Commands
     public enum MoveLimit
     {
         Seconds,
-        DistanceOrCollision
+        DistanceOrCollision,
+        Distance,
+        UntilCollision
     }
 
     public sealed class MoveCommand : Command

@@ -26,9 +26,9 @@ namespace Sprint2.Editor
         {
             var background = Box("ShowMapSelections", parent, Panel);
             var rect = background.rectTransform;
-            rect.anchorMin = rect.anchorMax = Vector2.up;
-            rect.pivot = Vector2.up;
-            rect.anchoredPosition = new Vector2(10, -10);
+            rect.anchorMin = rect.anchorMax = Vector2.one;
+            rect.pivot = Vector2.one;
+            rect.anchoredPosition = new Vector2(-10, -10);
             rect.sizeDelta = new Vector2(178, 26);
             background.sprite = Rounded;
             background.type = Image.Type.Sliced;

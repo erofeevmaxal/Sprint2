@@ -40,7 +40,6 @@ namespace Sprint2.Programming.Compilation
                 "unit_ability_kind_value" => new LiteralExpression<AbilityKind>(id, Option<AbilityKind>(block, "KIND")),
                 "unit_ability_ready" => new WorldExpression<bool>(id, WorldValue.AbilityReady),
                 "unit_ability_cost" => new WorldExpression<int>(id, WorldValue.AbilityCost),
-                "unit_request_ready" => new WorldExpression<bool>(id, WorldValue.RequestReady),
                 _ => null
             };
         }

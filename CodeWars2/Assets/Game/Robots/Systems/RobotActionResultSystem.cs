@@ -29,13 +29,18 @@ namespace Sprint2.Robots
                     var move = EntityManager.GetComponentData<MoveIntent>(entity);
                     progress.Travelled += math.distance(pose.Position.xy, progress.LastPosition.xy);
                     progress.LastPosition = pose.Position;
-                    completed = move.Limit == MoveLimit.Seconds
-                        ? progress.Elapsed + 0.00001f >= progress.Duration
-                        : progress.Collided || progress.Travelled + 0.001f >= move.Amount;
+                    completed = move.Limit switch
+                    {
+                        MoveLimit.Seconds => progress.Elapsed + 0.00001f >= progress.Duration,
+                        MoveLimit.UntilCollision => progress.Collided,
+                        MoveLimit.Distance => progress.Travelled + 0.001f >= move.Amount,
+                        _ => progress.Collided || progress.Travelled + 0.001f >= move.Amount
+                    };
 
                     // If contact slowed a timed profile before the distance was reached,
                     // continue at low speed rather than leaving an unfinished zero-speed action.
-                    if (!completed && move.Limit == MoveLimit.DistanceOrCollision && progress.Elapsed >= progress.Duration)
+                    if (!completed && (move.Limit == MoveLimit.DistanceOrCollision || move.Limit == MoveLimit.Distance) &&
+                        progress.Elapsed >= progress.Duration)
                     {
                         float remaining = move.Amount - progress.Travelled;
                         SpeedProfile.Configure(ref progress, EntityManager.GetComponentData<RobotMotion>(robot), remaining, false);

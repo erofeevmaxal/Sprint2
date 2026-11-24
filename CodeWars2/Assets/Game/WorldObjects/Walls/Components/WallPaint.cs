@@ -9,25 +9,24 @@ namespace Sprint2.WorldObjects.Walls
         public int Blue;
         public int Red;
 
+        public AffiliationColor Color => Blue > 0 ? AffiliationColor.Blue :
+            Red > 0 ? AffiliationColor.Red : AffiliationColor.Neutral;
+
         public AffiliationColor Add(AffiliationColor color, int amount = 1)
         {
-            amount = System.Math.Max(1, amount);
-            if (color == AffiliationColor.Blue && Blue < Capacity)
-            {
-                int added = System.Math.Min(amount, Capacity - Blue);
-                Red = System.Math.Max(0, Red - System.Math.Max(0, Blue + Red + added - Capacity));
-                Blue += added;
-            }
-            else if (color == AffiliationColor.Red && Red < Capacity)
-            {
-                int added = System.Math.Min(amount, Capacity - Red);
-                Blue = System.Math.Max(0, Blue - System.Math.Max(0, Blue + Red + added - Capacity));
-                Red += added;
-            }
+            if (color == AffiliationColor.Neutral || amount <= 0) return Color;
 
-            if ((long)Blue * 100 >= (long)Capacity * 70) return AffiliationColor.Blue;
-            if ((long)Red * 100 >= (long)Capacity * 70) return AffiliationColor.Red;
-            return AffiliationColor.Neutral;
+            long balance = (long)Blue - Red;
+            balance += color == AffiliationColor.Blue ? amount : -amount;
+            Blue = (int)System.Math.Clamp(balance, 0L, Capacity);
+            Red = (int)System.Math.Clamp(-balance, 0L, Capacity);
+            return Color;
+        }
+
+        public void SpendCell()
+        {
+            if (Blue > 0) Blue--;
+            else if (Red > 0) Red--;
         }
     }
 }

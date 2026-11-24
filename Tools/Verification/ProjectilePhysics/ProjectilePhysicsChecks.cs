@@ -5,6 +5,7 @@ using Sprint2.Arena;
 using Sprint2.Arena.Cells;
 using Sprint2.Match;
 using Sprint2.WorldObjects;
+using Sprint2.WorldObjects.LaserCannon;
 using Sprint2.WorldObjects.Paint;
 using Sprint2.WorldObjects.Walls;
 using Unity.Core;
@@ -23,8 +24,9 @@ public static class ProjectilePhysicsChecks
         CheckReflections();
         CheckFigures();
         CheckBuildings();
-        CheckFigureImpulse();
-        return "PASS: unlimited flight; first foreign/neutral cell and exact negative boundary; fast diagonal trace; perimeter, friendly figures and friendly buildings reflect; foreign/neutral buildings absorb; multiple same-tick bounces and post-bounce enemy ground; mirror angle; neutral/enemy absorption fills bars and pushes figures; capturing shot pushes, next friendly shot reflects without pushing; impulse follows flight direction, accumulates and respects mass; match-end cleanup.";
+        CheckFigureVelocity();
+        CheckLaserPaint();
+        return "PASS: unlimited flight, ground impacts, perimeter reflections, figure paint and match-end cleanup. Projectile and laser impacts leave figure velocity unchanged.";
     }
 
     private static void CheckGround()
@@ -102,12 +104,12 @@ public static class ProjectilePhysicsChecks
     {
         using (var scene = new Scene(2))
         {
-            scene.Figure(AffiliationColor.Blue, 7, 3);
+            scene.Figure(AffiliationColor.Blue, 7, 0);
             var bullet = scene.Bullet(3);
             scene.Tick(1);
             var paint = scene.Manager.GetComponentData<WallPaint>(scene.Targets[0]);
-            Check(scene.Manager.Exists(bullet) && scene.Projectile(bullet).Direction.x < 0 && paint.Blue == 7 && paint.Red == 3,
-                "Friendly figure absorbed paint instead of reflecting.");
+            Check(!scene.Manager.Exists(bullet) && paint.Blue == 8 && paint.Red == 0,
+                "Friendly figure failed to absorb paint.");
         }
         foreach (var color in new[] { AffiliationColor.Neutral, AffiliationColor.Red })
         using (var scene = new Scene(2))
@@ -117,22 +119,22 @@ public static class ProjectilePhysicsChecks
             var bullet = scene.Bullet(10, strength: 2);
             scene.Tick(1);
             var paint = scene.Manager.GetComponentData<WallPaint>(scene.Targets[0]);
-            Check(!scene.Manager.Exists(bullet) && paint.Blue == 2 &&
+            Check(!scene.Manager.Exists(bullet) && paint.Blue == (color == AffiliationColor.Red ? 0 : 2) &&
                 paint.Red == (color == AffiliationColor.Red ? 8 : 0) && scene.Owner(4, 0) == TerritoryOwner.Red,
                 "Foreign figure failed to absorb/fill its bar, or the projectile passed through.");
         }
         using (var scene = new Scene(2))
         {
-            scene.Figure(AffiliationColor.Neutral, 6, 4);
+            scene.Figure(AffiliationColor.Red, 0, 1);
             var capturing = scene.Bullet(3);
             scene.Tick(1);
             Check(!scene.Manager.Exists(capturing) &&
-                scene.Manager.GetComponentData<ColorAffiliation>(scene.Targets[0]).Color == AffiliationColor.Blue,
-                "Capturing projectile bounced instead of being absorbed.");
+                scene.Manager.GetComponentData<ColorAffiliation>(scene.Targets[0]).Color == AffiliationColor.Neutral,
+                "The last unit of enemy paint did not leave a gray figure.");
             var friendly = scene.Bullet(3);
             scene.Tick(1);
-            Check(scene.Manager.Exists(friendly) && scene.Manager.GetComponentData<WallPaint>(scene.Targets[0]).Blue == 7,
-                "The next projectile ignored the figure's new owner.");
+            Check(!scene.Manager.Exists(friendly) && scene.Manager.GetComponentData<WallPaint>(scene.Targets[0]).Blue == 1,
+                "The next projectile did not start filling the new color.");
         }
     }
 
@@ -177,7 +179,7 @@ public static class ProjectilePhysicsChecks
         }
     }
 
-    private static void CheckFigureImpulse()
+    private static void CheckFigureVelocity()
     {
         foreach (var color in new[] { AffiliationColor.Neutral, AffiliationColor.Red, AffiliationColor.Blue })
         using (var scene = new Scene(2))
@@ -186,37 +188,44 @@ public static class ProjectilePhysicsChecks
             var target = scene.Targets[0];
             var initial = new PhysicsVelocity { Linear = new float3(0, 2, 0), Angular = new float3(0, 0, 3) };
             scene.Manager.SetComponentData(target, initial);
-            var bullet = scene.Bullet(3);
+            scene.Bullet(3);
             scene.Tick(1);
             var velocity = scene.Manager.GetComponentData<PhysicsVelocity>(target);
-            Check(math.abs(velocity.Linear.x - (color == AffiliationColor.Blue ? 0 : 1.5f)) < 0.001f &&
-                velocity.Linear.y == 2 && velocity.Linear.z == 0 && velocity.Angular.Equals(initial.Angular),
-                "Wrong impulse or friendly reflection pushed the figure.");
+            Check(velocity.Linear.Equals(initial.Linear) && velocity.Angular.Equals(initial.Angular),
+                "Bullet changed figure velocity.");
         }
-        using (var scene = new Scene(2))
+    }
+
+    private static void CheckLaserPaint()
+    {
+        foreach (var color in new[] { AffiliationColor.Neutral, AffiliationColor.Red, AffiliationColor.Blue })
         {
-            scene.Figure(AffiliationColor.Red, 0, 10);
+            using var scene = new Scene(2);
+            scene.Figure(color, color == AffiliationColor.Blue ? 10 : 0, color == AffiliationColor.Red ? 10 : 0);
+            var manager = scene.Manager;
             var target = scene.Targets[0];
-            scene.Manager.SetComponentData(target, new PhysicsMass { InverseMass = 1f / 100 });
-            scene.Bullet(3);
-            scene.Bullet(3);
-            scene.Tick(1);
-            Check(math.abs(scene.Manager.GetComponentData<PhysicsVelocity>(target).Linear.x - 1.5f) < 0.001f,
-                "Multiple impacts did not accumulate or respect figure mass.");
-        }
-        using (var scene = new Scene(2))
-        {
-            scene.Figure(AffiliationColor.Neutral, 6, 4);
-            var target = scene.Targets[0];
-            scene.Bullet(3, new float2(3.5f, 0.5f), new float2(-1, 0));
-            scene.Tick(1);
-            Check(scene.Manager.GetComponentData<ColorAffiliation>(target).Color == AffiliationColor.Blue &&
-                scene.Manager.GetComponentData<PhysicsVelocity>(target).Linear.x < -1.49f,
-                "Capturing shot did not push in its own flight direction.");
-            scene.Bullet(3);
-            scene.Tick(1);
-            Check(scene.Manager.GetComponentData<PhysicsVelocity>(target).Linear.x < -1.49f,
-                "Friendly shot added impulse after capture.");
+            var beam = manager.CreateEntity(typeof(Prefab), typeof(LaserBeam), typeof(LocalTransform),
+                typeof(PostTransformMatrix), typeof(ColorAffiliation));
+            manager.SetComponentData(beam, new LaserBeam { TimeLeft = 0.12f });
+            var gun = manager.CreateEntity(typeof(LaserLauncher), typeof(LocalTransform), typeof(ColorAffiliation));
+            manager.SetComponentData(gun, new LaserLauncher { BeamPrefab = beam, Range = 10, Interval = 1 });
+            manager.SetComponentData(gun, LocalTransform.FromPositionRotation(
+                new float3(0.5f, 0.5f, 0), quaternion.RotateZ(math.PI / 2)));
+            manager.SetComponentData(gun, new ColorAffiliation { Color = AffiliationColor.Blue });
+
+            var laser = scene.World.GetOrCreateSystemManaged<LaserFireSystem>();
+            scene.World.SetTime(new TimeData(0.01, 0.01f));
+            laser.Update();
+            Check(manager.GetComponentData<PhysicsVelocity>(target).Linear.Equals(float3.zero),
+                "Laser pushed the figure.");
+            var paint = manager.GetComponentData<WallPaint>(target);
+            Check(paint.Blue == (color == AffiliationColor.Blue ? 10 : color == AffiliationColor.Red ? 0 : 1) &&
+                paint.Red == (color == AffiliationColor.Red ? 9 : 0), "Laser did not update figure paint.");
+
+            scene.World.SetTime(new TimeData(0.02, 0.01f));
+            laser.Update();
+            var after = manager.GetComponentData<WallPaint>(target);
+            Check(after.Blue == paint.Blue && after.Red == paint.Red, "Laser painted again during cooldown.");
         }
     }
 

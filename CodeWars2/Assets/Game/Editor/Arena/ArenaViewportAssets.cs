@@ -39,7 +39,6 @@ namespace Sprint2.Editor
             if (image.GetComponent<RobotPaintHover>() == null)
                 CreatePaintBadge(image);
             MapSelectionAssets.Configure(image.transform);
-            ProgramRequestAssets.Configure(image.transform);
             WallPaintBarsAssets.Configure(image);
         }
 

@@ -5,7 +5,6 @@ using Sprint2.Affiliation;
 using Sprint2.Equipment;
 using Sprint2.Match;
 using Sprint2.WorldObjects.Paint;
-using Sprint2.Programming;
 using Sprint2.Programming.Compilation;
 using Sprint2.Programming.Execution;
 using Sprint2.Programming.Model.Commands;
@@ -24,13 +23,7 @@ using UnityEngine;
 
 public static class RobotShootingChecks
 {
-    public static string Run()
-    {
-        string result = RunMechanics();
-        var draft = Newtonsoft.Json.Linq.JObject.Parse(ProgramStorage.Load("Автосохранение-0"));
-        Check((string)draft["programs"][1] == ProgramExamples.PaintFigureBlocks, "Robot 2 demonstration is not installed in the saved draft.");
-        return result;
-    }
+    public static string Run() => RunMechanics();
 
     public static string RunMechanics()
     {
@@ -41,7 +34,7 @@ public static class RobotShootingChecks
         CheckProjectiles();
         CheckRobotBaking();
         CheckWorldKinds();
-        return "Passed: 70% capture, full-capacity replacement and neutrality; Blockly demo roundtrip and target types; blocking cooldown, paint cost, continuous pause/resume, aiming without range limits; first-obstacle hits, ignored ground and unlimited flight; all four baked robots use configured bullet prefabs. No Play Mode or game loop.";
+        return "Passed: 70% capture, full-capacity replacement and neutrality; target types; blocking cooldown, paint cost, continuous pause/resume, aiming without range limits; first-obstacle hits, ignored ground and unlimited flight; all four baked robots use configured bullet prefabs. No Play Mode or game loop.";
     }
 
     private static void CheckPaint()
@@ -65,17 +58,6 @@ public static class RobotShootingChecks
 
     private static void CheckCompiler()
     {
-        UBlockly.Blockly.Dispose();
-        UBlockly.Blockly.Init();
-        var workspace = new UBlockly.Workspace();
-        try
-        {
-            UBlockly.Xml.DomToWorkspace(UBlockly.Xml.TextToDom(ProgramExamples.PaintFigureBlocks), workspace);
-            string xml = UBlockly.Xml.DomToText(UBlockly.Xml.WorkspaceToDom(workspace));
-            Check(BlockProgramCompiler.TryCompile(xml, out var program, out var error), error?.Message);
-            Check(program.States.Count == 3 && program.InitialState.Name == "Подготовка", "Demo lost its states.");
-        }
-        finally { workspace.Dispose(); }
         string position = "<value name='TARGET'><block type='unit_map_point'><field name='POINT'>1;2|Точка</field></block></value>";
         string entity = "<value name='TARGET'><block type='unit_self'/></value>";
         foreach (string target in new[] { position, entity })

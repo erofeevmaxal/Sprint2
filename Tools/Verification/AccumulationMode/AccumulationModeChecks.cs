@@ -68,7 +68,9 @@ public static class AccumulationModeChecks
                 foreach (var robot in bodies) CheckFullPaint(manager, robot);
             Check(manager.GetComponentData<MatchState>(match).Accumulation, "Mode not applied to ECS state.");
             using var originalExecutors = executors.ToEntityArray(Allocator.Temp);
-            Check(BlockProgramCompiler.TryCompile(ProgramExamples.BasicBlocks, out var retainedProgram, out _), "Invalid sample program.");
+            var save = typeof(NativeProgrammingEditor).Assembly.GetType("Sprint2.Programming.BlockProgramSave", true);
+            string programXml = (string)save.GetField("Empty").GetRawConstantValue();
+            Check(BlockProgramCompiler.TryCompile(programXml, out var retainedProgram, out _), "Invalid starter program.");
             foreach (var executor in originalExecutors)
                 manager.GetComponentObject<ProgramExecution>(executor).SetProgram(retainedProgram);
             world.GetOrCreateSystemManaged<InitialWorldSpawnSystem>().Update();
@@ -224,8 +226,7 @@ public static class AccumulationModeChecks
             type.GetField("selected", flags).SetValue(editor, 0);
             type.GetMethod("ApplyEditing", flags).Invoke(editor, null);
             Check(!editor.Workspace.BlockEditingEnabled && !editor.BlockInput.interactable
-                && !editor.NewButton.interactable && !editor.LoadButton.interactable
-                && !editor.ExampleButton.interactable, "Previous program can be edited or replaced.");
+                && !editor.NewButton.interactable && !editor.LoadButton.interactable, "Previous program can be edited or replaced.");
             Check(editor.BlockInput.blocksRaycasts && editor.UnitButtons.All(button => button.interactable),
                 "Read-only program cannot be selected.");
 

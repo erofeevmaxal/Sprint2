@@ -12,19 +12,12 @@ namespace Sprint2.Programming.Execution
         private readonly EntityManager manager;
         private readonly Entity robot;
         private readonly ProgramExecution execution;
-        private readonly Entity executor;
-        private readonly double now;
-        private readonly float requestCooldown;
 
-        public ObjectProgramContext(EntityManager manager, Entity robot, ProgramExecution execution,
-            Entity executor = default, double now = 0, float requestCooldown = 5)
+        public ObjectProgramContext(EntityManager manager, Entity robot, ProgramExecution execution)
         {
             this.manager = manager;
             this.robot = robot;
             this.execution = execution;
-            this.executor = executor;
-            this.now = now;
-            this.requestCooldown = requestCooldown;
         }
 
         public object ReadVariable(string name) => execution.Variables.TryGetValue(name, out var value) ? value : null;
@@ -68,7 +61,6 @@ namespace Sprint2.Programming.Execution
                 case VariableExpression<ObjectToken[]> variable:
                     return ProgramExpressionEvaluator.Read<ObjectToken[]>(this, variable.Name, node.SourceBlockId);
                 case LiteralExpression<PositionValue> pointValue: return pointValue.Value;
-                case PlayerPointExpression request: return ReadAnswer(request, PlayerRequestKind.Point);
                 case LiteralExpression<MapReference> area: return area.Value;
                 case AreaExpression rectangle:
                     var first = (PositionValue)Evaluate(rectangle.First);

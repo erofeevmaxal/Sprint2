@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using Sprint2.Match;
+using Sprint2.Robots;
 using Unity.Entities;
 using UnityEngine;
 
@@ -10,10 +10,13 @@ namespace Sprint2.Presentation.Robots
         public RobotEntityView RobotPrefab;
         private readonly List<RobotEntityView> added = new();
         private World world;
-        private int count = 2;
         private RobotEntityView[] initial;
 
-        private void Awake() => initial = GetComponentsInChildren<RobotEntityView>(true);
+        private void Awake()
+        {
+            initial = GetComponentsInChildren<RobotEntityView>(true);
+            foreach (var view in initial) view.gameObject.SetActive(false);
+        }
 
         private void Update()
         {
@@ -23,24 +26,34 @@ namespace Sprint2.Presentation.Robots
             {
                 foreach (var view in added) Destroy(view.gameObject);
                 added.Clear();
-                count = 2;
                 world = current;
             }
-            using var query = world.EntityManager.CreateEntityQuery(typeof(MatchState));
-            if (!query.TryGetSingleton<MatchState>(out var state)) return;
-            foreach (var view in initial)
-                view.gameObject.SetActive(view.Slot < state.RobotsPerPlayer);
-            while (count < state.RobotsPerPlayer)
+            using var query = world.EntityManager.CreateEntityQuery(typeof(RobotIdentity));
+            using var robots = query.ToComponentDataArray<RobotIdentity>(Unity.Collections.Allocator.Temp);
+            for (int i = added.Count - 1; i >= 0; i--)
             {
-                for (int player = 0; player < 2; player++)
+                var view = added[i];
+                bool found = false;
+                foreach (var robot in robots)
+                    if (view.Player == robot.Player && view.Slot == robot.Slot) { found = true; break; }
+                if (found) continue;
+                Destroy(view.gameObject);
+                added.RemoveAt(i);
+            }
+            foreach (var robot in robots)
+            {
+                bool found = false;
+                foreach (var view in added)
                 {
-                    var view = Instantiate(RobotPrefab, transform);
-                    view.Player = player;
-                    view.Slot = count;
-                    view.name = $"Robot-{player}-{count}";
-                    added.Add(view);
+                    if (view.Player != robot.Player || view.Slot != robot.Slot) continue;
+                    found = true;
+                    break;
                 }
-                count++;
+                if (found) continue;
+                var addedView = Instantiate(RobotPrefab, transform);
+                addedView.Player = robot.Player;
+                addedView.Slot = robot.Slot;
+                added.Add(addedView);
             }
         }
     }

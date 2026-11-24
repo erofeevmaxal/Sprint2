@@ -18,7 +18,7 @@ namespace Sprint2.Editor
             var tab = root.GetComponent<ProgrammingToolsTab>();
             if (tab == null) tab = root.AddComponent<ProgrammingToolsTab>();
             foreach (var button in editor.UnitButtons) button.transform.SetParent(root.transform, false);
-            foreach (var item in new Transform[] { editor.NewButton.transform, editor.ExampleButton.transform,
+            foreach (var item in new Transform[] { editor.NewButton.transform,
                 editor.SaveName.transform, editor.SaveButton.transform, editor.Files.transform,
                 editor.LoadButton.transform, editor.Feedback.transform }) item.SetParent(root.transform, false);
             foreach (string name in new[] { "ToolsPanel", "ToolsTab", "CodeToolbar", "FileDismiss", "ZoomControls" })
@@ -81,14 +81,13 @@ namespace Sprint2.Editor
             panel.rectTransform.anchoredPosition = new Vector2(-8, -48);
             tab.Panel = panel.gameObject;
 
-            Place(editor.NewButton.transform, panel.transform, 0, 0.5f, 12, 34);
-            Place(editor.ExampleButton.transform, panel.transform, 0.5f, 1, 12, 34);
+            Place(editor.NewButton.transform, panel.transform, 0, 1, 12, 34);
             Place(editor.SaveName.transform, panel.transform, 0, 0.64f, 58, 34);
             Place(editor.SaveButton.transform, panel.transform, 0.64f, 1, 58, 34);
             Place(editor.Files.transform, panel.transform, 0, 0.64f, 104, 34);
             Place(editor.LoadButton.transform, panel.transform, 0.64f, 1, 104, 34);
             Place(editor.Feedback.transform, panel.transform, 0, 1, 152, 64);
-            foreach (var button in new[] { editor.NewButton, editor.ExampleButton, editor.SaveButton, editor.LoadButton }) Style(button, 12);
+            foreach (var button in new[] { editor.NewButton, editor.SaveButton, editor.LoadButton }) Style(button, 12);
             foreach (var image in editor.SaveName.GetComponentsInChildren<Image>(true)) image.color = Line;
             foreach (var text in editor.SaveName.GetComponentsInChildren<Text>(true)) { text.color = Ink; text.fontSize = 13; }
             foreach (var image in editor.Files.GetComponentsInChildren<Image>(true)) image.color = Line;

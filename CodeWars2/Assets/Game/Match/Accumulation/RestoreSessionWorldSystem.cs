@@ -20,7 +20,7 @@ namespace Sprint2.Match
         protected override void OnUpdate()
         {
             var state = SystemAPI.GetSingleton<MatchState>();
-            if (!state.Accumulation || !state.Finished || !SystemAPI.GetSingleton<RoundResult>().Counted
+            if (!state.Finished || !SystemAPI.GetSingleton<RoundResult>().Counted
                 || (!state.NextRoundRequested && !state.SurrenderRequested)) return;
 
             var snapshot = EntityManager.GetComponentObject<SessionWorldSnapshot>(SystemAPI.GetSingletonEntity<MatchState>());

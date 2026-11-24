@@ -8,7 +8,6 @@ namespace Sprint2.Programming.Execution
         {
             if (!ProgramExpressionEvaluator.Boolean(command.Condition, context)) return Dispatch.Continue;
 
-            execution.Request.ClearInstruction();
             execution.Frames.Add(new ExecutionFrame(command.Body, 1, command.SourceBlockId));
             return Dispatch.Retry;
         }

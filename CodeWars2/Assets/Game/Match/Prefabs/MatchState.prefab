@@ -46,6 +46,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Match.MatchAuthoring
   Solo: 1
   RoundRobotPrefab: {fileID: 3309773386364783166, guid: 6f462ad531d88a74cba37114c055aec4, type: 3}
+  Tank: {fileID: 3309773386364783166, guid: bd126bb43e7640ad850d5919a8b9b170, type: 3}
+  Big: {fileID: 3309773386364783166, guid: 9afb85e29f204fdeb0722e80da71db17, type: 3}
+  Spray: {fileID: 3309773386364783166, guid: a5228f86e5254c43b74c1efa18dfa4c0, type: 3}
+  Push: {fileID: 3309773386364783166, guid: 5888d48d506d42e5ae25a66cfbfaf063, type: 3}
+  MaxElixir: 10
+  ElixirPerSecond: 1
+  InitialElixir: 5
   LocalPlayer: 0
   RoundDurationSeconds: 120
-  RequestCooldownSeconds: 5

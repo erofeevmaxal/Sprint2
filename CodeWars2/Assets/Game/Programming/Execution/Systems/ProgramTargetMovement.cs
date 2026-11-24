@@ -56,6 +56,11 @@ namespace Sprint2.Programming.Execution
                 execution.PushStarted = now;
             }
 
+            return PushForward(execution, robot, motion, now);
+        }
+
+        private Dispatch PushForward(ProgramExecution execution, Entity robot, RobotMotion motion, double now)
+        {
             double elapsed = now - execution.PushStarted;
             float forwardTime = motion.PushDistance / motion.PushSpeed;
             float backTime = motion.PushRecoil / motion.Speed;

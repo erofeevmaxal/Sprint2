@@ -69,9 +69,9 @@ namespace Sprint2.Presentation.Results
         {
             BlueCount.text = result.BlueScore.ToString();
             RedCount.text = result.RedScore.ToString();
-            Heading.text = result.BlueScore == result.RedScore ? "НИЧЬЯ"
-                : result.BlueScore > result.RedScore ? "ПОБЕДА СИНИХ" : "ПОБЕДА КРАСНЫХ";
-            Detail.text = $"Клетки: {result.BlueCells} : {result.RedCells} · Фигуры: {result.BlueFigurePaint} : {result.RedFigurePaint}";
+            Heading.text = result.Winner == 0 ? "НИЧЬЯ"
+                : result.Winner > 0 ? "ПОБЕДА СИНИХ" : "ПОБЕДА КРАСНЫХ";
+            Detail.text = $"Клетки: {result.BlueCells} : {result.RedCells}";
 
             Panel.SetActive(true);
             LayoutTiles(result);

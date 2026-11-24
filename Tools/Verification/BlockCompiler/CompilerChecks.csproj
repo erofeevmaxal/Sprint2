@@ -7,7 +7,7 @@
   <ItemGroup>
     <Compile Include="../../../CodeWars2/Assets/Game/Programming/Model/**/*.cs" />
     <Compile Include="../../../CodeWars2/Assets/Game/Programming/Compilation/**/*.cs" />
-    <Compile Include="../../../CodeWars2/Assets/Game/Programming/UI/ProgramExamples.cs" />
+    <None Update="NestedProgram.xml" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="BlockProgramCompilerChecks.cs" />
     <Compile Include="RunCompilerChecks.cs" />
   </ItemGroup>

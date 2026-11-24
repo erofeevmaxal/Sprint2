@@ -1,0 +1,78 @@
+using Sprint2.Affiliation;
+using Sprint2.Arena.Cells;
+using Sprint2.Match;
+using Sprint2.Robots;
+using Sprint2.Robots.Shooting;
+using Sprint2.WorldObjects.Paint;
+using Unity.Collections;
+using Unity.Entities;
+using Unity.Mathematics;
+using Unity.Physics;
+using Unity.Transforms;
+
+namespace Sprint2.WorldObjects.Combat
+{
+    [DisableAutoCreation]
+    public partial class CombatHealthSystem : SystemBase
+    {
+        protected override void OnCreate() => RequireForUpdate<MatchState>();
+
+        protected override void OnUpdate()
+        {
+            var match = SystemAPI.GetSingletonRW<MatchState>();
+            if (!match.ValueRO.Running) return;
+
+            var territory = new PaintTerritory(EntityManager);
+            foreach (var (attack, affiliation, pose) in SystemAPI.Query<
+                         RefRO<RobotAttack>, RefRO<ColorAffiliation>, RefRO<LocalTransform>>())
+            {
+                if (attack.ValueRO.Kind != RobotKind.Tank) continue;
+                var owner = affiliation.ValueRO.Color == AffiliationColor.Blue ? TerritoryOwner.Blue : TerritoryOwner.Red;
+                var cell = CellCoordinates.FromPosition(pose.ValueRO.Position.xy);
+                if (territory.CanPaint(cell, owner)) territory.Apply(cell, owner);
+            }
+
+            using var commands = new EntityCommandBuffer(Allocator.Temp);
+            foreach (var (health, affiliation, pose, entity) in SystemAPI.Query<
+                         RefRW<CombatHealth>, RefRO<ColorAffiliation>, RefRO<LocalTransform>>().WithEntityAccess())
+            {
+                var color = affiliation.ValueRO.Color;
+                var stats = health.ValueRO;
+                if (EntityManager.HasComponent<RobotIdentity>(entity))
+                {
+                    var enemy = color == AffiliationColor.Blue ? TerritoryOwner.Red : TerritoryOwner.Blue;
+                    stats.OnEnemyTerritory = territory.Colors.TryGetValue(CellCoordinates.FromPosition(pose.ValueRO.Position.xy),
+                        out var owner) && owner == enemy;
+                    if (stats.OnEnemyTerritory && stats.TerritoryDamage > 0)
+                    {
+                        stats.TerritoryTimer += SystemAPI.Time.DeltaTime;
+                        while (stats.TerritoryTimer >= 1 && stats.Current > 0)
+                        {
+                            stats.TerritoryTimer -= 1;
+                            stats.Damage(stats.TerritoryDamage, SystemAPI.Time.ElapsedTime);
+                        }
+                    }
+                    else stats.TerritoryTimer = 0;
+
+                    health.ValueRW = stats;
+                    if (stats.Current <= 0) commands.DestroyEntity(entity);
+                    continue;
+                }
+
+                if (stats.Current > 0) continue;
+                if (color == AffiliationColor.Blue) match.ValueRW.BlueBaseDestroyed = true;
+                if (color == AffiliationColor.Red) match.ValueRW.RedBaseDestroyed = true;
+            }
+
+            if (match.ValueRO.BlueBaseDestroyed || match.ValueRO.RedBaseDestroyed)
+            {
+                match.ValueRW.Running = false;
+                match.ValueRW.Finished = true;
+                foreach (var velocity in SystemAPI.Query<RefRW<PhysicsVelocity>>().WithAll<RobotIdentity>())
+                    velocity.ValueRW = default;
+            }
+
+            commands.Playback(EntityManager);
+        }
+    }
+}

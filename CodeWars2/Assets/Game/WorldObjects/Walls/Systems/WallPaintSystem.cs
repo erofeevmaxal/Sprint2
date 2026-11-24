@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Sprint2.Affiliation;
 using Sprint2.Arena;
 using Sprint2.Arena.Cells;
+using Sprint2.Match;
 using Sprint2.WorldObjects.Paint;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -13,12 +14,22 @@ namespace Sprint2.WorldObjects.Walls
     public partial class WallPaintSystem : SystemBase
     {
         private readonly Dictionary<Entity, LocalTransform> previousPoses = new();
+        private readonly HashSet<int2> previousCells = new();
+        private readonly HashSet<int2> covered = new();
+        private readonly List<int2> entered = new();
+        private int round;
 
         protected override void OnUpdate()
         {
+            if (SystemAPI.TryGetSingleton<MatchState>(out var match) && match.RoundNumber != round)
+            {
+                round = match.RoundNumber;
+                previousPoses.Clear();
+            }
+
             PaintTerritory field = null;
-            var covered = new HashSet<int2>();
-            foreach (var (affiliation, triangles, transform, entity) in SystemAPI.Query<RefRO<ColorAffiliation>,
+            foreach (var (affiliation, paint, shape, triangles, transform, entity) in SystemAPI.Query<
+                         RefRW<ColorAffiliation>, RefRW<WallPaint>, DynamicBuffer<WallShapeTriangle>,
                          DynamicBuffer<ArenaWallTriangle>, RefRO<LocalTransform>>().WithAll<Wall>().WithEntityAccess())
             {
                 var pose = transform.ValueRO;
@@ -33,25 +44,59 @@ namespace Sprint2.WorldObjects.Walls
                 if (!moved) continue;
                 previousPoses[entity] = pose;
 
-                if (affiliation.ValueRO.Color == AffiliationColor.Neutral) continue;
-                field ??= new PaintTerritory(EntityManager);
-                var color = affiliation.ValueRO.Color == AffiliationColor.Blue ? TerritoryOwner.Blue : TerritoryOwner.Red;
+                var charge = paint.ValueRO;
+                if (charge.Color == AffiliationColor.Neutral) continue;
+
+                var previousTransform = previous.ToMatrix();
+                previousCells.Clear();
+                foreach (var triangle in shape)
+                    CollectCells(previousCells, new ArenaWallTriangle
+                    {
+                        A = math.transform(previousTransform, new float3(triangle.A, 0)).xy,
+                        B = math.transform(previousTransform, new float3(triangle.B, 0)).xy,
+                        C = math.transform(previousTransform, new float3(triangle.C, 0)).xy
+                    });
+
                 covered.Clear();
                 foreach (var triangle in triangles)
+                    CollectCells(covered, triangle);
+
+                entered.Clear();
+                foreach (var coordinate in covered)
+                    if (!previousCells.Contains(coordinate)) entered.Add(coordinate);
+                entered.Sort(CompareCells);
+
+                field ??= new PaintTerritory(EntityManager);
+                var color = charge.Color == AffiliationColor.Blue ? TerritoryOwner.Blue : TerritoryOwner.Red;
+                var enemy = color == TerritoryOwner.Blue ? TerritoryOwner.Red : TerritoryOwner.Blue;
+                foreach (var coordinate in entered)
                 {
-                    var minimum = CellCoordinates.FromPosition(math.min(triangle.A, math.min(triangle.B, triangle.C)));
-                    var maximum = CellCoordinates.FromPosition(math.max(triangle.A, math.max(triangle.B, triangle.C)));
-                    for (int y = minimum.y; y <= maximum.y; y++)
-                    for (int x = minimum.x; x <= maximum.x; x++)
-                    {
-                        var coordinate = new int2(x, y);
-                        if (ArenaFieldGeometry.OverlapsCell(triangle, coordinate)) covered.Add(coordinate);
-                    }
+                    if (!field.Colors.TryGetValue(coordinate, out var owner) || owner != enemy ||
+                        !field.CanPaint(coordinate, color)) continue;
+
+                    field.Apply(coordinate, color);
+                    charge.SpendCell();
+                    if (charge.Color == AffiliationColor.Neutral) break;
                 }
 
-                foreach (var coordinate in covered)
-                    if (field.CanPaint(coordinate, color)) field.Apply(coordinate, color);
+                paint.ValueRW = charge;
+                affiliation.ValueRW.Color = charge.Color;
             }
         }
+
+        private static void CollectCells(HashSet<int2> cells, ArenaWallTriangle triangle)
+        {
+            var minimum = CellCoordinates.FromPosition(math.min(triangle.A, math.min(triangle.B, triangle.C)));
+            var maximum = CellCoordinates.FromPosition(math.max(triangle.A, math.max(triangle.B, triangle.C)));
+            for (int y = minimum.y; y <= maximum.y; y++)
+            for (int x = minimum.x; x <= maximum.x; x++)
+            {
+                var coordinate = new int2(x, y);
+                if (ArenaFieldGeometry.OverlapsCell(triangle, coordinate)) cells.Add(coordinate);
+            }
+        }
+
+        private static int CompareCells(int2 first, int2 second) =>
+            first.y == second.y ? first.x.CompareTo(second.x) : first.y.CompareTo(second.y);
     }
 }

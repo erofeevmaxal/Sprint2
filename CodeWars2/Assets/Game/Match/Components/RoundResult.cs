@@ -7,11 +7,13 @@ namespace Sprint2.Match
         public bool Counted;
         public int BlueCells;
         public int RedCells;
-        public int BlueFigurePaint;
-        public int RedFigurePaint;
         public int TotalPoints;
+        public bool BlueBaseDestroyed;
+        public bool RedBaseDestroyed;
 
-        public int BlueScore => BlueCells + BlueFigurePaint;
-        public int RedScore => RedCells + RedFigurePaint;
+        public int BlueScore => BlueCells;
+        public int RedScore => RedCells;
+        public int Winner => BlueBaseDestroyed && RedBaseDestroyed ? 0 :
+            BlueBaseDestroyed ? -1 : RedBaseDestroyed ? 1 : BlueCells.CompareTo(RedCells);
     }
 }

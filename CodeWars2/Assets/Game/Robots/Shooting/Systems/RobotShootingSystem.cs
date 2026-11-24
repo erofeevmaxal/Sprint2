@@ -18,6 +18,17 @@ namespace Sprint2.Robots.Shooting
             double now = SystemAPI.Time.ElapsedTime;
             float dt = SystemAPI.Time.DeltaTime;
 
+            foreach (var (attack, color, pose, entity) in SystemAPI.Query<RefRW<RobotAttack>,
+                         RefRO<ColorAffiliation>, RefRO<LocalTransform>>().WithEntityAccess())
+            {
+                attack.ValueRW.Stamina = math.min(100, attack.ValueRO.Stamina + dt * attack.ValueRO.Recharge);
+                if (!attack.ValueRO.FireRequested) continue;
+                attack.ValueRW.FireRequested = false;
+                var weapon = EntityManager.GetComponentData<RobotWeapon>(entity);
+                RobotAttackProjectiles.Fire(commands, EntityManager, entity, weapon, attack.ValueRO,
+                    color.ValueRO.Color, pose.ValueRO);
+            }
+
             foreach (var (weaponRef, paint, poseRef, affiliation, entity) in
                      SystemAPI.Query<RefRW<RobotWeapon>, RefRW<RobotPaint>, RefRW<LocalTransform>,
                          RefRO<ColorAffiliation>>().WithEntityAccess())

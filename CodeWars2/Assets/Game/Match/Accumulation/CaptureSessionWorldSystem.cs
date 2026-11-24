@@ -1,3 +1,4 @@
+using Sprint2.Arena.Cells;
 using Unity.Entities;
 
 namespace Sprint2.Match
@@ -9,13 +10,17 @@ namespace Sprint2.Match
 
         protected override void OnUpdate()
         {
+            int seedCount = 0;
+            foreach (var territory in SystemAPI.Query<RefRO<StartingTerritory>>())
+                if (territory.ValueRO.Seeded) seedCount++;
+            if (seedCount < 2) return;
+
             var state = SystemAPI.GetSingleton<MatchState>();
-            if (!state.Accumulation) return;
             var entity = SystemAPI.GetSingletonEntity<MatchState>();
             if (!EntityManager.HasComponent<SessionWorldSnapshot>(entity))
                 EntityManager.AddComponentObject(entity, new SessionWorldSnapshot());
             var snapshot = EntityManager.GetComponentObject<SessionWorldSnapshot>(entity);
-            if (snapshot.RoundNumber == state.RoundNumber) return;
+            if (snapshot.RoundNumber != 0) return;
             snapshot.Capture(EntityManager);
             snapshot.RoundNumber = state.RoundNumber;
         }

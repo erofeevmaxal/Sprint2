@@ -1,8 +1,6 @@
 using System;
 using System.IO;
 using System.Linq;
-using Newtonsoft.Json.Linq;
-using Sprint2.Programming;
 using Sprint2.Robots;
 using Sprint2.Robots.Shooting;
 using Sprint2.WorldObjects.Walls;
@@ -103,20 +101,6 @@ public static class PrepareRobotShooting
         EditorUtility.SetDirty(resources);
         AssetDatabase.SaveAssets();
 
-        // Install only robot 2's demonstration; keep robot 1 and a backup of the draft.
-        const string saveName = "Автосохранение-0";
-        string previous = ProgramStorage.Load(saveName);
-        string artifacts = Path.GetFullPath("../Tools/Verification/RobotShooting/Artifacts");
-        Directory.CreateDirectory(artifacts);
-        var draft = previous == "null" ? new JObject
-        {
-            ["version"] = 3,
-            ["programs"] = new JArray("<xml><block type='unit_state'><field name='NAME'>Основное</field><field name='INITIAL'>TRUE</field><field name='DEFAULT'>TRUE</field></block></xml>", ProgramExamples.PaintFigureBlocks)
-        } : JObject.Parse(previous);
-        string backup = Path.Combine(artifacts, "programs-before.json");
-        if (!File.Exists(backup)) File.WriteAllText(backup, previous);
-        ((JArray)draft["programs"])[1] = ProgramExamples.PaintFigureBlocks;
-        ProgramStorage.Save(saveName, draft.ToString());
-        return "Saved bullet prefab, robot config, " + robots + " robot prefab settings, command block prefabs, figure capacities, and robot 2 draft. No Play Mode.";
+        return "Saved bullet prefab, robot config, " + robots + " robot prefab settings, command block prefabs and figure capacities. No Play Mode.";
     }
 }

@@ -21,8 +21,6 @@ namespace Sprint2.Programming.Execution
             {
                 case ObjectQuery.Self: return robot;
                 case ObjectQuery.Candidate: return candidate;
-                case ObjectQuery.PlayerAnswer:
-                    return ResolveId(((ObjectToken)ReadAnswer(expression, PlayerRequestKind.Object)).Id);
                 case ObjectQuery.ListItem:
                     var list = (ObjectToken[])Evaluate(expression.List);
                     int index = ProgramExpressionEvaluator.Number(expression.Index, this);

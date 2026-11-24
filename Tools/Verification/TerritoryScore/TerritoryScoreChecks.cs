@@ -35,22 +35,22 @@ public static class TerritoryScoreChecks
         var system = world.GetOrCreateSystemManaged<RoundScoreSystem>();
         system.Update();
         var score = em.GetComponentData<RoundResult>(match);
-        Check(!score.Counted && score.BlueScore == 11 && score.RedScore == 21 && score.TotalPoints == 63,
-            "Live score must include whole capacity only for figure owner, and skip blocked cells.");
+        Check(!score.Counted && score.BlueScore == 1 && score.RedScore == 1 && score.TotalPoints == 3,
+            "Live score must count only unblocked cells.");
         Check(em.GetComponentData<CellOwner>(cell).Value == TerritoryOwner.Blue && em.GetBuffer<ScoredCell>(match).Length == 0,
             "Live counting changed territory or final snapshot.");
         em.SetComponentData(blue, new ColorAffiliation { Color = AffiliationColor.Red });
         system.Update();
         score = em.GetComponentData<RoundResult>(match);
-        Check(score.BlueScore == 1 && score.RedScore == 31, "Capturing did not transfer all capacity.");
+        Check(score.BlueScore == 1 && score.RedScore == 1, "Figure ownership changed the territory score.");
         em.SetComponentData(match, new MatchState { Finished = true });
         system.Update();
         score = em.GetComponentData<RoundResult>(match);
-        Check(score.Counted && score.BlueScore == 1 && score.RedScore == 31 && em.GetBuffer<ScoredCell>(match).Length == 2,
+        Check(score.Counted && score.BlueScore == 1 && score.RedScore == 1 && em.GetBuffer<ScoredCell>(match).Length == 2,
             "Final score differs from the live bar.");
         em.SetComponentData(red, new ColorAffiliation { Color = AffiliationColor.Blue });
         system.Update();
-        Check(em.GetComponentData<RoundResult>(match).RedScore == 31, "Final score was recounted after field reset.");
+        Check(em.GetComponentData<RoundResult>(match).RedScore == 1, "Final score was recounted after field reset.");
 
         var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Sprint2.Editor.TerritoryScoreAssets.PrefabPath);
         var root = UnityEngine.Object.Instantiate(prefab);
@@ -58,8 +58,8 @@ public static class TerritoryScoreChecks
         {
             var view = root.GetComponent<TerritoryScoreView>();
             view.Display(score, 20.1f);
-            Check(Mathf.Abs(view.BlueFill.anchorMax.x - 1f / 63) < 0.0001f &&
-                Mathf.Abs(view.RedFill.anchorMin.x - 32f / 63) < 0.0001f && view.Timer.text == "0:21",
+            Check(Mathf.Abs(view.BlueFill.anchorMax.x - 1f / 3) < 0.0001f &&
+                Mathf.Abs(view.RedFill.anchorMin.x - 2f / 3) < 0.0001f && view.Timer.text == "0:21",
                 "Bar fill, neutral gap or clock is wrong.");
             view.Display(new RoundResult(), -1);
             Check(view.BlueFill.anchorMax.x == 0 && view.RedFill.anchorMin.x == 1 && view.Timer.text == "0:00",
@@ -89,7 +89,7 @@ public static class TerritoryScoreChecks
             .GetComponentsInChildren<ArenaCellAuthoring>(true).Length;
         int visibleCells = AssetDatabase.LoadAssetAtPath<GameObject>(Sprint2.Editor.TerritoryViewAssets.ViewPath)
             .GetComponent<Sprint2.Presentation.Arena.ArenaCellsView>().Cells.Length;
-        return $"PASS: live cells + entire owned figure capacity, neutral/blocked exclusion, capture transfer, final snapshot freeze, HUD fills/clock/portraits/input, inherited Main HUD and winner including figure capacity. Edit Mode only. Existing field assets: {savedCells} authored cells / {visibleCells} visual cells.";
+        return $"PASS: cell scoring, final snapshot, HUD, and winner including base destruction. Edit Mode only. Existing field assets: {savedCells} authored cells / {visibleCells} visual cells.";
     }
 
     private static void CheckWinner(RoundResult score)
@@ -99,11 +99,9 @@ public static class TerritoryScoreChecks
         try
         {
             var view = root.GetComponent<RoundResultsView>();
-            // Blue wins the floor, red wins the round through its captured figures.
             score.BlueCells = 10;
             score.RedCells = 1;
-            score.BlueFigurePaint = 0;
-            score.RedFigurePaint = 30;
+            score.BlueBaseDestroyed = true;
             const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Instance;
             var type = typeof(RoundResultsView);
             var snapshot = Enumerable.Range(0, 11).Select(i => new ScoredCell
@@ -112,8 +110,8 @@ public static class TerritoryScoreChecks
             }).ToArray();
             type.GetField("snapshot", flags).SetValue(view, snapshot);
             type.GetMethod("Show", flags).Invoke(view, new object[] { score });
-            Check(view.Heading.text == "ПОБЕДА КРАСНЫХ" && view.BlueCount.text == "10" && view.RedCount.text == "31",
-                "Results ignore figure capacity.");
+            Check(view.Heading.text == "ПОБЕДА КРАСНЫХ" && view.BlueCount.text == "10" && view.RedCount.text == "1",
+                "Base destruction must decide the winner without changing the cell count.");
         }
         finally { UnityEngine.Object.DestroyImmediate(root); }
     }

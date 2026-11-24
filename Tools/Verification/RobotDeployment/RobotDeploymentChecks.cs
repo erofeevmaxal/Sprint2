@@ -1,0 +1,154 @@
+using System;
+using System.Linq;
+using Sprint2.Affiliation;
+using Sprint2.Arena.Cells;
+using Sprint2.Match;
+using Sprint2.Presentation.Robots;
+using Sprint2.Programming.Compilation;
+using Sprint2.Programming.Execution;
+using Sprint2.Robots;
+using Sprint2.Robots.Navigation;
+using Sprint2.Robots.Shooting;
+using Sprint2.WorldObjects;
+using Sprint2.WorldObjects.Walls;
+using Sprint2.WorldObjects.Selection;
+using Unity.Collections;
+using Unity.Entities;
+using Unity.Mathematics;
+using Unity.Physics;
+using Unity.Transforms;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+public static class RobotDeploymentChecks
+{
+    public static string Run()
+    {
+        Check(!EditorApplication.isPlayingOrWillChangePlaymode, "Edit Mode only.");
+        CheckPaint();
+        CheckBlocks();
+        CheckDeployment();
+
+        var settings = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Match/Prefabs/MatchState.prefab")
+            .GetComponent<MatchAuthoring>();
+        var prefabs = new[] { settings.RoundRobotPrefab, settings.Tank, settings.Big, settings.Spray, settings.Push };
+        var costs = new[] { 4f, 100f, 30f, 30f, 20f };
+        for (int i = 0; i < prefabs.Length; i++)
+        {
+            var robot = prefabs[i].GetComponent<RobotBodyAuthoring>();
+            Check(robot.Kind == (RobotKind)i && robot.AttackCost == costs[i], "Invalid robot prefab configuration.");
+        }
+        var view = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Match/Prefabs/RoundRobotView.prefab")
+            .GetComponent<RobotEntityView>();
+        Check(view.Gear != null && view.GearByKind.Skip(1).Count(sprite => sprite != null) == 4,
+            "Expected four distinct equipment sprites on the robot view.");
+
+        CheckScene("Simulation", objects =>
+            Check(!objects.SelectMany(root => root.GetComponentsInChildren<RobotBodyAuthoring>(true)).Any(),
+                "Simulation starts with preplaced robots."));
+        CheckScene("WorldObjects", objects =>
+        {
+            var bases = objects.SelectMany(root => root.GetComponentsInChildren<WorldObjectAuthoring>(true))
+                .Where(item => item.Building == BuildingKind.Base).ToArray();
+            Check(bases.Length == 2 && bases.Any(item => item.Color == AffiliationColor.Blue) &&
+                bases.Any(item => item.Color == AffiliationColor.Red), "Expected one base per side.");
+        });
+
+        return "PASS: robot prefabs, two team bases, empty robot field, new blocks, figure charge and base victory.";
+    }
+
+    private static void CheckDeployment()
+    {
+        using var world = new World("Robot deployment verification");
+        var manager = world.EntityManager;
+        var system = world.GetOrCreateSystemManaged<DeploymentSystem>();
+        var match = manager.CreateEntity(typeof(MatchState), typeof(RoundRoster));
+        manager.SetComponentData(match, new MatchState { Running = true });
+        manager.SetComponentData(match, new RoundRoster { MaxElixir = 10 });
+        var prefab = manager.CreateEntity(typeof(Prefab), typeof(RobotIdentity), typeof(RobotHome),
+            typeof(LocalTransform), typeof(ColorAffiliation), typeof(ObjectReferenceId), typeof(ProgramExecutor),
+            typeof(ActionProgress), typeof(PhysicsVelocity), typeof(MoveIntent), typeof(TurnIntent), typeof(NavigateIntent));
+        manager.AddComponentObject(prefab, new ProgramExecution());
+        manager.AddComponentObject(prefab, new RobotRoute());
+        manager.SetComponentData(prefab, LocalTransform.Identity);
+        manager.AddBuffer<RobotRosterEntry>(match).Add(new RobotRosterEntry { Prefab = prefab, Cost = 3 });
+        var deployment = manager.AddBuffer<PlayerDeployment>(match);
+        deployment.Add(new PlayerDeployment { Elixir = 5 });
+        deployment.Add(new PlayerDeployment { Elixir = 5 });
+
+        var cell = manager.CreateEntity(typeof(ArenaCell), typeof(CellOwner));
+        manager.SetComponentData(cell, new CellOwner { Value = TerritoryOwner.Blue });
+        using var robots = manager.CreateEntityQuery(typeof(RobotIdentity));
+        system.Deploy(1, 0, int2.zero);
+        system.Update();
+        Check(robots.IsEmpty && manager.GetBuffer<PlayerDeployment>(match)[1].Elixir == 5,
+            "Enemy placement must leave the field and elixir untouched.");
+
+        system.Deploy(0, 0, int2.zero);
+        system.Update();
+        Check(robots.CalculateEntityCount() == 1 && manager.GetBuffer<PlayerDeployment>(match)[0].Elixir == 2,
+            "Friendly placement must spawn a robot and spend elixir.");
+        using var placed = robots.ToEntityArray(Allocator.Temp);
+        var robot = placed[0];
+        var execution = manager.GetComponentObject<ProgramExecution>(robot);
+        Check(execution.Program == null, "New robots must wait for a program.");
+
+        const string program = "<xml><block type='unit_state' id='s'><field name='NAME'>start</field>" +
+            "<field name='INITIAL'>TRUE</field><field name='DEFAULT'>TRUE</field></block></xml>";
+        system.Assign(1, robot, 0, program);
+        system.Update();
+        Check(execution.Program == null, "Assignment to an enemy robot was accepted.");
+        system.Assign(0, robot, 0, program);
+        system.Update();
+        var first = execution.Program;
+        Check(first != null && execution.CurrentState == "start", "Deployment did not apply the program snapshot.");
+        system.Assign(0, robot, 0, program.Replace(">start<", ">next<"));
+        system.Update();
+        Check(first != execution.Program && execution.CurrentState == "next", "New snapshot did not replace the program.");
+    }
+
+    private static void CheckPaint()
+    {
+        var paint = new WallPaint { Capacity = 10, Blue = 5 };
+        Check(paint.Add(AffiliationColor.Red, 3) == AffiliationColor.Blue && paint.Blue == 2 && paint.Red == 0,
+            "Enemy paint should drain the current color.");
+        Check(paint.Add(AffiliationColor.Red, 2) == AffiliationColor.Neutral, "Zero paint must be gray.");
+        Check(paint.Add(AffiliationColor.Red, 12) == AffiliationColor.Red && paint.Red == 10,
+            "Paint must refill in the new color and respect capacity.");
+        paint.Add(AffiliationColor.Blue, 11);
+        Check(paint.Blue == 1 && paint.Red == 0, "Paint strength remaining after neutralization was lost.");
+        paint.SpendCell();
+        Check(paint.Color == AffiliationColor.Neutral, "Painting a cell must consume one paint charge.");
+        Check(new RoundResult { BlueCells = 50, BlueBaseDestroyed = true }.Winner < 0,
+            "Base destruction must override territory score.");
+    }
+
+    private static void CheckBlocks()
+    {
+        const string state = "<xml><block type='unit_state' id='s'><field name='NAME'>start</field>" +
+            "<field name='INITIAL'>TRUE</field><field name='DEFAULT'>TRUE</field><next>{0}</next></block></xml>";
+        foreach (string type in new[] { "unit_move_forward", "unit_move_until_collision", "unit_shoot" })
+        {
+            string action = $"<block type='{type}' id='a'><field name='DISTANCE'>3</field></block>";
+            Check(BlockProgramCompiler.TryCompile(string.Format(state, action), out _, out var error),
+                $"Cannot compile {type}: {error?.Message}");
+        }
+    }
+
+    private static void CheckScene(string name, Action<GameObject[]> assertion)
+    {
+        string path = $"Assets/Game/Scenes/{name}.unity";
+        var scene = SceneManager.GetSceneByPath(path);
+        bool opened = !scene.IsValid() || !scene.isLoaded;
+        if (opened) scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
+        try { assertion(scene.GetRootGameObjects()); }
+        finally { if (opened) EditorSceneManager.CloseScene(scene, true); }
+    }
+
+    private static void Check(bool condition, string message)
+    {
+        if (!condition) throw new InvalidOperationException(message);
+    }
+}

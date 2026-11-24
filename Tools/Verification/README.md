@@ -12,7 +12,7 @@
 Настройки и программа робота 2: [robot-shooting.md](../../docs/robot-shooting.md).
 `RobotShooting/RobotShootingChecks.cs` проверяет захват фигур, кулдаун, расход
 краски, наведение, дальность, попадания, категории объектов и baking ресурсов.
-`RobotShooting/PrepareRobotShooting.cs` сохраняет готовые ресурсы и пример.
+`RobotShooting/PrepareRobotShooting.cs` сохраняет готовые ресурсы.
 Проверки выполняются через Unity CLI `run_script` без запуска игры.
 Результаты и резервная копия черновика хранятся в `RobotShooting/Artifacts/`.
 

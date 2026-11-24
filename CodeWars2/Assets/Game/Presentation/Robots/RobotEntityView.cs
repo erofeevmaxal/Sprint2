@@ -1,5 +1,7 @@
 using Sprint2.Affiliation;
 using Sprint2.Robots;
+using Sprint2.Robots.Shooting;
+using Sprint2.WorldObjects.Combat;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Transforms;
@@ -13,6 +15,8 @@ namespace Sprint2.Presentation.Robots
     {
         [Range(0, 1)] public int Player;
         [Min(0)] public int Slot;
+        public SpriteRenderer Gear;
+        public Sprite[] GearByKind;
 
         private World world;
         private Entity entity;
@@ -61,6 +65,19 @@ namespace Sprint2.Presentation.Robots
             if (entity == Entity.Null) return;
             var pose = world.EntityManager.GetComponentData<LocalTransform>(entity);
             appearance.SetColor(world.EntityManager.GetComponentData<ColorAffiliation>(entity).Color);
+            if (world.EntityManager.HasComponent<CombatHealth>(entity))
+            {
+                var health = world.EntityManager.GetComponentData<CombatHealth>(entity);
+                var attack = world.EntityManager.GetComponentData<RobotAttack>(entity);
+                double effectAt = System.Math.Max(health.HitAt, attack.BlockedAt);
+                float pulse = Mathf.Clamp01(1 - (float)(world.Time.ElapsedTime - effectAt) / 0.45f);
+                appearance.Renderer.color = Color.Lerp(Color.white, new Color(1, 0.2f, 0.2f), pulse);
+                if (Gear != null)
+                {
+                    Gear.sprite = GearByKind[(int)attack.Kind];
+                    Gear.color = appearance.Renderer.color;
+                }
+            }
             transform.SetPositionAndRotation(new Vector3(pose.Position.x, pose.Position.y, transform.position.z), pose.Rotation);
         }
 
