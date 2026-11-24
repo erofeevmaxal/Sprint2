@@ -1,4 +1,5 @@
 using Sprint2.Affiliation;
+using Sprint2.Balance;
 using Sprint2.Arena.Cells;
 using Unity.Entities;
 using Sprint2.WorldObjects.Selection;
@@ -14,8 +15,7 @@ namespace Sprint2.WorldObjects
         public WorldObjectType Type = WorldObjectType.Building;
         public BuildingKind Building;
         public bool HasDirection;
-        [Min(1)] public float BaseHealth = 250;
-        [Min(4)] public int StartingTerritorySide = 8;
+        public TextAsset BaseConfig;
         [FormerlySerializedAs("Owner")] public AffiliationColor Color = AffiliationColor.Neutral;
         private void Update() => ArenaPlacement.SnapInScene(transform, ArenaPlacement.Side(Type));
 
@@ -33,8 +33,9 @@ namespace Sprint2.WorldObjects
                 AddComponent(entity, new ColorAffiliation { Color = authoring.Color });
                 if (authoring.Building == BuildingKind.Base)
                 {
-                    AddComponent(entity, CombatHealth.Full(authoring.BaseHealth));
-                    AddComponent(entity, new StartingTerritory { Side = authoring.StartingTerritorySide });
+                    var balance = BalanceConfig.Read<BaseBalance>(this, authoring.BaseConfig);
+                    AddComponent(entity, CombatHealth.Full(balance.BaseHealth));
+                    AddComponent(entity, new StartingTerritory { Side = balance.StartingTerritorySide });
                 }
                 AddComponent(entity, new ObjectReferenceId
                 {

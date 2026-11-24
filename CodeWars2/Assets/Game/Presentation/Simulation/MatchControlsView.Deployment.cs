@@ -12,7 +12,7 @@ namespace Sprint2.Presentation.Simulation
 {
     public sealed partial class MatchControlsView
     {
-        private static readonly string[] RobotNames = { "Обычный", "Танк", "Тяжёлый", "Веер", "Толкач" };
+        public Texture2D[] RobotPortraits;
         private RectTransform arenaViewport;
         private Canvas matchCanvas;
         private int draggingProgram = -1;
@@ -22,7 +22,6 @@ namespace Sprint2.Presentation.Simulation
         private Vector2 pointer;
         private bool pointerDown;
         private bool pointerUp;
-        private bool renameDown;
 
         private void OnGUI()
         {
@@ -38,7 +37,6 @@ namespace Sprint2.Presentation.Simulation
             pointer = new Vector2(screen.x, Screen.height - screen.y);
             pointerDown = mouse.leftButton.wasPressedThisFrame;
             pointerUp = mouse.leftButton.wasReleasedThisFrame;
-            renameDown = mouse.rightButton.wasPressedThisFrame;
             ProcessDeployment(false);
         }
 
@@ -59,7 +57,7 @@ namespace Sprint2.Presentation.Simulation
             if (Editor.gameObject.activeInHierarchy) DrawEditorPrograms(draw, running, down);
             var arena = ScreenRect(arenaViewport);
             var camera = Camera.main;
-            if (draw && connected && camera != null && arenaViewport.gameObject.activeInHierarchy)
+            if (draw && running && camera != null && arenaViewport.gameObject.activeInHierarchy)
                 DrawCombatHealth(arena, camera, pointer);
             if (!running || !arenaViewport.gameObject.activeInHierarchy)
             {
@@ -76,24 +74,19 @@ namespace Sprint2.Presentation.Simulation
             {
                 for (int i = 0; i < Editor.ProgramCount; i++)
                 {
-                    var card = new Rect(arena.x + 8, arena.y + 8 + 30 * i, 126, 26);
+                    var card = new Rect(arena.x + 8, arena.y + 98 * matchCanvas.scaleFactor + 30 * i, 126, 26);
                     if (draw) GUI.Box(card, Editor.ProgramName(i));
                     if (down && card.Contains(pointer)) BeginProgram(i, pointer);
                 }
             }
 
-            float width = Mathf.Min(110, (arena.width - 16) / RobotNames.Length);
-            float left = arena.center.x - width * RobotNames.Length * 0.5f;
+            var hand = HandBounds(arena, roster.Length);
+            if (draw) DrawHandTray(hand, deployment.Elixir / settings.MaxElixir, settings.MaxElixir);
             for (int i = 0; i < roster.Length; i++)
             {
-                var card = new Rect(left + width * i, arena.yMax - 34, width - 3, 29);
+                var card = HandCard(hand, i, roster.Length);
                 bool available = deployment.Elixir >= roster[i].Cost && roster[i].Prefab != Entity.Null;
-                if (draw)
-                {
-                    GUI.color = available ? Color.white : new Color(1, 1, 1, 0.58f);
-                    GUI.Box(card, $"{RobotNames[i]}  {roster[i].Cost}");
-                    GUI.color = Color.white;
-                }
+                if (draw) DrawHandCard(card, RobotPortraits[i], available, draggingRobot == i);
                 if (down && available && card.Contains(pointer))
                 {
                     draggingRobot = i;
@@ -101,22 +94,16 @@ namespace Sprint2.Presentation.Simulation
                 }
             }
 
-            var resource = new Rect(left, arena.yMax - 52, width * RobotNames.Length - 3, 14);
-            if (draw)
-            {
-                DrawBar(resource, deployment.Elixir / settings.MaxElixir, new Color(0.68f, 0.34f, 0.91f));
-                GUI.Label(new Rect(resource.x + 4, resource.y - 3, resource.width, 20),
-                    $"Эликсир {deployment.Elixir:0.0} / {settings.MaxElixir:0}");
-            }
-
             if (camera == null) return;
             bool moved = Vector2.Distance(pointer, dragStart) >= 5;
-            if (draw && moved && (draggingRobot >= 0 || draggingProgram >= 0))
-                GUI.Box(new Rect(pointer.x + 12, pointer.y + 10, 126, 28),
-                    draggingRobot >= 0 ? RobotNames[draggingRobot] : Editor.ProgramName(draggingProgram));
+            if (draw && moved && draggingRobot >= 0)
+                GUI.DrawTexture(new Rect(pointer.x - 30, pointer.y - 30, 60, 60),
+                    RobotPortraits[draggingRobot], ScaleMode.ScaleToFit);
+            else if (draw && moved && draggingProgram >= 0)
+                GUI.Box(new Rect(pointer.x + 12, pointer.y + 10, 126, 28), Editor.ProgramName(draggingProgram));
 
             if (!up) return;
-            if (moved && arena.Contains(pointer))
+            if (moved && arena.Contains(pointer) && !hand.Contains(pointer))
             {
                 var uv = new Vector3((pointer.x - arena.xMin) / arena.width,
                     (arena.yMax - pointer.y) / arena.height, -camera.transform.position.z);
@@ -132,14 +119,13 @@ namespace Sprint2.Presentation.Simulation
 
         private void DrawEditorPrograms(bool draw, bool running, bool down)
         {
-            if (!draw && (down || renameDown))
+            if (running && down)
             {
                 for (int i = 0; i < Editor.ProgramCount; i++)
                 {
                     var tab = ScreenRect((RectTransform)Editor.UnitButtons[i].transform);
                     if (!tab.Contains(pointer)) continue;
-                    if (running && down) BeginProgram(i, pointer);
-                    if (renameDown) Editor.BeginRenameProgram(i);
+                    BeginProgram(i, pointer);
                     break;
                 }
             }

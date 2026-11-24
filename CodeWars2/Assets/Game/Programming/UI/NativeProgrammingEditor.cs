@@ -66,11 +66,7 @@ namespace Sprint2.Programming
             canvas = GetComponentInParent<Canvas>();
 
             for (int i = 0; i < UnitButtons.Length; i++)
-            {
-                int index = i;
-                UnitButtons[i].GetComponentInChildren<Text>().text = $"Программа {i + 1}";
-                UnitButtons[i].onClick.AddListener(() => Select(index));
-            }
+                BindProgramButton(UnitButtons[i], i);
 
             NewButton.onClick.AddListener(() => Replace(BlockProgramSave.Empty));
             SaveButton.onClick.AddListener(Save);
@@ -113,6 +109,7 @@ namespace Sprint2.Programming
         private void OnDisable()
         {
             executingBlockHighlight.Clear();
+            if (renameSlot >= 0) FinishRenameProgram(null);
             if (!initialized || Workspace == null || Workspace.Workspace == null) return;
 
             string snapshot = Snapshot();
@@ -163,10 +160,8 @@ namespace Sprint2.Programming
             Array.Resize(ref UnitButtons, count);
             for (int i = previous; i < count; i++)
             {
-                int index = i;
                 var button = Instantiate(UnitButtonPrefab, UnitButtons[0].transform.parent);
-                button.GetComponentInChildren<Text>().text = ProgramName(i);
-                button.onClick.AddListener(() => Select(index));
+                BindProgramButton(button, i);
                 UnitButtons[i] = button;
             }
             for (int i = 0; i < count; i++)
@@ -182,6 +177,13 @@ namespace Sprint2.Programming
             Canvas.ForceUpdateCanvases();
             Workspace.CodingArea.GetComponentInParent<ProgrammingWorkspaceZoom>().FrameAll();
             SaveDraft();
+        }
+
+        private void BindProgramButton(Button button, int slot)
+        {
+            button.onClick.AddListener(() => Select(slot));
+            var clicks = button.gameObject.AddComponent<ProgramTabClick>();
+            clicks.DoubleClicked = () => BeginRenameProgram(slot);
         }
 
         private void Replace(string xml)
@@ -205,6 +207,7 @@ namespace Sprint2.Programming
 
             for (int i = 0; i < UnitButtons.Length; i++)
             {
+                UnitButtons[i].GetComponentInChildren<Text>().text = ProgramName(i);
                 UnitButtons[i].interactable = true;
                 UnitButtons[i].image.color = i == selected ? SelectedTabColor : IdleTabColor;
             }

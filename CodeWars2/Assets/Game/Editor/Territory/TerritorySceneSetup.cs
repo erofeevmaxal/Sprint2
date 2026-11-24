@@ -27,7 +27,7 @@ namespace Sprint2.Editor
             PrepareCells(visuals);
             PrepareMatch();
             PrepareSubScene();
-            RoundResultsAssets.Apply(visuals.Length);
+            RoundResultsAssets.Apply();
             AssetDatabase.SaveAssets();
         }
 

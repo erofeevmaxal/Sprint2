@@ -48,9 +48,6 @@ public static class PrepareFieldAndPaint
                     sources++;
                 }
 
-                foreach (var robot in root.GetComponentsInChildren<RobotBodyAuthoring>(true))
-                    robot.PaintRefillPerSecond = 5;
-
                 PrefabUtility.SaveAsPrefabAsset(root, path);
             }
             finally { PrefabUtility.UnloadPrefabContents(root); }

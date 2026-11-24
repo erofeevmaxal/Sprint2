@@ -1,3 +1,4 @@
+using Sprint2.Balance;
 using Sprint2.Affiliation;
 using Sprint2.Arena.Cells;
 using Sprint2.Equipment;
@@ -16,28 +17,13 @@ namespace Sprint2.Robots
     [RequireComponent(typeof(UnityEngine.SphereCollider))]
     public sealed class RobotBodyAuthoring : MonoBehaviour
     {
+        public TextAsset Config;
         [Range(0, 1)] public int Player;
         [Min(0)] public int Slot;
         public AffiliationColor Color = AffiliationColor.Blue;
-        [Min(0.01f)] public float Speed = 4;
-        [Min(0.01f)] public float AccelerationTime = 0.2f;
-        [Min(0.01f)] public float BrakingTime = 0.2f;
-        [Min(1)] public float TurnSpeed = 180;
-        [Min(1)] public float PaintCapacity = 20;
-        [Min(0)] public float PaintRefillPerSecond = 5;
-        public RobotShootingConfig ShootingConfig;
-        [Min(1)] public float Health = 100;
-        [Min(0)] public float EnemyTerritoryDamagePerSecond = 5;
+        public TextAsset ShootingConfig;
+        public GameObject BulletPrefab;
         public RobotKind Kind;
-        [Min(0.1f)] public float Mass = 1;
-        [Min(0)] public float AttackRecharge = 20;
-        [Range(0, 100)] public float AttackCost = 4;
-        [Min(0)] public float AttackCooldown = 0.5f;
-        [Min(1)] public float AttackDamage = 10;
-        [Header("Толчок")]
-        [Min(0.1f)] public float PushDistance = 2;
-        [Min(0.1f)] public float PushSpeed = 12;
-        [Min(0)] public float PushRecoil = 0.35f;
 
         private void Update() => ArenaPlacement.SnapInScene(transform, 1);
 
@@ -45,8 +31,9 @@ namespace Sprint2.Robots
         {
             public override void Bake(RobotBodyAuthoring authoring)
             {
+                var balance = BalanceConfig.Read<RobotBalance>(this, authoring.Config);
                 var entity = GetEntity(TransformUsageFlags.Dynamic);
-                var mass = PhysicsMass.CreateDynamic(MassProperties.UnitSphere, authoring.Mass);
+                var mass = PhysicsMass.CreateDynamic(MassProperties.UnitSphere, balance.Mass);
                 mass.InverseInertia = float3.zero;
 
                 AddComponent(entity, new RobotIdentity { Player = authoring.Player, Slot = authoring.Slot });
@@ -56,48 +43,53 @@ namespace Sprint2.Robots
                         authoring.transform.position, authoring.transform.rotation)
                 });
                 AddComponent(entity, new WorldObject { Type = WorldObjectType.Robot });
-                AddComponent(entity, CombatHealth.Full(authoring.Health, authoring.EnemyTerritoryDamagePerSecond));
+                AddComponent(entity, CombatHealth.Full(balance.Health));
                 AddComponent(entity, new RobotAttack
                 {
                     Kind = authoring.Kind,
-                    Stamina = 100,
-                    Recharge = authoring.AttackRecharge,
-                    Cost = authoring.AttackCost,
-                    Cooldown = authoring.AttackCooldown,
-                    Damage = authoring.AttackDamage,
+                    Stamina = balance.MaxStamina,
+                    MaxStamina = balance.MaxStamina,
+                    Recharge = balance.AttackRecharge,
+                    Cost = balance.AttackCost,
+                    Cooldown = balance.AttackCooldown,
+                    Damage = balance.AttackDamage,
+                    DamageMultiplier = balance.AttackDamageMultiplier,
+                    SpreadPairs = balance.AttackSpreadPairs,
+                    ProjectileScale = balance.AttackProjectileScale,
+                    PaintRadius = balance.AttackPaintRadius,
                     BlockedAt = double.NegativeInfinity
                 });
                 AddComponent(entity, new ObjectReferenceId { Value = 10000 + authoring.Player * 100 + authoring.Slot });
                 AddComponent(entity, new ColorAffiliation { Color = authoring.Color });
                 AddComponent(entity, new RobotPaint
                 {
-                    Amount = authoring.PaintCapacity,
-                    Capacity = authoring.PaintCapacity,
-                    BaseCapacity = authoring.PaintCapacity,
-                    RefillPerSecond = authoring.PaintRefillPerSecond
+                    Amount = balance.PaintCapacity,
+                    Capacity = balance.PaintCapacity,
+                    BaseCapacity = balance.PaintCapacity,
+                    RefillPerSecond = balance.PaintRefillPerSecond
                 });
                 AddComponent<RobotEquipment>(entity);
                 AddBuffer<CollectedUpgrade>(entity);
                 if (authoring.ShootingConfig != null)
                 {
-                    var config = authoring.ShootingConfig;
-                    DependsOn(config);
+                    var config = BalanceConfig.Read<ShootingBalance>(this, authoring.ShootingConfig);
                     AddComponent(entity, new RobotWeapon
                     {
-                        BulletPrefab = GetEntity(config.BulletPrefab, TransformUsageFlags.Dynamic),
+                        BulletPrefab = GetEntity(authoring.BulletPrefab, TransformUsageFlags.Dynamic),
                         Cooldown = config.Cooldown,
-                        BulletSpeed = config.BulletSpeed
+                        BulletSpeed = config.BulletSpeed,
+                        SpreadDegrees = config.SpreadDegrees
                     });
                 }
                 AddComponent(entity, new RobotMotion
                 {
-                    Speed = authoring.Speed,
-                    AccelerationTime = authoring.AccelerationTime,
-                    BrakingTime = authoring.BrakingTime,
-                    TurnSpeed = math.radians(authoring.TurnSpeed),
-                    PushDistance = authoring.PushDistance,
-                    PushSpeed = authoring.PushSpeed,
-                    PushRecoil = authoring.PushRecoil
+                    Speed = balance.Speed,
+                    AccelerationTime = balance.AccelerationTime,
+                    BrakingTime = balance.BrakingTime,
+                    TurnSpeed = math.radians(balance.TurnSpeed),
+                    PushDistance = balance.PushDistance,
+                    PushSpeed = balance.PushSpeed,
+                    PushRecoil = balance.PushRecoil
                 });
                 AddComponent(entity, mass);
                 AddComponent<PhysicsVelocity>(entity);

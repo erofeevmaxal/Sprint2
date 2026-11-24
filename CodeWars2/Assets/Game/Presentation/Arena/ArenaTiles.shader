@@ -28,11 +28,11 @@ Varyings vert(Attributes v) {
             float seam = smoothstep(0.012, 0.047, min(edge.x, edge.y));
             float bevel = smoothstep(0.90, 0.97, uv.y) * 0.08;
             float shade = (0.80 + 0.28 * seed + 0.032 * grain + bevel) * lerp(0.56, 1.0, seam);
-            // The centre marking stays translucent over the current owner's paint.
+            // The centre marking changes brightness while keeping the owner's hue.
             float stripe = smoothstep(-0.16, 0.16, sin((i.local.x - i.local.y) * 5.0));
             float lane = 1.0 - smoothstep(0.91, 1.0, abs(i.local.x));
-            float3 tint = lerp(i.color.rgb, float3(0.47, 0.48, 0.65), lane * (0.22 + 0.25 * stripe));
-            return float4(SRGBToLinear(saturate(tint * shade)), i.color.a);
+            shade *= lerp(1.0, lerp(0.86, 1.06, stripe), lane);
+            return float4(SRGBToLinear(saturate(i.color.rgb * shade)), i.color.a);
         }
         ENDHLSL
     }

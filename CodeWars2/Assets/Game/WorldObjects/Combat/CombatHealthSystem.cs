@@ -22,6 +22,7 @@ namespace Sprint2.WorldObjects.Combat
             var match = SystemAPI.GetSingletonRW<MatchState>();
             if (!match.ValueRO.Running) return;
 
+            float territoryDamage = match.ValueRO.EnemyTerritoryDamagePerSecond;
             var territory = new PaintTerritory(EntityManager);
             foreach (var (attack, affiliation, pose) in SystemAPI.Query<
                          RefRO<RobotAttack>, RefRO<ColorAffiliation>, RefRO<LocalTransform>>())
@@ -43,13 +44,13 @@ namespace Sprint2.WorldObjects.Combat
                     var enemy = color == AffiliationColor.Blue ? TerritoryOwner.Red : TerritoryOwner.Blue;
                     stats.OnEnemyTerritory = territory.Colors.TryGetValue(CellCoordinates.FromPosition(pose.ValueRO.Position.xy),
                         out var owner) && owner == enemy;
-                    if (stats.OnEnemyTerritory && stats.TerritoryDamage > 0)
+                    if (stats.OnEnemyTerritory && territoryDamage > 0)
                     {
                         stats.TerritoryTimer += SystemAPI.Time.DeltaTime;
                         while (stats.TerritoryTimer >= 1 && stats.Current > 0)
                         {
                             stats.TerritoryTimer -= 1;
-                            stats.Damage(stats.TerritoryDamage, SystemAPI.Time.ElapsedTime);
+                            stats.Damage(territoryDamage, SystemAPI.Time.ElapsedTime);
                         }
                     }
                     else stats.TerritoryTimer = 0;

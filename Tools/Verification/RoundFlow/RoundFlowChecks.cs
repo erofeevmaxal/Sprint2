@@ -3,7 +3,6 @@ using System.Linq;
 using System.Reflection;
 using Sprint2.Match;
 using Sprint2.Presentation.Robots;
-using Sprint2.Presentation.Simulation;
 using Sprint2.Programming;
 using Sprint2.Programming.Compilation;
 using Sprint2.Programming.Execution;
@@ -58,7 +57,6 @@ public static class RoundFlowChecks
                 }
                 var state = manager.GetComponentData<MatchState>(match);
                 state.Running = true;
-                state.PlayerOneReady = state.PlayerTwoReady = true;
                 state.SurrenderRequested = round == 2;
                 manager.SetComponentData(match, state);
                 var clock = manager.GetComponentData<RoundClock>(match);
@@ -78,8 +76,7 @@ public static class RoundFlowChecks
                 nextSystem.Update();
                 state = manager.GetComponentData<MatchState>(match);
                 Check(state.RoundNumber == round + 1 && state.RobotsPerPlayer == round + 2, "Wrong round or roster count.");
-                Check(!state.Running && !state.Finished && !state.PlayerOneReady && state.PlayerTwoReady,
-                    "Readiness was not reset for solo mode.");
+                Check(!state.Running && !state.Finished, "Round did not reset before automatic start.");
                 Check(robots.CalculateEntityCount() == (round + 2) * 2 && executors.CalculateEntityCount() == (round + 2) * 2,
                     "Expected one new robot and executor per player.");
                 Check(!manager.GetComponentData<RoundResult>(match).Counted, "Score result was not reset.");
@@ -100,12 +97,12 @@ public static class RoundFlowChecks
         }
         finally { if (opened) EditorSceneManager.CloseScene(scene, true); }
         var shell = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Prefabs/ProgrammingShell.prefab");
-        Check(shell.GetComponent<MatchControlsView>().SurrenderButton != null, "Surrender button missing.");
+        Check(shell.transform.Find("Header/MatchControls/Surrender") == null, "Surrender button still present.");
         var editor = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Prefabs/ProgrammingEditor.prefab").GetComponent<NativeProgrammingEditor>();
         Check(editor.UnitButtonPrefab != null, "Program tab prefab missing.");
         Check(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Arena/Assets/PlayerBases.prefab").GetComponent<RoundRobotViews>().RobotPrefab != null,
             "Roster visual prefab missing.");
-        return "Passed: starter states; independent saved programs; full Simulation baking; timer end; surrender before timeout; three round transitions; one new robot per team per round; home poses; timer/readiness/result reset; independent execution; no duplicate spawns; UI prefab references. No Play Mode.";
+        return "Passed: starter states; independent saved programs; full Simulation baking; timer end; surrender before timeout; three round transitions; one new robot per team per round; home poses; timer and result reset; independent execution; no duplicate spawns; UI prefab references. No Play Mode.";
     }
 
     private static void CheckDocuments()

@@ -28,6 +28,8 @@ namespace Sprint2.Presentation.Simulation
 
         private void Update()
         {
+            var area = viewport.rect;
+            if (area.width > 0 && area.height > 0) arenaCamera.aspect = area.width / area.height;
             float currentSize = arenaCamera.orthographicSize;
             if (currentSize == targetSize)
                 return;

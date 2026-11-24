@@ -29,13 +29,12 @@ namespace Sprint2.Editor
             statusRect.anchorMax = new Vector2(1, 0);
             statusRect.pivot = new Vector2(0.5f, 0);
             statusRect.offsetMin = new Vector2(16, 5);
-            statusRect.offsetMax = new Vector2(-480, 23);
+            statusRect.offsetMax = new Vector2(-360, 23);
             status.fontSize = 12;
             status.resizeTextForBestFit = true;
             status.resizeTextMinSize = 10;
             status.resizeTextMaxSize = 12;
             status.alignment = TextAnchor.MiddleLeft;
-            Place((RectTransform)controls.Find("Ready"), new Vector2(1, 0.5f), new Vector2(-416, 0), new Vector2(104, 32));
 
             var modes = (RectTransform)header.Find("ViewModes");
             Place(modes, new Vector2(1, 0.5f), new Vector2(-184, 0), new Vector2(336, 32));
@@ -43,7 +42,6 @@ namespace Sprint2.Editor
             Place((RectTransform)modes.Find("Split"), new Vector2(0, 0.5f), new Vector2(134, 0), new Vector2(144, 32));
             Place((RectTransform)modes.Find("Simulation"), new Vector2(0, 0.5f), new Vector2(277, 0), new Vector2(130, 32));
             foreach (var text in modes.GetComponentsInChildren<Text>()) text.fontSize = 12;
-            controls.Find("Ready").GetComponentInChildren<Text>().fontSize = 14;
         }
 
         public static void ApplyEditor(GameObject root)

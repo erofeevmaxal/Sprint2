@@ -1,3 +1,4 @@
+using Sprint2.Balance;
 using System;
 using System.Linq;
 using System.Reflection;
@@ -229,7 +230,8 @@ public static class RobotShootingChecks
             foreach (var figure in figures)
             {
                 int id = manager.GetComponentData<Sprint2.WorldObjects.Selection.ObjectReferenceId>(figure).Value;
-                Check(manager.GetComponentData<WallPaint>(figure).Capacity == authoredWalls.Single(item => item.ObjectId == id).PaintCapacity,
+                var wall = authoredWalls.Single(item => item.ObjectId == id);
+                Check(manager.GetComponentData<WallPaint>(figure).Capacity == BalanceConfig.Read<WallBalance>(wall.Config).PaintCapacity,
                     "Figure capacity differs from its authoring component.");
             }
         }

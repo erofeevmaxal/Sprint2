@@ -1,3 +1,4 @@
+using Sprint2.Balance;
 using Sprint2.Affiliation;
 using Sprint2.Arena;
 using Sprint2.Presentation.Affiliation;
@@ -13,8 +14,7 @@ namespace Sprint2.WorldObjects.Walls
     [RequireComponent(typeof(MeshFilter), typeof(ColorMaterialAuthoring))]
     public sealed class WallAuthoring : MonoBehaviour
     {
-        [Min(1)] public float Mass = 50;
-        [Min(1)] public int PaintCapacity = 10;
+        public TextAsset Config;
         [Min(1)] public int ObjectId = 20000;
         public AffiliationColor Color = AffiliationColor.Neutral;
 
@@ -22,14 +22,16 @@ namespace Sprint2.WorldObjects.Walls
         {
             public override void Bake(WallAuthoring authoring)
             {
+                var balance = BalanceConfig.Read<WallBalance>(this, authoring.Config);
                 var mesh = GetComponent<MeshFilter>().sharedMesh;
                 DependsOn(mesh);
                 var entity = GetEntity(TransformUsageFlags.Dynamic | TransformUsageFlags.WorldSpace);
                 AddComponent<Wall>(entity);
-                int capacity = math.max(1, authoring.PaintCapacity);
+                int capacity = math.max(1, balance.PaintCapacity);
                 AddComponent(entity, new WallPaint
                 {
                     Capacity = capacity,
+                    CellsPerPaint = math.max(1, balance.CellsPerPaint),
                     Blue = authoring.Color == AffiliationColor.Blue ? capacity : 0,
                     Red = authoring.Color == AffiliationColor.Red ? capacity : 0
                 });
@@ -77,7 +79,7 @@ namespace Sprint2.WorldObjects.Walls
                 foreach (var child in children) child.Collider.Dispose();
                 AddBlobAsset(ref collider, out _);
                 AddComponent(entity, new PhysicsCollider { Value = collider });
-                var mass = PhysicsMass.CreateDynamic(collider.Value.MassProperties, authoring.Mass);
+                var mass = PhysicsMass.CreateDynamic(collider.Value.MassProperties, balance.Mass);
                 mass.InverseInertia.x = 0;
                 mass.InverseInertia.y = 0;
                 AddComponent(entity, mass);

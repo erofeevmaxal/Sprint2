@@ -13,8 +13,6 @@ namespace Sprint2.Presentation.Simulation
     {
         public NativeProgrammingEditor Editor;
         public CanvasGroup EditorInput;
-        public Button ReadyButton;
-        public Button SurrenderButton;
         public Text Status;
         public Text Timer;
         public GameObject WarningPanel;
@@ -26,21 +24,6 @@ namespace Sprint2.Presentation.Simulation
         private EntityQuery executorQuery;
         private float nextValidation;
         private int roundNumber;
-
-        private void Start()
-        {
-            ReadyButton.onClick.AddListener(ToggleReady);
-            SurrenderButton.onClick.AddListener(Surrender);
-        }
-
-        private void Surrender()
-        {
-            if (!Connect()) return;
-            var state = matchQuery.GetSingleton<MatchState>();
-            if (!state.Running) return;
-            state.SurrenderRequested = true;
-            world.EntityManager.SetComponentData(matchQuery.GetSingletonEntity(), state);
-        }
 
         private bool Connect()
         {
@@ -73,7 +56,6 @@ namespace Sprint2.Presentation.Simulation
             string warning = validation.Warning(Editor.SelectedProgramSlot);
             if (!Connect())
             {
-                ReadyButton.interactable = false;
                 Status.text = "Подготовка симуляции…";
                 Timer.text = "--:--";
                 Editor.ShowExecutingBlock(null);
@@ -89,10 +71,8 @@ namespace Sprint2.Presentation.Simulation
                 validation = Editor.ValidatePrograms();
             }
             warning = validation.Warning(Editor.SelectedProgramSlot);
-            SurrenderButton.gameObject.SetActive(state.Running);
             if (state.Finished) GetComponent<ProgrammingMenu>().ShowSimulation();
             int player = matchQuery.GetSingleton<LocalMatchSettings>().Player;
-            bool ready = player == 0 ? state.PlayerOneReady : state.PlayerTwoReady;
             bool editable = !state.Finished;
             EditorInput.interactable = EditorInput.blocksRaycasts = editable;
             Editor.SetEditingAllowed(editable);
@@ -106,24 +86,7 @@ namespace Sprint2.Presentation.Simulation
 
             if (state.Finished) Status.text = "Раунд завершён · территория подсчитана";
             else if (state.Running) Status.text = "Симуляция";
-            else Status.text = $"Раунд {state.RoundNumber} · " + (ready ? "Ожидаем соперника"
-                : "Поставь робота после запуска матча");
-
-            ReadyButton.GetComponentInChildren<Text>().text = state.Finished ? "Завершено" : state.Running ? "Запущено" : ready ? "Не готов" : "Готов";
-            ReadyButton.interactable = !state.Running && !state.Finished;
-        }
-
-        private void ToggleReady()
-        {
-            if (!Connect()) return;
-            var state = matchQuery.GetSingleton<MatchState>();
-            if (state.Running || state.Finished) return;
-            int player = matchQuery.GetSingleton<LocalMatchSettings>().Player;
-            bool ready = player == 0 ? state.PlayerOneReady : state.PlayerTwoReady;
-
-            if (player == 0) state.PlayerOneReady = !ready;
-            else state.PlayerTwoReady = !ready;
-            world.EntityManager.SetComponentData(matchQuery.GetSingletonEntity(), state);
+            else Status.text = "Подготовка симуляции…";
         }
 
         private string UpdateExecutionFeedback(int player)

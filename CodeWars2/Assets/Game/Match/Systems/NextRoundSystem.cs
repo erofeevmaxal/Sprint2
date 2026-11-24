@@ -33,9 +33,6 @@ namespace Sprint2.Match
             state.RobotsPerPlayer = 0;
             state.BlueBaseDestroyed = state.RedBaseDestroyed = false;
             state.Finished = state.Running = state.SurrenderRequested = state.NextRoundRequested = false;
-            var settings = SystemAPI.GetSingleton<LocalMatchSettings>();
-            state.PlayerOneReady = settings.OpponentStartsReady && settings.Player != 0;
-            state.PlayerTwoReady = settings.OpponentStartsReady && settings.Player != 1;
             SystemAPI.SetSingleton(state);
 
             var clock = SystemAPI.GetSingleton<RoundClock>();

@@ -8,6 +8,7 @@ namespace Sprint2.Robots.Shooting
         public Entity BulletPrefab;
         public float Cooldown;
         public float BulletSpeed;
+        public float SpreadDegrees;
         public double ReadyAt;
         public bool Continuous;
         public bool SingleRequested;

@@ -77,7 +77,7 @@ namespace Sprint2.Presentation.Paint
             if (selected == Entity.Null) return;
 
             var attack = manager.GetComponentData<RobotAttack>(selected);
-            Label.text = $"Стамина  {Mathf.FloorToInt(attack.Stamina)} / 100";
+            Label.text = $"Стамина  {Mathf.FloorToInt(attack.Stamina)} / {Mathf.FloorToInt(attack.MaxStamina)}";
             var anchor = arenaCamera.WorldToViewportPoint(new Vector3(position.x, position.y + 2.2f, position.z));
             float halfWidth = Badge.rect.width * 0.5f;
             Badge.anchoredPosition = new Vector2(

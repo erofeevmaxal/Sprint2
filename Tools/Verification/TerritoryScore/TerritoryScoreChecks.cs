@@ -72,7 +72,7 @@ public static class TerritoryScoreChecks
         var shell = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Prefabs/ProgrammingShell.prefab");
         var panel = shell.GetComponent<MatchViewLayout>().SimulationPanel;
         Check(panel.GetComponentsInChildren<TerritoryScoreView>(true).Length == 1, "HUD not installed in simulation panel.");
-        Check(((RectTransform)panel.Find("ArenaViewport")).offsetMax.y <= -108, "Arena overlaps HUD.");
+        Check(((RectTransform)panel.Find("ArenaViewport")).offsetMax == Vector2.zero, "HUD must overlay the arena.");
 
         var scene = SceneManager.GetSceneByPath("Assets/Game/Scenes/Main.unity");
         bool opened = !scene.IsValid() || !scene.isLoaded;
@@ -104,11 +104,6 @@ public static class TerritoryScoreChecks
             score.BlueBaseDestroyed = true;
             const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Instance;
             var type = typeof(RoundResultsView);
-            var snapshot = Enumerable.Range(0, 11).Select(i => new ScoredCell
-            {
-                Owner = i < 10 ? TerritoryOwner.Blue : TerritoryOwner.Red
-            }).ToArray();
-            type.GetField("snapshot", flags).SetValue(view, snapshot);
             type.GetMethod("Show", flags).Invoke(view, new object[] { score });
             Check(view.Heading.text == "ПОБЕДА КРАСНЫХ" && view.BlueCount.text == "10" && view.RedCount.text == "1",
                 "Base destruction must decide the winner without changing the cell count.");

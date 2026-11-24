@@ -37,8 +37,8 @@ public static class BakingChecks
 
             var match = matches.GetSingleton<MatchState>();
             var localSettings = manager.GetComponentData<LocalMatchSettings>(matches.GetSingletonEntity());
-            if (match.PlayerOneReady || match.PlayerTwoReady || localSettings.Player != 0 || !localSettings.OpponentStartsReady)
-                throw new Exception("Baking mixed local settings with shared readiness.");
+            if (match.Running || match.Finished || localSettings.Player != 0)
+                throw new Exception("Baking did not preserve the initial match state and local player.");
 
             using var entities = executors.ToEntityArray(Allocator.Temp);
             foreach (var entity in entities)

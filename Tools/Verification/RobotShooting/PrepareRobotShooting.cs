@@ -31,15 +31,9 @@ public static class PrepareRobotShooting
         }
         finally { PrefabUtility.UnloadPrefabContents(bullet); }
 
-        string configPath = Folder + "Configuration/RobotShooting.asset";
-        var config = AssetDatabase.LoadAssetAtPath<RobotShootingConfig>(configPath);
-        if (config == null)
-        {
-            config = ScriptableObject.CreateInstance<RobotShootingConfig>();
-            AssetDatabase.CreateAsset(config, configPath);
-        }
-        config.BulletPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(bulletPath);
-        EditorUtility.SetDirty(config);
+        const string configPath = "Assets/Game/Balance/Robots/Shooting.json";
+        var config = AssetDatabase.LoadAssetAtPath<TextAsset>(configPath);
+        var bulletPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(bulletPath);
 
         int robots = 0;
         foreach (string guid in AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Game" }))
@@ -53,6 +47,7 @@ public static class PrepareRobotShooting
                 foreach (var body in contents.GetComponentsInChildren<RobotBodyAuthoring>(true))
                 {
                     body.ShootingConfig = config;
+                    body.BulletPrefab = bulletPrefab;
                     robots++;
                 }
                 PrefabUtility.SaveAsPrefabAsset(contents, path);

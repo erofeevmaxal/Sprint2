@@ -171,6 +171,12 @@ MonoBehaviour:
   Player: 0
   Slot: 0
   Gear: {fileID: 7485001234567111003}
+  Bodies:
+  - {fileID: 21300000, guid: 59753d9eaa50482a9a6330081e555588, type: 3}
+  - {fileID: 21300000, guid: 2f9a3b31ffc64a36b09ab27536381207, type: 3}
+  - {fileID: 21300000, guid: 84b36204e37240a7b90f72b72c70ed74, type: 3}
+  - {fileID: 21300000, guid: 6cb95647d91d4abe976cad46b6912778, type: 3}
+  - {fileID: 21300000, guid: 274fea0841a14c7f910be72adb28683e, type: 3}
   GearByKind:
   - {fileID: 0}
   - {fileID: 21300000, guid: 227ecba7d8fb41bb96865437355c4860, type: 3}

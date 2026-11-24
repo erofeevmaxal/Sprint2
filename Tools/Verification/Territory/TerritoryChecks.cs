@@ -32,7 +32,7 @@ public static class TerritoryChecks
         BakeCells();
         return new[]
         {
-            "120-second clock waits for readiness, runs exactly 7200 fixed ticks, stops bodies and never restarts from retained readiness.",
+            "120-second clock waits for terrain initialization, runs exactly 7200 fixed ticks, stops bodies and stays stopped after the round.",
             "Final ownership counts once; repainting transfers the point, neutral cells do not score; snapshot survives clearing the field.",
             "Saved cells match clipped mesh coordinates; results tile capacity and all UI references are valid.",
             "Saved Simulation bakes into one entity per cell plus a configured round clock/result buffer. No Play Mode or physics simulation."
@@ -45,7 +45,6 @@ public static class TerritoryChecks
         var manager = world.EntityManager;
         var match = manager.CreateEntity(typeof(MatchState), typeof(RoundClock), typeof(RoundResult));
         manager.AddBuffer<ScoredCell>(match);
-        manager.SetComponentData(match, new MatchState { PlayerOneReady = true, PlayerTwoReady = true });
         manager.SetComponentData(match, new RoundClock { Duration = 120, Remaining = 120 });
         var robot = manager.CreateEntity(typeof(RobotIdentity), typeof(PhysicsVelocity));
         manager.SetComponentData(robot, new PhysicsVelocity { Linear = new float3(1, 0, 0) });
@@ -55,12 +54,14 @@ public static class TerritoryChecks
         Cell(manager, new int2(1, 0), TerritoryOwner.Neutral);
         var clock = world.GetOrCreateSystemManaged<RoundClockSystem>();
         var score = world.GetOrCreateSystemManaged<RoundScoreSystem>();
-        var readiness = world.GetOrCreateSystemManaged<MatchReadinessSystem>();
+        var start = world.GetOrCreateSystemManaged<RoundStartSystem>();
         world.SetTime(new TimeData(0, 1f / 60));
         clock.Update();
         Check(manager.GetComponentData<RoundClock>(match).Remaining == 120, "Clock consumed preparation time.");
-        readiness.Update();
-        Check(manager.GetComponentData<MatchState>(match).Running, "Ready round did not start.");
+        for (int i = 0; i < 2; i++)
+            manager.SetComponentData(manager.CreateEntity(typeof(StartingTerritory)), new StartingTerritory { Seeded = true });
+        start.Update();
+        Check(manager.GetComponentData<MatchState>(match).Running, "Round did not start automatically.");
 
         for (int tick = 1; tick <= 7200; tick++)
         {
@@ -77,9 +78,9 @@ public static class TerritoryChecks
         Check(manager.GetBuffer<ScoredCell>(match).Length == 2, "Snapshot includes neutral cells or loses painted cells.");
         Check(manager.GetComponentData<CellOwner>(blue).Value == TerritoryOwner.Neutral
             && manager.GetComponentData<CellOwner>(red).Value == TerritoryOwner.Neutral, "Round paint was not cleared.");
-        readiness.Update();
+        start.Update();
         score.Update();
-        Check(!manager.GetComponentData<MatchState>(match).Running, "Finished round restarted from old readiness.");
+        Check(!manager.GetComponentData<MatchState>(match).Running, "Finished round restarted.");
         Check(manager.GetComponentData<RoundResult>(match).BlueCells == 1
             && manager.GetBuffer<ScoredCell>(match).Length == 2, "Repeated scoring overwrote the final snapshot.");
 
@@ -117,8 +118,7 @@ public static class TerritoryChecks
 
         var shell = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Prefabs/ProgrammingShell.prefab");
         var results = shell.GetComponentInChildren<RoundResultsView>(true);
-        Check(results != null && results.Tiles.Length == cells.Length && results.Tiles.All(tile => tile != null), "Results pool cannot display the full field.");
-        Check(results.PileArea != null && results.BlueCount != null && results.RedCount != null
+        Check(results != null && results.Emblem.sprite != null && results.Accent != null && results.BlueCount != null && results.RedCount != null
             && !results.Panel.activeSelf, "Results links or initial visibility are invalid.");
         Check(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Match/Prefabs/MatchState.prefab")
             .GetComponent<MatchAuthoring>().RoundDurationSeconds == 120, "Saved duration is not 120 seconds.");
@@ -127,9 +127,9 @@ public static class TerritoryChecks
         using var world = new World("Territory composition check");
         SimulationComposition.Install(world);
         var order = world.GetExistingSystemManaged<RobotSimulationGroup>().ManagedSystems
-            .Where(system => system is MatchReadinessSystem or RobotActionsGroup or RoundClockSystem or RoundScoreSystem)
+            .Where(system => system is RoundStartSystem or RobotActionsGroup or RoundClockSystem or RoundScoreSystem)
             .ToArray();
-        Check(order.Length == 4 && order[0] is MatchReadinessSystem && order[1] is RobotActionsGroup
+        Check(order.Length == 4 && order[0] is RoundStartSystem && order[1] is RobotActionsGroup
             && order[2] is RoundClockSystem && order[3] is RoundScoreSystem, "Round systems run in the wrong order.");
     }
 

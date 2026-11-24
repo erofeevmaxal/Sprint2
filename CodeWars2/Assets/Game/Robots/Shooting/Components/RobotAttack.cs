@@ -15,6 +15,11 @@ namespace Sprint2.Robots.Shooting
         public float Cooldown;
         public float Damage;
         public float Stamina;
+        public float MaxStamina;
+        public float DamageMultiplier;
+        public float ProjectileScale;
+        public int PaintRadius;
+        public int SpreadPairs;
         public double ReadyAt;
         public double BlockedAt;
         public bool FireRequested;

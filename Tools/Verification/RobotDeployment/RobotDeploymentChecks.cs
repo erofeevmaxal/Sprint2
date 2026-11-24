@@ -1,3 +1,4 @@
+using Sprint2.Balance;
 using System;
 using System.Linq;
 using Sprint2.Affiliation;
@@ -38,7 +39,7 @@ public static class RobotDeploymentChecks
         for (int i = 0; i < prefabs.Length; i++)
         {
             var robot = prefabs[i].GetComponent<RobotBodyAuthoring>();
-            Check(robot.Kind == (RobotKind)i && robot.AttackCost == costs[i], "Invalid robot prefab configuration.");
+            Check(robot.Kind == (RobotKind)i && BalanceConfig.Read<RobotBalance>(robot.Config).AttackCost == costs[i], "Invalid robot prefab configuration.");
         }
         var view = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Match/Prefabs/RoundRobotView.prefab")
             .GetComponent<RobotEntityView>();

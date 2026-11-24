@@ -1,0 +1,12 @@
+{
+  "MaxElixir": 10,
+  "ElixirPerSecond": 0.2,
+  "InitialElixir": 2,
+  "RoundDurationSeconds": 600,
+  "EnemyTerritoryDamagePerSecond": 20,
+  "CommonCost": 3,
+  "TankCost": 6,
+  "BigCost": 8,
+  "SprayCost": 4,
+  "PushCost": 3
+}

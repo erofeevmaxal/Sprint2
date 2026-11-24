@@ -1,0 +1,58 @@
+using UnityEngine;
+
+namespace Sprint2.Presentation.Simulation
+{
+    public sealed partial class MatchControlsView
+    {
+        private Rect HandBounds(Rect arena, int count)
+        {
+            float width = Mathf.Min(arena.width * 0.94f, 400 * matchCanvas.scaleFactor, arena.height * 0.90f);
+            float height = width / count + width * 0.065f;
+            return new Rect(arena.center.x - width / 2, arena.yMax - height - 5, width, height);
+        }
+
+        private static Rect HandCard(Rect hand, int index, int count)
+        {
+            float inset = hand.width * 0.014f;
+            float slot = (hand.width - inset * 2) / count;
+            return new Rect(hand.x + inset + index * slot, hand.y + inset, slot - inset * 0.6f, slot - inset);
+        }
+
+        private static void Plate(Rect area, Color color, float radius)
+        {
+            GUI.DrawTexture(area, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0, color, 0, radius);
+        }
+
+        private static void DrawHandCard(Rect card, Texture2D portrait, bool available, bool selected)
+        {
+            var edge = selected ? new Color(0.77f, 0.96f, 0.48f) : new Color(0.41f, 0.48f, 0.68f);
+            Plate(card, edge, card.width * 0.12f);
+            var face = new Rect(card.x + 2, card.y + 2, card.width - 4, card.height - 4);
+            Plate(face, new Color(0.15f, 0.19f, 0.30f), card.width * 0.10f);
+            float padding = card.width * 0.09f;
+            GUI.DrawTexture(new Rect(card.x + padding, card.y + padding, card.width - padding * 2,
+                card.height - padding * 2), portrait, ScaleMode.ScaleToFit);
+            if (!available) Plate(card, new Color(0.05f, 0.07f, 0.12f, 0.62f), card.width * 0.12f);
+        }
+
+        private static void DrawHandTray(Rect hand, float fraction, float capacity)
+        {
+            Plate(hand, new Color(0.05f, 0.07f, 0.13f, 0.94f), hand.width * 0.025f);
+            var track = new Rect(hand.x + hand.width * 0.035f, hand.yMax - hand.width * 0.055f,
+                hand.width * 0.93f, hand.width * 0.032f);
+            Plate(track, new Color(0.22f, 0.14f, 0.34f), track.height / 2);
+            var fill = track;
+            fill.width *= Mathf.Clamp01(fraction);
+            if (fill.width > 0)
+            {
+                Plate(fill, new Color(0.74f, 0.35f, 0.97f), track.height / 2);
+                fill.height *= 0.35f;
+                Plate(fill, new Color(0.94f, 0.69f, 1f), fill.height / 2);
+            }
+
+            for (int i = 1; i < capacity; i++)
+                Plate(new Rect(track.x + track.width * i / capacity, track.y, 1, track.height),
+                    new Color(0.12f, 0.08f, 0.22f, 0.7f), 0);
+        }
+    }
+}

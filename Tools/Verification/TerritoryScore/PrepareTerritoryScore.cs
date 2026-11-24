@@ -17,6 +17,6 @@ public static class PrepareTerritoryScore
         }
         finally { PrefabUtility.UnloadPrefabContents(root); }
         AssetDatabase.SaveAssets();
-        return "Saved TerritoryScore HUD prefab and installed it in ProgrammingShell; existing header clock hidden, arena viewport reserves top space. No game launched.";
+        return "Saved TerritoryScore HUD prefab and installed it in ProgrammingShell; existing header clock hidden, HUD overlays the full arena viewport. No game launched.";
     }
 }

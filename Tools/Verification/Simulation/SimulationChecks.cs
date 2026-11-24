@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Sprint2.Arena.Cells;
 using Sprint2.Composition;
 using Sprint2.Match;
 using Sprint2.Programming;
@@ -27,8 +28,7 @@ public static class SimulationChecks
         results.Add("A document warning remains until corrected, including an error in the second robot program.");
         Executors();
         results.Add("Separate executors target their own robots, wait for completion, handle turns/repeats/state changes and yield bounded work.");
-        Readiness();
-        results.Add("Two-player readiness gates start; the solo opponent is automatically ready.");
+        results.Add(CheckAutomaticStart());
         SavedResources();
         results.Add("Saved Main links the simulation subscene; four bodies, four executors, two own-program tabs and persistent warning controls are present.");
         return results.ToArray();
@@ -152,39 +152,49 @@ public static class SimulationChecks
         Check(!execution.Waiting, "Repeat failed to finish its state.");
     }
 
-    private static void Readiness()
+    public static string CheckAutomaticStart()
     {
-        using var world = new World("Edit-mode readiness checks");
+        using var world = new World("Edit-mode round start checks");
         var manager = world.EntityManager;
-        Entity entity = manager.CreateEntity(typeof(MatchState));
-        var system = world.GetOrCreateSystemManaged<MatchReadinessSystem>();
-        manager.SetComponentData(entity, new MatchState { PlayerOneReady = true });
+        Entity entity = manager.CreateEntity(typeof(MatchState), typeof(RoundRoster), typeof(RoundClock), typeof(RoundResult));
+        manager.AddBuffer<PlayerDeployment>(entity);
+        manager.AddBuffer<ScoredCell>(entity);
+        manager.SetComponentData(entity, new MatchState { RoundNumber = 1 });
+        var system = world.GetOrCreateSystemManaged<RoundStartSystem>();
+        var firstBase = manager.CreateEntity(typeof(StartingTerritory));
+        var secondBase = manager.CreateEntity(typeof(StartingTerritory));
+        manager.SetComponentData(firstBase, new StartingTerritory { Seeded = true });
         system.Update();
-        Check(!manager.GetComponentData<MatchState>(entity).Running, "One ready player started a two-player match.");
-        manager.SetComponentData(entity, new MatchState { PlayerOneReady = true, PlayerTwoReady = true });
+        Check(!manager.GetComponentData<MatchState>(entity).Running, "Round started before both bases were seeded.");
+        manager.SetComponentData(secondBase, new StartingTerritory { Seeded = true });
         system.Update();
-        Check(manager.GetComponentData<MatchState>(entity).Running, "Both ready players did not start.");
-        manager.SetComponentData(entity, new MatchState());
-        manager.AddComponentData(entity, new LocalMatchSettings { OpponentStartsReady = true });
-        system.Update();
-        Check(!manager.GetComponentData<MatchState>(entity).PlayerTwoReady, "Shared readiness applied local setup.");
+        Check(manager.GetComponentData<MatchState>(entity).Running, "Round did not start automatically.");
 
-        var localSetup = world.GetOrCreateSystemManaged<LocalMatchSetupSystem>();
-        localSetup.Update();
+        manager.SetComponentData(entity, new MatchState { Finished = true, RoundNumber = 1 });
         system.Update();
-        var state = manager.GetComponentData<MatchState>(entity);
-        Check(state.PlayerTwoReady && !state.Running, "Solo opponent readiness is incorrect.");
-        state.PlayerOneReady = true;
-        manager.SetComponentData(entity, state);
+        Check(!manager.GetComponentData<MatchState>(entity).Running, "Finished round restarted.");
+
+        manager.SetComponentData(entity, new MatchState { Finished = true, RoundNumber = 1, NextRoundRequested = true });
+        manager.SetComponentData(entity, new RoundResult { Counted = true });
+        world.GetOrCreateSystemManaged<NextRoundSystem>().Update();
         system.Update();
-        Check(manager.GetComponentData<MatchState>(entity).Running, "Solo match did not start after own readiness.");
+        var nextRound = manager.GetComponentData<MatchState>(entity);
+        Check(nextRound.RoundNumber == 2 && nextRound.Running, "Next round did not start automatically.");
+
+        var shell = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/Game/Prefabs/ProgrammingShell.prefab");
+        var controls = shell.GetComponent<Sprint2.Presentation.Simulation.MatchControlsView>();
+        Check(shell.transform.Find("Header/MatchControls/Ready") == null, "Ready button was saved in the shell.");
+        Check(shell.transform.Find("Header/MatchControls/Surrender") == null, "Surrender button was saved in the shell.");
+        Check(controls != null && controls.Status != null && controls.Timer != null,
+            "Match controls are missing references.");
+        return "First and subsequent rounds start automatically after both bases are seeded. Finished rounds stay finished. The shell has status and timer controls and no Ready or Surrender buttons.";
     }
 
     private static void SavedResources()
     {
         var shell = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.GameObject>("Assets/Game/Prefabs/ProgrammingShell.prefab");
         var controls = shell.GetComponent<Sprint2.Presentation.Simulation.MatchControlsView>();
-        Check(controls != null && controls.ReadyButton != null && controls.WarningText != null && controls.EditorInput != null, "Shell controls are not saved.");
+        Check(controls != null && controls.WarningText != null && controls.EditorInput != null, "Shell controls are not saved.");
         Check(controls.Editor.UnitButtons.Length == 2, "Editor includes opponent or unused program tabs.");
         var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(Sprint2.Editor.SimulationSceneSetup.ScenePath, UnityEditor.SceneManagement.OpenSceneMode.Additive);
         try

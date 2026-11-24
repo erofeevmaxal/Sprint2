@@ -7,6 +7,9 @@ namespace Sprint2.Programming
         private int newestSlot;
         private int renameSlot = -1;
         private string previousSaveName;
+        private string previousRenameFeedback;
+        private ProgrammingToolsTab renameTools;
+        private bool closeToolsAfterRename;
 
         internal int ProgramCount => UnitButtons.Length;
 
@@ -19,22 +22,27 @@ namespace Sprint2.Programming
             return data.programs[slot];
         }
 
-        internal void RenameProgram(int slot, string name)
+        private void RenameProgram(int slot, string name)
         {
             if (data.names.Length <= slot) System.Array.Resize(ref data.names, slot + 1);
-            data.names[slot] = name.Trim();
-            ApplyEditing();
+            data.names[slot] = name;
+            UnitButtons[slot].GetComponentInChildren<UnityEngine.UI.Text>().text = name;
             SaveDraft();
         }
 
         internal void AddProgram() => SetRobotCount(UnitButtons.Length + 1);
 
-        internal void BeginRenameProgram(int slot)
+        private void BeginRenameProgram(int slot)
         {
             if (renameSlot >= 0) return;
+            renameTools = GetComponent<ProgrammingToolsTab>();
+            closeToolsAfterRename = !renameTools.Panel.activeSelf;
+            renameTools.SetOpen(true);
+
             renameSlot = slot;
             previousSaveName = SaveName.text;
-            SaveName.text = ProgramName(slot);
+            previousRenameFeedback = Feedback.text;
+            SaveName.SetTextWithoutNotify(ProgramName(slot));
             Feedback.text = "Введи название программы и нажми Enter.";
             SaveName.onEndEdit.AddListener(FinishRenameProgram);
             SaveName.ActivateInputField();
@@ -45,8 +53,13 @@ namespace Sprint2.Programming
             SaveName.onEndEdit.RemoveListener(FinishRenameProgram);
             int slot = renameSlot;
             renameSlot = -1;
-            SaveName.text = previousSaveName;
-            if (!string.IsNullOrWhiteSpace(name)) RenameProgram(slot, name);
+            SaveName.SetTextWithoutNotify(previousSaveName);
+            Feedback.text = previousRenameFeedback;
+            if (closeToolsAfterRename) renameTools.SetOpen(false);
+
+            name = name?.Trim();
+            if (isActiveAndEnabled && !SaveName.wasCanceled && !string.IsNullOrEmpty(name) && name != ProgramName(slot))
+                RenameProgram(slot, name);
         }
 
         internal bool IsSelectedProgramLocked => IsProgramLocked(selected);
@@ -81,8 +94,6 @@ namespace Sprint2.Programming
             BlockInput.blocksRaycasts = editingAllowed;
             Workspace.BlockEditingEnabled = editable;
             NewButton.interactable = LoadButton.interactable = editable;
-            for (int i = 0; i < UnitButtons.Length; i++)
-                UnitButtons[i].GetComponentInChildren<UnityEngine.UI.Text>().text = ProgramName(i);
         }
     }
 }

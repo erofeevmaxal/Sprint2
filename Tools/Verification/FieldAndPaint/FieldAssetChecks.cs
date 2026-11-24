@@ -1,3 +1,4 @@
+using Sprint2.Balance;
 using System;
 using System.Linq;
 using Sprint2.Arena.Cells;
@@ -45,7 +46,7 @@ public static class FieldAssetChecks
                 robotHover |= roots.Any(root => root.GetComponentInChildren<RobotPaintHover>(true) != null);
                 foreach (var robot in roots.SelectMany(root => root.GetComponentsInChildren<RobotBodyAuthoring>(true)))
                 {
-                    Check(robot.PaintRefillPerSecond == 5, "Robot refill configuration is missing.");
+                    Check(BalanceConfig.Read<RobotBalance>(robot.Config).PaintRefillPerSecond == 5, "Robot refill configuration is missing.");
                     robots++;
                 }
                 foreach (var cell in roots.SelectMany(root => root.GetComponentsInChildren<ArenaCellAuthoring>(true)))

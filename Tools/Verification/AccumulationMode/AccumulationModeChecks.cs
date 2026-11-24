@@ -7,7 +7,6 @@ using Sprint2.Arena.Spawning;
 using Sprint2.Equipment;
 using Sprint2.WorldObjects.Selection;
 using Sprint2.Presentation.Robots;
-using Sprint2.Presentation.Simulation;
 using Sprint2.Programming;
 using Sprint2.Programming.Compilation;
 using Sprint2.Programming.Execution;
@@ -53,9 +52,6 @@ public static class AccumulationModeChecks
             }
             finally { UnityEngine.Object.DestroyImmediate(fixture); UnityEngine.Object.DestroyImmediate(generatorFixture); }
             var manager = world.EntityManager;
-            SoloSession.Accumulation = true;
-            try { world.GetOrCreateSystemManaged<LocalMatchSetupSystem>().Update(); }
-            finally { SoloSession.Accumulation = false; }
             using var matchQuery = manager.CreateEntityQuery(typeof(MatchState), typeof(RoundRoster));
             var match = matchQuery.GetSingletonEntity();
             var prefab = manager.GetComponentData<RoundRoster>(match).RobotPrefab;
@@ -117,7 +113,6 @@ public static class AccumulationModeChecks
                 }
                 var state = manager.GetComponentData<MatchState>(match);
                 state.Running = true;
-                state.PlayerOneReady = state.PlayerTwoReady = true;
                 state.SurrenderRequested = round == 2;
                 manager.SetComponentData(match, state);
                 var clock = manager.GetComponentData<RoundClock>(match);
@@ -159,8 +154,7 @@ public static class AccumulationModeChecks
                 }
                 state = manager.GetComponentData<MatchState>(match);
                 Check(state.RoundNumber == round + 1 && state.RobotsPerPlayer == round + 1, "Wrong round or roster count.");
-                Check(!state.Running && !state.Finished && !state.PlayerOneReady && state.PlayerTwoReady,
-                    "Readiness was not reset for solo mode.");
+                Check(!state.Running && !state.Finished, "Round did not reset before automatic start.");
                 Check(robots.CalculateEntityCount() == (round + 1) * 2 && executors.CalculateEntityCount() == (round + 1) * 2,
                     "Expected one new robot and executor per player.");
                 Check(!manager.GetComponentData<RoundResult>(match).Counted, "Score result was not reset.");
@@ -183,7 +177,7 @@ public static class AccumulationModeChecks
         }
         finally { if (opened) EditorSceneManager.CloseScene(scene, true); }
         var shell = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Prefabs/ProgrammingShell.prefab");
-        Check(shell.GetComponent<MatchControlsView>().SurrenderButton != null, "Surrender button missing.");
+        Check(shell.transform.Find("Header/MatchControls/Surrender") == null, "Surrender button still present.");
         var editor = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Prefabs/ProgrammingEditor.prefab").GetComponent<NativeProgrammingEditor>();
         Check(editor.UnitButtonPrefab != null, "Program tab prefab missing.");
         Check(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Arena/Assets/PlayerBases.prefab").GetComponent<RoundRobotViews>().RobotPrefab != null,

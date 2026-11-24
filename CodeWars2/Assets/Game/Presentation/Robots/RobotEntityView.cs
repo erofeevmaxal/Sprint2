@@ -15,6 +15,7 @@ namespace Sprint2.Presentation.Robots
     {
         [Range(0, 1)] public int Player;
         [Min(0)] public int Slot;
+        public Sprite[] Bodies;
         public SpriteRenderer Gear;
         public Sprite[] GearByKind;
 
@@ -64,19 +65,18 @@ namespace Sprint2.Presentation.Robots
 
             if (entity == Entity.Null) return;
             var pose = world.EntityManager.GetComponentData<LocalTransform>(entity);
-            appearance.SetColor(world.EntityManager.GetComponentData<ColorAffiliation>(entity).Color);
+            var team = world.EntityManager.GetComponentData<ColorAffiliation>(entity).Color;
             if (world.EntityManager.HasComponent<CombatHealth>(entity))
             {
                 var health = world.EntityManager.GetComponentData<CombatHealth>(entity);
                 var attack = world.EntityManager.GetComponentData<RobotAttack>(entity);
                 double effectAt = System.Math.Max(health.HitAt, attack.BlockedAt);
                 float pulse = Mathf.Clamp01(1 - (float)(world.Time.ElapsedTime - effectAt) / 0.45f);
-                appearance.Renderer.color = Color.Lerp(Color.white, new Color(1, 0.2f, 0.2f), pulse);
-                if (Gear != null)
-                {
-                    Gear.sprite = GearByKind[(int)attack.Kind];
-                    Gear.color = appearance.Renderer.color;
-                }
+                appearance.enabled = false;
+                appearance.Renderer.sprite = Bodies[(int)attack.Kind];
+                var tint = team == AffiliationColor.Red ? new Color(1f, 0.52f, 0.54f) : Color.white;
+                appearance.Renderer.color = Color.Lerp(tint, new Color(1, 0.2f, 0.2f), pulse);
+                if (Gear != null) Gear.enabled = false;
             }
             transform.SetPositionAndRotation(new Vector3(pose.Position.x, pose.Position.y, transform.position.z), pose.Rotation);
         }

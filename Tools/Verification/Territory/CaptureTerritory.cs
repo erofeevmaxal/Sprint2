@@ -65,12 +65,6 @@ public static class CaptureTerritory
             canvas.planeDistance = 1;
             var resultView = results.GetComponent<RoundResultsView>();
             resultView.Panel.SetActive(true);
-            var snapshot = Enumerable.Range(0, 900).Select(i => new ScoredCell
-            {
-                Coordinate = new int2(i % 40 - 20, i / 40 - 12),
-                Owner = i % 3 == 0 ? TerritoryOwner.Red : TerritoryOwner.Blue
-            }).ToArray();
-            typeof(RoundResultsView).GetField("snapshot", Private).SetValue(resultView, snapshot);
             var score = new RoundResult { Counted = true, BlueCells = 600, RedCells = 300 };
             Canvas.ForceUpdateCanvases();
             typeof(RoundResultsView).GetMethod("Show", Private).Invoke(resultView, new object[] { score });
@@ -78,7 +72,7 @@ public static class CaptureTerritory
                 throw new Exception("Final counts were not shown immediately.");
             Canvas.ForceUpdateCanvases();
             camera.Render();
-            Save(target, Path.Combine(folder, "result-piles.png"));
+            Save(target, Path.Combine(folder, "result-scoreboard.png"));
             target.Release();
             target.width = 600;
             target.height = 900;
@@ -87,11 +81,10 @@ public static class CaptureTerritory
             resultView.Panel.SetActive(false);
             resultView.Panel.SetActive(true);
             Canvas.ForceUpdateCanvases();
-            typeof(RoundResultsView).GetMethod("LayoutTiles", Private).Invoke(resultView, new object[] { score });
             Canvas.ForceUpdateCanvases();
             resultView.Panel.GetComponent<RectMask2D>().PerformClipping();
             camera.Render();
-            Save(target, Path.Combine(folder, "result-piles-narrow.png"));
+            Save(target, Path.Combine(folder, "result-scoreboard-narrow.png"));
             return new[] { "Rendered synthetic field and 600:300 result in a temporary preview scene; immediate counts verified. No game launched.", folder };
         }
         finally

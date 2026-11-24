@@ -1,6 +1,5 @@
 using System.IO;
 using Sprint2.Presentation.Results;
-using Sprint2.Presentation.Robots;
 using Sprint2.Programming;
 using UnityEditor;
 using UnityEngine;
@@ -24,7 +23,11 @@ namespace Sprint2.Editor
             if (results != null) instance.transform.SetSiblingIndex(results.GetSiblingIndex());
 
             var viewport = (RectTransform)panel.Find("ArenaViewport");
-            viewport.offsetMax = new Vector2(viewport.offsetMax.x, -108);
+            Fill(viewport);
+            var image = (RectTransform)viewport.Find("ArenaImage");
+            var fitter = image.GetComponent<AspectRatioFitter>();
+            if (fitter != null) Object.DestroyImmediate(fitter);
+            Fill(image);
             var controls = shell.GetComponent<Sprint2.Presentation.Simulation.MatchControlsView>();
             if (controls.Timer != null) controls.Timer.gameObject.SetActive(false);
         }
@@ -101,9 +104,8 @@ namespace Sprint2.Editor
             Inset(face.rectTransform, 3);
             var icon = Box("Robot", face.transform, Color.white);
             Inset(icon.rectTransform, 3);
-            var robot = AssetDatabase.LoadAssetAtPath<GameObject>(
-                "Assets/Game/Robots/Prefabs/" + (red ? "RedRobot" : "BlueRobot") + ".prefab").GetComponent<RobotIdleView>();
-            icon.sprite = red ? robot.Red.Idle : robot.Blue.Idle;
+            icon.sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/RobotBodies/Common.png");
+            if (red) icon.color = new Color(1, 0.52f, 0.54f);
             icon.preserveAspect = true;
             icon.raycastTarget = false;
         }

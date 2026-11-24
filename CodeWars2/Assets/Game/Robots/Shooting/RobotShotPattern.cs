@@ -13,9 +13,9 @@ namespace Sprint2.Robots.Shooting
         public const float LayerSpacing = 0.56f;
         public const float SpreadDegrees = 6;
 
-        public static float2 Direction(float2 forward, int line)
+        public static float2 Direction(float2 forward, int line, float spreadDegrees = SpreadDegrees)
         {
-            float angle = math.radians(line * SpreadDegrees);
+            float angle = math.radians(line * spreadDegrees);
             math.sincos(angle, out float sine, out float cosine);
             return new float2(forward.x * cosine - forward.y * sine, forward.x * sine + forward.y * cosine);
         }

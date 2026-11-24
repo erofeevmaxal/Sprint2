@@ -1,6 +1,4 @@
-using Sprint2.Arena.Cells;
 using Sprint2.Match;
-using Sprint2.Presentation.Arena;
 using Unity.Entities;
 using UnityEngine;
 using UnityEngine.UI;
@@ -10,8 +8,8 @@ namespace Sprint2.Presentation.Results
     public sealed class RoundResultsView : MonoBehaviour
     {
         public GameObject Panel;
-        public RectTransform PileArea;
-        public Image[] Tiles;
+        public Image Accent;
+        public Image Emblem;
         public Text Heading;
         public Text BlueCount;
         public Text RedCount;
@@ -19,8 +17,6 @@ namespace Sprint2.Presentation.Results
 
         private World world;
         private EntityQuery query;
-        private ScoredCell[] snapshot;
-        private Vector2 lastPileSize;
         private float advanceAt;
         private bool shown;
 
@@ -32,7 +28,7 @@ namespace Sprint2.Presentation.Results
             {
                 Disconnect();
                 world = current;
-                query = world.EntityManager.CreateEntityQuery(typeof(MatchState), typeof(RoundResult), typeof(ScoredCell));
+                query = world.EntityManager.CreateEntityQuery(typeof(MatchState), typeof(RoundResult));
                 shown = false;
             }
             if (query.IsEmptyIgnoreFilter) return;
@@ -48,14 +44,9 @@ namespace Sprint2.Presentation.Results
             var entity = query.GetSingletonEntity();
             if (!shown)
             {
-                snapshot = world.EntityManager.GetBuffer<ScoredCell>(entity, true).AsNativeArray().ToArray();
                 Show(result);
                 advanceAt = Time.unscaledTime + 1.5f;
                 shown = true;
-            }
-            else if (lastPileSize != PileArea.rect.size)
-            {
-                LayoutTiles(result);
             }
 
             if (Time.unscaledTime < advanceAt) return;
@@ -71,38 +62,14 @@ namespace Sprint2.Presentation.Results
             RedCount.text = result.RedScore.ToString();
             Heading.text = result.Winner == 0 ? "НИЧЬЯ"
                 : result.Winner > 0 ? "ПОБЕДА СИНИХ" : "ПОБЕДА КРАСНЫХ";
-            Detail.text = $"Клетки: {result.BlueCells} : {result.RedCells}";
-
+            Color team = result.Winner == 0 ? Color.white : result.Winner > 0 ? BlueCount.color : RedCount.color;
+            Accent.color = Heading.color = team;
+            Emblem.color = result.Winner < 0 ? new Color(1, 0.62f, 0.65f) : Color.white;
+            Detail.text = result.BlueBaseDestroyed && result.RedBaseDestroyed ? "Обе базы уничтожены"
+                : result.BlueBaseDestroyed ? "Синяя база уничтожена"
+                : result.RedBaseDestroyed ? "Красная база уничтожена"
+                : result.Winner == 0 ? "Команды захватили поровну клеток" : "Победа по захваченной территории";
             Panel.SetActive(true);
-            LayoutTiles(result);
-        }
-
-        private void LayoutTiles(RoundResult result)
-        {
-            var bounds = PileArea.rect;
-            int maximum = Mathf.Max(result.BlueCells, result.RedCells);
-            float size = ResultPileLayout.TileSize(maximum, bounds);
-            int blueIndex = 0;
-            int redIndex = 0;
-
-            for (int i = 0; i < Tiles.Length; i++)
-            {
-                var tile = Tiles[i];
-                bool visible = i < snapshot.Length;
-                tile.gameObject.SetActive(visible);
-                if (!visible) continue;
-
-                var owner = snapshot[i].Owner;
-                bool red = owner == TerritoryOwner.Red;
-                int index = red ? redIndex++ : blueIndex++;
-                int count = red ? result.RedCells : result.BlueCells;
-                tile.color = TerritoryPalette.Color(owner);
-                tile.rectTransform.anchoredPosition = ResultPileLayout.Position(index, count, maximum, red, bounds);
-                tile.rectTransform.sizeDelta = Vector2.one * size;
-                tile.rectTransform.localRotation = Quaternion.Euler(0, 0, ResultPileLayout.Angle(index));
-            }
-
-            lastPileSize = bounds.size;
         }
 
         private void OnDestroy() => Disconnect();

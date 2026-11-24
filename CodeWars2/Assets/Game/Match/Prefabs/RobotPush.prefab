@@ -49,22 +49,10 @@ MonoBehaviour:
   Player: 0
   Slot: 0
   Color: 0
-  Speed: 5.4
-  AccelerationTime: 0.2
-  BrakingTime: 0.2
-  TurnSpeed: 225
-  Health: 100
   Kind: 4
-  Mass: 1.3
-  AttackRecharge: 30
-  AttackCost: 20
-  AttackCooldown: 0.2
-  PaintCapacity: 20
-  PaintRefillPerSecond: 5
-  ShootingConfig: {fileID: 11400000, guid: a46cbf08606305b4c9c3e052a2bd5475, type: 2}
-  PushDistance: 2
-  PushSpeed: 12
-  PushRecoil: 0.35
+  ShootingConfig: {fileID: 4900000, guid: a46cbf08606305b4c9c3e052a2bd5475, type: 3}
+  BulletPrefab: {fileID: 1000, guid: fb26398e4a270fa459128a05a06fbb25, type: 3}
+  Config: {fileID: 4900000, guid: 78f2dee1228344e5a2cfdaba20d4b82b, type: 3}
 --- !u!135 &6819751187187247845
 SphereCollider:
   m_ObjectHideFlags: 0

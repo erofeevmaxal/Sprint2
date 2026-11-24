@@ -15,20 +15,17 @@ namespace Sprint2.Editor
             var viewport = ProgrammingUiStyle.Rect("ArenaViewport", panel);
             viewport.anchorMin = Vector2.zero;
             viewport.anchorMax = Vector2.one;
-            viewport.offsetMin = new Vector2(12, 12);
-            viewport.offsetMax = new Vector2(-12, -12);
+            ProgrammingUiStyle.Fill(viewport);
 
             var image = new GameObject("ArenaImage", typeof(RectTransform), typeof(CanvasRenderer),
-                typeof(RawImage), typeof(AspectRatioFitter));
+                typeof(RawImage));
             image.transform.SetParent(viewport, false);
             var texture = AssetDatabase.LoadAssetAtPath<RenderTexture>(TexturePath);
             var rawImage = image.GetComponent<RawImage>();
             rawImage.texture = texture;
             ConfigureNavigation(rawImage);
 
-            var aspect = image.GetComponent<AspectRatioFitter>();
-            aspect.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
-            aspect.aspectRatio = (float)texture.width / texture.height;
+            ProgrammingUiStyle.Fill(rawImage.rectTransform);
         }
 
         internal static void ConfigureNavigation(RawImage image)

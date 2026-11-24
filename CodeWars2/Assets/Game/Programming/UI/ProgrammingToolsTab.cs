@@ -17,7 +17,7 @@ namespace Sprint2.Programming
             SetOpen(false);
         }
 
-        private void SetOpen(bool open)
+        internal void SetOpen(bool open)
         {
             Panel.SetActive(open);
             Dismiss.gameObject.SetActive(open);

@@ -21,7 +21,7 @@ namespace Sprint2.Robots.Shooting
             foreach (var (attack, color, pose, entity) in SystemAPI.Query<RefRW<RobotAttack>,
                          RefRO<ColorAffiliation>, RefRO<LocalTransform>>().WithEntityAccess())
             {
-                attack.ValueRW.Stamina = math.min(100, attack.ValueRO.Stamina + dt * attack.ValueRO.Recharge);
+                attack.ValueRW.Stamina = math.min(attack.ValueRO.MaxStamina, attack.ValueRO.Stamina + dt * attack.ValueRO.Recharge);
                 if (!attack.ValueRO.FireRequested) continue;
                 attack.ValueRW.FireRequested = false;
                 var weapon = EntityManager.GetComponentData<RobotWeapon>(entity);

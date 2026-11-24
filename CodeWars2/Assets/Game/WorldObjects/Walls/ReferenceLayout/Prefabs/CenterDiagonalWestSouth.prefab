@@ -207,7 +207,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9fa69bee92cd7ce4a825f25f0ed8a129, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.WorldObjects.Walls.WallAuthoring
-  Mass: 50
-  PaintCapacity: 10
   ObjectId: 20011
   Color: -1
+  Config: {fileID: 4900000, guid: 3df7ed9f9abb410a8b0359045b8ebd36, type: 3}

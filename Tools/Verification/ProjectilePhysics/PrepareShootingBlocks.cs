@@ -31,7 +31,6 @@ public static class PrepareShootingBlocks
             AssetDatabase.SaveAssets();
             AssetDatabase.ForceReserializeAssets(new[]
             {
-                "Assets/Game/Robots/Shooting/Configuration/RobotShooting.asset",
                 "Assets/Game/WorldObjects/StationaryPOI/Cannon/Cannon.prefab"
             });
         }

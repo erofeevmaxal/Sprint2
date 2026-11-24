@@ -29,8 +29,8 @@ namespace Sprint2.Presentation.Paint
                     rect.xMax + 1, rect.yMax + 1), BorderColor, bar.Alpha);
                 AddQuad(mesh, rect, EmptyColor, bar.Alpha);
 
-                float blue = bar.Capacity > 0 ? Mathf.Clamp01((float)bar.Blue / bar.Capacity) : 0;
-                float red = bar.Capacity > 0 ? Mathf.Clamp01((float)bar.Red / bar.Capacity) : 0;
+                float blue = bar.Capacity > 0 ? Mathf.Clamp01(bar.Blue / bar.Capacity) : 0;
+                float red = bar.Capacity > 0 ? Mathf.Clamp01(bar.Red / bar.Capacity) : 0;
                 AddQuad(mesh, new Rect(rect.xMin, rect.yMin, rect.width * blue, rect.height), BlueColor, bar.Alpha);
                 AddQuad(mesh, new Rect(rect.xMax - rect.width * red, rect.yMin,
                     rect.width * red, rect.height), RedColor, bar.Alpha);

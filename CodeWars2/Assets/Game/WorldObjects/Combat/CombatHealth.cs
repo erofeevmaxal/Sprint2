@@ -10,16 +10,14 @@ namespace Sprint2.WorldObjects.Combat
     {
         public float Current;
         public float Maximum;
-        public float TerritoryDamage;
         public float TerritoryTimer;
         public double HitAt;
         public bool OnEnemyTerritory;
 
-        public static CombatHealth Full(float maximum, float territoryDamage = 0) => new CombatHealth
+        public static CombatHealth Full(float maximum) => new CombatHealth
         {
             Current = maximum,
             Maximum = maximum,
-            TerritoryDamage = territoryDamage,
             HitAt = double.NegativeInfinity
         };
 

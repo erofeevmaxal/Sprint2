@@ -22,7 +22,7 @@ public static class CheckLayout
 
             Require(root.transform.Find("MatchControls") == null, "Bottom bar remains");
             Require(root.transform.Find("Header/Title") == null, "Title remains");
-            Require(root.transform.Find("Header/MatchControls/Ready") != null, "Ready button missing");
+            Require(root.transform.Find("Header/MatchControls/Ready") == null, "Ready button still present");
             Require(root.transform.Find("Header/MatchControls/RoundTimer") != null, "Timer missing");
             Require(((RectTransform)root.transform.Find("Content")).offsetMin.y == 0, "Bottom gap remains");
             var header = (RectTransform)root.transform.Find("Header");

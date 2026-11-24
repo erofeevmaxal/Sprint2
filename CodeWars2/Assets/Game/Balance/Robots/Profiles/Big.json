@@ -1,0 +1,22 @@
+{
+  "Speed": 2.6,
+  "AccelerationTime": 0.2,
+  "BrakingTime": 0.2,
+  "TurnSpeed": 110,
+  "PaintCapacity": 20,
+  "PaintRefillPerSecond": 5,
+  "Health": 130,
+  "Mass": 2,
+  "AttackRecharge": 30,
+  "AttackCost": 30,
+  "AttackCooldown": 3,
+  "AttackDamage": 10,
+  "PushDistance": 2,
+  "PushSpeed": 12,
+  "PushRecoil": 0.35,
+  "MaxStamina": 100,
+  "AttackSpreadPairs": 0,
+  "AttackProjectileScale": 0.7,
+  "AttackDamageMultiplier": 3,
+  "AttackPaintRadius": 1
+}

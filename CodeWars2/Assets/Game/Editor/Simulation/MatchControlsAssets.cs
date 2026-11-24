@@ -14,6 +14,8 @@ namespace Sprint2.Editor
             var menu = root.GetComponent<ProgrammingMenu>();
             var view = root.GetComponent<MatchControlsView>();
             if (view == null) view = root.AddComponent<MatchControlsView>();
+            view.RobotPortraits = System.Array.ConvertAll(System.Enum.GetNames(typeof(Sprint2.Robots.Shooting.RobotKind)),
+                name => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Art/RobotBodies/{name}.png"));
             view.Editor = menu.Editor;
             view.EditorInput = menu.Editor.GetComponent<CanvasGroup>();
             if (view.EditorInput == null) view.EditorInput = menu.Editor.gameObject.AddComponent<CanvasGroup>();
@@ -26,20 +28,14 @@ namespace Sprint2.Editor
             Fill(bar.rectTransform);
             bar.rectTransform.offsetMax = new Vector2(-448, 0);
 
-            view.ReadyButton = Button("Ready", bar.transform, "Готов", 17);
-            var buttonRect = (RectTransform)view.ReadyButton.transform;
-            buttonRect.anchorMin = buttonRect.anchorMax = new Vector2(1, 0.5f);
-            buttonRect.sizeDelta = new Vector2(148, 36);
-            buttonRect.anchoredPosition = new Vector2(-86, 0);
-            view.ReadyButton.image.color = Accent;
-            view.ReadyButton.GetComponentInChildren<Text>().color = AccentInk;
-
-            view.Status = MenuAssets.Label("Status", bar.transform, "Подготовь программы своих роботов", 15,
+            view.Timer = MenuAssets.Label("RoundTimer", bar.transform, "--:--", 14,
                 Vector2.zero, Vector2.zero, Muted);
-            Fill(view.Status.rectTransform);
-            view.Status.rectTransform.offsetMin = new Vector2(16, 0);
-            view.Status.rectTransform.offsetMax = new Vector2(-176, 0);
-            view.Status.alignment = TextAnchor.MiddleLeft;
+            view.Timer.alignment = TextAnchor.MiddleCenter;
+            if (root.GetComponent<MatchViewLayout>().SimulationPanel.Find("TerritoryScore") != null)
+                view.Timer.gameObject.SetActive(false);
+
+            view.Status = MenuAssets.Label("Status", bar.transform, "Подготовка симуляции…", 15,
+                Vector2.zero, Vector2.zero, Muted);
 
             var previousWarning = root.transform.Find("ProgramWarning");
             if (previousWarning != null) Object.DestroyImmediate(previousWarning.gameObject);

@@ -66,16 +66,18 @@ namespace Sprint2.Presentation.Paint
             {
                 removed.Remove(entity);
                 var paint = manager.GetComponentData<WallPaint>(entity);
+                float blue = paint.BlueAmount;
+                float red = paint.RedAmount;
                 if (!bars.TryGetValue(entity, out var bar))
                 {
-                    bar = new WallPaintBarState { Blue = paint.Blue, Red = paint.Red, Capacity = paint.Capacity };
+                    bar = new WallPaintBarState { Blue = blue, Red = red, Capacity = paint.Capacity };
                     bars.Add(entity, bar);
                 }
 
-                if (bar.Blue != paint.Blue || bar.Red != paint.Red || bar.Capacity != paint.Capacity)
+                if (bar.Blue != blue || bar.Red != red || bar.Capacity != paint.Capacity)
                     bar.VisibleUntil = now + ChangeDuration;
-                bar.Blue = paint.Blue;
-                bar.Red = paint.Red;
+                bar.Blue = blue;
+                bar.Red = red;
                 bar.Capacity = paint.Capacity;
 
                 var minimum = new float2(float.PositiveInfinity);

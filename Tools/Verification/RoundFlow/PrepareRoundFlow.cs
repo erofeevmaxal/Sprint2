@@ -1,7 +1,6 @@
 using System;
 using Sprint2.Match;
 using Sprint2.Presentation.Robots;
-using Sprint2.Presentation.Simulation;
 using Sprint2.Programming;
 using Sprint2.Programming.Execution;
 using Sprint2.Robots;
@@ -19,9 +18,8 @@ public static class PrepareRoundFlow
         PrepareRobot();
         PrepareViews();
         PrepareTabs();
-        PrepareControls();
         AssetDatabase.SaveAssets();
-        return "Round prefab, roster views, program tab prefab and surrender button saved.";
+        return "Round prefab, roster views and program tab prefab saved.";
     }
 
     private static void PrepareRobot()
@@ -74,29 +72,6 @@ public static class PrepareRoundFlow
             try { PrefabUtility.SaveAsPrefabAsset(copy, Folder + "RobotProgramTab.prefab"); }
             finally { UnityEngine.Object.DestroyImmediate(copy); }
             editor.UnitButtonPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(Folder + "RobotProgramTab.prefab").GetComponent<Button>();
-            PrefabUtility.SaveAsPrefabAsset(root, path);
-        }
-        finally { PrefabUtility.UnloadPrefabContents(root); }
-    }
-
-    private static void PrepareControls()
-    {
-        const string path = "Assets/Game/Prefabs/ProgrammingShell.prefab";
-        var root = PrefabUtility.LoadPrefabContents(path);
-        try
-        {
-            var controls = root.GetComponent<MatchControlsView>();
-            if (controls.SurrenderButton == null)
-            {
-                var button = UnityEngine.Object.Instantiate(controls.ReadyButton, controls.ReadyButton.transform.parent);
-                button.name = "Surrender";
-                button.GetComponentInChildren<Text>().text = "Сдаться";
-                var rect = (RectTransform)button.transform;
-                rect.anchoredPosition += new Vector2(-112, 0);
-                controls.SurrenderButton = button;
-                button.gameObject.SetActive(false);
-            }
-            controls.Status.rectTransform.offsetMax = new Vector2(-592, 0);
             PrefabUtility.SaveAsPrefabAsset(root, path);
         }
         finally { PrefabUtility.UnloadPrefabContents(root); }

@@ -21,7 +21,6 @@ namespace Sprint2.Composition
             InstallPresentation(world);
 
             var initialization = world.GetExistingSystemManaged<WorldInitializationGroup>();
-            initialization.AddSystemToUpdateList(world.GetOrCreateSystemManaged<LocalMatchSetupSystem>());
             initialization.AddSystemToUpdateList(world.GetOrCreateSystemManaged<CaptureSessionWorldSystem>());
         }
 
@@ -50,7 +49,7 @@ namespace Sprint2.Composition
 
             // Move the existing physics loop into our gated group; never add a second one.
             fixedStep.RemoveSystemFromUpdateList(physics);
-            simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<MatchReadinessSystem>());
+            simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<RoundStartSystem>());
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<DeploymentSystem>());
             simulation.AddSystemToUpdateList(actions);
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<PaintProjectileSystem>());
