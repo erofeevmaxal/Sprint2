@@ -106,15 +106,12 @@ public static class TerritoryScoreChecks
             score.RedFigurePaint = 30;
             const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Instance;
             var type = typeof(RoundResultsView);
-            type.GetField("result", flags).SetValue(view, score);
             var snapshot = Enumerable.Range(0, 11).Select(i => new ScoredCell
             {
                 Owner = i < 10 ? TerritoryOwner.Blue : TerritoryOwner.Red
             }).ToArray();
             type.GetField("snapshot", flags).SetValue(view, snapshot);
-            type.GetField("sources", flags).SetValue(view, new Vector2[11]);
-            type.GetField("elapsed", flags).SetValue(view, 10f);
-            type.GetMethod("Animate", flags).Invoke(view, null);
+            type.GetMethod("Show", flags).Invoke(view, new object[] { score });
             Check(view.Heading.text == "ПОБЕДА КРАСНЫХ" && view.BlueCount.text == "10" && view.RedCount.text == "31",
                 "Results ignore figure capacity.");
         }

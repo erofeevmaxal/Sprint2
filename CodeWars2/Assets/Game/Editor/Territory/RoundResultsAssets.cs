@@ -46,11 +46,6 @@ namespace Sprint2.Editor
                 }
 
                 view.Detail = Label(background.transform, "Detail", "1 клетка = 1 очко", 14, Muted, 0.09f, 0.15f);
-                view.SkipButton = Button("Skip", background.transform, "Показать результат сразу", 14);
-                var buttonRect = (RectTransform)view.SkipButton.transform;
-                buttonRect.anchorMin = new Vector2(0.25f, 0.025f);
-                buttonRect.anchorMax = new Vector2(0.75f, 0.08f);
-                buttonRect.offsetMin = buttonRect.offsetMax = Vector2.zero;
                 view.Panel.SetActive(false);
                 PrefabUtility.SaveAsPrefabAsset(resultRoot, ResultsPath);
             }
@@ -67,9 +62,6 @@ namespace Sprint2.Editor
                 var instance = (GameObject)PrefabUtility.InstantiatePrefab(
                     AssetDatabase.LoadAssetAtPath<GameObject>(ResultsPath), parent);
                 Fill((RectTransform)instance.transform);
-                var view = instance.GetComponent<RoundResultsView>();
-                view.ArenaImage = parent.GetComponentInChildren<RawImage>(true);
-                PrefabUtility.RecordPrefabInstancePropertyModifications(view);
                 PrefabUtility.RecordPrefabInstancePropertyModifications(instance.transform);
                 PrefabUtility.SaveAsPrefabAsset(root, ProgrammingShellAssets.PrefabPath);
             }

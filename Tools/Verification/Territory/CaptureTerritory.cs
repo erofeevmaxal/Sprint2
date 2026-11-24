@@ -65,36 +65,17 @@ public static class CaptureTerritory
             canvas.planeDistance = 1;
             var resultView = results.GetComponent<RoundResultsView>();
             resultView.Panel.SetActive(true);
-            var imageObject = new GameObject("Verification viewport", typeof(RectTransform), typeof(RawImage));
-            imageObject.transform.SetParent(results.transform, false);
-            imageObject.transform.SetAsFirstSibling();
-            resultView.ArenaImage = imageObject.GetComponent<RawImage>();
-            resultView.ArenaImage.color = Color.clear;
-            ((RectTransform)imageObject.transform).sizeDelta = new Vector2(1000, 800);
             var snapshot = Enumerable.Range(0, 900).Select(i => new ScoredCell
             {
                 Coordinate = new int2(i % 40 - 20, i / 40 - 12),
                 Owner = i % 3 == 0 ? TerritoryOwner.Red : TerritoryOwner.Blue
             }).ToArray();
             typeof(RoundResultsView).GetField("snapshot", Private).SetValue(resultView, snapshot);
-            typeof(RoundResultsView).GetField("sources", Private).SetValue(resultView, new Vector2[snapshot.Length]);
-            typeof(RoundResultsView).GetField("result", Private).SetValue(resultView,
-                new RoundResult { Counted = true, BlueCells = 600, RedCells = 300 });
-            for (int i = 0; i < resultView.Tiles.Length; i++)
-            {
-                resultView.Tiles[i].gameObject.SetActive(i < snapshot.Length);
-                if (i < snapshot.Length) resultView.Tiles[i].color = TerritoryPalette.Color(snapshot[i].Owner);
-            }
+            var score = new RoundResult { Counted = true, BlueCells = 600, RedCells = 300 };
             Canvas.ForceUpdateCanvases();
-            typeof(RoundResultsView).GetField("elapsed", Private).SetValue(resultView, 1.7f);
-            typeof(RoundResultsView).GetMethod("Animate", Private).Invoke(resultView, null);
-            if (int.Parse(resultView.BlueCount.text) <= 0 || int.Parse(resultView.BlueCount.text) >= 600
-                || int.Parse(resultView.RedCount.text) <= 0 || int.Parse(resultView.RedCount.text) >= 300)
-                throw new Exception("Animated counters do not follow tile arrivals.");
-            typeof(RoundResultsView).GetMethod("Skip", Private).Invoke(resultView, null);
-            typeof(RoundResultsView).GetMethod("Animate", Private).Invoke(resultView, null);
-            if (resultView.BlueCount.text != "600" || resultView.RedCount.text != "300" || resultView.SkipButton.gameObject.activeSelf)
-                throw new Exception("Skipping did not reveal the correct final counts.");
+            typeof(RoundResultsView).GetMethod("Show", Private).Invoke(resultView, new object[] { score });
+            if (resultView.BlueCount.text != "600" || resultView.RedCount.text != "300")
+                throw new Exception("Final counts were not shown immediately.");
             Canvas.ForceUpdateCanvases();
             camera.Render();
             Save(target, Path.Combine(folder, "result-piles.png"));
@@ -106,12 +87,12 @@ public static class CaptureTerritory
             resultView.Panel.SetActive(false);
             resultView.Panel.SetActive(true);
             Canvas.ForceUpdateCanvases();
-            typeof(RoundResultsView).GetMethod("Animate", Private).Invoke(resultView, null);
+            typeof(RoundResultsView).GetMethod("LayoutTiles", Private).Invoke(resultView, new object[] { score });
             Canvas.ForceUpdateCanvases();
             resultView.Panel.GetComponent<RectMask2D>().PerformClipping();
             camera.Render();
             Save(target, Path.Combine(folder, "result-piles-narrow.png"));
-            return new[] { "Rendered synthetic field and 600:300 result in a temporary preview scene; skip counts verified. No game launched.", folder };
+            return new[] { "Rendered synthetic field and 600:300 result in a temporary preview scene; immediate counts verified. No game launched.", folder };
         }
         finally
         {

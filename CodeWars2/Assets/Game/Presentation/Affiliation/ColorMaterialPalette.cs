@@ -9,7 +9,7 @@ namespace Sprint2.Presentation.Affiliation
         {
             AffiliationColor.Blue => new float4(0.45f, 0.53f, 0.9f, 1),
             AffiliationColor.Red => new float4(0.83f, 0.37f, 0.41f, 1),
-            _ => grayNeutral ? new float4(0.55f, 0.55f, 0.55f, 1) : new float4(0.5f, 0.6f, 0.73f, 1)
+            _ => grayNeutral ? new float4(0.39f, 0.43f, 0.59f, 1) : new float4(0.5f, 0.6f, 0.73f, 1)
         };
     }
 }

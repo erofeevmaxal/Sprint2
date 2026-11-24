@@ -118,7 +118,7 @@ public static class TerritoryChecks
         var shell = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Prefabs/ProgrammingShell.prefab");
         var results = shell.GetComponentInChildren<RoundResultsView>(true);
         Check(results != null && results.Tiles.Length == cells.Length && results.Tiles.All(tile => tile != null), "Results pool cannot display the full field.");
-        Check(results.ArenaImage != null && results.PileArea != null && results.SkipButton != null
+        Check(results.PileArea != null && results.BlueCount != null && results.RedCount != null
             && !results.Panel.activeSelf, "Results links or initial visibility are invalid.");
         Check(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Match/Prefabs/MatchState.prefab")
             .GetComponent<MatchAuthoring>().RoundDurationSeconds == 120, "Saved duration is not 120 seconds.");
