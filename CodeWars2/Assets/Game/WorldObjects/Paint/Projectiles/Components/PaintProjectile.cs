@@ -9,6 +9,7 @@ namespace Sprint2.WorldObjects.Paint
         public Entity SplashPrefab;
         public float2 Direction;
         public float Speed;
+        public float AgeSeconds;
         public int WallStrength;
         public float Damage;
         public int PaintRadius;

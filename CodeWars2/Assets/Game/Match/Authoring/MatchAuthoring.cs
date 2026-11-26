@@ -23,14 +23,17 @@ namespace Sprint2.Match
                 AddComponent(entity, new MatchState
                 {
                     RoundNumber = 1,
-                    EnemyTerritoryDamagePerSecond = balance.EnemyTerritoryDamagePerSecond
+                    EnemyTerritoryDamagePerSecond = balance.EnemyTerritoryDamagePerSecond,
+                    ProjectileLifetimeSeconds = Mathf.Max(0, balance.ProjectileLifetimeSeconds),
+                    ProjectileFigureImpulse = Mathf.Max(0, balance.ProjectileFigureImpulse)
                 });
                 AddComponent(entity, new RoundRoster
                 {
                     RobotPrefab = GetEntity(authoring.RoundRobotPrefab, TransformUsageFlags.Dynamic),
                     MaxElixir = balance.MaxElixir,
                     ElixirPerSecond = balance.ElixirPerSecond,
-                    InitialElixir = Mathf.Min(balance.InitialElixir, balance.MaxElixir)
+                    InitialElixir = Mathf.Min(balance.InitialElixir, balance.MaxElixir),
+                    DeploymentRotationDegreesPerSecond = Mathf.Max(0, balance.DeploymentRotationDegreesPerSecond)
                 });
                 var roster = AddBuffer<RobotRosterEntry>(entity);
                 AddRobot(roster, authoring.RoundRobotPrefab, balance.CommonCost);

@@ -1,4 +1,3 @@
-using Sprint2.Balance;
 using System;
 using System.Linq;
 using Sprint2.Affiliation;
@@ -35,11 +34,13 @@ public static class RobotDeploymentChecks
         var settings = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Match/Prefabs/MatchState.prefab")
             .GetComponent<MatchAuthoring>();
         var prefabs = new[] { settings.RoundRobotPrefab, settings.Tank, settings.Big, settings.Spray, settings.Push };
-        var costs = new[] { 4f, 100f, 30f, 30f, 20f };
         for (int i = 0; i < prefabs.Length; i++)
         {
             var robot = prefabs[i].GetComponent<RobotBodyAuthoring>();
-            Check(robot.Kind == (RobotKind)i && BalanceConfig.Read<RobotBalance>(robot.Config).AttackCost == costs[i], "Invalid robot prefab configuration.");
+            var kind = (RobotKind)i;
+            var expectedProfile = $"Assets/Game/Balance/Robots/Profiles/{kind}.json";
+            Check(robot.Kind == kind && AssetDatabase.GetAssetPath(robot.Config) == expectedProfile,
+                $"Invalid prefab or balance profile for {kind}.");
         }
         var view = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Match/Prefabs/RoundRobotView.prefab")
             .GetComponent<RobotEntityView>();
@@ -57,7 +58,7 @@ public static class RobotDeploymentChecks
                 bases.Any(item => item.Color == AffiliationColor.Red), "Expected one base per side.");
         });
 
-        return "PASS: robot prefabs, two team bases, empty robot field, new blocks, figure charge and base victory.";
+        return "PASS: robot placement and orientation, robot prefabs, two team bases, empty robot field, new blocks, figure charge and base victory.";
     }
 
     private static void CheckDeployment()
@@ -87,12 +88,20 @@ public static class RobotDeploymentChecks
         Check(robots.IsEmpty && manager.GetBuffer<PlayerDeployment>(match)[1].Elixir == 5,
             "Enemy placement must leave the field and elixir untouched.");
 
-        system.Deploy(0, 0, int2.zero);
+        system.Deploy(0, 0, int2.zero, clockwiseDegrees: 30f);
         system.Update();
         Check(robots.CalculateEntityCount() == 1 && manager.GetBuffer<PlayerDeployment>(match)[0].Elixir == 2,
             "Friendly placement must spawn a robot and spend elixir.");
         using var placed = robots.ToEntityArray(Allocator.Temp);
         var robot = placed[0];
+        var pose = manager.GetComponentData<LocalTransform>(robot);
+        var home = manager.GetComponentData<RobotHome>(robot).Pose;
+        var forward = new float3(0, -1, 0);
+        var expected = new float3(-0.5f, -math.sqrt(0.75f), 0);
+        Check(math.distancesq(math.rotate(pose.Rotation, forward), expected) < 0.000001f &&
+            math.distancesq(math.rotate(home.Rotation, forward), expected) < 0.000001f,
+            "Deployment must preserve the selected clockwise angle in both the robot pose and its home pose.");
+
         var execution = manager.GetComponentObject<ProgramExecution>(robot);
         Check(execution.Program == null, "New robots must wait for a program.");
 

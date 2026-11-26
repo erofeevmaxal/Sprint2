@@ -35,6 +35,15 @@ namespace Sprint2.Presentation.Simulation
             if (!available) Plate(card, new Color(0.05f, 0.07f, 0.12f, 0.62f), card.width * 0.12f);
         }
 
+        private void DrawDraggedRobot()
+        {
+            var matrix = GUI.matrix;
+            GUIUtility.RotateAroundPivot(robotDragClockwiseDegrees, pointer);
+            GUI.DrawTexture(new Rect(pointer.x - 30, pointer.y - 30, 60, 60),
+                RobotPortraits[draggingRobot], ScaleMode.ScaleToFit);
+            GUI.matrix = matrix;
+        }
+
         private static void DrawHandTray(Rect hand, float fraction, float capacity)
         {
             Plate(hand, new Color(0.05f, 0.07f, 0.13f, 0.94f), hand.width * 0.025f);

@@ -4,7 +4,9 @@ using Sprint2.Affiliation;
 using Sprint2.Arena;
 using Sprint2.Arena.Cells;
 using Sprint2.Match;
+using Sprint2.Robots;
 using Sprint2.WorldObjects;
+using Sprint2.WorldObjects.Combat;
 using Sprint2.WorldObjects.LaserCannon;
 using Sprint2.WorldObjects.Paint;
 using Sprint2.WorldObjects.Walls;
@@ -21,12 +23,28 @@ public static class ProjectilePhysicsChecks
     {
         Check(!EditorApplication.isPlayingOrWillChangePlaymode, "Edit Mode only.");
         CheckGround();
+        CheckLifetime();
         CheckReflections();
+        CheckRobotHits();
         CheckFigures();
         CheckBuildings();
         CheckFigureVelocity();
         CheckLaserPaint();
-        return "PASS: unlimited flight, ground impacts, perimeter reflections, figure paint and match-end cleanup. Projectile and laser impacts leave figure velocity unchanged.";
+        return "PASS: projectile lifetime, allied robot pass-through, ground impacts, reflections, figure paint and impulse, and match-end cleanup. Laser impacts leave figure velocity unchanged.";
+    }
+
+    private static void CheckLifetime()
+    {
+        using var scene = new Scene();
+        scene.Manager.SetComponentData(scene.Match, new MatchState { Running = true, ProjectileLifetimeSeconds = 0.75f });
+        scene.SetCell(4, 0, TerritoryOwner.Red);
+        var bullet = scene.Bullet(4);
+        scene.Tick(0.5f);
+        Check(scene.Manager.Exists(bullet) && math.abs(scene.Position(bullet).x - 2.5f) < 0.001f,
+            "Projectile expired before the configured lifetime.");
+        scene.Tick(0.5f);
+        Check(!scene.Manager.Exists(bullet) && scene.Owner(4, 0) == TerritoryOwner.Red,
+            "Projectile survived the deadline or hit ground after its time had expired.");
     }
 
     private static void CheckGround()
@@ -102,14 +120,37 @@ public static class ProjectilePhysicsChecks
 
     private static void CheckFigures()
     {
+        foreach (var color in new[] { AffiliationColor.Blue, AffiliationColor.Red })
+        foreach (int radius in new[] { 0, 1 })
         using (var scene = new Scene(2))
         {
-            scene.Figure(AffiliationColor.Blue, 7, 0);
-            var bullet = scene.Bullet(3);
+            int blue = color == AffiliationColor.Blue ? 10 : 0;
+            int red = color == AffiliationColor.Red ? 10 : 0;
+            scene.Figure(color, blue, red);
+            var target = scene.Targets[0];
+            var partiallySpent = scene.Manager.GetComponentData<WallPaint>(target);
+            partiallySpent.CellsPerPaint = 2;
+            partiallySpent.SpendCell();
+            scene.Manager.SetComponentData(target, partiallySpent);
+
+            if (color == AffiliationColor.Red)
+                for (int x = -1; x <= 2; x++) scene.SetCell(x, 0, TerritoryOwner.Red);
+
+            var filling = scene.Bullet(3, color: color, radius: radius);
+            scene.Tick(1);
+            var full = scene.Manager.GetComponentData<WallPaint>(target);
+            Check(!scene.Manager.Exists(filling) && full.BlueAmount == blue && full.RedAmount == red,
+                "A friendly projectile did not refill the fraction of paint missing from its figure.");
+
+            scene.SetCell(1, 1, TerritoryOwner.Neutral);
+
+            var bullet = scene.Bullet(3, color: color, radius: radius);
             scene.Tick(1);
             var paint = scene.Manager.GetComponentData<WallPaint>(scene.Targets[0]);
-            Check(!scene.Manager.Exists(bullet) && paint.Blue == 8 && paint.Red == 0,
-                "Friendly figure failed to absorb paint.");
+            Check(scene.Manager.Exists(bullet) && scene.Projectile(bullet).Direction.x < -0.99f &&
+                math.abs(scene.Position(bullet).x) < 0.002f, "Friendly figure did not reflect the projectile.");
+            Check(paint.Blue == blue && paint.Red == red && scene.Owner(1, 1) == TerritoryOwner.Neutral,
+                "The reflected projectile painted the figure or adjacent ground.");
         }
         foreach (var color in new[] { AffiliationColor.Neutral, AffiliationColor.Red })
         using (var scene = new Scene(2))
@@ -131,10 +172,40 @@ public static class ProjectilePhysicsChecks
             Check(!scene.Manager.Exists(capturing) &&
                 scene.Manager.GetComponentData<ColorAffiliation>(scene.Targets[0]).Color == AffiliationColor.Neutral,
                 "The last unit of enemy paint did not leave a gray figure.");
+            var claiming = scene.Bullet(3);
+            scene.Tick(1);
+            Check(!scene.Manager.Exists(claiming) && scene.Manager.GetComponentData<WallPaint>(scene.Targets[0]).Blue == 1,
+                "The next projectile did not start filling the new color.");
             var friendly = scene.Bullet(3);
             scene.Tick(1);
-            Check(!scene.Manager.Exists(friendly) && scene.Manager.GetComponentData<WallPaint>(scene.Targets[0]).Blue == 1,
-                "The next projectile did not start filling the new color.");
+            Check(!scene.Manager.Exists(friendly) && scene.Manager.GetComponentData<WallPaint>(scene.Targets[0]).Blue == 2,
+                "The partially painted friendly figure did not absorb the next projectile.");
+        }
+    }
+
+    private static void CheckRobotHits()
+    {
+        foreach (var color in new[] { AffiliationColor.Blue, AffiliationColor.Red })
+        {
+            using var scene = new Scene(2, 4);
+            var ally = scene.Targets[0];
+            var enemy = scene.Targets[1];
+            var enemyColor = color == AffiliationColor.Blue ? AffiliationColor.Red : AffiliationColor.Blue;
+            foreach (var (robot, team) in new[] { (ally, color), (enemy, enemyColor) })
+            {
+                scene.Manager.RemoveComponent<ArenaWallTriangle>(robot);
+                scene.Manager.AddComponent<RobotIdentity>(robot);
+                scene.Manager.AddComponentData(robot, new ColorAffiliation { Color = team });
+                scene.Manager.AddComponentData(robot, CombatHealth.Full(50));
+            }
+            if (color == AffiliationColor.Red)
+                for (int x = 0; x <= 6; x++) scene.SetCell(x, 0, TerritoryOwner.Red);
+
+            var bullet = scene.Bullet(6, color: color);
+            scene.Tick(1);
+            Check(!scene.Manager.Exists(bullet) && scene.Manager.GetComponentData<CombatHealth>(ally).Current == 50 &&
+                scene.Manager.GetComponentData<CombatHealth>(enemy).Current == 40,
+                "The projectile should pass through its allied robot and damage the enemy behind it.");
         }
     }
 
@@ -182,8 +253,10 @@ public static class ProjectilePhysicsChecks
     private static void CheckFigureVelocity()
     {
         foreach (var color in new[] { AffiliationColor.Neutral, AffiliationColor.Red, AffiliationColor.Blue })
+        foreach (float impulse in new[] { 0f, 1f })
         using (var scene = new Scene(2))
         {
+            scene.Manager.SetComponentData(scene.Match, new MatchState { Running = true, ProjectileFigureImpulse = impulse });
             scene.Figure(color, color == AffiliationColor.Blue ? 10 : 0, color == AffiliationColor.Red ? 10 : 0);
             var target = scene.Targets[0];
             var initial = new PhysicsVelocity { Linear = new float3(0, 2, 0), Angular = new float3(0, 0, 3) };
@@ -191,8 +264,9 @@ public static class ProjectilePhysicsChecks
             scene.Bullet(3);
             scene.Tick(1);
             var velocity = scene.Manager.GetComponentData<PhysicsVelocity>(target);
-            Check(velocity.Linear.Equals(initial.Linear) && velocity.Angular.Equals(initial.Angular),
-                "Bullet changed figure velocity.");
+            var expected = initial.Linear + new float3(impulse / 50, 0, 0);
+            Check(math.distancesq(velocity.Linear, expected) < 0.000001f && velocity.Angular.Equals(initial.Angular),
+                "The figure did not receive the configured impulse in the projectile direction.");
         }
     }
 
@@ -289,15 +363,16 @@ public static class ProjectilePhysicsChecks
         public float2 Position(Entity bullet) => Manager.GetComponentData<LocalTransform>(bullet).Position.xy;
         public PaintProjectile Projectile(Entity bullet) => Manager.GetComponentData<PaintProjectile>(bullet);
 
-        public Entity Bullet(float speed, float2? position = null, float2? direction = null, int strength = 1)
+        public Entity Bullet(float speed, float2? position = null, float2? direction = null, int strength = 1,
+            AffiliationColor color = AffiliationColor.Blue, int radius = 0)
         {
             var entity = Manager.CreateEntity(typeof(PaintProjectile), typeof(LocalTransform), typeof(ColorAffiliation));
             Manager.SetComponentData(entity, new PaintProjectile
             {
-                Direction = direction ?? new float2(1, 0), Speed = speed, WallStrength = strength
+                Direction = direction ?? new float2(1, 0), Speed = speed, WallStrength = strength, PaintRadius = radius
             });
             Manager.SetComponentData(entity, LocalTransform.FromPosition(new float3(position ?? new float2(0.5f), -0.3f)));
-            Manager.SetComponentData(entity, new ColorAffiliation { Color = AffiliationColor.Blue });
+            Manager.SetComponentData(entity, new ColorAffiliation { Color = color });
             return entity;
         }
 

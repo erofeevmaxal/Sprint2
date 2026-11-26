@@ -17,10 +17,16 @@ namespace Sprint2.Match
     [DisableAutoCreation]
     public partial class DeploymentSystem : SystemBase
     {
-        private readonly Queue<(int Player, int Kind, int2 Cell)> deployments = new();
+        private readonly Queue<(int Player, int Kind, int2 Cell, float ClockwiseDegrees)> deployments = new();
         private readonly Queue<(int Player, Entity Robot, int Program, string Xml)> assignments = new();
 
-        public void Deploy(int player, int kind, int2 cell) => deployments.Enqueue((player, kind, cell));
+        internal static float DefaultClockwiseDegrees(int player) => player == 0 ? -90f : 90f;
+
+        public void Deploy(int player, int kind, int2 cell) => Deploy(player, kind, cell, DefaultClockwiseDegrees(player));
+
+        public void Deploy(int player, int kind, int2 cell, float clockwiseDegrees) =>
+            deployments.Enqueue((player, kind, cell, clockwiseDegrees));
+
 
         public void Assign(int player, Entity robot, int program, string xml) =>
             assignments.Enqueue((player, robot, program, xml));
@@ -55,7 +61,7 @@ namespace Sprint2.Match
             }
 
             while (deployments.TryDequeue(out var order))
-                Place(match, order.Player, order.Kind, order.Cell);
+                Place(match, order.Player, order.Kind, order.Cell, order.ClockwiseDegrees);
             while (assignments.TryDequeue(out var order))
             {
                 if (order.Robot == Entity.Null) ShiftProgramSlots(order.Player, order.Program);
@@ -73,7 +79,7 @@ namespace Sprint2.Match
             }
         }
 
-        private void Place(Entity match, int player, int kind, int2 coordinate)
+        private void Place(Entity match, int player, int kind, int2 coordinate, float clockwiseDegrees)
         {
             if (player < 0 || player > 1) return;
             var roster = EntityManager.GetBuffer<RobotRosterEntry>(match, true);
@@ -92,10 +98,7 @@ namespace Sprint2.Match
                 valid = !cell.ValueRO.Blocked && owner.ValueRO.Value == color;
                 break;
             }
-            if (!valid) return;
-
-            foreach (var pose in SystemAPI.Query<RefRO<LocalTransform>>().WithAll<RobotIdentity>())
-                if (math.distancesq(center, pose.ValueRO.Position.xy) < 2.2f * 2.2f) return;
+            if (!valid || !IsCellClear(center)) return;
 
             int slot = deployment.NextSlot++;
             deployment.Elixir -= entry.Cost;
@@ -104,7 +107,7 @@ namespace Sprint2.Match
             var robot = EntityManager.Instantiate(entry.Prefab);
             var transform = EntityManager.GetComponentData<LocalTransform>(robot);
             transform.Position = new float3(center, 0);
-            transform.Rotation = quaternion.RotateZ(player == 0 ? math.PI / 2 : -math.PI / 2);
+            transform.Rotation = quaternion.RotateZ(math.radians(-clockwiseDegrees));
             EntityManager.SetComponentData(robot, transform);
             EntityManager.SetComponentData(robot, new RobotHome { Pose = transform });
             EntityManager.SetComponentData(robot, new RobotIdentity { Player = player, Slot = slot });
@@ -116,6 +119,13 @@ namespace Sprint2.Match
             EntityManager.SetComponentData(robot, new ProgramExecutor { Robot = robot, Player = player, ProgramSlot = -1 });
             EntityManager.SetComponentData(robot, new ProgramExecution());
             EntityManager.SetComponentData(robot, new RobotRoute());
+        }
+
+        internal bool IsCellClear(float2 center)
+        {
+            foreach (var pose in SystemAPI.Query<RefRO<LocalTransform>>().WithAll<RobotIdentity>())
+                if (math.distancesq(center, pose.ValueRO.Position.xy) < 2.2f * 2.2f) return false;
+            return true;
         }
 
         private void Attach(int player, Entity robot, int program, string xml)

@@ -1,0 +1,129 @@
+using Sprint2.Affiliation;
+using Sprint2.Arena.Cells;
+using Sprint2.Programming.Execution;
+using Sprint2.Robots;
+using Sprint2.Robots.Shooting;
+using Unity.Entities;
+using Unity.Mathematics;
+using Unity.Transforms;
+
+namespace Sprint2.Match
+{
+    [DisableAutoCreation]
+    public partial class RedBotSystem : SystemBase
+    {
+        private const int Player = 1;
+        private const int RobotLimit = 4;
+        private const double OrderInterval = 1;
+
+        private static readonly RobotKind[] Roster = { RobotKind.Common, RobotKind.Spray, RobotKind.Big };
+
+        private int round;
+        private double nextOrderAt;
+
+        protected override void OnCreate()
+        {
+            RequireForUpdate<MatchState>();
+            RequireForUpdate<LocalMatchSettings>();
+            RequireForUpdate<RoundRoster>();
+        }
+
+        protected override void OnUpdate()
+        {
+            var match = SystemAPI.GetSingleton<MatchState>();
+            if (!match.Running || match.Finished || SystemAPI.GetSingleton<LocalMatchSettings>().Player == Player)
+                return;
+
+            double now = SystemAPI.Time.ElapsedTime;
+            if (round == match.RoundNumber && now < nextOrderAt) return;
+            round = match.RoundNumber;
+            nextOrderAt = now + OrderInterval;
+
+            if (!TryGetBases(out var home, out var enemy)) return;
+
+            var deployment = World.GetExistingSystemManaged<DeploymentSystem>();
+            int robotCount = 0;
+            foreach (var (identity, executor, pose, robot) in SystemAPI
+                         .Query<RefRO<RobotIdentity>, RefRO<ProgramExecutor>, RefRO<LocalTransform>>().WithEntityAccess())
+            {
+                if (identity.ValueRO.Player != Player) continue;
+                robotCount++;
+                if (executor.ValueRO.ProgramSlot >= 0) continue;
+
+                var waypoint = FindWaypoint(home, enemy, pose.ValueRO.Position.xy);
+                deployment.Assign(Player, robot, 0, RedBotProgram.Create(waypoint, enemy));
+            }
+
+            if (robotCount >= RobotLimit) return;
+            var roster = SystemAPI.GetSingletonBuffer<RobotRosterEntry>(true);
+            var funds = SystemAPI.GetSingletonBuffer<PlayerDeployment>(true)[Player];
+            int kind = (int)Roster[funds.NextSlot % Roster.Length];
+            if (kind >= roster.Length || roster[kind].Prefab == Entity.Null)
+                kind = (int)RobotKind.Common;
+            if (kind >= roster.Length || roster[kind].Prefab == Entity.Null || funds.Elixir < roster[kind].Cost)
+                return;
+
+            if (TryFindDeploymentCell(deployment, enemy, out var cell))
+                deployment.Deploy(Player, kind, cell);
+        }
+
+        private bool TryGetBases(out float2 home, out float2 enemy)
+        {
+            home = enemy = default;
+            bool foundHome = false;
+            bool foundEnemy = false;
+            foreach (var (territory, team, pose) in SystemAPI
+                         .Query<RefRO<StartingTerritory>, RefRO<ColorAffiliation>, RefRO<LocalTransform>>())
+            {
+                if (!territory.ValueRO.Seeded) continue;
+                if (team.ValueRO.Color == AffiliationColor.Red)
+                {
+                    home = pose.ValueRO.Position.xy;
+                    foundHome = true;
+                }
+                else if (team.ValueRO.Color == AffiliationColor.Blue)
+                {
+                    enemy = pose.ValueRO.Position.xy;
+                    foundEnemy = true;
+                }
+            }
+            return foundHome && foundEnemy;
+        }
+
+        private bool TryFindDeploymentCell(DeploymentSystem deployment, float2 enemy, out int2 coordinate)
+        {
+            coordinate = default;
+            float bestDistance = float.PositiveInfinity;
+            foreach (var (cell, owner) in SystemAPI.Query<RefRO<ArenaCell>, RefRO<CellOwner>>())
+            {
+                if (cell.ValueRO.Blocked || owner.ValueRO.Value != TerritoryOwner.Red) continue;
+                var candidate = CellCoordinates.Center(cell.ValueRO.Coordinate);
+                float distance = math.distancesq(candidate, enemy);
+                if (distance >= bestDistance || !deployment.IsCellClear(candidate)) continue;
+                coordinate = cell.ValueRO.Coordinate;
+                bestDistance = distance;
+            }
+            return bestDistance < float.PositiveInfinity;
+        }
+
+        private float2 FindWaypoint(float2 home, float2 enemy, float2 origin)
+        {
+            var direction = math.normalizesafe(enemy - home);
+            var side = new float2(-direction.y, direction.x);
+            var desired = math.lerp(home, enemy, 0.45f) + side * math.dot(origin - home, side);
+            var waypoint = origin;
+            float bestDistance = math.distancesq(origin, desired);
+
+            foreach (var (cell, owner) in SystemAPI.Query<RefRO<ArenaCell>, RefRO<CellOwner>>())
+            {
+                if (cell.ValueRO.Blocked || owner.ValueRO.Value == TerritoryOwner.Blue) continue;
+                var center = CellCoordinates.Center(cell.ValueRO.Coordinate);
+                float distance = math.distancesq(center, desired);
+                if (distance >= bestDistance) continue;
+                waypoint = center;
+                bestDistance = distance;
+            }
+            return waypoint;
+        }
+    }
+}

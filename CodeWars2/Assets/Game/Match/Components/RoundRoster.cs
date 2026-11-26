@@ -8,6 +8,7 @@ namespace Sprint2.Match
         public float MaxElixir;
         public float ElixirPerSecond;
         public float InitialElixir;
+        public float DeploymentRotationDegreesPerSecond;
     }
 
     public struct RobotRosterEntry : IBufferElementData

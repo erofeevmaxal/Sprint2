@@ -21,6 +21,13 @@ namespace Sprint2.WorldObjects.Walls
         public AffiliationColor Color => Blue > 0 ? AffiliationColor.Blue :
             Red > 0 ? AffiliationColor.Red : AffiliationColor.Neutral;
 
+        public bool IsFullOf(AffiliationColor color) => Capacity > 0 && cellsSpent == 0 && (color switch
+        {
+            AffiliationColor.Blue => Blue == Capacity,
+            AffiliationColor.Red => Red == Capacity,
+            _ => false
+        });
+
         public AffiliationColor Add(AffiliationColor color, int amount = 1)
         {
             if (color == AffiliationColor.Neutral || amount <= 0) return Color;

@@ -1,3 +1,4 @@
+using Sprint2.Affiliation;
 using Sprint2.Arena;
 using Sprint2.Robots;
 using Sprint2.WorldObjects;
@@ -13,6 +14,8 @@ namespace Sprint2.WorldObjects.Paint
         public BufferLookup<ArenaWallTriangle> Walls;
         public ComponentLookup<WorldObject> Objects;
         public ComponentLookup<RobotIdentity> Robots;
+        public ComponentLookup<ColorAffiliation> Affiliations;
+        public AffiliationColor IgnoredRobotColor;
         public Entity Target;
         public float2 Normal;
 
@@ -23,8 +26,13 @@ namespace Sprint2.WorldObjects.Paint
         public bool AddHit(RaycastHit hit)
         {
             if (hit.Fraction > MaxFraction) return false;
-            if (hit.Entity == Source && (Robots.HasComponent(hit.Entity) || hit.Fraction == 0)) return false;
-            bool obstacle = Walls.HasBuffer(hit.Entity) || Robots.HasComponent(hit.Entity) ||
+            bool robot = Robots.HasComponent(hit.Entity);
+            if (hit.Entity == Source && (robot || hit.Fraction == 0)) return false;
+            if (robot && IgnoredRobotColor != AffiliationColor.Neutral &&
+                Affiliations.TryGetComponent(hit.Entity, out var affiliation) && affiliation.Color == IgnoredRobotColor)
+                return false;
+
+            bool obstacle = Walls.HasBuffer(hit.Entity) || robot ||
                 (Objects.TryGetComponent(hit.Entity, out var item) && item.Type != WorldObjectType.Module);
             if (!obstacle) return false;
 
