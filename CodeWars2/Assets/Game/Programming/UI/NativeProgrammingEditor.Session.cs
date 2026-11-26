@@ -62,7 +62,7 @@ namespace Sprint2.Programming
                 RenameProgram(slot, name);
         }
 
-        internal bool IsSelectedProgramLocked => IsProgramLocked(selected);
+        internal bool IsSelectedProgramLocked => selected < 0 || IsProgramLocked(selected);
 
         private bool IsProgramLocked(int slot) => accumulation && slot < newestSlot;
 
@@ -91,9 +91,10 @@ namespace Sprint2.Programming
         {
             bool editable = editingAllowed && !IsSelectedProgramLocked;
             BlockInput.interactable = editable;
-            BlockInput.blocksRaycasts = editingAllowed;
+            BlockInput.blocksRaycasts = editingAllowed && selected >= 0;
             Workspace.BlockEditingEnabled = editable;
-            NewButton.interactable = LoadButton.interactable = editable;
+            NewButton.interactable = editable;
+            LoadButton.interactable = editable || (editingAllowed && selected < 0 && !accumulation);
         }
     }
 }

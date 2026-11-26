@@ -1,3 +1,4 @@
+using Sprint2.Arena;
 using Sprint2.Arena.Cells;
 using Sprint2.WorldObjects.Paint;
 using Sprint2.WorldObjects.Walls;
@@ -66,6 +67,7 @@ namespace Sprint2.Composition
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<TurnIntentSystem>());
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<NavigateToObjectSystem>());
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<RobotShootingSystem>());
+            actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<ArenaSurfaceDampingSystem>());
             actions.AddSystemToUpdateList(physics);
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<WallGeometrySystem>());
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<WallPaintSystem>());

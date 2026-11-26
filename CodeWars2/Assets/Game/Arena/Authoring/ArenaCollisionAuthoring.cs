@@ -1,3 +1,4 @@
+using Sprint2.Balance;
 using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
@@ -7,6 +8,8 @@ namespace Sprint2.Arena
     [RequireComponent(typeof(MeshFilter), typeof(MeshCollider))]
     public sealed class ArenaCollisionAuthoring : MonoBehaviour
     {
+        public TextAsset SurfaceConfig;
+
         private sealed class CollisionBaker : Baker<ArenaCollisionAuthoring>
         {
             public override void Bake(ArenaCollisionAuthoring authoring)
@@ -17,6 +20,12 @@ namespace Sprint2.Arena
 
                 float4x4 worldFromMesh = GetComponent<Transform>().localToWorldMatrix;
                 var entity = GetEntity(TransformUsageFlags.Renderable);
+                if (authoring.SurfaceConfig != null)
+                {
+                    var surface = BalanceConfig.Read<ArenaSurfaceBalance>(this, authoring.SurfaceConfig);
+                    AddComponent(entity, new ArenaSurface { LinearDamping = math.max(0, surface.LinearDamping) });
+                }
+
                 var footprint = AddBuffer<ArenaWallTriangle>(entity);
                 var vertices = mesh.vertices;
                 var indices = mesh.triangles;

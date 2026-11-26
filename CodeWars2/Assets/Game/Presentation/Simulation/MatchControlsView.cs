@@ -25,6 +25,16 @@ namespace Sprint2.Presentation.Simulation
         private float nextValidation;
         private int roundNumber;
 
+        private void Awake() => Editor.ProgramDeleted += RemoveProgram;
+
+        private void RemoveProgram(int slot)
+        {
+            draggingProgram = -1;
+            if (Connect())
+                world.GetExistingSystemManaged<DeploymentSystem>().RemoveProgram(
+                    matchQuery.GetSingleton<LocalMatchSettings>().Player, slot);
+        }
+
         private bool Connect()
         {
             var current = World.DefaultGameObjectInjectionWorld;
@@ -101,8 +111,9 @@ namespace Sprint2.Presentation.Simulation
 
                 var execution = world.EntityManager.GetComponentObject<ProgramExecution>(entity);
                 if (execution.Warning != null)
-                    warning ??= $"Робот {executor.ProgramSlot + 1}: {execution.Warning}";
-                else if (executor.ProgramSlot == Editor.SelectedProgramSlot)
+                    warning ??= executor.ProgramSlot >= 0
+                        ? $"Робот {executor.ProgramSlot + 1}: {execution.Warning}" : execution.Warning;
+                else if (executor.ProgramSlot >= 0 && executor.ProgramSlot == Editor.SelectedProgramSlot)
                     blockId = execution.SourceBlockId;
             }
 
@@ -116,7 +127,11 @@ namespace Sprint2.Presentation.Simulation
             WarningText.text = warning ?? "";
         }
 
-        private void OnDestroy() => Disconnect();
+        private void OnDestroy()
+        {
+            Editor.ProgramDeleted -= RemoveProgram;
+            Disconnect();
+        }
 
         private void Disconnect()
         {

@@ -55,18 +55,19 @@ namespace Sprint2.Programming
 
         internal ProgramValidation ValidatePrograms()
         {
-            data.programs[selected] = Snapshot();
+            if (selected >= 0) data.programs[selected] = Snapshot();
             validation.Update(data.programs, UnitButtons.Length);
-            blockFeedback.Show(Workspace, validation.Types[selected], validation.Errors[selected]);
+            if (selected >= 0) blockFeedback.Show(Workspace, validation.Types[selected], validation.Errors[selected]);
             return validation;
         }
 
         public void Initialize()
         {
             canvas = GetComponentInParent<Canvas>();
+            ProgramTabs = (RectTransform)UnitButtons[0].transform.parent;
 
             for (int i = 0; i < UnitButtons.Length; i++)
-                BindProgramButton(UnitButtons[i], i);
+                BindProgramButton(UnitButtons[i]);
 
             NewButton.onClick.AddListener(() => Replace(BlockProgramSave.Empty));
             SaveButton.onClick.AddListener(Save);
@@ -78,10 +79,10 @@ namespace Sprint2.Programming
 
             for (int i = 0; i < data.programs.Length; i++)
                 data.programs[i] = MapSelectionReferences.ClearObjectReferences(data.programs[i]);
-            data.EnsureCount(UnitButtons.Length);
-
+            ResizeProgramTabs(data.programs.Length);
+            selected = Mathf.Min(selected, ProgramCount - 1);
             Show();
-            if (data.programs.Length > UnitButtons.Length) SetRobotCount(data.programs.Length);
+            ApplyEditing();
             RefreshFiles();
             initialized = true;
             SaveDraft();
@@ -90,6 +91,7 @@ namespace Sprint2.Programming
         private void Update()
         {
             if (!initialized) return;
+            UpdateProgramMenu();
             if (CanEditBlocks) blockDefaults.Refresh(Workspace);
 
             if ((Mouse.current != null && Mouse.current.leftButton.wasReleasedThisFrame) ||
@@ -103,12 +105,13 @@ namespace Sprint2.Programming
             if (snapshot != lastSnapshot) SaveDraft(snapshot);
         }
 
-        private string Snapshot() => IsSelectedProgramLocked ? data.programs[selected]
+        private string Snapshot() => selected < 0 ? null : IsSelectedProgramLocked ? data.programs[selected]
             : UBlockly.Xml.DomToText(UBlockly.Xml.WorkspaceToDom(Workspace.Workspace));
 
         private void OnDisable()
         {
             executingBlockHighlight.Clear();
+            CloseProgramMenu();
             if (renameSlot >= 0) FinishRenameProgram(null);
             if (!initialized || Workspace == null || Workspace.Workspace == null) return;
 
@@ -122,6 +125,7 @@ namespace Sprint2.Programming
         private void Remember(string snapshot = null)
         {
             lastSnapshot = snapshot ?? Snapshot();
+            if (selected < 0) return;
             data.programs[selected] = lastSnapshot;
             history.Remember(selected, lastSnapshot);
         }
@@ -155,15 +159,32 @@ namespace Sprint2.Programming
             data.EnsureCount(count);
             if (UnitButtons.Length == count) return;
             SaveDraft();
+            ResizeProgramTabs(count);
+            selected = count - 1;
+            Show();
+            ApplyEditing();
+            Canvas.ForceUpdateCanvases();
+            Workspace.CodingArea.GetComponentInParent<ProgrammingWorkspaceZoom>().FrameAll();
+            SaveDraft();
+        }
+
+        private void ResizeProgramTabs(int count)
+        {
             int previous = UnitButtons.Length;
-            for (int i = count; i < previous; i++) Destroy(UnitButtons[i].gameObject);
+            for (int i = count; i < previous; i++) CloseProgramTab(UnitButtons[i]);
             Array.Resize(ref UnitButtons, count);
             for (int i = previous; i < count; i++)
             {
-                var button = Instantiate(UnitButtonPrefab, UnitButtons[0].transform.parent);
-                BindProgramButton(button, i);
+                var button = Instantiate(UnitButtonPrefab, ProgramTabs);
+                BindProgramButton(button);
                 UnitButtons[i] = button;
             }
+            LayoutProgramTabs();
+        }
+
+        private void LayoutProgramTabs()
+        {
+            int count = ProgramCount;
             for (int i = 0; i < count; i++)
             {
                 var rect = (RectTransform)UnitButtons[i].transform;
@@ -172,18 +193,14 @@ namespace Sprint2.Programming
                 rect.offsetMin = new Vector2(3, 0);
                 rect.offsetMax = new Vector2(-3, 0);
             }
-            selected = count - 1;
-            Show();
-            Canvas.ForceUpdateCanvases();
-            Workspace.CodingArea.GetComponentInParent<ProgrammingWorkspaceZoom>().FrameAll();
-            SaveDraft();
         }
 
-        private void BindProgramButton(Button button, int slot)
+        private void BindProgramButton(Button button)
         {
-            button.onClick.AddListener(() => Select(slot));
+            button.onClick.AddListener(() => Select(Array.IndexOf(UnitButtons, button)));
             var clicks = button.gameObject.AddComponent<ProgramTabClick>();
-            clicks.DoubleClicked = () => BeginRenameProgram(slot);
+            clicks.DoubleClicked = () => BeginRenameProgram(Array.IndexOf(UnitButtons, button));
+            clicks.RightClicked = eventData => OpenProgramMenu(button, eventData);
         }
 
         private void Replace(string xml)
@@ -196,13 +213,16 @@ namespace Sprint2.Programming
 
         private void Show()
         {
-            data.programs[selected] = RetiredBlockCleanup.Update(data.programs[selected]);
             GetComponent<ProgramBlockSelection>()?.ResetSelection();
             executingBlockHighlight.Clear();
             blockFeedback.Clear();
             Workspace.CleanViews();
-            UBlockly.Xml.DomToWorkspace(UBlockly.Xml.TextToDom(data.programs[selected]), Workspace.Workspace);
-            Workspace.BuildViews();
+            if (selected >= 0)
+            {
+                data.programs[selected] = RetiredBlockCleanup.Update(data.programs[selected]);
+                UBlockly.Xml.DomToWorkspace(UBlockly.Xml.TextToDom(data.programs[selected]), Workspace.Workspace);
+                Workspace.BuildViews();
+            }
             ValidatePrograms();
 
             for (int i = 0; i < UnitButtons.Length; i++)
@@ -219,7 +239,7 @@ namespace Sprint2.Programming
 
         internal void RemoveMapSelection(MapReference reference)
         {
-            if (!CanEditBlocks) return;
+            if (selected < 0 || !CanEditBlocks) return;
 
             MapSelectionReferences.ClearWorkspace(Workspace.Workspace, reference);
             for (int i = 0; i < data.programs.Length; i++)
@@ -242,7 +262,7 @@ namespace Sprint2.Programming
                     lastSavedJson = json;
                 }
 
-                Feedback.text = feedback ?? $"Программа {selected + 1}. Черновик сохранён.";
+                Feedback.text = feedback ?? (selected >= 0 ? $"Программа {selected + 1}. Черновик сохранён." : "Нет программ.");
             }
             catch (IOException error) { Feedback.text = error.Message; }
         }
@@ -263,17 +283,25 @@ namespace Sprint2.Programming
 
         private void Load()
         {
-            if (!CanEditBlocks || Files.options.Count == 0) return;
+            if (!LoadButton.IsInteractable() || Files.options.Count == 0) return;
 
             try
             {
                 var loaded = BlockProgramSave.Read(ProgramStorage.Load(Files.options[Files.value].text));
-                loaded.EnsureCount(UnitButtons.Length);
-                if (accumulation) data.programs[selected] = loaded.programs[selected];
-                else data = loaded;
-                data.EnsureCount(UnitButtons.Length);
-                if (data.programs.Length > UnitButtons.Length) SetRobotCount(data.programs.Length);
+                if (accumulation)
+                {
+                    loaded.EnsureCount(selected + 1);
+                    data.programs[selected] = loaded.programs[selected];
+                }
+                else
+                {
+                    data = loaded;
+                    history.Clear();
+                    ResizeProgramTabs(data.programs.Length);
+                    selected = Mathf.Min(Mathf.Max(selected, 0), ProgramCount - 1);
+                }
                 Show();
+                ApplyEditing();
                 SaveDraft();
             }
             catch (Exception error) when (error is IOException || error is Newtonsoft.Json.JsonException || error is InvalidOperationException)

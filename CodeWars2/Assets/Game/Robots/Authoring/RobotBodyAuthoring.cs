@@ -93,6 +93,7 @@ namespace Sprint2.Robots
                 });
                 AddComponent(entity, mass);
                 AddComponent<PhysicsVelocity>(entity);
+                AddComponent<PhysicsDamping>(entity);
                 AddComponent(entity, new PhysicsGravityFactor { Value = 0 });
             }
         }

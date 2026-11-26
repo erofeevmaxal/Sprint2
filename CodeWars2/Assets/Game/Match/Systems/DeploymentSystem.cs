@@ -25,6 +25,9 @@ namespace Sprint2.Match
         public void Assign(int player, Entity robot, int program, string xml) =>
             assignments.Enqueue((player, robot, program, xml));
 
+        public void RemoveProgram(int player, int program) =>
+            assignments.Enqueue((player, Entity.Null, program, null));
+
         protected override void OnCreate()
         {
             RequireForUpdate<MatchState>();
@@ -54,7 +57,20 @@ namespace Sprint2.Match
             while (deployments.TryDequeue(out var order))
                 Place(match, order.Player, order.Kind, order.Cell);
             while (assignments.TryDequeue(out var order))
-                Attach(order.Player, order.Robot, order.Program, order.Xml);
+            {
+                if (order.Robot == Entity.Null) ShiftProgramSlots(order.Player, order.Program);
+                else Attach(order.Player, order.Robot, order.Program, order.Xml);
+            }
+        }
+
+        private void ShiftProgramSlots(int player, int removed)
+        {
+            foreach (var executor in SystemAPI.Query<RefRW<ProgramExecutor>>())
+            {
+                int slot = executor.ValueRO.ProgramSlot;
+                if (executor.ValueRO.Player == player && slot >= removed)
+                    executor.ValueRW.ProgramSlot = slot == removed ? -1 : slot - 1;
+            }
         }
 
         private void Place(Entity match, int player, int kind, int2 coordinate)

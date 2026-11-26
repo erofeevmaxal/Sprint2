@@ -119,6 +119,7 @@ namespace Sprint2.Presentation.Simulation
 
         private void DrawEditorPrograms(bool draw, bool running, bool down)
         {
+            if (Editor.ProgramMenuOpen) return;
             if (running && down)
             {
                 for (int i = 0; i < Editor.ProgramCount; i++)
@@ -130,8 +131,8 @@ namespace Sprint2.Presentation.Simulation
                 }
             }
 
-            var last = ScreenRect((RectTransform)Editor.UnitButtons[Editor.ProgramCount - 1].transform);
-            var add = new Rect(last.xMax - 24, last.yMax + 3, 24, 23);
+            var tabs = ScreenRect(Editor.ProgramTabs);
+            var add = new Rect(tabs.xMax - 27, tabs.yMax + 3, 24, 23);
             if (draw) GUI.Box(add, "+");
             if (down && add.Contains(pointer)) Editor.AddProgram();
         }

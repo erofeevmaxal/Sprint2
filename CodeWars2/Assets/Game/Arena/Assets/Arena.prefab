@@ -285,6 +285,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d14c87afc19c19d43892439af2466d40, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Arena.ArenaCollisionAuthoring
+  SurfaceConfig: {fileID: 4900000, guid: d9ddcf7bf50e462bae9f203a8dd43fe8, type: 3}
 --- !u!64 &7158179882267745000
 MeshCollider:
   m_ObjectHideFlags: 0

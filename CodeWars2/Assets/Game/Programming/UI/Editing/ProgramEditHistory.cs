@@ -6,6 +6,18 @@ namespace Sprint2.Programming
     {
         private readonly Dictionary<int, List<string>> snapshots = new();
 
+        internal void RemoveSlot(int slot, int count)
+        {
+            for (int i = slot; i < count - 1; i++)
+            {
+                if (snapshots.TryGetValue(i + 1, out var history)) snapshots[i] = history;
+                else snapshots.Remove(i);
+            }
+            snapshots.Remove(count - 1);
+        }
+
+        internal void Clear() => snapshots.Clear();
+
         internal void Remember(int slot, string xml)
         {
             if (!snapshots.TryGetValue(slot, out var history)) snapshots.Add(slot, history = new List<string>());

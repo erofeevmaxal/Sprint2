@@ -28,6 +28,16 @@ namespace Sprint2.Programming
             for (int i = previous; i < count; i++) programs[i] = Empty;
         }
 
+        internal void RemoveAt(int slot)
+        {
+            Array.Copy(programs, slot + 1, programs, slot, programs.Length - slot - 1);
+            Array.Resize(ref programs, programs.Length - 1);
+            if (slot >= names.Length) return;
+
+            Array.Copy(names, slot + 1, names, slot, names.Length - slot - 1);
+            Array.Resize(ref names, names.Length - 1);
+        }
+
         public static BlockProgramSave Read(string json)
         {
             if (string.IsNullOrEmpty(json) || json == "null")

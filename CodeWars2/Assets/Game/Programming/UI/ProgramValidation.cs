@@ -31,7 +31,7 @@ namespace Sprint2.Programming
         public string Warning(int selected)
         {
             if (Errors == null) return null;
-            if (Errors[selected] != null) return $"Робот {selected + 1}: {Errors[selected].Message}";
+            if (selected >= 0 && Errors[selected] != null) return $"Робот {selected + 1}: {Errors[selected].Message}";
             for (int i = 0; i < Errors.Length; i++)
                 if (Errors[i] != null) return $"Робот {i + 1}: {Errors[i].Message}";
             return null;
