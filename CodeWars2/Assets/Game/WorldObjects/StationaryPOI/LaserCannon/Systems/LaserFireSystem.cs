@@ -52,6 +52,7 @@ namespace Sprint2.WorldObjects.LaserCannon
                         Walls = SystemAPI.GetBufferLookup<ArenaWallTriangle>(true),
                         Objects = SystemAPI.GetComponentLookup<WorldObject>(true),
                         Robots = SystemAPI.GetComponentLookup<RobotIdentity>(true),
+                        IgnoredRobotColor = AffiliationColor.Neutral,
                         MaxFraction = 1
                     };
                     bool solid = SystemAPI.GetSingleton<PhysicsWorldSingleton>().CastRay(new RaycastInput

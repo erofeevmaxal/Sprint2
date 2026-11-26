@@ -33,8 +33,10 @@ namespace Sprint2.WorldObjects.Paint
             var walls = SystemAPI.GetBufferLookup<ArenaWallTriangle>(true);
             var objects = SystemAPI.GetComponentLookup<WorldObject>(true);
             var robots = SystemAPI.GetComponentLookup<RobotIdentity>(true);
+            var affiliations = SystemAPI.GetComponentLookup<ColorAffiliation>(true);
             var territory = new PaintTerritory(EntityManager);
             using var commands = new EntityCommandBuffer(Allocator.Temp);
+            float deltaTime = SystemAPI.Time.DeltaTime;
 
             foreach (var (bullet, pose, affiliation, entity) in
                      SystemAPI.Query<RefRW<PaintProjectile>, RefRW<LocalTransform>, RefRO<ColorAffiliation>>().WithEntityAccess())
@@ -45,8 +47,15 @@ namespace Sprint2.WorldObjects.Paint
                     continue;
                 }
 
-                var color = affiliation.ValueRO.Color == AffiliationColor.Blue ? TerritoryOwner.Blue : TerritoryOwner.Red;
-                float distance = bullet.ValueRO.Speed * SystemAPI.Time.DeltaTime;
+                var shotColor = affiliation.ValueRO.Color;
+                var color = shotColor == AffiliationColor.Blue ? TerritoryOwner.Blue : TerritoryOwner.Red;
+                float remaining = match.ProjectileLifetimeSeconds > 0
+                    ? math.max(0, match.ProjectileLifetimeSeconds - bullet.ValueRO.AgeSeconds)
+                    : float.PositiveInfinity;
+                float flightTime = math.min(deltaTime, remaining);
+                bullet.ValueRW.AgeSeconds += flightTime;
+                bool destroy = remaining <= deltaTime;
+                float distance = bullet.ValueRO.Speed * flightTime;
                 while (distance > 0)
                 {
                     var start = pose.ValueRO.Position.xy;
@@ -57,6 +66,8 @@ namespace Sprint2.WorldObjects.Paint
                         Walls = walls,
                         Objects = objects,
                         Robots = robots,
+                        Affiliations = affiliations,
+                        IgnoredRobotColor = shotColor,
                         MaxFraction = 1
                     };
                     bool solid = physics.CastRay(new RaycastInput
@@ -72,25 +83,28 @@ namespace Sprint2.WorldObjects.Paint
                     var impact = math.lerp(start, end, travel);
                     pose.ValueRW.Position.xy = impact;
 
+                    if (solid && !ground)
+                        PaintProjectileImpact.PushFigure(EntityManager, hit.Target, bullet.ValueRO.Direction, match.ProjectileFigureImpulse);
+
                     if (ground)
                     {
                         if (bullet.ValueRO.PaintRadius > 0 || territory.CanPaint(cell, color))
                         {
                             territory.PaintImpact(cell, bullet.ValueRO.PaintRadius, color);
                             PaintProjectileSplash.Spawn(commands, bullet.ValueRO.SplashPrefab, impact,
-                                affiliation.ValueRO.Color, ref random);
+                                shotColor, ref random);
                         }
                     }
-                    else if (solid && CombatHealth.Hit(EntityManager, hit.Target, affiliation.ValueRO.Color,
+                    else if (solid && CombatHealth.Hit(EntityManager, hit.Target, shotColor,
                                  bullet.ValueRO.Direction, bullet.ValueRO.Damage > 0 ? bullet.ValueRO.Damage : 10,
                                  SystemAPI.Time.ElapsedTime))
                     {
                         PaintProjectileSplash.Spawn(commands, bullet.ValueRO.SplashPrefab, impact,
-                            affiliation.ValueRO.Color, ref random);
+                            shotColor, ref random);
                     }
-                    else if (solid && bullet.ValueRO.PaintRadius == 0 && math.lengthsq(hit.Normal) > 0 &&
-                             PaintProjectileImpact.Reflects(EntityManager, hit.Target, affiliation.ValueRO.Color,
-                                 walls.HasBuffer(hit.Target)))
+                    else if (solid && math.lengthsq(hit.Normal) > 0 &&
+                             PaintProjectileImpact.Reflects(EntityManager, hit.Target, shotColor,
+                                 walls.HasBuffer(hit.Target), bullet.ValueRO.PaintRadius))
                     {
                         bullet.ValueRW.Direction = math.reflect(bullet.ValueRO.Direction, hit.Normal);
                         // Clear the surface and use the rest of this tick after the reflection.
@@ -100,15 +114,16 @@ namespace Sprint2.WorldObjects.Paint
                         continue;
                     }
                     else if (solid && PaintProjectileImpact.PaintFigure(EntityManager, hit.Target,
-                                 affiliation.ValueRO.Color, bullet.ValueRO.WallStrength))
+                                 shotColor, bullet.ValueRO.WallStrength))
                         PaintProjectileSplash.Spawn(commands, bullet.ValueRO.SplashPrefab, impact,
-                            affiliation.ValueRO.Color, ref random);
+                            shotColor, ref random);
 
                     if (solid && !ground && bullet.ValueRO.PaintRadius > 0)
                         territory.PaintImpact(CellCoordinates.FromPosition(impact), bullet.ValueRO.PaintRadius, color);
-                    if (ground || solid) commands.DestroyEntity(entity);
+                    destroy |= ground || solid;
                     break;
                 }
+                if (destroy) commands.DestroyEntity(entity);
             }
             commands.Playback(EntityManager);
         }

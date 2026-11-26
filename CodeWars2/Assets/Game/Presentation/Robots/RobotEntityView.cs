@@ -13,6 +13,8 @@ namespace Sprint2.Presentation.Robots
     [ExecuteAlways]
     public sealed class RobotEntityView : MonoBehaviour
     {
+        private static readonly int RedTeam = Shader.PropertyToID("_RedTeam");
+
         [Range(0, 1)] public int Player;
         [Min(0)] public int Slot;
         public Sprite[] Bodies;
@@ -23,6 +25,8 @@ namespace Sprint2.Presentation.Robots
         private Entity entity;
         private EntityQuery query;
         private RobotIdleView appearance;
+        private MaterialPropertyBlock bodyProperties;
+        private AffiliationColor? bodyColor;
 
         private void Awake()
         {
@@ -74,11 +78,25 @@ namespace Sprint2.Presentation.Robots
                 float pulse = Mathf.Clamp01(1 - (float)(world.Time.ElapsedTime - effectAt) / 0.45f);
                 appearance.enabled = false;
                 appearance.Renderer.sprite = Bodies[(int)attack.Kind];
-                var tint = team == AffiliationColor.Red ? new Color(1f, 0.52f, 0.54f) : Color.white;
-                appearance.Renderer.color = Color.Lerp(tint, new Color(1, 0.2f, 0.2f), pulse);
+                ApplyBodyColor(team);
+                appearance.Renderer.color = Color.Lerp(Color.white, new Color(1, 0.2f, 0.2f), pulse);
                 if (Gear != null) Gear.enabled = false;
             }
+            else appearance.SetColor(team);
+
             transform.SetPositionAndRotation(new Vector3(pose.Position.x, pose.Position.y, transform.position.z), pose.Rotation);
+        }
+
+        private void ApplyBodyColor(AffiliationColor team)
+        {
+            if (bodyColor == team) return;
+
+            bodyProperties ??= new MaterialPropertyBlock();
+            var renderer = appearance.Renderer;
+            renderer.GetPropertyBlock(bodyProperties);
+            bodyProperties.SetFloat(RedTeam, team == AffiliationColor.Red ? 1 : 0);
+            renderer.SetPropertyBlock(bodyProperties);
+            bodyColor = team;
         }
 
 #if UNITY_EDITOR

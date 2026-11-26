@@ -17,6 +17,7 @@ namespace Sprint2.Presentation.Simulation
         private Canvas matchCanvas;
         private int draggingProgram = -1;
         private int draggingRobot = -1;
+        private float robotDragClockwiseDegrees;
         private string draggedXml;
         private Vector2 dragStart;
         private Vector2 pointer;
@@ -90,15 +91,18 @@ namespace Sprint2.Presentation.Simulation
                 if (down && available && card.Contains(pointer))
                 {
                     draggingRobot = i;
+                    robotDragClockwiseDegrees = DeploymentSystem.DefaultClockwiseDegrees(player);
                     dragStart = pointer;
                 }
             }
 
             if (camera == null) return;
             bool moved = Vector2.Distance(pointer, dragStart) >= 5;
-            if (draw && moved && draggingRobot >= 0)
-                GUI.DrawTexture(new Rect(pointer.x - 30, pointer.y - 30, 60, 60),
-                    RobotPortraits[draggingRobot], ScaleMode.ScaleToFit);
+            if (moved && draggingRobot >= 0)
+            {
+                if (draw) DrawDraggedRobot();
+                else UpdateDragRotation(settings.DeploymentRotationDegreesPerSecond);
+            }
             else if (draw && moved && draggingProgram >= 0)
                 GUI.Box(new Rect(pointer.x + 12, pointer.y + 10, 126, 28), Editor.ProgramName(draggingProgram));
 
@@ -110,11 +114,22 @@ namespace Sprint2.Presentation.Simulation
                 var position = camera.ViewportToWorldPoint(uv);
                 var system = world.GetExistingSystemManaged<DeploymentSystem>();
                 if (draggingRobot >= 0)
-                    system.Deploy(player, draggingRobot, CellCoordinates.FromPosition(new float2(position.x, position.y)));
+                    system.Deploy(player, draggingRobot, CellCoordinates.FromPosition(new float2(position.x, position.y)),
+                        robotDragClockwiseDegrees);
                 else if (draggingProgram >= 0)
                     DropProgram(system, new float2(position.x, position.y), player);
             }
             draggingRobot = draggingProgram = -1;
+        }
+
+        private void UpdateDragRotation(float degreesPerSecond)
+        {
+            var keyboard = Keyboard.current;
+            if (!Mouse.current.leftButton.isPressed || keyboard == null || !keyboard.rKey.isPressed) return;
+
+            float direction = keyboard.ctrlKey.isPressed ? -1f : 1f;
+            robotDragClockwiseDegrees = Mathf.Repeat(
+                robotDragClockwiseDegrees + direction * degreesPerSecond * Time.unscaledDeltaTime, 360f);
         }
 
         private void DrawEditorPrograms(bool draw, bool running, bool down)
