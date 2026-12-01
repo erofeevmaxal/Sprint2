@@ -1,6 +1,7 @@
 using Sprint2.Arena.Cells;
 using Sprint2.Match;
 using Sprint2.Robots;
+using Sprint2.Robots.Shooting;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -26,7 +27,9 @@ namespace Sprint2.Presentation.Simulation
         private void OnGUI()
         {
             if (Event.current.type != EventType.Repaint) return;
+            hoveredRobotKind = null;
             ProcessDeployment(true);
+            DrawRobotTooltip();
         }
 
         private void UpdateDeployment()
@@ -86,7 +89,12 @@ namespace Sprint2.Presentation.Simulation
             {
                 var card = HandCard(hand, i, roster.Length);
                 bool available = deployment.Elixir >= roster[i].Cost && roster[i].Prefab != Entity.Null;
-                if (draw) DrawHandCard(card, RobotPortraits[i], available, draggingRobot == i);
+                if (draw)
+                {
+                    DrawHandCard(card, RobotPortraits[i], available, draggingRobot == i);
+                    if (card.Contains(pointer) && roster[i].Prefab != Entity.Null)
+                        HoverRobot(world.EntityManager.GetComponentData<RobotAttack>(roster[i].Prefab).Kind, card, arena);
+                }
                 if (down && available && card.Contains(pointer))
                 {
                     draggingRobot = i;
