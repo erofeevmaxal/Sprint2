@@ -58,6 +58,8 @@ namespace Sprint2.Editor
             Header(root.transform, menu);
             MatchControlsAssets.Apply(root);
             TerritoryScoreAssets.Apply(root);
+            TutorialAssets.ConfigureShell(root);
+            BlockHelpAssets.ConfigureShell(root);
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
             Object.DestroyImmediate(root);
             return prefab;

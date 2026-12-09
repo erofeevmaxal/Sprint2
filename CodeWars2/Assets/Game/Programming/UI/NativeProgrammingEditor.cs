@@ -43,8 +43,8 @@ namespace Sprint2.Programming
 
         public bool IsInitialized => initialized;
         internal int SelectedProgramSlot => selected;
-        internal bool CanEditBlocks => initialized && isActiveAndEnabled && BlockInput.interactable;
-        internal bool CanSelectBlocks => initialized && isActiveAndEnabled && BlockInput.blocksRaycasts;
+        internal bool CanEditBlocks => initialized && isActiveAndEnabled && !HelpInputBlocked && BlockInput.interactable;
+        internal bool CanSelectBlocks => initialized && isActiveAndEnabled && !HelpInputBlocked && BlockInput.blocksRaycasts;
         internal IReadOnlyCollection<MapReference> MapSelections => SoloSession.Accumulation && !accumulation
             ? Array.Empty<MapReference>() : mapSelections.Read(data.programs, UnitButtons.Length);
 

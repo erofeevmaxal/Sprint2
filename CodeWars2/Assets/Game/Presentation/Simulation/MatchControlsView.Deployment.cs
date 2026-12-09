@@ -45,6 +45,7 @@ namespace Sprint2.Presentation.Simulation
 
         private void ProcessDeployment(bool draw)
         {
+            if (BlockHelpOpen) { CancelDeploymentDrag(); return; }
             if (Editor == null || !Editor.IsInitialized) return;
             if (arenaViewport == null)
             {
@@ -53,8 +54,10 @@ namespace Sprint2.Presentation.Simulation
             }
             if (arenaViewport == null || matchCanvas == null) return;
 
-            bool down = !draw && pointerDown;
-            bool up = !draw && pointerUp;
+            bool blocked = TutorialBlocksPointer(pointer) || BlockHelpBlocksPointer(pointer);
+            if (!draw && blocked) CancelDeploymentDrag();
+            bool down = !draw && pointerDown && !blocked;
+            bool up = !draw && pointerUp && !blocked;
             bool connected = Connect();
             bool running = connected && matchQuery.GetSingleton<MatchState>().Running;
             if (Editor.gameObject.activeInHierarchy) DrawEditorPrograms(draw, running, down);
