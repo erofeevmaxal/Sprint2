@@ -45,7 +45,7 @@ namespace Sprint2.Presentation.Simulation
 
         private void ProcessDeployment(bool draw)
         {
-            if (BlockHelpOpen) { CancelDeploymentDrag(); return; }
+            if (BlockHelpOpen) { inspectionPointerDown = false; CancelDeploymentDrag(); return; }
             if (Editor == null || !Editor.IsInitialized) return;
             if (arenaViewport == null)
             {
@@ -54,7 +54,8 @@ namespace Sprint2.Presentation.Simulation
             }
             if (arenaViewport == null || matchCanvas == null) return;
 
-            bool blocked = TutorialBlocksPointer(pointer) || BlockHelpBlocksPointer(pointer);
+            bool blocked = TutorialBlocksPointer(pointer) || BlockHelpBlocksPointer(pointer)
+                || InspectorBlocksPointer(pointer);
             if (!draw && blocked) CancelDeploymentDrag();
             bool down = !draw && pointerDown && !blocked;
             bool up = !draw && pointerUp && !blocked;
@@ -64,10 +65,14 @@ namespace Sprint2.Presentation.Simulation
             var arena = ScreenRect(arenaViewport);
             var camera = Camera.main;
             if (draw && running && camera != null && arenaViewport.gameObject.activeInHierarchy)
+            {
                 DrawCombatHealth(arena, camera, pointer);
+                DrawInspectionMarker(arena, camera);
+            }
             if (!running || !arenaViewport.gameObject.activeInHierarchy)
             {
                 draggingRobot = draggingProgram = -1;
+                inspectionPointerDown = false;
                 return;
             }
 
@@ -106,6 +111,7 @@ namespace Sprint2.Presentation.Simulation
             }
 
             if (camera == null) return;
+            if (!draw) UpdateInspectionPointer(arena, hand, camera, player, blocked);
             bool moved = Vector2.Distance(pointer, dragStart) >= 5;
             if (draw && moved && draggingRobot >= 0)
                 GUI.DrawTexture(new Rect(pointer.x - 30, pointer.y - 30, 60, 60),

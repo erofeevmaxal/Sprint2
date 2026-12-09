@@ -124,7 +124,7 @@ namespace Sprint2.Match
             var executor = EntityManager.GetComponentData<ProgramExecutor>(robot);
             if (executor.Player != player || !BlockProgramCompiler.TryCompile(xml, out var snapshot, out _)) return;
 
-            EntityManager.GetComponentObject<ProgramExecution>(robot).SetProgram(snapshot);
+            EntityManager.GetComponentObject<ProgramExecution>(robot).SetProgram(snapshot, xml);
             EntityManager.GetComponentObject<RobotRoute>(robot).Clear();
             EntityManager.SetComponentData(robot, new ActionProgress());
             EntityManager.SetComponentEnabled<MoveIntent>(robot, false);

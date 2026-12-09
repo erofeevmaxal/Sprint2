@@ -1,6 +1,7 @@
 using Sprint2.Match;
 using Sprint2.Programming;
 using Sprint2.Programming.Execution;
+using Sprint2.Robots;
 using Unity.Collections;
 using Unity.Entities;
 using UnityEngine;
@@ -25,7 +26,11 @@ namespace Sprint2.Presentation.Simulation
         private float nextValidation;
         private int roundNumber;
 
-        private void Awake() => Editor.ProgramDeleted += RemoveProgram;
+        private void Awake()
+        {
+            Editor.ProgramDeleted += RemoveProgram;
+            InitializeInspector();
+        }
 
         private void RemoveProgram(int slot)
         {
@@ -66,6 +71,7 @@ namespace Sprint2.Presentation.Simulation
             string warning = validation.Warning(Editor.SelectedProgramSlot);
             if (!Connect())
             {
+                ClearInspection();
                 Status.text = "Подготовка симуляции…";
                 Timer.text = "--:--";
                 Editor.ShowExecutingBlock(null);
@@ -76,6 +82,7 @@ namespace Sprint2.Presentation.Simulation
             var state = matchQuery.GetSingleton<MatchState>();
             if (roundNumber != state.RoundNumber)
             {
+                ClearInspection();
                 if (roundNumber != 0) GetComponent<ProgrammingMenu>().ShowSplit();
                 roundNumber = state.RoundNumber;
                 validation = Editor.ValidatePrograms();
@@ -86,6 +93,7 @@ namespace Sprint2.Presentation.Simulation
             bool editable = !state.Finished;
             EditorInput.interactable = EditorInput.blocksRaycasts = editable;
             Editor.SetEditingAllowed(editable);
+            UpdateInspector(state, player);
             if (state.Running) warning = UpdateExecutionFeedback(player) ?? warning;
             else Editor.ShowExecutingBlock(null);
             ShowWarning(warning);
@@ -102,7 +110,6 @@ namespace Sprint2.Presentation.Simulation
         private string UpdateExecutionFeedback(int player)
         {
             string warning = null;
-            string blockId = null;
             using var entities = executorQuery.ToEntityArray(Allocator.Temp);
             foreach (var entity in entities)
             {
@@ -111,13 +118,16 @@ namespace Sprint2.Presentation.Simulation
 
                 var execution = world.EntityManager.GetComponentObject<ProgramExecution>(entity);
                 if (execution.Warning != null)
-                    warning ??= executor.ProgramSlot >= 0
-                        ? $"Робот {executor.ProgramSlot + 1}: {execution.Warning}" : execution.Warning;
-                else if (executor.ProgramSlot >= 0 && executor.ProgramSlot == Editor.SelectedProgramSlot)
-                    blockId = execution.SourceBlockId;
+                {
+                    string message = world.EntityManager.HasComponent<RobotIdentity>(entity)
+                        ? $"Робот {world.EntityManager.GetComponentData<RobotIdentity>(entity).Slot + 1}: {execution.Warning}"
+                        : execution.Warning;
+                    if (entity == inspectedRobot) { warning = message; break; }
+                    warning ??= message;
+                }
             }
 
-            Editor.ShowExecutingBlock(blockId);
+            Editor.ShowExecutingBlock(InspectedBlockId());
             return warning;
         }
 
@@ -130,11 +140,13 @@ namespace Sprint2.Presentation.Simulation
         private void OnDestroy()
         {
             Editor.ProgramDeleted -= RemoveProgram;
+            DisposeInspector();
             Disconnect();
         }
 
         private void Disconnect()
         {
+            ClearInspection();
             if (world != null && world.IsCreated)
             {
                 matchQuery.Dispose();

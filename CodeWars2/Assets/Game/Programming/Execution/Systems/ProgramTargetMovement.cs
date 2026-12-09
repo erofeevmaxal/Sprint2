@@ -40,7 +40,7 @@ namespace Sprint2.Programming.Execution
             }
             EntityManager.SetComponentData(executor, intent);
             EntityManager.SetComponentEnabled<NavigateIntent>(executor, true);
-            Request(execution, executor);
+            Request(execution, executor, ExecutionActivity.Navigating);
             return Dispatch.Yield;
         }
 
@@ -64,10 +64,12 @@ namespace Sprint2.Programming.Execution
             double elapsed = now - execution.PushStarted;
             float forwardTime = motion.PushDistance / motion.PushSpeed;
             float backTime = motion.PushRecoil / motion.Speed;
+            execution.SetActivity(ExecutionActivity.Dashing, execution.PushStarted + forwardTime + backTime);
             if (elapsed >= forwardTime + backTime)
             {
                 EntityManager.SetComponentData(robot, new PhysicsVelocity());
                 execution.PushStarted = double.NaN;
+                execution.SetActivity(ExecutionActivity.Running);
                 Result(execution, true, "Толчок выполнен");
                 return Dispatch.Yield;
             }

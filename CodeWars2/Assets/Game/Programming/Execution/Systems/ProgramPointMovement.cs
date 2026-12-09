@@ -81,12 +81,13 @@ namespace Sprint2.Programming.Execution
                 AvoidObstacles = !away
             });
             EntityManager.SetComponentEnabled<NavigateIntent>(executor, true);
-            Request(execution, executor);
+            Request(execution, executor, ExecutionActivity.Navigating);
         }
 
         private void StopMovement(ProgramExecution execution, Entity executor, Entity robot)
         {
             execution.Movement = null;
+            execution.SetActivity(ExecutionActivity.Running);
             if (!execution.Waiting) return;
 
             EntityManager.SetComponentEnabled<NavigateIntent>(executor, false);

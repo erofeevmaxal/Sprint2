@@ -60,6 +60,7 @@ namespace Sprint2.Editor
             TerritoryScoreAssets.Apply(root);
             TutorialAssets.ConfigureShell(root);
             BlockHelpAssets.ConfigureShell(root);
+            RobotInspectorAssets.ConfigureShell(root);
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
             Object.DestroyImmediate(root);
             return prefab;
