@@ -1,0 +1,4 @@
+!SyntaxChecks.csproj
+Artifacts/
+bin/
+obj/
