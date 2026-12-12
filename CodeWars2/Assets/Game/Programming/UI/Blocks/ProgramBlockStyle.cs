@@ -15,7 +15,7 @@ namespace Sprint2.Programming
             {
                 "Bool" => new Color(0.78f, 0.22f, 0.22f),
                 "Position" => new Color(0.22f, 0.44f, 0.82f),
-                "Entity" => new Color(0.88f, 0.72f, 0.19f),
+                "Entity" => new Color(0.5f, 0.38f, 0.12f),
                 _ => null
             };
             if (block.Type == "unit_candidate")

@@ -1,4 +1,5 @@
 using Sprint2.Match;
+using Sprint2.Presentation.Tutorial;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -16,6 +17,7 @@ namespace Sprint2.Presentation.Menu
         public Button SoloButton;
         public Button MultiplayerButton;
         public Button PlayButton;
+        public Button TutorialButton;
         public Button HostButton;
         public Button JoinButton;
         public Button BackButton;
@@ -38,6 +40,7 @@ namespace Sprint2.Presentation.Menu
             SoloButton.onClick.AddListener(SelectSolo);
             MultiplayerButton.onClick.AddListener(SelectMultiplayer);
             PlayButton.onClick.AddListener(Play);
+            if (TutorialButton != null) TutorialButton.onClick.AddListener(StartTutorial);
             HostButton.onClick.AddListener(Host);
             JoinButton.onClick.AddListener(Join);
             BackButton.onClick.AddListener(Back);
@@ -112,9 +115,12 @@ namespace Sprint2.Presentation.Menu
             ApplySelection();
         }
 
-        private void StartSolo(bool accumulation)
+        public void StartTutorial() => StartSolo(false, true);
+
+        private void StartSolo(bool accumulation, bool tutorial = false)
         {
             SoloSession.Accumulation = accumulation;
+            TutorialSession.OpenOnLoad = tutorial || (!accumulation && TutorialSession.IsFirstVisit);
             SceneManager.LoadScene(GameplayScene);
         }
 

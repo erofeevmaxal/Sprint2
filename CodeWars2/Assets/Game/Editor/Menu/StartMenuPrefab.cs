@@ -30,6 +30,7 @@ namespace Sprint2.Editor
 
             var menu = root.GetComponent<StartMenuView>();
             Main(menu);
+            TutorialAssets.ConfigureMenu(menu);
             Connection(menu);
             SoloModes(menu);
             menu.IdleColor = Panel;

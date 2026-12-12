@@ -1,6 +1,7 @@
 using Sprint2.Arena.Cells;
 using Sprint2.Match;
 using Sprint2.Robots;
+using Sprint2.Robots.Shooting;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -27,7 +28,9 @@ namespace Sprint2.Presentation.Simulation
         private void OnGUI()
         {
             if (Event.current.type != EventType.Repaint) return;
+            hoveredRobotKind = null;
             ProcessDeployment(true);
+            DrawRobotTooltip();
         }
 
         private void UpdateDeployment()
@@ -43,6 +46,7 @@ namespace Sprint2.Presentation.Simulation
 
         private void ProcessDeployment(bool draw)
         {
+            if (BlockHelpOpen) { inspectionPointerDown = false; CancelDeploymentDrag(); return; }
             if (Editor == null || !Editor.IsInitialized) return;
             if (arenaViewport == null)
             {
@@ -51,18 +55,25 @@ namespace Sprint2.Presentation.Simulation
             }
             if (arenaViewport == null || matchCanvas == null) return;
 
-            bool down = !draw && pointerDown;
-            bool up = !draw && pointerUp;
+            bool blocked = TutorialBlocksPointer(pointer) || BlockHelpBlocksPointer(pointer)
+                || InspectorBlocksPointer(pointer);
+            if (!draw && blocked) CancelDeploymentDrag();
+            bool down = !draw && pointerDown && !blocked;
+            bool up = !draw && pointerUp && !blocked;
             bool connected = Connect();
             bool running = connected && matchQuery.GetSingleton<MatchState>().Running;
             if (Editor.gameObject.activeInHierarchy) DrawEditorPrograms(draw, running, down);
             var arena = ScreenRect(arenaViewport);
             var camera = Camera.main;
             if (draw && running && camera != null && arenaViewport.gameObject.activeInHierarchy)
+            {
                 DrawCombatHealth(arena, camera, pointer);
+                DrawInspectionMarker(arena, camera);
+            }
             if (!running || !arenaViewport.gameObject.activeInHierarchy)
             {
                 draggingRobot = draggingProgram = -1;
+                inspectionPointerDown = false;
                 return;
             }
 
@@ -87,7 +98,12 @@ namespace Sprint2.Presentation.Simulation
             {
                 var card = HandCard(hand, i, roster.Length);
                 bool available = deployment.Elixir >= roster[i].Cost && roster[i].Prefab != Entity.Null;
-                if (draw) DrawHandCard(card, RobotPortraits[i], available, draggingRobot == i);
+                if (draw)
+                {
+                    DrawHandCard(card, RobotPortraits[i], available, draggingRobot == i);
+                    if (card.Contains(pointer) && roster[i].Prefab != Entity.Null)
+                        HoverRobot(world.EntityManager.GetComponentData<RobotAttack>(roster[i].Prefab).Kind, card, arena);
+                }
                 if (down && available && card.Contains(pointer))
                 {
                     draggingRobot = i;
@@ -97,6 +113,7 @@ namespace Sprint2.Presentation.Simulation
             }
 
             if (camera == null) return;
+            if (!draw) UpdateInspectionPointer(arena, hand, camera, player, blocked);
             bool moved = Vector2.Distance(pointer, dragStart) >= 5;
             if (moved && draggingRobot >= 0)
             {

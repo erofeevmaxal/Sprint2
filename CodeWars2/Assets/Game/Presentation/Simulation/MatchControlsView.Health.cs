@@ -39,6 +39,9 @@ namespace Sprint2.Presentation.Simulation
                 if (robot && manager.HasComponent<RobotAttack>(entity))
                 {
                     var attack = manager.GetComponentData<RobotAttack>(entity);
+                    if (arena.Contains(pointer) && hover.Contains(pointer))
+                        HoverRobot(attack.Kind, hover, arena);
+
                     if (now - attack.BlockedAt < 1.2)
                         GUI.Box(new Rect(point.x - 123, point.y - 34, 246, 24),
                             "Нельзя стрелять на чужой территории");
