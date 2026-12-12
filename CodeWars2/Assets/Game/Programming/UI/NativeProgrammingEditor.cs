@@ -27,7 +27,6 @@ namespace Sprint2.Programming
 
         private static string AutosaveName => SoloSession.Accumulation ? "Автосохранение-Накопление" : "Автосохранение-0";
 
-        private readonly ExecutingBlockHighlight executingBlockHighlight = new ExecutingBlockHighlight();
         private readonly ProgramBlockFeedback blockFeedback = new ProgramBlockFeedback();
         private readonly ProgramValidation validation = new ProgramValidation();
         private readonly MapSelectionReferences mapSelections = new MapSelectionReferences();
@@ -47,11 +46,6 @@ namespace Sprint2.Programming
         internal bool CanSelectBlocks => initialized && isActiveAndEnabled && BlockInput.blocksRaycasts;
         internal IReadOnlyCollection<MapReference> MapSelections => SoloSession.Accumulation && !accumulation
             ? Array.Empty<MapReference>() : mapSelections.Read(data.programs, UnitButtons.Length);
-
-        internal void ShowExecutingBlock(string blockId)
-        {
-            if (isActiveAndEnabled) executingBlockHighlight.Show(Workspace, blockId);
-        }
 
         internal ProgramValidation ValidatePrograms()
         {
@@ -110,7 +104,6 @@ namespace Sprint2.Programming
 
         private void OnDisable()
         {
-            executingBlockHighlight.Clear();
             CloseProgramMenu();
             if (renameSlot >= 0) FinishRenameProgram(null);
             if (!initialized || Workspace == null || Workspace.Workspace == null) return;
@@ -214,7 +207,6 @@ namespace Sprint2.Programming
         private void Show()
         {
             GetComponent<ProgramBlockSelection>()?.ResetSelection();
-            executingBlockHighlight.Clear();
             blockFeedback.Clear();
             Workspace.CleanViews();
             if (selected >= 0)

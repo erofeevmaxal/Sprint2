@@ -3,7 +3,6 @@
 - делай смысловые отступы в коде не пиши сплошняком
 - придерживайся KISS, не добавляй излишние обработки ошибок
 - пишем на unity + unity dots + netcode for entities
-- архитектурные решения не продумывай сам, сначала обсуди со мной
 - PRD.md не изменять: PRD доступен только для чтения
 - используй unity через unity cli (подключи его в проекте если не включен)
 - после правок в Unity-проекте запускай из корня репозитория `pwsh -NoProfile -File .\Tools\Verification\UnityHeadless\Invoke-UnityVerification.ps1 -Compile` и дождись результата. Скрипт вызывает `unity recompile --project-path .\CodeWars2` без `--focus` и при недоступном Pipeline сам проверяет компиляцию в изолированной копии

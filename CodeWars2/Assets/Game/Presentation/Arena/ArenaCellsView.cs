@@ -1,5 +1,8 @@
 using System.Collections.Generic;
 using Sprint2.Arena.Cells;
+using Sprint2.Robots;
+using Unity.Mathematics;
+using Unity.Transforms;
 using Unity.Collections;
 using Unity.Entities;
 using UnityEngine;
@@ -15,6 +18,9 @@ namespace Sprint2.Presentation.Arena
         private readonly Dictionary<Vector2Int, int> indices = new Dictionary<Vector2Int, int>();
         private World world;
         private EntityQuery query;
+        private EntityQuery robots;
+        internal TerritoryOwner Deploying;
+        private TerritoryOwner previousSide;
         private Mesh mesh;
         private Color32[] colors;
         private TerritoryOwner[] owners;
@@ -37,9 +43,13 @@ namespace Sprint2.Presentation.Arena
                 Disconnect();
                 world = current;
                 query = world.EntityManager.CreateEntityQuery(typeof(ArenaCell), typeof(CellOwner));
+                robots = world.EntityManager.CreateEntityQuery(typeof(RobotIdentity), typeof(LocalTransform));
             }
 
-            bool opacityChanged = appliedOpacity != PaintOpacity;
+            bool preview = Deploying != TerritoryOwner.Neutral;
+            bool redraw = preview || previousSide != Deploying || appliedOpacity != PaintOpacity;
+            previousSide = Deploying;
+            using var poses = preview ? robots.ToComponentDataArray<LocalTransform>(Allocator.Temp) : default;
             appliedOpacity = PaintOpacity;
             bool changed = false;
             using var cells = query.ToComponentDataArray<ArenaCell>(Allocator.Temp);
@@ -49,12 +59,28 @@ namespace Sprint2.Presentation.Arena
                 var coordinate = cells[i].Coordinate;
                 if (!indices.TryGetValue(new Vector2Int(coordinate.x, coordinate.y), out int index)) continue;
                 var owner = cells[i].OccupiedByWall ? TerritoryOwner.Neutral : ownership[i].Value;
-                if (!opacityChanged && owners[index] == owner) continue;
+                if (!redraw && owners[index] == owner) continue;
 
                 owners[index] = owner;
                 var visual = Cells[index];
                 Color tint = TerritoryPalette.Color(owner);
                 if (owner != TerritoryOwner.Neutral) tint.a = PaintOpacity;
+                if (preview && owner != TerritoryOwner.Neutral)
+                {
+                    bool allowed = owner == Deploying && !cells[i].Blocked;
+                    if (allowed)
+                    {
+                        var center = CellCoordinates.Center(coordinate);
+                        foreach (var pose in poses)
+                            if (math.distancesq(pose.Position.xy, center) < Match.DeploymentSystem.ClearanceSquared)
+                            {
+                                allowed = false;
+                                break;
+                            }
+                    }
+                    tint = allowed ? Color.Lerp(tint, new Color(0.7f, 1, 0.85f), 0.42f)
+                        : Color.Lerp(tint, new Color(0.04f, 0.07f, 0.15f), 0.55f);
+                }
                 System.Array.Fill(colors, (Color32)tint, visual.FirstVertex, visual.VertexCount);
                 changed = true;
             }
@@ -69,7 +95,11 @@ namespace Sprint2.Presentation.Arena
 
         private void Disconnect()
         {
-            if (world != null && world.IsCreated) query.Dispose();
+            if (world != null && world.IsCreated)
+            {
+                query.Dispose();
+                robots.Dispose();
+            }
             world = null;
             if (owners == null) return;
             System.Array.Clear(owners, 0, owners.Length);

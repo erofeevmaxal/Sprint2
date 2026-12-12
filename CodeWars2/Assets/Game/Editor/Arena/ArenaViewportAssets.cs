@@ -35,7 +35,6 @@ namespace Sprint2.Editor
                 image.gameObject.AddComponent<ArenaViewportNavigation>();
             if (image.GetComponent<RobotPaintHover>() == null)
                 CreatePaintBadge(image);
-            MapSelectionAssets.Configure(image.transform);
             WallPaintBarsAssets.Configure(image);
         }
 

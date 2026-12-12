@@ -11,57 +11,20 @@ namespace Sprint2.Editor
     {
         internal static void Apply(GameObject root)
         {
-            var menu = root.GetComponent<ProgrammingMenu>();
             var view = root.GetComponent<MatchControlsView>();
             if (view == null) view = root.AddComponent<MatchControlsView>();
             view.RobotPortraits = System.Array.ConvertAll(System.Enum.GetNames(typeof(Sprint2.Robots.Shooting.RobotKind)),
                 name => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Art/RobotBodies/{name}.png"));
-            view.Editor = menu.Editor;
-            view.EditorInput = menu.Editor.GetComponent<CanvasGroup>();
-            if (view.EditorInput == null) view.EditorInput = menu.Editor.gameObject.AddComponent<CanvasGroup>();
-
-            var old = root.transform.Find("MatchControls");
-            if (old != null) Object.DestroyImmediate(old.gameObject);
-            old = root.transform.Find("Header/MatchControls");
-            if (old != null) Object.DestroyImmediate(old.gameObject);
-            var bar = Box("MatchControls", root.transform.Find("Header"), Panel);
-            Fill(bar.rectTransform);
-            bar.rectTransform.offsetMax = new Vector2(-448, 0);
-
-            view.Timer = MenuAssets.Label("RoundTimer", bar.transform, "--:--", 14,
-                Vector2.zero, Vector2.zero, Muted);
-            view.Timer.alignment = TextAnchor.MiddleCenter;
-            if (root.GetComponent<MatchViewLayout>().SimulationPanel.Find("TerritoryScore") != null)
-                view.Timer.gameObject.SetActive(false);
-
-            view.Status = MenuAssets.Label("Status", bar.transform, "Подготовка симуляции…", 15,
-                Vector2.zero, Vector2.zero, Muted);
-
-            var previousWarning = root.transform.Find("ProgramWarning");
-            if (previousWarning != null) Object.DestroyImmediate(previousWarning.gameObject);
-            var warning = Box("ProgramWarning", root.transform, Hex("513b1d"));
-            warning.raycastTarget = false;
-            warning.rectTransform.anchorMin = new Vector2(0, 0);
-            warning.rectTransform.anchorMax = new Vector2(0.33f, 0);
-            warning.rectTransform.pivot = Vector2.zero;
-            warning.rectTransform.sizeDelta = new Vector2(-24, 64);
-            warning.rectTransform.anchoredPosition = new Vector2(12, 12);
-            view.WarningPanel = warning.gameObject;
-            view.WarningText = MenuAssets.Label("Message", warning.transform, "", 16,
-                Vector2.zero, Vector2.zero, Hex("ffe6ae"));
-            Fill(view.WarningText.rectTransform);
-            view.WarningText.rectTransform.offsetMin = new Vector2(16, 6);
-            view.WarningText.rectTransform.offsetMax = new Vector2(-16, -6);
-            view.WarningText.alignment = TextAnchor.MiddleLeft;
-            view.WarningText.resizeTextForBestFit = true;
-            view.WarningText.resizeTextMinSize = 12;
-            view.WarningText.resizeTextMaxSize = 16;
-            view.WarningText.supportRichText = false;
-            warning.gameObject.SetActive(false);
-
-            var content = (RectTransform)root.transform.Find("Content");
-            content.offsetMin = Vector2.zero;
-            ProgrammingHeaderLayout.ApplyShell(root);
+            var editor = root.GetComponentInChildren<Programming.Rules.RuleEditor>(true);
+            if (editor == null)
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Prefabs/RuleEditor.prefab");
+                var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, root.transform);
+                editor = instance.GetComponent<Programming.Rules.RuleEditor>();
+            }
+            view.Editor = editor;
+            Fill((RectTransform)root.transform.Find("Content"));
+            Fill(root.GetComponent<MatchViewLayout>().SimulationPanel);
         }
 
         internal static void LimitRobotTabs(GameObject root)
