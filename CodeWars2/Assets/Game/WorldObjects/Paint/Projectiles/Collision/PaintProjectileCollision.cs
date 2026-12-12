@@ -1,7 +1,6 @@
 using Sprint2.Affiliation;
 using Sprint2.Arena;
 using Sprint2.Robots;
-using Sprint2.WorldObjects;
 using Unity.Entities;
 using Unity.Physics;
 using Unity.Mathematics;
@@ -22,6 +21,18 @@ namespace Sprint2.WorldObjects.Paint
         public bool EarlyOutOnFirstHit => false;
         public float MaxFraction { get; set; }
         public int NumHits { get; private set; }
+
+        public bool Cast(ref CollisionWorld world, float2 start, float2 end)
+        {
+            MaxFraction = 1;
+            NumHits = 0;
+            return world.CastRay(new RaycastInput
+            {
+                Start = new float3(start, 0),
+                End = new float3(end, 0),
+                Filter = CollisionFilter.Default
+            }, ref this);
+        }
 
         public bool AddHit(RaycastHit hit)
         {

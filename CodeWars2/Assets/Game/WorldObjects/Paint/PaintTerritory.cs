@@ -9,25 +9,40 @@ namespace Sprint2.WorldObjects.Paint
     internal sealed class PaintTerritory
     {
         private readonly EntityManager manager;
-        private readonly Dictionary<int2, Entity> entities;
-        public Dictionary<int2, TerritoryOwner> Colors { get; }
+        private readonly Dictionary<int2, Entity> entities = new();
+        private int? cellOrder;
+        public Dictionary<int2, TerritoryOwner> Colors { get; } = new();
 
         public PaintTerritory(EntityManager manager)
         {
             this.manager = manager;
-            using var query = manager.CreateEntityQuery(typeof(ArenaCell), typeof(CellOwner));
+            using var query = manager.CreateEntityQuery(ComponentType.ReadOnly<ArenaCell>(), ComponentType.ReadOnly<CellOwner>());
+            Refresh(query);
+        }
+
+        public void Refresh(EntityQuery query)
+        {
             using var cells = query.ToComponentDataArray<ArenaCell>(Allocator.Temp);
             using var owners = query.ToComponentDataArray<CellOwner>(Allocator.Temp);
-            using var cellEntities = query.ToEntityArray(Allocator.Temp);
-            Colors = new Dictionary<int2, TerritoryOwner>(cells.Length);
-            entities = new Dictionary<int2, Entity>(cells.Length);
 
+            // Coordinates are baked. Occupancy and ownership can change between ticks.
+            int order = query.GetCombinedComponentOrderVersion(false);
+            if (cellOrder != order)
+            {
+                cellOrder = order;
+                using var cellEntities = query.ToEntityArray(Allocator.Temp);
+                entities.Clear();
+                entities.EnsureCapacity(cells.Length);
+                Colors.EnsureCapacity(cells.Length);
+                for (int i = 0; i < cells.Length; i++)
+                    entities[cells[i].Coordinate] = cellEntities[i];
+            }
+
+            Colors.Clear();
             for (int i = 0; i < cells.Length; i++)
             {
                 if (cells[i].Blocked) continue;
-                var coordinate = cells[i].Coordinate;
-                Colors[coordinate] = owners[i].Value;
-                entities[coordinate] = cellEntities[i];
+                Colors[cells[i].Coordinate] = owners[i].Value;
             }
         }
 
