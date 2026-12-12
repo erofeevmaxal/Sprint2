@@ -21,9 +21,10 @@ namespace Sprint2.Programming.Execution
             {
                 if (execution.Program == null || execution.Warning != null) continue;
 
+                var robot = EntityManager.GetComponentData<ProgramExecutor>(entity).Robot;
+                TrackWaypoint(execution, entity, robot);
                 if (execution.Waiting && execution.Movement == null) continue;
 
-                var robot = EntityManager.GetComponentData<ProgramExecutor>(entity).Robot;
                 try { Advance(execution, entity, robot, now); }
                 catch (ProgramEvaluationException error)
                 {
@@ -84,6 +85,11 @@ namespace Sprint2.Programming.Execution
         {
             switch (command)
             {
+                case Rules.ChooseLine program:
+                    SelectLine(program, execution, robot);
+                    return Dispatch.Continue;
+                case Rules.RuleAction action:
+                    return RunAction(action, execution, entity, robot, now);
                 case TargetMovementCommand targetMovement:
                     return MoveTarget(targetMovement, execution, context, entity, robot, now);
                 case ExploreCommand explore:

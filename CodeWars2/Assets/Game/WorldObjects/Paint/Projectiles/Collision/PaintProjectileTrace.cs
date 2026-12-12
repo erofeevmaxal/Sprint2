@@ -11,6 +11,14 @@ namespace Sprint2.WorldObjects.Paint
         {
             var movement = end - start;
             cell = CellCoordinates.FromPosition(start);
+            // Endpoints on grid lines need the direction-aware boundary rules below.
+            if (math.all(end > (float2)cell & end < (float2)cell + 1))
+            {
+                fraction = 0;
+                return colors.TryGetValue(cell, out var owner) && owner != own &&
+                    (includeNeutral || owner != TerritoryOwner.Neutral);
+            }
+
             var step = (int2)math.sign(movement);
             cell -= math.select(new int2(0), new int2(1), (step < 0) & (start == (float2)cell));
             var boundary = (float2)cell + math.select(new float2(0), new float2(1), step > 0);

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Sprint2.Affiliation;
 using Sprint2.Arena.Cells;
 using Sprint2.Programming.Compilation;
+using Sprint2.Programming.Model;
 using Sprint2.Programming.Execution;
 using Sprint2.Robots;
 using Sprint2.Robots.Navigation;
@@ -18,7 +19,7 @@ namespace Sprint2.Match
     public partial class DeploymentSystem : SystemBase
     {
         private readonly Queue<(int Player, int Kind, int2 Cell, float ClockwiseDegrees)> deployments = new();
-        private readonly Queue<(int Player, Entity Robot, int Program, string Xml)> assignments = new();
+        private readonly Queue<(int Player, Entity Robot, int Program, RobotProgram Snapshot)> assignments = new();
 
         internal static float DefaultClockwiseDegrees(int player) => player == 0 ? -90f : 90f;
 
@@ -28,8 +29,14 @@ namespace Sprint2.Match
             deployments.Enqueue((player, kind, cell, clockwiseDegrees));
 
 
-        public void Assign(int player, Entity robot, int program, string xml) =>
-            assignments.Enqueue((player, robot, program, xml));
+        public void Assign(int player, Entity robot, int program, string xml)
+        {
+            if (BlockProgramCompiler.TryCompile(xml, out var snapshot, out _))
+                Assign(player, robot, program, snapshot);
+        }
+
+        public void Assign(int player, Entity robot, int program, RobotProgram snapshot) =>
+            assignments.Enqueue((player, robot, program, snapshot));
 
         public void RemoveProgram(int player, int program) =>
             assignments.Enqueue((player, Entity.Null, program, null));
@@ -65,7 +72,7 @@ namespace Sprint2.Match
             while (assignments.TryDequeue(out var order))
             {
                 if (order.Robot == Entity.Null) ShiftProgramSlots(order.Player, order.Program);
-                else Attach(order.Player, order.Robot, order.Program, order.Xml);
+                else Attach(order.Player, order.Robot, order.Program, order.Snapshot);
             }
         }
 
@@ -121,20 +128,22 @@ namespace Sprint2.Match
             EntityManager.SetComponentData(robot, new RobotRoute());
         }
 
+        internal const float ClearanceSquared = 2.2f * 2.2f;
+
         internal bool IsCellClear(float2 center)
         {
             foreach (var pose in SystemAPI.Query<RefRO<LocalTransform>>().WithAll<RobotIdentity>())
-                if (math.distancesq(center, pose.ValueRO.Position.xy) < 2.2f * 2.2f) return false;
+                if (math.distancesq(center, pose.ValueRO.Position.xy) < ClearanceSquared) return false;
             return true;
         }
 
-        private void Attach(int player, Entity robot, int program, string xml)
+        private void Attach(int player, Entity robot, int program, RobotProgram snapshot)
         {
             if (!EntityManager.Exists(robot) || !EntityManager.HasComponent<ProgramExecutor>(robot)) return;
             var executor = EntityManager.GetComponentData<ProgramExecutor>(robot);
-            if (executor.Player != player || !BlockProgramCompiler.TryCompile(xml, out var snapshot, out _)) return;
+            if (executor.Player != player || snapshot == null) return;
 
-            EntityManager.GetComponentObject<ProgramExecution>(robot).SetProgram(snapshot, xml);
+            EntityManager.GetComponentObject<ProgramExecution>(robot).SetProgram(snapshot);
             EntityManager.GetComponentObject<RobotRoute>(robot).Clear();
             EntityManager.SetComponentData(robot, new ActionProgress());
             EntityManager.SetComponentEnabled<MoveIntent>(robot, false);

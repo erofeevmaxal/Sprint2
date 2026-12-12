@@ -1,3 +1,5 @@
+using Sprint2.Match;
+using Sprint2.Programming.Execution;
 using Sprint2.Robots;
 using Sprint2.Robots.Shooting;
 using Sprint2.WorldObjects.Combat;
@@ -17,6 +19,7 @@ namespace Sprint2.Presentation.Simulation
             using var query = manager.CreateEntityQuery(typeof(CombatHealth), typeof(LocalTransform));
             using var entities = query.ToEntityArray(Allocator.Temp);
             double now = world.Time.ElapsedTime;
+            int player = matchQuery.GetSingleton<LocalMatchSettings>().Player;
             foreach (var entity in entities)
             {
                 var health = manager.GetComponentData<CombatHealth>(entity);
@@ -25,7 +28,21 @@ namespace Sprint2.Presentation.Simulation
                 var point = new Vector2(arena.xMin + uv.x * arena.width, arena.yMax - uv.y * arena.height);
                 if (uv.z <= 0 || !arena.Contains(point)) continue;
 
+                if (Editor.Covers(new Vector2(point.x, Screen.height - point.y))) continue;
                 bool robot = manager.HasComponent<RobotIdentity>(entity);
+                if (robot && manager.GetComponentData<RobotIdentity>(entity).Player == player &&
+                    manager.HasComponent<ProgramExecutor>(entity))
+                {
+                    int slot = manager.GetComponentData<ProgramExecutor>(entity).ProgramSlot;
+                    bool highlight = carrying;
+                    if (slot >= 0 || highlight)
+                    {
+                        var badge = new Rect(point.x - 10, point.y - 27, 21, 18);
+                        Plate(badge, entity == programTarget ? new Color(0.16f, 0.61f, 0.32f) :
+                            highlight ? new Color(0.05f, 0.58f, 0.61f) : new Color(0.06f, 0.11f, 0.21f), 5);
+                        GUI.Label(badge, slot < 0 ? "+" : (slot + 1).ToString(), PriceLabel);
+                    }
+                }
                 var hover = new Rect(point.x - 27, point.y, 54, 49);
                 bool show = !robot || hover.Contains(pointer) || now - health.HitAt < 2;
                 if (show)

@@ -5,7 +5,7 @@
   "DeploymentRotationDegreesPerSecond": 180,
   "RoundDurationSeconds": 600,
   "EnemyTerritoryDamagePerSecond": 20,
-  "ProjectileLifetimeSeconds": 20,
+  "ProjectileLifetimeSeconds": 10,
   "ProjectileFigureImpulse": 1,
   "CommonCost": 3,
   "TankCost": 6,

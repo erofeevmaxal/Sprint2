@@ -6,7 +6,7 @@ namespace Sprint2.Presentation.Simulation
     {
         private Rect HandBounds(Rect arena, int count)
         {
-            float width = Mathf.Min(arena.width * 0.94f, 400 * matchCanvas.scaleFactor, arena.height * 0.90f);
+            float width = Mathf.Min(arena.width * 0.94f, 336 * matchCanvas.scaleFactor, arena.height * 0.90f);
             float height = width / count + width * 0.065f;
             return new Rect(arena.center.x - width / 2, arena.yMax - height - 5, width, height);
         }
@@ -23,7 +23,7 @@ namespace Sprint2.Presentation.Simulation
             GUI.DrawTexture(area, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0, color, 0, radius);
         }
 
-        private static void DrawHandCard(Rect card, Texture2D portrait, bool available, bool selected)
+        private static void DrawHandCard(Rect card, Texture2D portrait, int cost, bool available, bool selected)
         {
             var edge = selected ? new Color(0.77f, 0.96f, 0.48f) : new Color(0.41f, 0.48f, 0.68f);
             Plate(card, edge, card.width * 0.12f);
@@ -32,8 +32,20 @@ namespace Sprint2.Presentation.Simulation
             float padding = card.width * 0.09f;
             GUI.DrawTexture(new Rect(card.x + padding, card.y + padding, card.width - padding * 2,
                 card.height - padding * 2), portrait, ScaleMode.ScaleToFit);
+            var price = new Rect(card.xMax - 23, card.yMax - 19, 22, 18);
+            Plate(price, new Color(0.42f, 0.18f, 0.64f), 5);
+            GUI.Label(price, cost.ToString(), PriceLabel);
+
             if (!available) Plate(card, new Color(0.05f, 0.07f, 0.12f, 0.62f), card.width * 0.12f);
         }
+
+        private static GUIStyle priceLabel;
+        private static GUIStyle PriceLabel => priceLabel ??= new GUIStyle(GUI.skin.label)
+        {
+            alignment = TextAnchor.MiddleCenter,
+            fontStyle = FontStyle.Bold,
+            padding = new RectOffset()
+        };
 
         private void DrawDraggedRobot()
         {

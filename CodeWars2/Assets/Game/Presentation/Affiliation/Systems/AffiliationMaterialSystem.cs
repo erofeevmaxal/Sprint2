@@ -10,9 +10,12 @@ namespace Sprint2.Presentation.Affiliation
     {
         protected override void OnUpdate()
         {
-            foreach (var (affiliation, material, entity) in SystemAPI.Query<RefRO<ColorAffiliation>, RefRW<URPMaterialPropertyBaseColor>>().WithEntityAccess())
+            foreach (var (affiliation, material, entity) in SystemAPI.Query<RefRO<ColorAffiliation>,
+                         RefRW<URPMaterialPropertyBaseColor>>().WithChangeFilter<ColorAffiliation>().WithEntityAccess())
             {
-                material.ValueRW.Value = ColorMaterialPalette.Get(affiliation.ValueRO.Color, EntityManager.HasComponent<Wall>(entity));
+                var color = affiliation.ValueRO.Color;
+                bool grayNeutral = color == AffiliationColor.Neutral && EntityManager.HasComponent<Wall>(entity);
+                material.ValueRW.Value = ColorMaterialPalette.Get(color, grayNeutral);
             }
         }
     }

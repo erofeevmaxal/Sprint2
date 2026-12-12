@@ -28,8 +28,6 @@ namespace Sprint2.Editor
             var fitter = image.GetComponent<AspectRatioFitter>();
             if (fitter != null) Object.DestroyImmediate(fitter);
             Fill(image);
-            var controls = shell.GetComponent<Sprint2.Presentation.Simulation.MatchControlsView>();
-            if (controls.Timer != null) controls.Timer.gameObject.SetActive(false);
         }
 
         private static GameObject CreatePrefab()
@@ -95,6 +93,7 @@ namespace Sprint2.Editor
         private static void Portrait(Transform parent, bool red, Color color)
         {
             var frame = RoundedBox(red ? "RedPortrait" : "BluePortrait", parent, color);
+            frame.gameObject.SetActive(false);
             var rect = frame.rectTransform;
             rect.anchorMin = rect.anchorMax = new Vector2(red ? 1 : 0, 1);
             rect.pivot = new Vector2(red ? 1 : 0, 1);

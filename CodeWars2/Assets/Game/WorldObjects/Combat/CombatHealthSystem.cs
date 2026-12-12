@@ -15,7 +15,15 @@ namespace Sprint2.WorldObjects.Combat
     [DisableAutoCreation]
     public partial class CombatHealthSystem : SystemBase
     {
-        protected override void OnCreate() => RequireForUpdate<MatchState>();
+        private PaintTerritory territory;
+        private EntityQuery cells;
+
+        protected override void OnCreate()
+        {
+            RequireForUpdate<MatchState>();
+            cells = GetEntityQuery(ComponentType.ReadOnly<ArenaCell>(), ComponentType.ReadOnly<CellOwner>());
+            territory = new PaintTerritory(EntityManager);
+        }
 
         protected override void OnUpdate()
         {
@@ -23,7 +31,7 @@ namespace Sprint2.WorldObjects.Combat
             if (!match.ValueRO.Running) return;
 
             float territoryDamage = match.ValueRO.EnemyTerritoryDamagePerSecond;
-            var territory = new PaintTerritory(EntityManager);
+            territory.Refresh(cells);
             foreach (var (attack, affiliation, pose) in SystemAPI.Query<
                          RefRO<RobotAttack>, RefRO<ColorAffiliation>, RefRO<LocalTransform>>())
             {

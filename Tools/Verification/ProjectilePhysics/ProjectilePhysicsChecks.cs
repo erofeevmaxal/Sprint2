@@ -10,6 +10,7 @@ using Sprint2.WorldObjects.Combat;
 using Sprint2.WorldObjects.LaserCannon;
 using Sprint2.WorldObjects.Paint;
 using Sprint2.WorldObjects.Walls;
+using Unity.Burst;
 using Unity.Core;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -19,10 +20,62 @@ using UnityEditor;
 
 public static class ProjectilePhysicsChecks
 {
+    public static string Measure()
+    {
+        var checks = Run();
+        using var scene = new Scene(-12, 12, -14, 14, -16, 16, -18, 18);
+        for (int y = 1; y <= 30; y++)
+        for (int x = -20; x < 21; x++)
+            scene.SetCell(x, y, TerritoryOwner.Blue);
+
+        var clock = new System.Diagnostics.Stopwatch();
+        var samples = new double[120];
+        string report = $"{checks} Burst enabled: {BurstCompiler.IsEnabled}. ";
+        int count = 0;
+        foreach (int total in new[] { 1, 200, 1000 })
+        {
+            for (; count < total; count++)
+                scene.Bullet(12, new float2(count % 20 - 9.5f, 0.5f));
+
+            for (int i = 0; i < 30; i++) scene.Tick(1f / 60);
+            for (int i = 0; i < samples.Length; i++)
+            {
+                clock.Restart();
+                scene.Tick(1f / 60);
+                samples[i] = clock.Elapsed.TotalMilliseconds;
+            }
+            Array.Sort(samples);
+            report += $"{count} flying: median {samples[60]:F3} ms, p95 {samples[113]:F3} ms. ";
+        }
+
+        using var impacts = new Scene();
+        var drop = impacts.Manager.CreateEntity(typeof(Prefab), typeof(LocalTransform));
+        for (int i = 0; i < 12; i++)
+        {
+            for (int x = -50; x < 50; x++)
+            {
+                impacts.SetCell(x, 0, TerritoryOwner.Red);
+                var bullet = impacts.Bullet(12, new float2(x + 0.5f, 0.5f));
+                var shot = impacts.Projectile(bullet);
+                shot.SplashPrefab = drop;
+                impacts.Manager.SetComponentData(bullet, shot);
+            }
+            clock.Restart();
+            impacts.Tick(1f / 60);
+            samples[i] = clock.Elapsed.TotalMilliseconds;
+            var splashes = impacts.World.GetOrCreateSystemManaged<PaintSplashSystem>();
+            impacts.World.SetTime(new TimeData(i + 1, 1));
+            splashes.Update();
+        }
+        Array.Sort(samples, 0, 12);
+        return report + $"100 impacts with splashes: median {samples[6]:F3} ms.";
+    }
+
     public static string Run()
     {
         Check(!EditorApplication.isPlayingOrWillChangePlaymode, "Edit Mode only.");
         CheckGround();
+        CheckSimultaneousImpacts();
         CheckLifetime();
         CheckReflections();
         CheckRobotHits();
@@ -30,7 +83,41 @@ public static class ProjectilePhysicsChecks
         CheckBuildings();
         CheckFigureVelocity();
         CheckLaserPaint();
-        return "PASS: projectile lifetime, allied robot pass-through, ground impacts, reflections, figure paint and impulse, and match-end cleanup. Laser impacts leave figure velocity unchanged.";
+        return "PASS: lifetime, allied pass-through, simultaneous hits, splashes, cell occupancy, reflections, figure paint and impulse, cleanup and laser impacts.";
+    }
+
+    private static void CheckSimultaneousImpacts()
+    {
+        using var scene = new Scene();
+        var manager = scene.Manager;
+        var drop = manager.CreateEntity(typeof(Prefab), typeof(LocalTransform));
+        scene.SetCell(1, 0, TerritoryOwner.Red);
+        scene.SetCell(2, 0, TerritoryOwner.Neutral);
+        for (int i = 0; i < 2; i++)
+        {
+            var bullet = scene.Bullet(3);
+            var shot = scene.Projectile(bullet);
+            shot.SplashPrefab = drop;
+            manager.SetComponentData(bullet, shot);
+        }
+
+        scene.Tick(1);
+        Check(scene.Owner(1, 0) == TerritoryOwner.Blue && scene.Owner(2, 0) == TerritoryOwner.Blue,
+            "The second shot ignored paint from the first shot in the same tick.");
+        using var particles = manager.CreateEntityQuery(typeof(LocalTransform), typeof(ColorAffiliation));
+        Check(particles.CalculateEntityCount() == 18, "Each impact should create nine particles.");
+        scene.World.GetOrCreateSystemManaged<PaintSplashSystem>().Update();
+        Check(particles.IsEmpty, "Expired splash particles were retained.");
+
+        scene.SetCell(1, 0, TerritoryOwner.Red);
+        scene.BlockCell(1, true);
+        var passing = scene.Bullet(3);
+        scene.Tick(1);
+        Check(manager.Exists(passing) && scene.Owner(1, 0) == TerritoryOwner.Red, "Newly blocked cell was painted.");
+        scene.BlockCell(1, false);
+        scene.Bullet(3);
+        scene.Tick(1);
+        Check(scene.Owner(1, 0) == TerritoryOwner.Blue, "Newly unblocked cell was skipped.");
     }
 
     private static void CheckLifetime()
@@ -357,6 +444,12 @@ public static class ProjectilePhysicsChecks
                 cells.Add(coordinate, entity);
             }
             Manager.SetComponentData(entity, new CellOwner { Value = owner });
+        }
+
+        public void BlockCell(int x, bool blocked)
+        {
+            var coordinate = new int2(x, 0);
+            Manager.SetComponentData(cells[coordinate], new ArenaCell { Coordinate = coordinate, OccupiedByBuilding = blocked });
         }
 
         public TerritoryOwner Owner(int x, int y) => Manager.GetComponentData<CellOwner>(cells[new int2(x, y)]).Value;

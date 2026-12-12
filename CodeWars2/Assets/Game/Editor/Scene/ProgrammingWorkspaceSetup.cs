@@ -21,7 +21,7 @@ namespace Sprint2.Editor
             var shell = ProgrammingShellAssets.Create();
 
             var scene = EditorSceneManager.OpenScene(WindowsBuild.ScenePath);
-            var existing = Object.FindFirstObjectByType<ProgrammingMenu>();
+            var existing = Object.FindFirstObjectByType<MatchViewLayout>();
             if (existing != null) Object.DestroyImmediate(existing.gameObject);
             PrefabUtility.InstantiatePrefab(shell, scene);
             Camera.main.enabled = true;
@@ -29,7 +29,7 @@ namespace Sprint2.Editor
             Camera.main.backgroundColor = ProgrammingUiStyle.Background;
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
-            Debug.Log("Paints workspace saved: three view modes, collapsible toolbox, empty simulation panel.");
+            Debug.Log("Rule editor and full arena viewport saved.");
         }
     }
 }

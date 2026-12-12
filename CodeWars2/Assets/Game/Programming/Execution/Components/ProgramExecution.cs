@@ -24,6 +24,9 @@ namespace Sprint2.Programming.Execution
         internal readonly Dictionary<string, ProgramMovement> Explorations = new();
         internal double PushStarted = double.NaN;
         internal Unity.Mathematics.float2 PushDirection;
+        internal Entity ConditionTarget;
+        internal Rules.RuleAction Destination;
+        internal uint ExploreIndex;
         internal bool ShotQueued;
         internal uint ShotsBefore;
 
@@ -44,6 +47,9 @@ namespace Sprint2.Programming.Execution
             Movement = null;
             Explorations.Clear();
             PushStarted = double.NaN;
+            ConditionTarget = Entity.Null;
+            Destination = null;
+            ExploreIndex = 0;
             ShotQueued = false;
 
             if (program != null) EnterState(program.InitialState);
