@@ -49,7 +49,7 @@ namespace Sprint2.Presentation.Simulation
             inspectedProgramMatches = inspectionPointerDown = false;
             nextInspection = 0;
             if (InspectorPanel != null) InspectorPanel.gameObject.SetActive(false);
-            if (InspectorHint != null) InspectorHint.gameObject.SetActive(false);
+            if (InspectorHint != null) InspectorHint.transform.parent.gameObject.SetActive(false);
         }
 
         private void UpdateInspector(MatchState state, int player)

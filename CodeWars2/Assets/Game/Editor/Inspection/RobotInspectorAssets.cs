@@ -46,16 +46,48 @@ namespace Sprint2.Editor
             panel.gameObject.SetActive(false);
             controls.InspectorPanel = panel;
 
-            var existing = simulation.Find("RobotInspectorHint");
+            ConfigureHint(root);
+        }
+
+        internal static void ConfigureHint(GameObject root)
+        {
+            var controls = root.GetComponent<MatchControlsView>();
+            var simulation = root.transform.Find("Content/Simulation");
+            var existingFrame = simulation.Find("RobotInspectorHintFrame");
+            var frame = existingFrame != null ? existingFrame.GetComponent<Image>()
+                : ProgrammingUiStyle.Box("RobotInspectorHintFrame", simulation, ProgrammingUiStyle.Panel);
+            frame.color = ProgrammingUiStyle.Panel;
+            frame.sprite = ProgrammingUiStyle.Rounded;
+            frame.type = Image.Type.Sliced;
+            frame.raycastTarget = false;
+            var border = frame.GetComponent<Outline>();
+            if (border == null) border = frame.gameObject.AddComponent<Outline>();
+            border.effectColor = ProgrammingUiStyle.Line;
+            border.effectDistance = new Vector2(1, -1);
+
+            var existing = frame.transform.Find("RobotInspectorHint") ?? simulation.Find("RobotInspectorHint");
             var hint = existing != null ? existing.GetComponent<Text>()
-                : Label("RobotInspectorHint", simulation,
-                    "Нажми на своего робота — покажем, что он делает", 12, ProgrammingUiStyle.Muted);
+                : Label("RobotInspectorHint", frame.transform,
+                    "Нажми на робота — покажем действия", 11, ProgrammingUiStyle.Ink);
+            hint.transform.SetParent(frame.transform, false);
+            hint.color = ProgrammingUiStyle.Ink;
+            hint.text = "Нажми на робота — покажем действия";
+            hint.fontSize = 11;
+            hint.resizeTextForBestFit = true;
+            hint.resizeTextMinSize = 9;
+            hint.resizeTextMaxSize = 11;
+            hint.verticalOverflow = VerticalWrapMode.Truncate;
             hint.alignment = TextAnchor.MiddleCenter;
-            hint.rectTransform.anchorMin = new Vector2(0, 1);
-            hint.rectTransform.anchorMax = Vector2.one;
-            hint.rectTransform.pivot = new Vector2(0.5f, 1);
-            hint.rectTransform.offsetMin = new Vector2(12, -146);
-            hint.rectTransform.offsetMax = new Vector2(-12, -112);
+            hint.raycastTarget = false;
+            ProgrammingUiStyle.Fill(hint.rectTransform);
+            hint.rectTransform.offsetMin = new Vector2(8, 4);
+            hint.rectTransform.offsetMax = new Vector2(-8, -4);
+
+            frame.rectTransform.anchorMin = frame.rectTransform.anchorMax = new Vector2(0.5f, 0);
+            frame.rectTransform.pivot = new Vector2(0.5f, 0);
+            frame.rectTransform.anchoredPosition = new Vector2(0, 112);
+            frame.rectTransform.sizeDelta = new Vector2(320, 28);
+            frame.gameObject.SetActive(true);
             hint.gameObject.SetActive(true);
             controls.InspectorHint = hint;
         }
