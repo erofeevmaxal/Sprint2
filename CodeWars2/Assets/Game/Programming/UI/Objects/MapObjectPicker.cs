@@ -22,9 +22,6 @@ namespace Sprint2.Programming
         private Vector2? firstCorner;
         private MapReference selected;
         private float nextZoneRefresh;
-        private int pickedFrame = -1;
-
-        internal bool BlocksRobotInspection => pending != null || pickedFrame == Time.frameCount;
 
         private void Awake() => overlay = GetComponentInChildren<MapSelectionOverlay>(true);
 
@@ -101,7 +98,6 @@ namespace Sprint2.Programming
         public void OnPointerClick(PointerEventData eventData)
         {
             if (eventData.button != PointerEventData.InputButton.Left || !Editor.CanEditBlocks) return;
-            if (IsPendingValid()) pickedFrame = Time.frameCount;
 
             var viewport = (RectTransform)transform;
             if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(viewport, eventData.position,

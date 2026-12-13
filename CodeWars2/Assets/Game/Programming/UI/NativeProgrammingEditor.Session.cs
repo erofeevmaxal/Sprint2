@@ -89,12 +89,12 @@ namespace Sprint2.Programming
 
         private void ApplyEditing()
         {
-            bool editable = editingAllowed && !HelpInputBlocked && !IsSelectedProgramLocked;
+            bool editable = editingAllowed && !IsSelectedProgramLocked;
             BlockInput.interactable = editable;
-            BlockInput.blocksRaycasts = editingAllowed && !HelpInputBlocked && selected >= 0;
+            BlockInput.blocksRaycasts = editingAllowed && selected >= 0;
             Workspace.BlockEditingEnabled = editable;
             NewButton.interactable = editable;
-            LoadButton.interactable = editable || (editingAllowed && !HelpInputBlocked && selected < 0 && !accumulation);
+            LoadButton.interactable = editable || (editingAllowed && selected < 0 && !accumulation);
         }
     }
 }

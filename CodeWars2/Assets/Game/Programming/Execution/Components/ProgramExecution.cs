@@ -16,9 +16,6 @@ namespace Sprint2.Programming.Execution
         public readonly Dictionary<string, object> Variables = new Dictionary<string, object>();
         public string LastActionResult;
         public bool LastActionSucceeded;
-        public string AssignedXml;
-        public ExecutionActivity Activity;
-        public double ActivityUntil = double.NaN;
         internal double ResumeAt = double.NaN;
         internal ProgramMovement Movement;
         internal readonly Dictionary<string, ProgramMovement> Explorations = new();
@@ -30,12 +27,9 @@ namespace Sprint2.Programming.Execution
         internal bool ShotQueued;
         internal uint ShotsBefore;
 
-        public void SetProgram(RobotProgram program, string assignedXml = null)
+        public void SetProgram(RobotProgram program)
         {
             Program = program;
-            AssignedXml = program == null ? null : assignedXml;
-            CurrentState = null;
-            SetActivity(ExecutionActivity.Running);
             Warning = null;
             Waiting = false;
             SourceBlockId = null;
@@ -60,12 +54,6 @@ namespace Sprint2.Programming.Execution
             CurrentState = state.Name;
             Frames.Clear();
             Frames.Add(new ExecutionFrame(state.Body, 1));
-        }
-
-        internal void SetActivity(ExecutionActivity activity, double until = double.NaN)
-        {
-            Activity = activity;
-            ActivityUntil = until;
         }
     }
 

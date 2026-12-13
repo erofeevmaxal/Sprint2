@@ -25,16 +25,7 @@ namespace Sprint2.Programming.Execution
                 Result(execution, false, "Нельзя стрелять на чужой территории");
                 return Dispatch.Yield;
             }
-            if (now < attack.ReadyAt)
-            {
-                execution.SetActivity(ExecutionActivity.WaitingCooldown, attack.ReadyAt);
-                return Dispatch.Retry;
-            }
-            if (attack.Stamina + 0.00001f < attack.Cost)
-            {
-                execution.SetActivity(ExecutionActivity.WaitingEnergy);
-                return Dispatch.Retry;
-            }
+            if (now < attack.ReadyAt || attack.Stamina + 0.00001f < attack.Cost) return Dispatch.Retry;
 
             attack.Stamina = math.max(0, attack.Stamina - attack.Cost);
             attack.ReadyAt = now + attack.Cooldown;

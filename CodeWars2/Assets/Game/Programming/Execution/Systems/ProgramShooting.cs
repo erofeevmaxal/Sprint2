@@ -25,7 +25,7 @@ namespace Sprint2.Programming.Execution
             {
                 if (command.Action == ShootingAction.Start)
                 {
-                    if (weapon.Target != Entity.Null || weapon.AimAtPosition) return WaitForShot(execution);
+                    if (weapon.Target != Entity.Null || weapon.AimAtPosition) return Dispatch.Retry;
                     execution.ShotQueued = false;
                     Result(execution, weapon.Continuous, weapon.Continuous
                         ? "Непрерывная стрельба вперёд включена" : "Стрельба отменена: цель недоступна");
@@ -38,7 +38,7 @@ namespace Sprint2.Programming.Execution
                     Result(execution, true, "Выстрел выполнен");
                     return Dispatch.Yield;
                 }
-                if (weapon.SingleRequested) return WaitForShot(execution);
+                if (weapon.SingleRequested) return Dispatch.Retry;
                 execution.ShotQueued = false;
                 Result(execution, false, "Выстрел отменён: цель недоступна");
                 return Dispatch.Yield;
@@ -74,7 +74,7 @@ namespace Sprint2.Programming.Execution
                 if (weapon.Target != Entity.Null || weapon.AimAtPosition)
                 {
                     execution.ShotQueued = true;
-                    return WaitForShot(execution);
+                    return Dispatch.Retry;
                 }
 
                 Result(execution, true, "Непрерывная стрельба включена");
@@ -83,12 +83,6 @@ namespace Sprint2.Programming.Execution
 
             execution.ShotQueued = true;
             execution.ShotsBefore = weapon.ShotsFired;
-            return WaitForShot(execution);
-        }
-
-        private static Dispatch WaitForShot(ProgramExecution execution)
-        {
-            execution.SetActivity(ExecutionActivity.WaitingShot);
             return Dispatch.Retry;
         }
     }

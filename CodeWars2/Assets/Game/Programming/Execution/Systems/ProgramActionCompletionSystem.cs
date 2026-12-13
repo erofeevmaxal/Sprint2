@@ -14,7 +14,6 @@ namespace Sprint2.Programming.Execution
                 if (progress.ValueRO.Status != ActionStatus.Completed) continue;
 
                 execution.Waiting = false;
-                execution.SetActivity(ExecutionActivity.Running);
                 progress.ValueRW.Status = ActionStatus.Idle;
                 EntityManager.SetComponentEnabled<MoveIntent>(entity, false);
                 EntityManager.SetComponentEnabled<TurnIntent>(entity, false);

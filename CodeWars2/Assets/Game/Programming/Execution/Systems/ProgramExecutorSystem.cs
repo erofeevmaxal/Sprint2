@@ -29,7 +29,6 @@ namespace Sprint2.Programming.Execution
                 catch (ProgramEvaluationException error)
                 {
                     if (execution.Movement != null) StopMovement(execution, entity, robot);
-                    execution.SetActivity(ExecutionActivity.Running);
                     execution.SourceBlockId = error.SourceBlockId;
                     execution.Warning = error.Message;
                 }
@@ -44,7 +43,6 @@ namespace Sprint2.Programming.Execution
                 if (execution.Frames.Count == 0)
                 {
                     execution.EnterState(execution.Program.DefaultState);
-                    execution.SetActivity(ExecutionActivity.Running);
                     execution.SourceBlockId = null;
                     return;
                 }
@@ -66,7 +64,6 @@ namespace Sprint2.Programming.Execution
                 var command = frame.Sequence.Commands[frame.Index++];
                 execution.Frames[top] = frame;
                 execution.SourceBlockId = command.SourceBlockId;
-                if (!execution.Waiting) execution.SetActivity(ExecutionActivity.Running);
                 var result = Execute(command, execution, context, entity, robot, now);
 
                 if (result == Dispatch.Retry)
@@ -126,14 +123,14 @@ namespace Sprint2.Programming.Execution
                     return Dispatch.Yield;
                 case MoveToObjectCommand navigate:
                     if (ObjectCommandActions.MoveTo(EntityManager, entity, navigate, context, execution))
-                        Request(execution, entity, ExecutionActivity.Navigating);
+                        Request(execution, entity);
                     return Dispatch.Yield;
                 case PointMovementCommand pointMovement:
                     return MovePoint(pointMovement, execution, context, entity, robot);
                 case MoveCommand move:
                     EntityManager.SetComponentData(entity, new MoveIntent { Limit = move.Limit, Amount = move.Amount });
                     EntityManager.SetComponentEnabled<MoveIntent>(entity, true);
-                    Request(execution, entity, ExecutionActivity.Moving);
+                    Request(execution, entity);
                     return Dispatch.Yield;
                 case TurnCommand turn:
                     float degrees = turn.Degrees;
@@ -177,7 +174,6 @@ namespace Sprint2.Programming.Execution
                         PauseExplore(execution, entity, robot);
                     }
                     execution.ResumeAt = double.NaN;
-                    execution.SetActivity(ExecutionActivity.Running);
                     execution.EnterState(execution.Program.States[change.TargetStateName]);
                     return Dispatch.Continue;
                 case SequenceCommand sequence:
@@ -201,17 +197,12 @@ namespace Sprint2.Programming.Execution
             if (command.Condition != null)
             {
                 if (ProgramExpressionEvaluator.Boolean(command.Condition, context)) return Dispatch.Continue;
-                execution.SetActivity(ExecutionActivity.WaitingCondition);
                 return Dispatch.Retry;
             }
 
             if (double.IsNaN(execution.ResumeAt)) execution.ResumeAt = now + (command.Duration == null ? command.Seconds
                 : math.max(0, ProgramExpressionEvaluator.Number(command.Duration, context)));
-            if (now < execution.ResumeAt)
-            {
-                execution.SetActivity(ExecutionActivity.WaitingTimer, execution.ResumeAt);
-                return Dispatch.Retry;
-            }
+            if (now < execution.ResumeAt) return Dispatch.Retry;
             execution.ResumeAt = double.NaN;
             return Dispatch.Continue;
         }
@@ -222,10 +213,9 @@ namespace Sprint2.Programming.Execution
             execution.LastActionResult = text;
         }
 
-        private void Request(ProgramExecution execution, Entity entity, ExecutionActivity activity)
+        private void Request(ProgramExecution execution, Entity entity)
         {
             execution.Waiting = true;
-            execution.SetActivity(activity);
             EntityManager.SetComponentData(entity, new ActionProgress { Status = ActionStatus.Requested });
         }
 
@@ -233,7 +223,7 @@ namespace Sprint2.Programming.Execution
         {
             EntityManager.SetComponentData(executor, new TurnIntent { Degrees = degrees });
             EntityManager.SetComponentEnabled<TurnIntent>(executor, true);
-            Request(execution, executor, ExecutionActivity.Turning);
+            Request(execution, executor);
         }
     }
 }

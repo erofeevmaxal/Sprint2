@@ -66,7 +66,6 @@ namespace Sprint2.Programming.Execution
         private void PauseExplore(ProgramExecution execution, Entity executor, Entity robot)
         {
             execution.Waiting = false;
-            execution.SetActivity(ExecutionActivity.Running);
             execution.Movement = null;
             EntityManager.SetComponentEnabled<NavigateIntent>(executor, false);
             EntityManager.SetComponentData(executor, new ActionProgress { Status = ActionStatus.Idle });
