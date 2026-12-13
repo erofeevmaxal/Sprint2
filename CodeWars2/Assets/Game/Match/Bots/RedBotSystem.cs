@@ -31,8 +31,12 @@ namespace Sprint2.Match
         protected override void OnUpdate()
         {
             var match = SystemAPI.GetSingleton<MatchState>();
-            if (!match.Running || match.Finished || SystemAPI.GetSingleton<LocalMatchSettings>().Player == Player)
+            if (Training.TrainingSession.Guided || !match.Running || match.Finished || SystemAPI.GetSingleton<LocalMatchSettings>().Player == Player)
                 return;
+
+            bool practice = SystemAPI.TryGetSingleton<PracticeRound>(out var lesson);
+            double elapsed = practice ? SystemAPI.GetSingleton<RoundClock>().Elapsed : 0;
+            if (practice && (!lesson.Started || elapsed < PracticeRound.FirstOpponentAt)) return;
 
             double now = SystemAPI.Time.ElapsedTime;
             if (round == match.RoundNumber && now < nextOrderAt) return;
@@ -50,11 +54,19 @@ namespace Sprint2.Match
                 robotCount++;
                 if (executor.ValueRO.ProgramSlot >= 0) continue;
 
+                if (practice && identity.ValueRO.Slot == 0)
+                {
+                    deployment.Assign(Player, robot, 0, PracticeOpponent.Scout());
+                    continue;
+                }
+
                 var waypoint = FindWaypoint(home, enemy, pose.ValueRO.Position.xy);
-                deployment.Assign(Player, robot, 0, RedBotProgram.Create(waypoint, enemy));
+                if (practice) deployment.Assign(Player, robot, 0, PracticeOpponent.Support(waypoint, enemy));
+                else deployment.Assign(Player, robot, 0, RedBotProgram.Create(waypoint, enemy));
             }
 
-            if (robotCount >= RobotLimit) return;
+            if (robotCount >= (practice ? PracticeRound.OpponentLimit : RobotLimit)) return;
+            if (practice && elapsed < lesson.NextOpponentAt) return;
             var roster = SystemAPI.GetSingletonBuffer<RobotRosterEntry>(true);
             var funds = SystemAPI.GetSingletonBuffer<PlayerDeployment>(true)[Player];
             int kind = (int)Roster[funds.NextSlot % Roster.Length];
@@ -63,7 +75,8 @@ namespace Sprint2.Match
             if (kind >= roster.Length || roster[kind].Prefab == Entity.Null || funds.Elixir < roster[kind].Cost)
                 return;
 
-            if (TryFindDeploymentCell(deployment, enemy, out var cell))
+            var rally = practice ? math.lerp(home, enemy, funds.NextSlot == 0 ? 0.2f : 0.4f) : enemy;
+            if (TryFindDeploymentCell(deployment, rally, out var cell))
                 deployment.Deploy(Player, kind, cell);
         }
 

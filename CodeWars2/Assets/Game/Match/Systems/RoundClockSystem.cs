@@ -18,6 +18,9 @@ namespace Sprint2.Match
         {
             var match = SystemAPI.GetSingletonRW<MatchState>();
             if (!match.ValueRO.Running) return;
+            if (SystemAPI.TryGetSingleton<TrainingArena>(out var arena) && !arena.TimedAttempt) return;
+
+            if (SystemAPI.TryGetSingleton<PracticeRound>(out var practice) && !practice.Started) return;
 
             var clock = SystemAPI.GetSingletonRW<RoundClock>();
             clock.ValueRW.Elapsed += SystemAPI.Time.DeltaTime;

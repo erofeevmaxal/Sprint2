@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Sprint2.Programming.Rules
 {
     [Serializable]
-    public sealed class RuleBook
+    public class RuleBook
     {
         public List<RuleProgram> Programs = new();
         public List<Waypoint> Points = new();
@@ -16,6 +16,19 @@ namespace Sprint2.Programming.Rules
             var program = new RuleProgram { Name = $"Программа {Programs.Count + 1}" };
             Programs.Add(program);
             return program;
+        }
+
+        internal void AddStarters()
+        {
+            Add().Name = "Пустая программа";
+            var shooter = Add();
+            shooter.Name = "Стрелять";
+            shooter.Lines.Add(new RuleLine { Test = new RuleBlock(BlockKind.Always),
+                Actions = { new RuleBlock(BlockKind.Shoot) { Target = RuleTarget.Forward } } });
+            var patrol = Add();
+            patrol.Name = "Обход";
+            patrol.Lines.Add(new RuleLine { Test = new RuleBlock(BlockKind.Always),
+                Actions = { new RuleBlock(BlockKind.Explore) { Area = ExploreArea.Own } } });
         }
 
         public Waypoint Place(Vector2 at)

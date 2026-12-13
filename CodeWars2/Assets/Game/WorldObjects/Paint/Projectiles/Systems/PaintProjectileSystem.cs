@@ -90,6 +90,8 @@ namespace Sprint2.WorldObjects.Paint
                     {
                         if (bullet.PaintRadius > 0 || territory.CanPaint(cell, color))
                         {
+                            if (EntityManager.HasComponent<CourseWeaponTrial>(bullet.Source))
+                                RecordPracticeImpact(bullet, cell, SystemAPI.Time.ElapsedTime - bullet.AgeSeconds);
                             territory.PaintImpact(cell, bullet.PaintRadius, color);
                             PaintProjectileSplash.Spawn(commands, bullet.SplashPrefab, impact,
                                 shotColor, ref random);
@@ -126,6 +128,32 @@ namespace Sprint2.WorldObjects.Paint
                 if (destroy) commands.DestroyEntity(entity);
             }
             commands.Playback(EntityManager);
+        }
+
+        private void RecordPracticeImpact(in PaintProjectile bullet, int2 center, double firedAt)
+        {
+            var trial = EntityManager.GetComponentData<CourseWeaponTrial>(bullet.Source);
+            // Pellets from the same shot have exactly the same spawn time, even if they land on different ticks.
+            if (math.abs(trial.LastVolley - firedAt) > 0.002)
+            {
+                trial.LastVolley = firedAt;
+                trial.Rows = 0;
+            }
+            int repainted = 0;
+            for (int y = -bullet.PaintRadius; y <= bullet.PaintRadius; y++)
+            for (int x = -bullet.PaintRadius; x <= bullet.PaintRadius; x++)
+            {
+                int2 cell = center + new int2(x, y);
+                if (!territory.Colors.TryGetValue(cell, out var owner) || owner != TerritoryOwner.Red) continue;
+                repainted++;
+                // The exercise's firing lane spans the nine central rows.
+                if (math.abs(cell.y) <= 4) trial.Rows |= 1 << (cell.y + 4);
+            }
+            if (repainted > trial.LargestSplash || math.countbits(trial.Rows) > trial.WidestVolley)
+                trial.ImpactCell = center;
+            trial.LargestSplash = math.max(trial.LargestSplash, repainted);
+            trial.WidestVolley = math.max(trial.WidestVolley, math.countbits(trial.Rows));
+            EntityManager.SetComponentData(bullet.Source, trial);
         }
     }
 }

@@ -10,6 +10,7 @@ namespace Sprint2.Programming.Execution
         public RobotProgram Program;
         public string CurrentState;
         public string SourceBlockId;
+        internal Command LastRuleStep;
         public string Warning;
         public bool Waiting;
         public readonly List<ExecutionFrame> Frames = new List<ExecutionFrame>();
@@ -33,6 +34,7 @@ namespace Sprint2.Programming.Execution
             Warning = null;
             Waiting = false;
             SourceBlockId = null;
+            LastRuleStep = null;
             Frames.Clear();
             Variables.Clear();
             LastActionResult = null;

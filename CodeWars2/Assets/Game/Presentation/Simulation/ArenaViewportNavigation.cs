@@ -43,6 +43,18 @@ namespace Sprint2.Presentation.Simulation
             arenaCamera.transform.position += before - WorldPoint(zoomPosition, zoomEventCamera);
         }
 
+        internal void FrameTrainingArea(Vector2 center, float halfWidth, float halfHeight)
+        {
+            var area = viewport.rect;
+            if (area.width <= 0 || area.height <= 0) return;
+            float aspect = area.width / area.height;
+            targetSize = Mathf.Clamp(Mathf.Max(halfHeight, halfWidth / aspect), MinimumSize, MaximumSize);
+            arenaCamera.orthographicSize = targetSize;
+            arenaCamera.aspect = aspect;
+            arenaCamera.transform.position = new Vector3(center.x, center.y, arenaCamera.transform.position.z);
+            panning = false;
+        }
+
         public void OnInitializePotentialDrag(PointerEventData eventData)
         {
             if (eventData.button == PointerEventData.InputButton.Middle)

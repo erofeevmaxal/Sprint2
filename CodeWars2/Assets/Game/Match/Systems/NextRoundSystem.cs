@@ -17,7 +17,7 @@ namespace Sprint2.Match
         {
             var state = SystemAPI.GetSingleton<MatchState>();
             if (!state.Finished || !SystemAPI.GetSingleton<RoundResult>().Counted
-                || (!state.NextRoundRequested && !state.SurrenderRequested)) return;
+                || (!state.NextRoundRequested && !state.SurrenderRequested) || SystemAPI.HasSingleton<PracticeRound>()) return;
 
             using var robots = EntityManager.CreateEntityQuery(typeof(RobotIdentity));
             EntityManager.DestroyEntity(robots);

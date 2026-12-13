@@ -110,10 +110,20 @@ namespace Sprint2.Programming.Execution
             bool blue = EntityManager.GetComponentData<RobotIdentity>(robot).Player == 0;
             var side = blue == (area == Rules.ExploreArea.Own) ? TerritoryOwner.Blue : TerritoryOwner.Red;
             if (cells.Length == 0) return;
+            bool practice = Training.TrainingSession.Advanced;
+            bool twoSides = practice && Training.TrainingCourse.Get(Training.TrainingSession.Chapter,
+                Training.TrainingSession.Exercise).Task == Training.CourseTask.ScoutAll;
+            float2 origin = Position(robot);
             int start = (int)(math.hash(new uint2((uint)robot.Index, ++execution.ExploreIndex)) % (uint)cells.Length);
             for (int i = 0; i < cells.Length; i++)
             {
                 int index = (start + i) % cells.Length;
+                var coordinate = cells[index].Coordinate;
+                if (practice && !Match.TrainingArena.InScoutField(coordinate)) continue;
+                // The mixed-territory practice field has one reachable station on each side.
+                // Let the native explorer choose between them, excluding the station it just visited.
+                if (twoSides && (!Match.TrainingArena.IsScoutStation(coordinate) ||
+                    math.distancesq(origin, CellCoordinates.Center(coordinate)) < 0.8f)) continue;
                 if (cells[index].Blocked || area != Rules.ExploreArea.All && owners[index].Value != side) continue;
                 if (!CellNavigationTarget.TryGetPoint(cells[index].Coordinate, out var point)) continue;
                 NavigatePoint(execution, entity, point, false);

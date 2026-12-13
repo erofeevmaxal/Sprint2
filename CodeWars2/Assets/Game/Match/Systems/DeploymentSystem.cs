@@ -19,7 +19,7 @@ namespace Sprint2.Match
     public partial class DeploymentSystem : SystemBase
     {
         private readonly Queue<(int Player, int Kind, int2 Cell, float ClockwiseDegrees)> deployments = new();
-        private readonly Queue<(int Player, Entity Robot, int Program, RobotProgram Snapshot)> assignments = new();
+        private readonly Queue<(int Player, Entity Robot, int Program, RobotProgram Snapshot, bool CourseQualified)> assignments = new();
 
         internal static float DefaultClockwiseDegrees(int player) => player == 0 ? -90f : 90f;
 
@@ -35,11 +35,11 @@ namespace Sprint2.Match
                 Assign(player, robot, program, snapshot);
         }
 
-        public void Assign(int player, Entity robot, int program, RobotProgram snapshot) =>
-            assignments.Enqueue((player, robot, program, snapshot));
+        public void Assign(int player, Entity robot, int program, RobotProgram snapshot, bool courseQualified = false) =>
+            assignments.Enqueue((player, robot, program, snapshot, courseQualified));
 
         public void RemoveProgram(int player, int program) =>
-            assignments.Enqueue((player, Entity.Null, program, null));
+            assignments.Enqueue((player, Entity.Null, program, null, false));
 
         protected override void OnCreate()
         {
@@ -72,7 +72,7 @@ namespace Sprint2.Match
             while (assignments.TryDequeue(out var order))
             {
                 if (order.Robot == Entity.Null) ShiftProgramSlots(order.Player, order.Program);
-                else Attach(order.Player, order.Robot, order.Program, order.Snapshot);
+                else Attach(match, order.Player, order.Robot, order.Program, order.Snapshot, order.CourseQualified);
             }
         }
 
@@ -89,6 +89,22 @@ namespace Sprint2.Match
         private void Place(Entity match, int player, int kind, int2 coordinate, float clockwiseDegrees)
         {
             if (player < 0 || player > 1) return;
+            bool training = EntityManager.HasComponent<TrainingArena>(match);
+            var arena = training ? EntityManager.GetComponentData<TrainingArena>(match) : default;
+            if (training && arena.CourseChapter > 0)
+            {
+                var lesson = Training.TrainingCourse.Get(arena.CourseChapter, arena.CourseExercise);
+                if (player != 0 || arena.Shooter != Entity.Null || kind != (int)lesson.Robot ||
+                    !coordinate.Equals(TrainingArena.ShooterCell)) return;
+            }
+            else if (training)
+            {
+                bool shooter = Training.TrainingSession.Stage == Training.TrainingStage.PlaceRobot &&
+                    arena.Shooter == Entity.Null && kind == (int)RobotKind.Common && coordinate.Equals(TrainingArena.ShooterCell);
+                bool pusher = Training.TrainingSession.Stage == Training.TrainingStage.PushWall &&
+                    arena.Pusher == Entity.Null && kind == (int)RobotKind.Push && coordinate.Equals(TrainingArena.PusherCell);
+                if (player != 0 || !(shooter || pusher)) return;
+            }
             var roster = EntityManager.GetBuffer<RobotRosterEntry>(match, true);
             if (kind < 0 || kind >= roster.Length) return;
             var entry = roster[kind];
@@ -96,22 +112,23 @@ namespace Sprint2.Match
             var deployment = players[player];
             if (entry.Prefab == Entity.Null || deployment.Elixir < entry.Cost) return;
 
-            var color = player == 0 ? TerritoryOwner.Blue : TerritoryOwner.Red;
+            if (CheckPlacementCell(player, coordinate) != PlacementCellStatus.Open) return;
             var center = CellCoordinates.Center(coordinate);
-            bool valid = false;
-            foreach (var (cell, owner) in SystemAPI.Query<RefRO<ArenaCell>, RefRO<CellOwner>>())
-            {
-                if (!cell.ValueRO.Coordinate.Equals(coordinate)) continue;
-                valid = !cell.ValueRO.Blocked && owner.ValueRO.Value == color;
-                break;
-            }
-            if (!valid || !IsCellClear(center)) return;
 
             int slot = deployment.NextSlot++;
             deployment.Elixir -= entry.Cost;
             players[player] = deployment;
 
-            var robot = EntityManager.Instantiate(entry.Prefab);
+            var robot = CreateRobot(entry.Prefab, player, slot, center, clockwiseDegrees);
+            if (!training) return;
+            if (arena.CourseChapter > 0 || kind == (int)RobotKind.Common) arena.Shooter = robot;
+            else arena.Pusher = robot;
+            EntityManager.SetComponentData(match, arena);
+        }
+
+        internal Entity CreateRobot(Entity prefab, int player, int slot, float2 center, float clockwiseDegrees)
+        {
+            var robot = EntityManager.Instantiate(prefab);
             var transform = EntityManager.GetComponentData<LocalTransform>(robot);
             transform.Position = new float3(center, 0);
             transform.Rotation = quaternion.RotateZ(math.radians(-clockwiseDegrees));
@@ -129,6 +146,7 @@ namespace Sprint2.Match
 
             if (SystemAPI.TryGetSingletonRW<ArenaEvents>(out var events))
                 events.ValueRW.Deployments++;
+            return robot;
         }
 
         internal const float ClearanceSquared = 2.2f * 2.2f;
@@ -140,12 +158,19 @@ namespace Sprint2.Match
             return true;
         }
 
-        private void Attach(int player, Entity robot, int program, RobotProgram snapshot)
+        private void Attach(Entity match, int player, Entity robot, int program, RobotProgram snapshot, bool courseQualified)
         {
             if (!EntityManager.Exists(robot) || !EntityManager.HasComponent<ProgramExecutor>(robot)) return;
             var executor = EntityManager.GetComponentData<ProgramExecutor>(robot);
             if (executor.Player != player || snapshot == null) return;
 
+            if (EntityManager.HasComponent<CourseObservation>(match))
+            {
+                var arena = EntityManager.GetComponentData<TrainingArena>(match);
+                if (robot != arena.Shooter || arena.ExerciseComplete) return;
+                World.GetExistingSystemManaged<TrainingArenaSystem>().StartCourseAttempt(match, ref arena, snapshot, courseQualified);
+                EntityManager.SetComponentData(match, arena);
+            }
             EntityManager.GetComponentObject<ProgramExecution>(robot).SetProgram(snapshot);
             EntityManager.GetComponentObject<RobotRoute>(robot).Clear();
             EntityManager.SetComponentData(robot, new ActionProgress());

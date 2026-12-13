@@ -53,7 +53,11 @@ namespace Sprint2.Composition
             // Move the existing physics loop into our gated group; never add a second one.
             fixedStep.RemoveSystemFromUpdateList(physics);
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<RoundStartSystem>());
-            if (local) simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<RedBotSystem>());
+            if (local)
+            {
+                simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<TrainingArenaSystem>());
+                simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<RedBotSystem>());
+            }
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<DeploymentSystem>());
             simulation.AddSystemToUpdateList(actions);
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<PaintProjectileSystem>());
@@ -61,6 +65,7 @@ namespace Sprint2.Composition
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<PaintSplashSystem>());
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<RoundClockSystem>());
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<RoundScoreSystem>());
+            if (local) simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<PracticeRoundSystem>());
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<RestoreSessionWorldSystem>());
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<NextRoundSystem>());
 

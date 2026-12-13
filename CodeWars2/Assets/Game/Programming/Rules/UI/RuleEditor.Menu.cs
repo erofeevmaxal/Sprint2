@@ -1,4 +1,5 @@
 using System;
+using Sprint2.Training;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -10,10 +11,12 @@ namespace Sprint2.Programming.Rules
         private static readonly Color Field = new Color32(26, 51, 82, 255);
         private static readonly Color Done = new Color32(169, 234, 130, 255);
         private RectTransform openField;
+        private RuleBlock parameterBlock;
         private bool MenuOpen => Popup.gameObject.activeSelf || Form.gameObject.activeSelf;
 
         private void HideOptions()
         {
+            if (training) LessonRevision++;
             Popup.gameObject.SetActive(false);
             openField = null;
         }
@@ -22,6 +25,8 @@ namespace Sprint2.Programming.Rules
         {
             HideOptions();
             Form.gameObject.SetActive(false);
+            parameterBlock = null;
+            workshopField = null;
         }
 
         private void PositionBy(RectTransform rect, RectTransform source)
@@ -30,21 +35,23 @@ namespace Sprint2.Programming.Rules
             float x = pos.x - Root.rect.xMin + 5;
             if (x + rect.rect.width > Root.rect.width) x -= source.rect.width + rect.rect.width + 10;
             float y = Root.rect.yMax - pos.y;
-            rect.anchoredPosition = new Vector2(Mathf.Max(4, x),
-                -Mathf.Clamp(y, 4, Mathf.Max(4, Root.rect.height - rect.rect.height - 98)));
+            float margin = training ? TrainingHud.CardBottom + 4 : 4;
+            rect.anchoredPosition = new Vector2(Mathf.Clamp(x, 4, Mathf.Max(4, Root.rect.width - rect.rect.width - 4)),
+                -Mathf.Clamp(y, margin, Mathf.Max(margin, Root.rect.height - rect.rect.height - 98)));
         }
 
         private void PlaceBelow(RectTransform panel, RectTransform source, float width, float height, float gap)
         {
             var top = Root.InverseTransformPoint(source.TransformPoint(new Vector2(source.rect.xMin, source.rect.yMax)));
-            float left = Mathf.Clamp(top.x - Root.rect.xMin, 5, Root.rect.width - width - 5);
+            float left = Mathf.Clamp(top.x - Root.rect.xMin, 5, Mathf.Max(5, Root.rect.width - width - 5));
+            float margin = training ? TrainingHud.CardBottom + 5 : 5;
             float above = Root.rect.yMax - top.y - gap;
             float below = Root.rect.height - above - source.rect.height - gap * 2;
-            bool up = height > below - 5 && above > below;
-            if (panel == Popup) height = Mathf.Min(height, (up ? above : below) - 5);
+            bool up = height > below - 5 && above - margin > below - 5;
+            if (panel == Popup) height = Mathf.Min(height, Mathf.Max(1, up ? above - margin : below - 5));
             panel.sizeDelta = new Vector2(width, height);
             float y = up ? above - height : Root.rect.height - below;
-            panel.anchoredPosition = new Vector2(left, -Mathf.Clamp(y, 5, Root.rect.height - height - 5));
+            panel.anchoredPosition = new Vector2(left, -Mathf.Clamp(y, margin, Mathf.Max(margin, Root.rect.height - height - 5)));
         }
 
         private void Menu(RectTransform source, params (string Name, Action Click)[] items)
@@ -63,6 +70,7 @@ namespace Sprint2.Programming.Rules
             }
 
             openField = source;
+            if (training) LessonRevision++;
             HideHint();
             ResetChildren(Options);
             Popup.gameObject.SetActive(true);
@@ -81,7 +89,10 @@ namespace Sprint2.Programming.Rules
                 LeftText(option, width - inset * 2 - 20);
                 if (chosen) option.Caption.color = Ink;
                 else if (item.Name.StartsWith("Удалить")) option.Caption.color = new Color32(255, 164, 174, 255);
-                if (!chosen)
+                bool guided = ShowWorkshopFocus && (source == workshopTile || source == workshopField) &&
+                    item.Name == ExpectedOption();
+                if (guided) MarkTrainingChoice(option);
+                if (!chosen && !guided)
                 {
                     option.Hover = () => option.image.color = new Color32(39, 80, 113, 255);
                     option.Leave = () => option.image.color = dropdown ? Field : Item;
@@ -118,7 +129,7 @@ namespace Sprint2.Programming.Rules
             Menu(source,
                 (index > 0 ? "Переместить выше" : null, () => Move(-1)),
                 (index + 1 < Current.Lines.Count ? "Переместить ниже" : null, () => Move(1)),
-                ("Удалить строку", () => { Current.Lines.Remove(line); Changed(); }));
+                (Foundation ? null : "Удалить строку", () => { Current.Lines.Remove(line); Changed(); }));
         }
     }
 }

@@ -65,6 +65,8 @@ namespace Sprint2.Editor
             menu.MultiplayerBorder = menu.MultiplayerButton.GetComponent<Image>();
             menu.PlayButton = Button("Play", panel, "Начать играть", new Vector2(440, 54),
                 new Vector2(0, -97), Accent, AccentInk, false);
+            menu.TutorialButton = Button("Tutorial", panel, "Обучение", new Vector2(440, 44),
+                new Vector2(0, -160), Panel, Ink);
         }
 
         private static void Connection(StartMenuView menu)

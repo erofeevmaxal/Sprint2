@@ -2,6 +2,7 @@ using Sprint2.Arena.Cells;
 using Sprint2.Match;
 using Sprint2.Presentation.Arena;
 using Sprint2.Robots.Shooting;
+using Sprint2.Training;
 using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
@@ -39,12 +40,19 @@ namespace Sprint2.Presentation.Simulation
             pointer = new Vector2(screen.x, Screen.height - screen.y);
             pointerDown = mouse.leftButton.wasPressedThisFrame;
             pointerUp = mouse.leftButton.wasReleasedThisFrame;
+            if (!mouse.leftButton.isPressed && !pointerUp && (draggingProgram >= 0 || draggingRobot >= 0))
+                EndDrag();
             ProcessDeployment(false);
         }
 
         private void ProcessDeployment(bool draw)
         {
             if (Editor == null || !Editor.isActiveAndEnabled) return;
+            if (TrainingSession.Active && (TrainingHud.MenuOpen || !draw && TrainingHud.InputHeld))
+            {
+                if (!draw && (draggingProgram >= 0 || draggingRobot >= 0)) EndDrag();
+                return;
+            }
             if (arenaViewport == null)
             {
                 arenaViewport = GetComponentInChildren<ArenaViewportNavigation>(true)?.transform as RectTransform;
@@ -52,7 +60,8 @@ namespace Sprint2.Presentation.Simulation
             }
             if (arenaViewport == null || matchCanvas == null) return;
 
-            bool down = !draw && pointerDown;
+            bool overLesson = TrainingSession.Active && TrainingHud.Covers(new Vector2(pointer.x, Screen.height - pointer.y));
+            bool down = !draw && pointerDown && !overLesson;
             bool up = !draw && pointerUp;
             bool connected = Connect();
             bool running = connected && matchQuery.GetSingleton<MatchState>().Running;
@@ -67,6 +76,17 @@ namespace Sprint2.Presentation.Simulation
             }
 
             var match = matchQuery.GetSingletonEntity();
+            bool training = TrainingSession.Guided;
+            if (training)
+            {
+                if (!world.EntityManager.HasComponent<TrainingArena>(match)) return;
+                lessonArena = world.EntityManager.GetComponentData<TrainingArena>(match);
+                if (!lessonArena.Ready) return;
+                if (!draw && TrainingSession.Advanced && world.EntityManager.Exists(lessonArena.Shooter))
+                    Editor.OpenCourseDraft();
+                if (!draw && !TrainingSession.Advanced && TrainingSession.Stage == TrainingStage.DestroyBase && world.EntityManager.Exists(lessonArena.Base))
+                    Editor.SetTrainingBase(world.EntityManager.GetComponentData<Unity.Transforms.LocalTransform>(lessonArena.Base).Position.xy);
+            }
             var settings = world.EntityManager.GetComponentData<RoundRoster>(match);
             int player = matchQuery.GetSingleton<LocalMatchSettings>().Player;
             var deployment = world.EntityManager.GetBuffer<PlayerDeployment>(match, true)[player];
@@ -75,7 +95,7 @@ namespace Sprint2.Presentation.Simulation
             if (!draw)
             {
                 CheckAssignment();
-                Editor.MapInput(camera, arena, hand, pointer, down, up);
+                Editor.MapInput(camera, arena, hand, pointer, down, up && !overLesson);
                 if (down && !Editor.Busy)
                 {
                     draggingProgram = Editor.PressTab(Mouse.current.position.ReadValue());
@@ -88,18 +108,33 @@ namespace Sprint2.Presentation.Simulation
             {
                 var card = HandCard(hand, i, roster.Length);
                 bool available = deployment.Elixir >= roster[i].Cost && roster[i].Prefab != Entity.Null;
+                if (training && available)
+                    available = TrainingCardAllowed(world.EntityManager.GetComponentData<RobotAttack>(roster[i].Prefab).Kind);
                 if (draw)
                 {
-                    DrawHandCard(card, RobotPortraits[i], roster[i].Cost, available, draggingRobot == i);
-                    if (card.Contains(pointer) && roster[i].Prefab != Entity.Null)
+                    DrawHandCard(card, RobotPortraits[i], roster[i].Cost, available,
+                        draggingRobot == i || training && available && draggingRobot < 0 && !TrainingHud.InputHeld);
+                    if (training && available && camera != null && TrainingSession.Stage == TrainingStage.PlaceRobot &&
+                        !TrainingSession.Advanced && lessonArena.Shooter == Entity.Null)
+                    {
+                        var marker = camera.WorldToViewportPoint((Vector2)CellCoordinates.Center(TrainingArena.ShooterCell));
+                        DrawTrainingDragGuide(card, new Vector2(arena.xMin + arena.width * marker.x,
+                            arena.yMax - arena.height * marker.y), arena);
+                    }
+                    if (card.Contains(pointer) && !overLesson && roster[i].Prefab != Entity.Null && (!training || available))
                         HoverRobot(world.EntityManager.GetComponentData<RobotAttack>(roster[i].Prefab).Kind, card, arena);
                 }
+                if (down && TrainingSession.Practice && !available && !Editor.Busy && card.Contains(pointer) &&
+                    !Editor.Covers(Mouse.current.position.ReadValue()) && deployment.Elixir < roster[i].Cost)
+                    TrainingHud.ReportPracticeInput($"Нужно {roster[i].Cost} эликсира. Сейчас {Mathf.FloorToInt(deployment.Elixir)}.");
                 if (down && available && !Editor.Busy && card.Contains(pointer)
                     && !Editor.Covers(Mouse.current.position.ReadValue()))
                 {
                     draggingRobot = i;
                     sounds.SelectCard();
-                    robotDragClockwiseDegrees = DeploymentSystem.DefaultClockwiseDegrees(player);
+                    trainingTurnTravel = 0;
+                    robotDragClockwiseDegrees = training && !TrainingSession.Advanced && TrainingSession.Stage == TrainingStage.PlaceRobot
+                        ? -135 : DeploymentSystem.DefaultClockwiseDegrees(player);
                     dragStart = pointer;
                 }
             }
@@ -110,7 +145,14 @@ namespace Sprint2.Presentation.Simulation
             if (!draw && draggingProgram >= 0 && moved)
                 UpdateProgramDrag(arena, hand, camera, player);
 
-            if (draw) DrawProgramFeedback(arena, camera);
+            if (draw)
+            {
+                DrawProgramFeedback(arena, camera);
+                if (training && !TrainingSession.Advanced && TrainingSession.Stage == TrainingStage.AssignRule &&
+                    lessonArena.Shooter != Entity.Null && Editor.Rail.childCount > 0)
+                    DrawTrainingDragGuide(ScreenRect((RectTransform)Editor.Rail.GetChild(0)),
+                        RobotCenter(lessonArena.Shooter, arena, camera), arena);
+            }
             if (moved && draggingRobot >= 0)
             {
                 if (draw) DrawDraggedRobot();
@@ -123,6 +165,16 @@ namespace Sprint2.Presentation.Simulation
             }
 
             if (!up) return;
+            if (overLesson)
+            {
+                if (TrainingSession.Practice && (draggingRobot >= 0 || draggingProgram >= 0))
+                    TrainingHud.ReportPracticeInput(draggingProgram >= 0 ? "Перетащи номер программы на своего робота." :
+                        "Отпусти карточку робота над свободной синей клеткой.");
+                if (training && draggingRobot >= 0) Editor.Notify("Перетащи карточку на отметку на поле.");
+                if (training && draggingProgram >= 0) Editor.Notify("Перетащи вкладку прямо на робота на поле.");
+                EndDrag();
+                return;
+            }
             if (draggingProgram >= 0 && moved)
                 DropProgram(player);
             else if (draggingRobot >= 0 && moved && arena.Contains(pointer) && !hand.Contains(pointer))
@@ -131,11 +183,31 @@ namespace Sprint2.Presentation.Simulation
                     (arena.yMax - pointer.y) / arena.height, -camera.transform.position.z);
                 var position = camera.ViewportToWorldPoint(uv);
                 var system = world.GetExistingSystemManaged<DeploymentSystem>();
-                system.Deploy(player, draggingRobot, CellCoordinates.FromPosition(new float2(position.x, position.y)),
-                    robotDragClockwiseDegrees);
+                var cell = CellCoordinates.FromPosition(new float2(position.x, position.y));
+                if (TrainingSession.Practice)
+                {
+                    string feedback = PlacementFeedback(system.CheckPlacementCell(player, cell));
+                    TrainingHud.ReportPracticeInput(feedback);
+                    if (feedback != null) { EndDrag(); return; }
+                }
+                if (!training || TryTrainingPlacement(ref cell, ref robotDragClockwiseDegrees))
+                    system.Deploy(player, draggingRobot, cell, robotDragClockwiseDegrees);
             }
+            else if (TrainingSession.Practice && draggingRobot >= 0)
+                TrainingHud.ReportPracticeInput("Удерживай карточку и перетащи её на свободную синюю клетку.");
+            else if (training && draggingRobot >= 0)
+                Editor.Notify("Удерживай карточку и перетащи её на отметку на поле.");
             EndDrag();
         }
+
+        private static string PlacementFeedback(PlacementCellStatus status) => status switch
+        {
+            PlacementCellStatus.Outside => "Выбери клетку внутри поля.",
+            PlacementCellStatus.Blocked => "Здесь препятствие. Выбери свободную синюю клетку.",
+            PlacementCellStatus.WrongOwner => "Робот появляется на своей краске. Выбери синюю клетку.",
+            PlacementCellStatus.Occupied => "Другой робот слишком близко. Оставь между ними место.",
+            _ => null
+        };
 
         private void EndDrag()
         {
@@ -150,11 +222,19 @@ namespace Sprint2.Presentation.Simulation
         private void UpdateDragRotation(float degreesPerSecond)
         {
             var keyboard = Keyboard.current;
-            if (!Mouse.current.leftButton.isPressed || keyboard == null || !keyboard.rKey.isPressed) return;
+            if (!Mouse.current.leftButton.isPressed || keyboard == null) return;
+            int direction = TurnDirection(keyboard.rKey.isPressed, keyboard.qKey.isPressed, keyboard.ctrlKey.isPressed);
+            if (direction == 0) return;
+            float delta = degreesPerSecond * Time.unscaledDeltaTime;
+            trainingTurnTravel += Mathf.Abs(delta);
+            robotDragClockwiseDegrees = Mathf.Repeat(robotDragClockwiseDegrees + direction * delta, 360f);
+        }
 
-            float direction = keyboard.ctrlKey.isPressed ? -1f : 1f;
-            robotDragClockwiseDegrees = Mathf.Repeat(
-                robotDragClockwiseDegrees + direction * degreesPerSecond * Time.unscaledDeltaTime, 360f);
+        private static int TurnDirection(bool r, bool q, bool ctrl)
+        {
+            int clockwise = r && !ctrl ? 1 : 0;
+            int counterclockwise = q || (r && ctrl) ? 1 : 0;
+            return clockwise - counterclockwise;
         }
 
         private Rect ScreenRect(RectTransform rect)

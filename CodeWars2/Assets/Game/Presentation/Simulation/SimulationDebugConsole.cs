@@ -12,6 +12,7 @@ namespace Sprint2.Presentation.Simulation
 
         private void OnGUI()
         {
+            if (Sprint2.Training.TrainingSession.Active) return;
             float left = Mathf.Max(8, Screen.width - 322);
             if (GUI.Button(new Rect(left, 56, 68, 24), "Debug"))
                 expanded = !expanded;

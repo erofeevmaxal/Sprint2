@@ -21,7 +21,7 @@ namespace Sprint2.Match
         {
             var state = SystemAPI.GetSingleton<MatchState>();
             if (!state.Finished || !SystemAPI.GetSingleton<RoundResult>().Counted
-                || (!state.NextRoundRequested && !state.SurrenderRequested)) return;
+                || (!state.NextRoundRequested && !state.SurrenderRequested) || SystemAPI.HasSingleton<PracticeRound>()) return;
 
             var snapshot = EntityManager.GetComponentObject<SessionWorldSnapshot>(SystemAPI.GetSingletonEntity<MatchState>());
             DestroyEffects<PaintProjectile>();

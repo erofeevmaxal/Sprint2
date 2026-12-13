@@ -1,4 +1,5 @@
 using Sprint2.Match;
+using Sprint2.Training;
 using Sprint2.Programming.Execution;
 using Sprint2.Programming.Model;
 using Unity.Collections;
@@ -35,8 +36,11 @@ namespace Sprint2.Presentation.Simulation
 
             var previous = programTarget;
             programTarget = Entity.Null;
-            if (arena.Contains(pointer) && !hand.Contains(pointer) &&
-                !Editor.Covers(new Vector2(pointer.x, Screen.height - pointer.y)))
+            var screen = new Vector2(pointer.x, Screen.height - pointer.y);
+            bool canAssign = (!TrainingSession.Active || !TrainingHud.Covers(screen)) &&
+                (!TrainingSession.Guided || (TrainingProgramAllowed(draggingProgram) &&
+                    (TrainingSession.Stage != TrainingStage.Rescue || lessonArena.HazardHit)));
+            if (canAssign && arena.Contains(pointer) && !hand.Contains(pointer) && !Editor.Covers(screen))
             {
                 float radius = Mathf.Max(26, arena.height * 0.55f / camera.orthographicSize);
                 float closest = float.PositiveInfinity;
@@ -44,6 +48,7 @@ namespace Sprint2.Presentation.Simulation
                 foreach (var robot in robots)
                 {
                     if (world.EntityManager.GetComponentData<ProgramExecutor>(robot).Player != player) continue;
+                    if (TrainingSession.Guided && !TrainingAssignmentTarget(robot)) continue;
                     var center = RobotCenter(robot, arena, camera);
                     if (ProgramBadge(HealthPoint(center, arena, camera)).Contains(pointer))
                     {
@@ -73,9 +78,36 @@ namespace Sprint2.Presentation.Simulation
 
         private void DropProgram(int player)
         {
+            if (TrainingSession.Guided && !TrainingProgramAllowed(draggingProgram))
+            {
+                if (TrainingSession.Advanced)
+                {
+                    if (TrainingHud.NeedsPrediction(draggingProgram))
+                    {
+                        Editor.ReopenCourseDraft(draggingProgram);
+                        Editor.Notify("Сначала выбери прогноз в карточке задания.");
+                        return;
+                    }
+                    // Snapshot explains the actual missing condition, action or waypoint.
+                    if (draggingProgram >= 0 && draggingProgram < Editor.ProgramCount) Editor.Snapshot(draggingProgram);
+                    return;
+                }
+                int expected = TrainingSession.Stage == TrainingStage.Rescue ? 1 : 0;
+                Editor.Notify(draggingProgram != expected
+                    ? $"На этом шаге нужна вкладка «{expected + 1}»."
+                    : "Сначала заверши правило в редакторе.");
+                return;
+            }
+            if (TrainingSession.Guided && TrainingSession.Stage == TrainingStage.Rescue && !lessonArena.HazardHit)
+            {
+                Editor.Notify("Посмотри на здоровье робота на красной краске.");
+                return;
+            }
             if (programTarget == Entity.Null)
             {
-                Editor.Notify("Программа не назначена.");
+                if (TrainingSession.Practice) TrainingHud.ReportPracticeInput("Отпусти номер программы над своим роботом.");
+                else if (TrainingSession.Guided) Editor.Notify("Отпусти номер программы над отмеченным своим роботом.");
+                else Editor.Notify("Программа не назначена.");
                 sounds?.RejectProgram();
                 return;
             }
@@ -86,7 +118,13 @@ namespace Sprint2.Presentation.Simulation
                 return;
             }
 
-            world.GetExistingSystemManaged<DeploymentSystem>().Assign(player, programTarget, draggingProgram, snapshot);
+            bool courseQualified = TrainingSession.Advanced && Editor.MeetsCourseGoal(draggingProgram);
+            if (TrainingSession.Practice) TrainingHud.ReportPracticeInput(null);
+            if (TrainingSession.Advanced && TrainingCourse.Get(TrainingSession.Chapter, TrainingSession.Exercise).Task == CourseTask.Retreat)
+                TrainingSession.RememberRetreat(courseQualified ? Editor.PortableTactic(draggingProgram) : null);
+            world.GetExistingSystemManaged<DeploymentSystem>().Assign(player, programTarget, draggingProgram, snapshot, courseQualified);
+            if (TrainingSession.Practice) Editor.ClosePracticePlan();
+            if (TrainingSession.Advanced) Editor.FollowCourseAssignment(draggingProgram);
             assignedRobot = programTarget;
             assignedProgram = snapshot;
             assignedName = Editor.ProgramName(draggingProgram);
@@ -107,6 +145,12 @@ namespace Sprint2.Presentation.Simulation
             {
                 appliedAt = Time.unscaledTime;
                 sounds?.AssignProgram();
+                if (TrainingSession.Active)
+                {
+                    LastTrainingAssigned = assignedRobot;
+                    if (TrainingSession.Stage == TrainingStage.DefeatRobot && assignedRobot == lessonArena.Shooter)
+                        TrainingPriorityAssigned = true;
+                }
             }
         }
     }

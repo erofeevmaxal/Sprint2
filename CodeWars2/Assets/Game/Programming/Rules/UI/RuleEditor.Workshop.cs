@@ -1,0 +1,184 @@
+using Sprint2.Training;
+using UnityEngine;
+using static Sprint2.Training.WorkshopPart;
+
+namespace Sprint2.Programming.Rules
+{
+    public sealed partial class RuleEditor
+    {
+        private WorkshopStep[] workshopPlan;
+        private int workshopIndex;
+        private string draftProblem;
+        private RectTransform workshopTile, workshopField;
+
+        private void MarkWorkshopButton(RuleButton button)
+        {
+            MarkTrainingChoice(button);
+            workshopTile = button.Rect;
+        }
+
+        private bool workshopDirty = true, priorityReview;
+        private WorkshopStep step => workshopPlan[workshopIndex];
+        private bool workshopComplete => workshopPlan == null || workshopIndex == workshopPlan.Length;
+
+        public int LessonRevision { get; private set; }
+        public bool LessonIsIndependent => InCourse && CourseTaskNow == CourseTask.PatrolDefense;
+        public bool LessonFormOpen => MenuOpen;
+        public int LessonStep { get { ReadWorkshop(); return workshopPlan == null ? 0 : Mathf.Min(workshopIndex + 1, workshopPlan.Length); } }
+        public int LessonStepCount { get { ReadWorkshop(); return workshopPlan?.Length ?? 0; } }
+
+        public void SetPriorityReview(bool value)
+        {
+            priorityReview = value;
+            workshopDirty = true;
+            if (InCourse && courseEditorOpened) Refresh();
+        }
+
+        public void ReopenCourseDraft(int slot)
+        {
+            if (!InCourse || book == null || slot < 0 || slot >= ProgramCount) return;
+            courseEditorOpened = true;
+            Select(slot);
+        }
+
+        private void ReadWorkshop()
+        {
+            if (!workshopDirty) return;
+            workshopDirty = false;
+            workshopIndex = 0;
+            workshopPlan = null;
+            draftProblem = null;
+            if (!training || practice || book == null || selected >= ProgramCount) return;
+            if (InCourse)
+            {
+                workshopPlan = WorkshopPlans.For(CourseTaskNow);
+                if (CourseTaskNow == CourseTask.Patrol && Current.Lines.Count > 0 && Current.Lines[0].Actions.Count > 0 &&
+                    Current.Lines[0].Actions[0].Kind == BlockKind.Move)
+                    workshopPlan = WorkshopPlans.PatrolViaTwoMoves;
+                if (CourseTaskNow is (CourseTask.Escort or CourseTask.Retreat or CourseTask.RangeGate) && Current.Lines.Count >= 2 &&
+                    Current.Lines[0].Test.Kind == BlockKind.Always && Current.Lines[1].Test.Kind == BlockKind.Nearby)
+                    workshopPlan = WorkshopPlans.RaiseSensor;
+                if (MeetsCourseGoal(selected))
+                {
+                    workshopIndex = workshopPlan.Length;
+                    return;
+                }
+                if (CourseTaskNow == CourseTask.Guard && !CoursePriorityLab.IsOriginal(Current, book))
+                    workshopPlan = WorkshopPlans.RebuildGuard;
+            }
+            else
+            {
+                workshopPlan = TrainingSession.Stage switch
+                {
+                    TrainingStage.CreateRule => WorkshopPlans.FirstShot,
+                    TrainingStage.Rescue => WorkshopPlans.Rescue,
+                    TrainingStage.DefeatRobot => WorkshopPlans.EnemyRule(Current.Lines.Count > 1 &&
+                        Current.Lines[0].Test.Kind != BlockKind.Always),
+                    _ => null
+                };
+                if (workshopPlan == null) return;
+            }
+            while (workshopIndex < workshopPlan.Length && step.Reached(Current, book, shelter))
+                workshopIndex++;
+            if (workshopComplete && InCourse)
+                draftProblem = Current.Error(book) ?? (CourseTaskNow switch
+                {
+                    CourseTask.RangeGate when Current.Lines[0].Actions.Count > 1 =>
+                        "В верхней строке оставь только выстрел по врагу.",
+                    CourseTask.RangeGate => "В запасной строке оставь только «Остановиться».",
+                    CourseTask.ReserveShot => "Оставь одно действие — выстрел по ближайшему врагу.",
+                    CourseTask.FiringPosition => "Оставь два действия по порядку — выстрел по врагу и движение к А.",
+                    _ => "Проверь порядок строк, команды и параметры."
+                });
+        }
+
+        private bool ShowWorkshopFocus
+        {
+            get
+            {
+                if (!training || practice || book == null || LessonIsIndependent) return false;
+                if (InCourse && CourseTaskNow == CourseTask.Guard && !priorityReview &&
+                    CoursePriorityLab.IsOriginal(Current, book)) return false;
+                ReadWorkshop();
+                return !workshopComplete;
+            }
+        }
+
+        private string ExpectedField()
+        {
+            if (workshopComplete) return null;
+            var block = step.Block(Current);
+            return step.Part switch
+            {
+                Kind => step.Column < 0 ? "Условие" : "Действие",
+                Target => block?.Kind == BlockKind.Nearby ? "Кто" : "Цель",
+                Marker => block?.Kind == BlockKind.Patrol ? "От" : block?.Kind == BlockKind.AtPoint ? "Метка" : "Цель",
+                End => "До",
+                Area => "Область",
+                Amount => block?.Kind == BlockKind.Wait ? "Секунды" : "Клетки",
+                _ => null
+            };
+        }
+
+        private string ExpectedOption()
+        {
+            return step.Part switch
+            {
+                Kind => Label((BlockKind)step.Value),
+                Amount => step.Value.ToString(),
+                Area => (ExploreArea)step.Value switch
+                    { ExploreArea.Own => "Своя территория", ExploreArea.Enemy => "Чужая территория", _ => "Вся карта" },
+                End => "Метка Б",
+                Marker when step.Value == 2 => "Метка Укрытие",
+                Marker when InCourse && CourseTaskNow == CourseTask.Waypoint => "+ На карте",
+                Marker => step.Value == 1 ? "Метка Б" : "Метка А",
+                Priority => "Переместить выше",
+                Target => (RuleTarget)step.Value switch
+                {
+                    RuleTarget.Forward => "Вперёд", RuleTarget.Condition => "Цель условия",
+                    RuleTarget.Ally => step.Column < 0 ? "Союзник" : "Ближайший союзник",
+                    RuleTarget.Enemy => step.Column < 0 ? "Враг" : "Ближайший враг", _ => null
+                },
+                _ => null
+            };
+        }
+
+        // A form may still be open after its field has satisfied this step.
+        // Keep it and its result visible until the player closes it.
+        private bool OtherForm => Form.gameObject.activeSelf &&
+            (workshopComplete || step.Part is Row or Priority or Challenge || parameterBlock != step.Block(Current));
+
+        public string LessonInstruction
+        {
+            get
+            {
+                ReadWorkshop();
+                if (workshopPlan == null) return "";
+                if (Picking) return "Щёлкни по отмеченной клетке поля.";
+                if (!expanded) return $"Открой программу «{selected + 1}» на левом краю.";
+                if (OtherForm) return workshopComplete ? "Прочитай правило целиком. Нажми «Готово»." : "Нажми «Готово», чтобы продолжить сборку.";
+                if (workshopComplete) return draftProblem ?? "Программа готова к назначению.";
+                if (InCourse && CourseTaskNow == CourseTask.Guard && !priorityReview && CoursePriorityLab.IsOriginal(Current, book))
+                    return "Сначала испытай готовый маршрут.";
+                if (step.Part == Challenge) return step.Instruction;
+                if (step.Part == Priority && Popup.gameObject.activeSelf) return "Выбери «Переместить выше».";
+                var block = step.Block(Current);
+                if (step.Part is not (Row or Kind or Priority) && parameterBlock != block && block != null)
+                    return $"Открой «{Label(block.Kind)}» в строке {step.Row + 1}.";
+                if (step.Part == Kind && block != null && block.Kind != BlockKind.Empty && !MenuOpen)
+                    return $"Открой «{Label(block.Kind)}» в строке {step.Row + 1}, чтобы заменить блок.";
+                return step.Instruction;
+            }
+        }
+
+        private int PriorityRow() => Current.Lines.FindIndex(line => line.Test.Kind == (BlockKind)step.Value);
+
+        private bool FocusRowButton(int row, int column, WorkshopPart part)
+        {
+            if (!ShowWorkshopFocus) return false;
+            if (part == Priority) return step.Part == Priority && row == PriorityRow();
+            if (part == Row) return step.Part == Row;
+            return step.Part is not (Row or Priority) && step.Row == row && step.Column == column;
+        }
+    }
+}

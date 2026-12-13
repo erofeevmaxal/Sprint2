@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using Sprint2.Training;
 
 namespace Sprint2.Programming.Rules
 {
@@ -36,36 +37,34 @@ namespace Sprint2.Programming.Rules
                 tab.Caption.rectTransform.anchoredPosition = new Vector2(-6, 0);
                 tab.Caption.resizeTextForBestFit = false;
                 tab.Caption.fontSize = 16;
-                tab.Context = () => Click(() => Menu(tab.Rect,
+                if (!Foundation) tab.Context = () => Click(() => Menu(tab.Rect,
                     ("Переименовать", () => { Select(slot); FocusTitle(); }),
                     ("Удалить программу", () => Confirm(tab.Rect, "Удалить программу?", () =>
                     {
+                        if (book is PracticeRuleBook squad) squad.ForgetSlot(slot);
                         book.Programs.RemoveAt(slot);
                         ProgramDeleted?.Invoke(slot);
                         if (ProgramCount == 0) book.Add();
                         selected = Mathf.Clamp(selected > slot ? selected - 1 : selected, 0, ProgramCount - 1);
                         Changed();
                     }))));
-                Tooltip(tab, () => ProgramName(slot));
+                Tooltip(tab, () => TabTooltip(slot));
                 tabs.Add(tab);
                 y += 47;
             }
-            var add = ButtonAt(Rail, 3, y, Tile, Tile, "", Plus, () =>
-            {
-                book.Add();
-                Select(ProgramCount - 1);
-                Save();
-                Rail.anchoredPosition = new Vector2(0, Mathf.Max(0, Rail.rect.height - ((RectTransform)Rail.parent).rect.height));
-                FocusTitle();
-            }, "Add");
+            RuleButton add = null;
+            add = ButtonAt(Rail, 3, y, Tile, Tile, "", Plus, () => NewProgram(add), "Add");
+            add.gameObject.SetActive(!Foundation);
             Tooltip(add, () => "Новая программа");
-            Rail.sizeDelta = new Vector2(52, y + Tile);
+            float railHeight = Foundation ? y : y + Tile;
+            Rail.sizeDelta = new Vector2(52, railHeight);
             var view = (RectTransform)Rail.parent;
-            view.sizeDelta = new Vector2(52, Mathf.Min(y + Tile, Mathf.Max(100, Root.rect.height - 192)));
+            view.sizeDelta = new Vector2(52, Mathf.Min(railHeight, Mathf.Max(100, Root.rect.height - 192)));
         }
 
         private void Select(int slot)
         {
+            if (Foundation && slot != TrainingSlot) return;
             selected = slot;
             expanded = true;
             Rows.anchoredPosition = Vector2.zero;
@@ -80,10 +79,12 @@ namespace Sprint2.Programming.Rules
 
         private static void ResetChildren(RectTransform parent)
         {
-            foreach (Transform child in parent)
+            for (int i = parent.childCount - 1; i >= 0; i--)
             {
-                child.gameObject.SetActive(false);
-                Destroy(child.gameObject);
+                var child = parent.GetChild(i).gameObject;
+                child.SetActive(false);
+                if (Application.isPlaying) Destroy(child);
+                else DestroyImmediate(child);
             }
         }
 
@@ -105,6 +106,7 @@ namespace Sprint2.Programming.Rules
 
         private void DrawRows()
         {
+            workshopTile = workshopField = null;
             tiles.Clear();
             ResetChildren(Rows);
             float maxWidth = Mathf.Min(630, Root.rect.width - 92);
@@ -117,11 +119,17 @@ namespace Sprint2.Programming.Rules
                 var line = Current.Lines[index];
                 RuleButton number = null;
                 number = ButtonAt(Rows, 0, y, 25, Tile, (index + 1).ToString(), Ink, () => RowMenu(line, index, number.Rect));
-                number.Press = screen => BeginReorder(number, line, null, screen);
                 string tip = afterAlways ? "Строка после «Всегда» не сработает." : "Порядок и удаление строки";
                 if (afterAlways) number.Caption.color = Gold;
-                Tooltip(number, () => tip);
                 afterAlways |= line.Test.Kind == BlockKind.Always;
+                if (FocusRowButton(index, -1, WorkshopPart.Priority)) MarkWorkshopButton(number);
+                if (Foundation && (TrainingSession.Stage != TrainingStage.DefeatRobot || Current.Lines.Count != 2))
+                    number.interactable = false;
+                else
+                {
+                    number.Press = screen => BeginReorder(number, line, null, screen);
+                    Tooltip(number, () => tip);
+                }
                 Tag(28, y, "если", Blue);
                 DrawTile(line, line.Test, true, 50, y);
                 Tag(99, y, "то", Teal);
@@ -130,7 +138,11 @@ namespace Sprint2.Programming.Rules
                     if (column > 0 && column % perLine == 0) y += Step;
                     float x = 121 + column % perLine * Step;
                     width = Mathf.Max(width, x + Tile);
-                    if (column == line.Actions.Count) AddAction(line, x, y);
+                    if (column == line.Actions.Count)
+                    {
+                        if (!Foundation || (line.Test.Kind != BlockKind.Empty && line.Actions.Count == 0))
+                            AddAction(line, x, y);
+                    }
                     else DrawTile(line, line.Actions[column], false, x, y);
                 }
                 y += Step + 2;
@@ -142,10 +154,13 @@ namespace Sprint2.Programming.Rules
                 Changed();
                 Rows.anchoredPosition = new Vector2(0, Mathf.Max(0, Rows.rect.height - ((RectTransform)Rows.parent).rect.height));
             }, "Add");
+            add.gameObject.SetActive(!Foundation || Current.Lines.Count == 0 ||
+                (TrainingSession.Stage == TrainingStage.DefeatRobot && Current.Lines.Count < 2));
+            if (FocusRowButton(Current.Lines.Count, -1, WorkshopPart.Row)) MarkWorkshopButton(add);
             Tooltip(add, () => "Добавить строку");
-            Rows.sizeDelta = new Vector2(width, y + Tile);
+            Rows.sizeDelta = new Vector2(width, y + (add.gameObject.activeSelf ? Tile : 0));
             float height = Mathf.Min(Rows.rect.height, Mathf.Max(110, Root.rect.height - 305));
-            Panel.sizeDelta = new Vector2(width + 24, height + 106);
+            Panel.sizeDelta = new Vector2(width + 24, height + (Foundation ? 65 : 106));
             Clear.interactable = Current.Lines.Count > 0;
         }
 

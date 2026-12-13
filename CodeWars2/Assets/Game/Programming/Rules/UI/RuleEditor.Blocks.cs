@@ -1,13 +1,14 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Sprint2.Training;
 using static Sprint2.Programming.Rules.BlockKind;
 
 namespace Sprint2.Programming.Rules
 {
     public sealed partial class RuleEditor
     {
-        private static string Label(BlockKind kind) => kind switch
+        internal static string Label(BlockKind kind) => kind switch
         {
             Enemy => "Вижу врага", Nearby => "Робот рядом",
             AtPoint => "У метки", Always => "Всегда", Move => "Ехать к", Retreat => "Отступать от",
@@ -66,6 +67,9 @@ namespace Sprint2.Programming.Rules
                 tile.Caption.fontSize = 12;
                 if (valid && block.NeedsPoint) tile.Caption.color = Gold;
             }
+            if (FocusRowButton(Current.Lines.IndexOf(line), test ? -1 : line.Actions.IndexOf(block), WorkshopPart.Kind))
+                MarkWorkshopButton(tile);
+            tile.interactable = TrainingEditable(line);
             tiles[block] = tile;
             tile.Press = screen => BeginReorder(tile, line, test ? null : block, screen);
             Tooltip(tile, () => empty ? "Выбрать условие" : !supported ? "Замените или удалите устаревший блок"
@@ -76,6 +80,8 @@ namespace Sprint2.Programming.Rules
         {
             RuleButton plus = null;
             plus = ButtonAt(Rows, x, y, Tile, Tile, "", Plus, () => Choose(plus.Rect, line, null, false), "Add");
+            if (FocusRowButton(Current.Lines.IndexOf(line), line.Actions.Count, WorkshopPart.Kind)) MarkWorkshopButton(plus);
+            plus.interactable = TrainingEditable(line);
             Tooltip(plus, () => "Добавить действие");
         }
 
@@ -89,6 +95,7 @@ namespace Sprint2.Programming.Rules
             var items = new List<(string, Action)>();
             foreach (var kind in test ? RuleBlock.Tests : RuleBlock.Actions)
             {
+                if (!TrainingChoice(kind, test)) continue;
                 items.Add((Label(kind), () =>
                 {
                     if (previous?.Kind == kind) return;

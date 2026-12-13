@@ -13,6 +13,8 @@ namespace Sprint2.Programming.Rules
             HideHint();
             ResetChildren(Form);
             Form.gameObject.SetActive(true);
+            parameterBlock = block;
+            workshopField = null;
             float y = 10;
             var kind = block.Kind;
 
@@ -34,6 +36,11 @@ namespace Sprint2.Programming.Rules
                 field.Caption.rectTransform.anchoredPosition = new Vector2(-6, 0);
                 field.Icon.rectTransform.sizeDelta = new Vector2(14, 14);
                 field.Icon.rectTransform.anchoredPosition = new Vector2(71, 0);
+                if (ShowWorkshopFocus && step.Block(Current) == block && ExpectedField() == label)
+                {
+                    MarkTrainingChoice(field);
+                    workshopField = field.Rect;
+                }
                 y += 41;
             }
 
@@ -59,7 +66,7 @@ namespace Sprint2.Programming.Rules
                 });
             }
 
-            if (kind is Move or Retreat or Nearby or AtPoint or Wait)
+            if (!Foundation && kind is (Move or Retreat or Nearby or AtPoint or Wait))
             {
                 string label = kind switch
                 {
@@ -87,7 +94,7 @@ namespace Sprint2.Programming.Rules
                 y += 46;
             }
 
-            ButtonAt(Form, 10, y, test ? 116 : 70, 33, test ? "Удалить строку" : "Удалить", Item, () =>
+            if (!Foundation) ButtonAt(Form, 10, y, test ? 116 : 70, 33, test ? "Удалить строку" : "Удалить", Item, () =>
             {
                 if (test) Current.Lines.Remove(line);
                 else line.Actions.Remove(block);
@@ -96,6 +103,8 @@ namespace Sprint2.Programming.Rules
             var ok = ButtonAt(Form, 185, y, 63, 33, "Готово", Done, Dismiss);
             ok.Caption.color = Ink;
             ok.Caption.resizeTextMaxSize = 13;
+            ReadWorkshop();
+            if (workshopPlan != null && OtherForm) MarkTrainingChoice(ok);
             PlaceBelow(Form, source, 258, y + 43, 4);
         }
 
@@ -116,7 +125,7 @@ namespace Sprint2.Programming.Rules
             var options = new List<(string, Action)>();
             void Choice(string label, RuleTarget value)
             {
-                if (block.CanTarget(value, line.Test))
+                if (block.CanTarget(value, line.Test) && (!Foundation || TrainingTargetAllowed(value)))
                     options.Add((label, () => { block.Target = value; done(); }));
             }
 

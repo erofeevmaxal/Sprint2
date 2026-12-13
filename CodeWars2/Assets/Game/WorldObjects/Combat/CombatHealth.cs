@@ -32,6 +32,8 @@ namespace Sprint2.WorldObjects.Combat
         {
             if (!manager.HasComponent<CombatHealth>(target)) return false;
 
+            if (manager.HasComponent<Match.TrainingBaseShield>(target)) return true;
+
             var defender = manager.GetComponentData<ColorAffiliation>(target).Color;
             if (attacker != defender && attacker != AffiliationColor.Neutral)
             {
@@ -40,7 +42,12 @@ namespace Sprint2.WorldObjects.Combat
                 {
                     var pose = manager.GetComponentData<LocalTransform>(target);
                     var forward = math.rotate(pose.Rotation, new float3(0, -1, 0)).xy;
-                    if (math.dot(forward, -direction) >= 0.5f) return true;
+                    if (math.dot(forward, -direction) >= 0.5f)
+                    {
+                        if (manager.HasComponent<Match.TrainingArmor>(target))
+                            manager.SetComponentData(target, new Match.TrainingArmor { Blocked = true });
+                        return true;
+                    }
                 }
 
                 var health = manager.GetComponentData<CombatHealth>(target);

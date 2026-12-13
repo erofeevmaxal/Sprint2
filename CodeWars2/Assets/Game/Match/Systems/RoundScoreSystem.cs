@@ -16,6 +16,9 @@ namespace Sprint2.Match
         {
             var match = SystemAPI.GetSingleton<MatchState>();
             bool finished = match.Finished;
+            var matchEntity = SystemAPI.GetSingletonEntity<MatchState>();
+            bool clearField = finished && !EntityManager.HasComponent<TrainingArena>(matchEntity)
+                && !EntityManager.HasComponent<PracticeRound>(matchEntity);
             var result = SystemAPI.GetSingletonRW<RoundResult>();
             if (result.ValueRO.Counted) return;
 
@@ -31,7 +34,7 @@ namespace Sprint2.Match
             foreach (var (cell, owner) in SystemAPI.Query<RefRO<ArenaCell>, RefRW<CellOwner>>())
             {
                 var value = owner.ValueRO.Value;
-                if (finished) owner.ValueRW.Value = TerritoryOwner.Neutral;
+                if (clearField) owner.ValueRW.Value = TerritoryOwner.Neutral;
                 if (cell.ValueRO.Blocked) continue;
                 score.TotalPoints++;
                 if (value == TerritoryOwner.Blue) score.BlueCells++;

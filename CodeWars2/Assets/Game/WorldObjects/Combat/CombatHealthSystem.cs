@@ -30,6 +30,8 @@ namespace Sprint2.WorldObjects.Combat
             var match = SystemAPI.GetSingletonRW<MatchState>();
             if (!match.ValueRO.Running) return;
 
+            bool training = SystemAPI.TryGetSingleton<TrainingArena>(out var arena);
+            bool rescue = training && Training.TrainingSession.Stage == Training.TrainingStage.Rescue;
             float territoryDamage = match.ValueRO.EnemyTerritoryDamagePerSecond;
             bool trackEvents = SystemAPI.TryGetSingletonRW<ArenaEvents>(out var events);
             territory.Refresh(cells);
@@ -53,16 +55,27 @@ namespace Sprint2.WorldObjects.Combat
                     var enemy = color == AffiliationColor.Blue ? TerritoryOwner.Red : TerritoryOwner.Blue;
                     stats.OnEnemyTerritory = territory.Colors.TryGetValue(CellCoordinates.FromPosition(pose.ValueRO.Position.xy),
                         out var owner) && owner == enemy;
-                    if (stats.OnEnemyTerritory && territoryDamage > 0)
+                    bool practiceHazard = rescue && entity == arena.Shooter;
+                    if (stats.OnEnemyTerritory && territoryDamage > 0 && (!training || practiceHazard))
                     {
                         stats.TerritoryTimer += SystemAPI.Time.DeltaTime;
                         while (stats.TerritoryTimer >= 1 && stats.Current > 0)
                         {
                             stats.TerritoryTimer -= 1;
                             stats.Damage(territoryDamage, SystemAPI.Time.ElapsedTime);
+                            if (practiceHazard)
+                            {
+                                // The player may take as long as needed to edit the rescue rule.
+                                stats.Current = math.max(stats.Current, stats.Maximum * 0.3f);
+                                arena.HazardHit = true;
+                            }
                         }
                     }
                     else stats.TerritoryTimer = 0;
+
+                    if (practiceHazard && arena.HazardHit && !stats.OnEnemyTerritory &&
+                        math.distancesq(pose.ValueRO.Position.xy, CellCoordinates.Center(TrainingArena.SafeCell)) <= 1f)
+                        arena.Recovered = true;
 
                     health.ValueRW = stats;
                     if (stats.Current <= 0)
@@ -89,6 +102,7 @@ namespace Sprint2.WorldObjects.Combat
                     velocity.ValueRW = default;
             }
 
+            if (rescue) SystemAPI.SetSingleton(arena);
             commands.Playback(EntityManager);
         }
     }

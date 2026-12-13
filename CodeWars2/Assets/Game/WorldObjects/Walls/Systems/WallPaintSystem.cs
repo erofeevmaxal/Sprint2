@@ -27,6 +27,10 @@ namespace Sprint2.WorldObjects.Walls
                 previousPoses.Clear();
             }
 
+            bool countTrainingCells = SystemAPI.TryGetSingleton<TrainingArena>(out var arena) &&
+                Training.TrainingSession.Stage == Training.TrainingStage.PushWall && arena.Pusher != Entity.Null &&
+                EntityManager.Exists(arena.Pusher) &&
+                EntityManager.GetComponentData<Programming.Execution.ProgramExecutor>(arena.Pusher).ProgramSlot >= 0;
             PaintTerritory field = null;
             foreach (var (affiliation, paint, shape, triangles, transform, entity) in SystemAPI.Query<
                          RefRW<ColorAffiliation>, RefRW<WallPaint>, DynamicBuffer<WallShapeTriangle>,
@@ -75,6 +79,7 @@ namespace Sprint2.WorldObjects.Walls
                         !field.CanPaint(coordinate, color)) continue;
 
                     field.Apply(coordinate, color);
+                    if (countTrainingCells && entity == arena.Wall && color == TerritoryOwner.Blue) arena.PaintedCells++;
                     charge.SpendCell();
                     if (charge.Color == AffiliationColor.Neutral) break;
                 }
@@ -82,6 +87,7 @@ namespace Sprint2.WorldObjects.Walls
                 paint.ValueRW = charge;
                 affiliation.ValueRW.Color = charge.Color;
             }
+            if (countTrainingCells) SystemAPI.SetSingleton(arena);
         }
 
         private static void CollectCells(HashSet<int2> cells, ArenaWallTriangle triangle)

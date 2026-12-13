@@ -2,6 +2,7 @@ using Sprint2.Match;
 using Sprint2.Programming.Execution;
 using Sprint2.Robots;
 using Sprint2.Robots.Shooting;
+using Sprint2.Training;
 using Sprint2.WorldObjects.Combat;
 using Unity.Collections;
 using Unity.Entities;
@@ -50,7 +51,8 @@ namespace Sprint2.Presentation.Simulation
                     }
                 }
                 var hover = new Rect(point.x - 27, point.y, 54, 49);
-                bool show = !robot || hover.Contains(pointer) || now - health.HitAt < 2;
+                bool rescuing = TrainingSession.Active && TrainingSession.Stage == TrainingStage.Rescue && entity == lessonArena.Shooter;
+                bool show = rescuing || !robot || hover.Contains(pointer) || now - health.HitAt < 2;
                 if (show)
                 {
                     float width = robot ? 45 : 70;

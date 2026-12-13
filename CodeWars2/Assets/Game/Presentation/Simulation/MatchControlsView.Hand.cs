@@ -53,7 +53,15 @@ namespace Sprint2.Presentation.Simulation
             GUIUtility.RotateAroundPivot(robotDragClockwiseDegrees, pointer);
             GUI.DrawTexture(new Rect(pointer.x - 30, pointer.y - 30, 60, 60),
                 RobotPortraits[draggingRobot], ScaleMode.ScaleToFit);
+            // The body sprite faces local -Y. This marker points along the same axis as the projectile.
+            Plate(new Rect(pointer.x - 2, pointer.y + 25, 4, 13), Held, 2);
+            for (int row = 0; row < 7; row++)
+            {
+                float halfWidth = 7 - row;
+                Plate(new Rect(pointer.x - halfWidth, pointer.y + 37 + row, halfWidth * 2, 1), Held, 0);
+            }
             GUI.matrix = matrix;
+            DrawRotationHint();
         }
 
         private static void DrawHandTray(Rect hand, float fraction, float capacity)

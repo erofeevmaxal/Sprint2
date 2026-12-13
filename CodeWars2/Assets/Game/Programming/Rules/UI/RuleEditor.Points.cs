@@ -32,8 +32,10 @@ namespace Sprint2.Programming.Rules
             }
 
             foreach (var marker in book.Points)
-                options.Add(("Метка " + marker.Name, () => Assign(marker)));
+                if (!Foundation || marker == TrainingTargetPoint)
+                    options.Add(("Метка " + marker.Name, () => Assign(marker)));
 
+            if (Foundation) return options.ToArray();
             options.Add(("+ На карте", () =>
             {
                 Dismiss();
@@ -89,8 +91,8 @@ namespace Sprint2.Programming.Rules
 
         internal void MapInput(Camera camera, Rect arena, Rect hand, Vector2 pointer, bool down, bool up)
         {
-            if (camera == null || Mouse.current == null || dragging) return;
-            var screen = Mouse.current.position.ReadValue();
+            if (Foundation || camera == null || dragging) return;
+            var screen = new Vector2(pointer.x, Screen.height - pointer.y);
             bool canPlace = arena.Contains(pointer) && !hand.Contains(pointer) && !Covers(screen);
             var uv = new Vector3((pointer.x - arena.xMin) / arena.width, (arena.yMax - pointer.y) / arena.height,
                 -camera.transform.position.z);
@@ -102,7 +104,7 @@ namespace Sprint2.Programming.Rules
                 {
                     var apply = placePoint;
                     CancelPick();
-                    var marker = book.Place(point);
+                    var marker = book.Place(CoursePoint(point));
                     RebuildPins();
                     apply(marker);
                 }
@@ -124,13 +126,13 @@ namespace Sprint2.Programming.Rules
                 moving = chosen;
                 Visibility();
             }
-            if (up || !Mouse.current.leftButton.isPressed)
+            if (up || (Mouse.current != null && !Mouse.current.leftButton.isPressed))
             {
                 if (moving != null)
                 {
                     if (up && canPlace)
                     {
-                        moving.Position = point;
+                        moving.Position = CoursePoint(point);
                         Save();
                     }
                     moving = null;

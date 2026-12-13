@@ -18,9 +18,12 @@ namespace Sprint2.Programming.Rules
         internal readonly RuleBlock Block;
         internal readonly RuleBook Book;
 
-        internal RuleAction(string id, RuleBlock block, RuleBook book) : base(id)
+        internal readonly BlockKind SourceKind;
+
+        internal RuleAction(string id, RuleBlock block, RuleBook book, BlockKind? sourceKind = null) : base(id)
         {
             Block = block;
+            SourceKind = sourceKind ?? block.Kind;
             Book = book;
         }
     }
@@ -47,7 +50,7 @@ namespace Sprint2.Programming.Rules
                     {
                         foreach (int point in new[] { block.Point, block.End })
                             commands.Add(new RuleAction($"{row}-{commands.Count}", new RuleBlock(BlockKind.Move)
-                                { Target = RuleTarget.Point, Point = point }, book));
+                                { Target = RuleTarget.Point, Point = point }, book, BlockKind.Patrol));
                     }
                     else commands.Add(new RuleAction(id, block, book));
                 }

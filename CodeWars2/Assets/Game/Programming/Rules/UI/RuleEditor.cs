@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using Sprint2.Training;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -41,6 +42,7 @@ namespace Sprint2.Programming.Rules
         private int selected;
         private bool expanded = true;
         private bool dragging;
+        private CanvasGroup lessonInput;
         private float hideHint;
         private Vector2 lastSize;
         private RectTransform Root => (RectTransform)transform;
@@ -56,15 +58,14 @@ namespace Sprint2.Programming.Rules
 
         private void Start()
         {
-            try
+            training = TrainingSession.Active;
+            practice = TrainingSession.Practice;
+            if (training)
             {
-                string json = ProgramStorage.Load(Storage);
-                if (json != "null") book = JsonUtility.FromJson<RuleBook>(json);
+                lessonInput = GetComponent<CanvasGroup>();
+                if (lessonInput == null) lessonInput = gameObject.AddComponent<CanvasGroup>();
             }
-            catch (Exception e) when (e is IOException or ArgumentException) { Debug.LogWarning(e.Message); }
-
-            book ??= new RuleBook();
-            if (ProgramCount == 0) book.Add();
+            OpenBook(ProgramStorage.Load);
             Title.onEndEdit.AddListener(Rename);
             Bind(Toggle, "Fold", "Свернуть / развернуть", () => Show(Picking || !expanded));
             Bind(Close, "Close", "Закрыть редактор", () => Show(false));
@@ -77,6 +78,15 @@ namespace Sprint2.Programming.Rules
             Bind(Clear, "Clear", "Очистить программу", () =>
                 Confirm(Clear.Rect, "Очистить программу?", () => { Current.Lines.Clear(); Changed(); }));
             Paste.interactable = false;
+            if (Foundation)
+            {
+                Copy.gameObject.SetActive(false);
+                Paste.gameObject.SetActive(false);
+                Clear.gameObject.SetActive(false);
+                Title.readOnly = true;
+                var scroll = (RectTransform)Rows.parent;
+                scroll.offsetMin = new Vector2(scroll.offsetMin.x, 11);
+            }
             Canvas.ForceUpdateCanvases();
             RebuildPins();
             Refresh();
@@ -84,6 +94,18 @@ namespace Sprint2.Programming.Rules
 
         private void Update()
         {
+            if (training)
+            {
+                bool allow = !TrainingHud.InputHeld;
+                if (lessonInput != null && lessonInput.interactable != allow)
+                {
+                    lessonInput.interactable = allow;
+                    lessonInput.blocksRaycasts = allow;
+                }
+                if (!allow) return;
+            }
+            if (Foundation) UpdateTraining();
+            else if (InCourse) UpdateCourse();
             if (lastSize != Root.rect.size) Refresh();
             if (Time.unscaledTime >= hideHint && HintBox.gameObject.activeSelf) HideHint();
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
@@ -124,9 +146,57 @@ namespace Sprint2.Programming.Rules
             Title.SetTextWithoutNotify(Current.Name);
         }
 
+        private void OpenBook(Func<string, string> read)
+        {
+            workshopDirty = true;
+            if (training && !practice)
+            {
+                book = new RuleBook();
+                var draft = book.Add();
+                if (Foundation) FoundationDraft.Prepare(draft, TrainingSession.EntryStage);
+                expanded = false;
+            }
+            else
+            {
+                try
+                {
+                    string json = practice ? TrainingSession.TakeRetryDraft() ?? read(PracticeStorage) : read(Storage);
+                    book = ParseBook(json, practice);
+                }
+                catch (Exception e) when (e is IOException or ArgumentException) { Debug.LogWarning(e.Message); }
+
+                if (practice)
+                {
+                    var squad = book as PracticeRuleBook ?? new PracticeRuleBook();
+                    bool fresh = squad.Programs.Count == 0;
+                    book = squad;
+                    squad.EnsureSquad();
+                    if (fresh)
+                    {
+                        squad.Add().Name = "Пустая программа";
+                        AddEarnedTactic();
+                    }
+                }
+                else
+                {
+                    book ??= new RuleBook();
+                    if (ProgramCount == 0) book.AddStarters();
+                }
+                expanded = !practice;
+            }
+        }
+
         private void Save()
         {
-            try { ProgramStorage.Save(Storage, JsonUtility.ToJson(book)); }
+            workshopDirty = courseRulesChanged = true;
+            if (training) LessonRevision++;
+            WriteBook(ProgramStorage.Save);
+        }
+
+        private void WriteBook(Action<string, string> write)
+        {
+            if (training && !practice) return;
+            try { write(practice ? PracticeStorage : Storage, JsonUtility.ToJson(book)); }
             catch (IOException e) { Notify(e.Message); }
         }
 
@@ -139,6 +209,7 @@ namespace Sprint2.Programming.Rules
         private void Refresh()
         {
             CancelReorder();
+            workshopDirty = courseRulesChanged = true;
             lastSize = Root.rect.size;
             Dismiss();
             HideHint();
@@ -167,22 +238,27 @@ namespace Sprint2.Programming.Rules
 
         private void Visibility()
         {
-            Panel.gameObject.SetActive(expanded && !dragging && !Picking && moving == null);
+            bool editing = Foundation ? TrainingCanEdit : !training || practice || courseEditorOpened;
+            Panel.gameObject.SetActive(editing && expanded && !dragging && !Picking && moving == null);
+            Toggle.gameObject.SetActive(editing);
+            Rail.parent.gameObject.SetActive(Foundation ? TrainingSession.Stage != TrainingStage.PlaceRobot && !ObservingHazard : editing);
             Toggle.Icon.Set(Picking ? "Close" : expanded ? "Fold" : "Open");
-            Pins.gameObject.SetActive(!dragging);
+            Pins.gameObject.SetActive(!dragging && !Foundation);
+            if (practice)
+            {
+                LayoutPracticeRail();
+                TrainingHud.SyncPracticeClock();
+            }
         }
 
         internal Model.RobotProgram Snapshot(int slot)
         {
             var program = book.Programs[slot];
             var error = program.Error(book);
-            if (error != null)
-            {
-                Notify("Программа не назначена.\n" + error);
-                return null;
-            }
-
-            return RuleCompiler.Compile(program, book);
+            if (error == null) return RuleCompiler.Compile(program, book);
+            if (practice) TrainingHud.ReportPracticeInput(error);
+            else Notify("Программа не назначена.\n" + error);
+            return null;
         }
 
         internal bool Covers(Vector2 screen) => Contains(Panel, screen) || Contains(Popup, screen) || Contains(Form, screen)
@@ -225,7 +301,8 @@ namespace Sprint2.Programming.Rules
         {
             HintBox.gameObject.SetActive(true);
             Hint.text = text;
-            HintBox.anchoredPosition = new Vector2((Root.rect.width - HintBox.rect.width) / 2, -110);
+            float top = training ? Mathf.Max(110, TrainingHud.CardBottom + 6) : 110;
+            HintBox.anchoredPosition = new Vector2((Root.rect.width - HintBox.rect.width) / 2, -top);
             hideHint = Time.unscaledTime + 2.5f;
         }
     }

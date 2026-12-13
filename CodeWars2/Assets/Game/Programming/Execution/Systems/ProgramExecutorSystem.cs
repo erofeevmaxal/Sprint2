@@ -86,6 +86,7 @@ namespace Sprint2.Programming.Execution
                     SelectLine(program, execution, robot);
                     return Dispatch.Continue;
                 case Rules.RuleAction action:
+                    execution.LastRuleStep = action;
                     return RunAction(action, execution, entity, robot, now);
                 case TargetMovementCommand targetMovement:
                     return MoveTarget(targetMovement, execution, context, entity, robot, now);
@@ -149,6 +150,7 @@ namespace Sprint2.Programming.Execution
                     Turn(execution, entity, TurnIntentSystem.ClockwiseDegreesTo(pose.Rotation, offset));
                     return Dispatch.Yield;
                 case WaitCommand wait:
+                    execution.LastRuleStep = wait;
                     return Wait(wait, execution, context, now);
                 case WhileCommand loop:
                     return While(loop, execution, context);
