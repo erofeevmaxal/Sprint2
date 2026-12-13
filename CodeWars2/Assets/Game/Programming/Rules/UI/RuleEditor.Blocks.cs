@@ -41,7 +41,8 @@ namespace Sprint2.Programming.Rules
             string label = Label(block.Kind);
             if (block.HasTarget || block.Kind == Nearby) label += " · " + TargetLabel(block);
             if (block.Kind is AtPoint or Patrol or Explore or Wait) label += " · " + Caption(block);
-            if (block.Kind is Move or Retreat or Nearby or AtPoint) label += " · " + block.Amount + " кл.";
+            if (block.Kind is Nearby or AtPoint) label += $" · радиус {block.Amount} кл.";
+            if (block.Kind is Move or Retreat) label += $" · дистанция {block.Amount} кл.";
             return label;
         }
 
@@ -66,6 +67,7 @@ namespace Sprint2.Programming.Rules
                 if (valid && block.NeedsPoint) tile.Caption.color = Gold;
             }
             tiles[block] = tile;
+            tile.Press = screen => BeginReorder(tile, line, test ? null : block, screen);
             Tooltip(tile, () => empty ? "Выбрать условие" : !supported ? "Замените или удалите устаревший блок"
                 : !valid ? "Выберите цель или метку" : Description(block));
         }
@@ -96,6 +98,7 @@ namespace Sprint2.Programming.Rules
                     else line.Actions[line.Actions.IndexOf(previous)] = next;
 
                     Changed();
+                    BlockPlaced?.Invoke();
                     if (previous?.Kind is not (null or Empty) || kind is not (Always or Enemy or Stop))
                         Parameters(tiles[next].Rect, line, next, test);
                 }));

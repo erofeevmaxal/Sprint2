@@ -98,6 +98,7 @@ namespace Sprint2.Presentation.Simulation
                     && !Editor.Covers(Mouse.current.position.ReadValue()))
                 {
                     draggingRobot = i;
+                    sounds.SelectCard();
                     robotDragClockwiseDegrees = DeploymentSystem.DefaultClockwiseDegrees(player);
                     dragStart = pointer;
                 }

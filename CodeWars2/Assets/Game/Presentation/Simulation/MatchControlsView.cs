@@ -1,4 +1,5 @@
 using Sprint2.Match;
+using Sprint2.Presentation.Audio;
 using Sprint2.Programming.Execution;
 using Sprint2.Programming.Rules;
 using Sprint2.Robots;
@@ -14,7 +15,15 @@ namespace Sprint2.Presentation.Simulation
         private World world;
         private EntityQuery matchQuery;
 
-        private void Awake() => Editor.ProgramDeleted += RemoveProgram;
+        private MatchSounds sounds;
+
+        private void Awake()
+        {
+            sounds = GetComponent<MatchSounds>();
+            Editor.ButtonClicked += sounds.ClickButton;
+            Editor.BlockPlaced += sounds.PlaceBlock;
+            Editor.ProgramDeleted += RemoveProgram;
+        }
 
         private void RemoveProgram(int slot)
         {
@@ -34,14 +43,17 @@ namespace Sprint2.Presentation.Simulation
                 world = current;
                 programTargets = world.EntityManager.CreateEntityQuery(typeof(ProgramExecutor),
                     typeof(RobotIdentity), typeof(LocalTransform));
-                matchQuery = world.EntityManager.CreateEntityQuery(typeof(MatchState), typeof(LocalMatchSettings));
+                matchQuery = world.EntityManager.CreateEntityQuery(typeof(MatchState), typeof(LocalMatchSettings),
+                    typeof(ArenaEvents));
             }
             return !matchQuery.IsEmptyIgnoreFilter;
         }
 
         private void LateUpdate()
         {
-            bool finished = Connect() && matchQuery.GetSingleton<MatchState>().Finished;
+            bool connected = Connect();
+            if (connected) sounds.PlayArena(matchQuery.GetSingleton<ArenaEvents>());
+            bool finished = connected && matchQuery.GetSingleton<MatchState>().Finished;
             if (Editor.gameObject.activeSelf == finished)
             {
                 EndDrag();
@@ -52,6 +64,11 @@ namespace Sprint2.Presentation.Simulation
 
         private void OnDestroy()
         {
+            if (sounds != null)
+            {
+                Editor.ButtonClicked -= sounds.ClickButton;
+                Editor.BlockPlaced -= sounds.PlaceBlock;
+            }
             Editor.ProgramDeleted -= RemoveProgram;
             Disconnect();
         }

@@ -31,12 +31,13 @@ namespace Sprint2.Programming.Execution
                 case BlockKind.Always:
                     return true;
                 case BlockKind.AtPoint:
-                    return math.distance(Position(robot), (float2)book.Find(test.Point).Position) <= test.Amount;
+                    return math.distance(Position(robot), (float2)book.Find(test.Point).Position)
+                        <= test.Amount + NavigateIntent.ArrivalTolerance;
                 case BlockKind.Enemy:
                     target = Nearest(robot, RuleTarget.Enemy, visible: true);
                     return target != Entity.Null;
                 case BlockKind.Nearby:
-                    target = Nearest(robot, test.Target, test.Amount);
+                    target = Nearest(robot, test.Target, test.Amount + NavigateIntent.ArrivalTolerance);
                     return target != Entity.Null;
                 default:
                     return false;

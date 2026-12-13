@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Reflection;
 using Sprint2.Affiliation;
+using Sprint2.Match;
 using Sprint2.Presentation.Results;
 using Sprint2.Presentation.Simulation;
 using Sprint2.Programming;
@@ -53,7 +54,7 @@ public static class RuleEditorChecks
         book.Points.Remove(a);
         Check(p.Error(book) != null, "Removed marker");
         Check(book.Place(Vector2.zero).Id != a.Id && p.Error(book) != null, "Stale marker rebound");
-        return "Rule menus, retired IDs, save, copy, scene, assignment, patrol, re-evaluation, ally, enemy and forward shot OK";
+        return "Rule forms, reordering rows and actions, retired IDs, save, copy, scene, replacement during navigation, patrol, marker radius, ally, enemy and forward shot OK";
     }
 
     static void CheckLegacyRules(RuleBook book)
@@ -126,26 +127,82 @@ public static class RuleEditorChecks
         var tile = (RectTransform)editor.Rows.GetChild(2);
         Check(tile.rect.width == 46 && tile.rect.height == 46 && tile.GetComponent<RuleButton>().Icon.gameObject.activeSelf, "Square block");
         CheckForm(editor, 10, "Действие|Ждать|Секунды|1|Удалить|Готово", 3, "20");
-        const string move = "Действие|Ехать к|Цель|Ближайший враг|Клетки|0|Удалить|Готово";
-        const string nearby = "Условие|Робот рядом|Кто|Враг|Клетки|5|Удалить строку|Готово";
+        const string move = "Действие|Ехать к|Цель|Ближайший враг|Дистанция|0 кл.|Робот подъедет вплотную к цели.|Удалить|Готово";
+        const string nearby = "Условие|Робот рядом|Кто|Враг|Радиус|5 кл.|Сработает, если между центрами\nроботов не больше 5 кл.|Удалить строку|Готово";
         CheckForm(editor, 11, move, 1, "Ехать к|Стрелять|Ждать|Отступать от|Патрулировать|Исследовать|Остановиться");
         CheckForm(editor, 11, move, 3, "Ближайший враг|Ближайший союзник|Метка А|Метка Б|+ На карте");
         CheckForm(editor, 12, "Действие|Стрелять|Цель|Вперёд|Удалить|Готово", 3,
             "Вперёд|Ближайший враг|Метка А|Метка Б|+ На карте");
         CheckForm(editor, 2, nearby, 1, "Вижу врага|Робот рядом|У метки|Всегда");
         CheckForm(editor, 2, nearby, 3, "Враг|Союзник");
+        CheckForm(editor, 2, nearby, 5, "20 кл.");
+        CheckReorder(editor, uiBook.Programs[0]);
         CheckAssignment(shell.GetComponent<MatchControlsView>(), book);
+    }
+
+    static void CheckReorder(RuleEditor editor, RuleProgram program)
+    {
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var type = typeof(RuleEditor);
+        object Invoke(string method, params object[] args) => type.GetMethod(method, flags).Invoke(editor, args);
+        RuleButton Child(int i) => editor.Rows.GetChild(i).GetComponent<RuleButton>();
+        Vector2 Center(int i) => ((RectTransform)Child(i).transform).anchoredPosition + new Vector2(23, -23);
+        var scroll = editor.Rows.parent.GetComponent<ScrollRect>();
+        void Start(int i)
+        {
+            ((Action<Vector2>)typeof(RuleButton).GetField("Press", flags).GetValue(Child(i)))(Vector2.zero);
+            Check(!scroll.vertical, "Suppress scrolling while holding a command");
+            Invoke("UpdateReorder", new Vector2(-100, -100), true, false);
+        }
+        void Cancel()
+        {
+            foreach (string field in new[] { "preview", "insertion" })
+                UnityEngine.Object.DestroyImmediate(((RuleButton)type.GetField(field, flags).GetValue(editor)).gameObject);
+            Invoke("CancelReorder");
+            Check(scroll.vertical, "Restore scrolling");
+        }
+
+        var actions = program.Lines[1].Actions;
+        var wait = actions[0];
+        Start(10);
+        Check(!(bool)Invoke("PlaceAt", Center(12), false) && actions[0] == wait, "Preview only");
+        Check(!(bool)Invoke("PlaceAt", Center(2), true) && actions[0] == wait, "Do not move to a different condition");
+        Cancel();
+        Start(10);
+        Check((bool)Invoke("PlaceAt", Center(12), true) && actions[2] == wait, "Move to end of action list");
+        Cancel();
+        var fallback = program.Lines[1];
+        Start(6);
+        Check((bool)Invoke("PlaceAt", Center(0), true) && program.Lines[0] == fallback &&
+            program.Copy().Lines[0].Actions[2].Kind == BlockKind.Wait, "Move row with all its actions and save order");
+        Cancel();
     }
 
     static void CheckAssignment(MatchControlsView view, RuleBook book)
     {
         using var world = new World("Assignment feedback");
         var em = world.EntityManager;
-        var robot = em.CreateEntity(typeof(ProgramExecutor));
+        var match = em.CreateEntity(typeof(MatchState), typeof(RoundRoster));
+        em.SetComponentData(match, new MatchState { Running = true });
+        em.AddBuffer<PlayerDeployment>(match);
+        var robot = em.CreateEntity(typeof(ProgramExecutor), typeof(LocalTransform), typeof(PhysicsVelocity),
+            typeof(MoveIntent), typeof(TurnIntent), typeof(NavigateIntent), typeof(ActionProgress));
+        em.SetComponentData(robot, new ProgramExecutor { Robot = robot });
+        em.SetComponentData(robot, LocalTransform.FromPosition(new float3((float2)book.Points[0].Position, 0)));
+        var route = new RobotRoute();
+        em.AddComponentObject(robot, route);
         var execution = new ProgramExecution();
         em.AddComponentObject(robot, execution);
         execution.SetProgram(RuleCompiler.Compile(book.Programs[0], book));
-        var pending = RuleCompiler.Compile(book.Programs[0], book);
+        var system = world.GetOrCreateSystemManaged<ProgramExecutorSystem>();
+        system.Update();
+        Check(execution.Waiting, "Start navigating before replacement");
+        route.Points.Add(Vector3.one);
+        em.SetComponentData(robot, new PhysicsVelocity { Linear = new float3(1, 0, 0) });
+        var replacement = book.Programs[0].Copy();
+        replacement.Lines.RemoveAt(0);
+        var drafts = new RuleBook();
+        drafts.Programs.Add(replacement);
 
         const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
         var type = typeof(MatchControlsView);
@@ -157,13 +214,33 @@ public static class RuleEditorChecks
         }
 
         Set("world", world);
-        Set("assignedRobot", robot);
-        Set("assignedProgram", pending);
-        Set("appliedAt", -1f);
-        Set("droppedAt", Time.unscaledTime);
+        typeof(RuleEditor).GetField("book", flags).SetValue(view.Editor, drafts);
+        var deployment = world.GetOrCreateSystemManaged<DeploymentSystem>();
+        using var targets = em.CreateEntityQuery(typeof(ProgramExecutor), typeof(LocalTransform));
+        Set("programTargets", targets);
+        Set("draggingProgram", 0);
+
+        var camera = Camera.main;
+        var arena = new Rect(Screen.width + 100, 0, 1200, 800);
+        var center = (Vector2)type.GetMethod("RobotCenter", flags).Invoke(view, new object[] { robot, arena, camera });
+        Set("pointer", center + Vector2.down * (1.3f * arena.height / (2 * camera.orthographicSize) + 18));
+        type.GetMethod("UpdateProgramDrag", flags).Invoke(view, new object[] { arena, new Rect(), camera, 0 });
+        Check((Entity)type.GetField("programTarget", flags).GetValue(view) == robot, "Drop on the program number");
+
+        replacement.Lines.Add(new RuleLine { Test = new RuleBlock(BlockKind.AtPoint) });
+        type.GetMethod("DropProgram", flags).Invoke(view, new object[] { 0 });
+        Check(type.GetField("assignedProgram", flags).GetValue(view) == null &&
+            view.Editor.Hint.text.Contains("Строка 2"), "Identify the unfinished row when replacement fails");
+        replacement.Lines.RemoveAt(1);
+        type.GetMethod("DropProgram", flags).Invoke(view, new object[] { 0 });
         Check(!Applied(), "Previous program in the same slot must not confirm a new drop");
-        execution.SetProgram(pending);
+        deployment.Update();
         Check(Applied(), "Acknowledge the installed snapshot");
+        book.Points[0].Position += Vector2.up;
+        system.Update();
+        book.Points[0].Position -= Vector2.up;
+        Check(!execution.Waiting && !em.IsComponentEnabled<NavigateIntent>(robot) && route.Points.Count == 0 &&
+            math.all(em.GetComponentData<PhysicsVelocity>(robot).Linear == float3.zero), "Do not follow the old marker");
         em.DestroyEntity(robot);
         Applied();
         Check(type.GetField("assignedProgram", flags).GetValue(view) == null, "Removed robot clears feedback");
@@ -197,7 +274,7 @@ public static class RuleEditorChecks
         var robot = em.CreateEntity(typeof(LocalTransform), typeof(PhysicsVelocity), typeof(RobotIdentity), typeof(RobotMotion),
             typeof(ProgramExecutor), typeof(NavigateIntent), typeof(ActionProgress));
         em.SetComponentData(robot, new ProgramExecutor { Robot = robot });
-        em.SetComponentData(robot, LocalTransform.FromPosition(new float3(a.Position.x, a.Position.y, 0)));
+        em.SetComponentData(robot, LocalTransform.FromPosition(new float3(a.Position.x + 1.02f, a.Position.y, 0)));
         var execution = new ProgramExecution();
         em.AddComponentObject(robot, execution);
         execution.SetProgram(RuleCompiler.Compile(p, book));

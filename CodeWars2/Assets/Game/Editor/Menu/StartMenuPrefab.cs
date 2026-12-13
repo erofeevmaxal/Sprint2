@@ -23,6 +23,11 @@ namespace Sprint2.Editor
             scaler.referenceResolution = new Vector2(1024, 704);
             scaler.matchWidthOrHeight = 0.5f;
 
+            var click = root.AddComponent<AudioSource>();
+            click.playOnAwake = false;
+            click.volume = 0.3f;
+            click.clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Game/Presentation/Audio/Clips/Click_014.wav");
+
             var background = Image("Background", root.transform, Vector2.zero, Vector2.zero, Background);
             Stretch(background.rectTransform);
             Decoration(root.transform, "LeftDecoration", new Vector2(0, 0.5f), new Vector2(-20, 87));

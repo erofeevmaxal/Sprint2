@@ -12,6 +12,7 @@ namespace Sprint2.Programming.Rules
         internal Action Hover;
         internal Action Leave;
         internal Action Context;
+        internal Action<Vector2> Press;
         internal bool Dragged;
 
         internal RectTransform Rect => (RectTransform)transform;
@@ -32,6 +33,7 @@ namespace Sprint2.Programming.Rules
         {
             Dragged = false;
             base.OnPointerDown(data);
+            if (data.button == PointerEventData.InputButton.Left) Press?.Invoke(data.position);
         }
 
         public override void OnPointerClick(PointerEventData data)

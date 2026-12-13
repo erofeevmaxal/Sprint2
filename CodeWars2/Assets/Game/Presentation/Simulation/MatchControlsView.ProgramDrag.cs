@@ -33,18 +33,27 @@ namespace Sprint2.Presentation.Simulation
                 tilt = 0;
             }
 
+            var previous = programTarget;
             programTarget = Entity.Null;
             if (arena.Contains(pointer) && !hand.Contains(pointer) &&
                 !Editor.Covers(new Vector2(pointer.x, Screen.height - pointer.y)))
             {
-                float radius = Mathf.Max(22, arena.height * 0.55f / camera.orthographicSize);
+                float radius = Mathf.Max(26, arena.height * 0.55f / camera.orthographicSize);
+                float closest = float.PositiveInfinity;
                 using var robots = programTargets.ToEntityArray(Allocator.Temp);
                 foreach (var robot in robots)
                 {
                     if (world.EntityManager.GetComponentData<ProgramExecutor>(robot).Player != player) continue;
-                    float distance = Vector2.Distance(pointer, RobotCenter(robot, arena, camera));
-                    if (distance >= radius) continue;
-                    radius = distance;
+                    var center = RobotCenter(robot, arena, camera);
+                    if (ProgramBadge(HealthPoint(center, arena, camera)).Contains(pointer))
+                    {
+                        programTarget = robot;
+                        break;
+                    }
+
+                    float distance = Vector2.Distance(pointer, center);
+                    if (distance >= closest || distance > radius + (robot == previous ? 8 : 0)) continue;
+                    closest = distance;
                     programTarget = robot;
                 }
             }
@@ -64,9 +73,18 @@ namespace Sprint2.Presentation.Simulation
 
         private void DropProgram(int player)
         {
-            if (programTarget == Entity.Null) return;
+            if (programTarget == Entity.Null)
+            {
+                Editor.Notify("Программа не назначена.");
+                sounds?.RejectProgram();
+                return;
+            }
             var snapshot = Editor.Snapshot(draggingProgram);
-            if (snapshot == null) return;
+            if (snapshot == null)
+            {
+                sounds?.RejectProgram();
+                return;
+            }
 
             world.GetExistingSystemManaged<DeploymentSystem>().Assign(player, programTarget, draggingProgram, snapshot);
             assignedRobot = programTarget;
@@ -86,7 +104,10 @@ namespace Sprint2.Presentation.Simulation
                 return;
             }
             if (appliedAt < 0 && manager.GetComponentObject<ProgramExecution>(assignedRobot).Program == assignedProgram)
+            {
                 appliedAt = Time.unscaledTime;
+                sounds?.AssignProgram();
+            }
         }
     }
 }

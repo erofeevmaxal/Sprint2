@@ -61,14 +61,30 @@ namespace Sprint2.Programming.Rules
 
             if (kind is Move or Retreat or Nearby or AtPoint or Wait)
             {
-                string units = kind == Wait ? "Секунды" : "Клетки";
+                string label = kind switch
+                {
+                    Wait => "Секунды",
+                    AtPoint or Nearby => "Радиус",
+                    _ => "Дистанция"
+                };
+                string Value(int amount) => kind == Wait ? amount.ToString() : $"{amount} кл.";
                 var values = new List<(string, Action)>();
                 for (int i = kind == Move ? 0 : 1; i <= 20; i++)
                 {
                     int value = i;
-                    values.Add((value.ToString(), () => { block.Amount = value; RefreshParameters(); }));
+                    values.Add((Value(value), () => { block.Amount = value; RefreshParameters(); }));
                 }
-                FieldRow(units, block.Amount.ToString(), values.ToArray());
+                FieldRow(label, Value(block.Amount), values.ToArray());
+            }
+
+            string help = ParameterHelp(block);
+            if (help != null)
+            {
+                var note = ButtonAt(Form, 10, y, 238, 38, help, Color.clear, null);
+                LeftText(note, 238);
+                note.Caption.horizontalOverflow = HorizontalWrapMode.Wrap;
+                note.Caption.color = Active;
+                y += 46;
             }
 
             ButtonAt(Form, 10, y, test ? 116 : 70, 33, test ? "Удалить строку" : "Удалить", Item, () =>
@@ -82,6 +98,18 @@ namespace Sprint2.Programming.Rules
             ok.Caption.resizeTextMaxSize = 13;
             PlaceBelow(Form, source, 258, y + 43, 4);
         }
+
+        private static string ParameterHelp(RuleBlock block) => block.Kind switch
+        {
+            AtPoint => $"Сработает, если от центра робота\nдо метки не больше {block.Amount} кл.",
+            Nearby => $"Сработает, если между центрами\nроботов не больше {block.Amount} кл.",
+            Move when block.Amount == 0 => block.Target == RuleTarget.Point
+                ? "Робот подъедет к самой метке."
+                : "Робот подъедет вплотную к цели.",
+            Move => $"Робот остановится в {block.Amount} кл. от цели.\nЕсли уже ближе, останется на месте.",
+            Retreat => $"Робот отъедет от цели, чтобы между\nними было не меньше {block.Amount} кл.",
+            _ => null
+        };
 
         private (string, Action)[] TargetOptions(RuleLine line, RuleBlock block, Action done)
         {

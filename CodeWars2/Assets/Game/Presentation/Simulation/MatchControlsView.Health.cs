@@ -12,6 +12,12 @@ namespace Sprint2.Presentation.Simulation
 {
     public sealed partial class MatchControlsView
     {
+        private static Rect ProgramBadge(Vector2 healthPoint) =>
+            new Rect(healthPoint.x - 10, healthPoint.y - 27, 21, 18);
+
+        private static Vector2 HealthPoint(Vector2 center, Rect arena, Camera camera) =>
+            center + Vector2.down * (1.3f * arena.height / (2 * camera.orthographicSize));
+
         private void DrawCombatHealth(Rect arena, Camera camera, Vector2 pointer)
         {
             if (Event.current.type != EventType.Repaint) return;
@@ -24,8 +30,8 @@ namespace Sprint2.Presentation.Simulation
             {
                 var health = manager.GetComponentData<CombatHealth>(entity);
                 var position = manager.GetComponentData<LocalTransform>(entity).Position;
-                var uv = camera.WorldToViewportPoint(new Vector3(position.x, position.y + 1.3f, position.z));
-                var point = new Vector2(arena.xMin + uv.x * arena.width, arena.yMax - uv.y * arena.height);
+                var uv = camera.WorldToViewportPoint(position);
+                var point = HealthPoint(new Vector2(arena.xMin + uv.x * arena.width, arena.yMax - uv.y * arena.height), arena, camera);
                 if (uv.z <= 0 || !arena.Contains(point)) continue;
 
                 if (Editor.Covers(new Vector2(point.x, Screen.height - point.y))) continue;
@@ -37,7 +43,7 @@ namespace Sprint2.Presentation.Simulation
                     bool highlight = carrying;
                     if (slot >= 0 || highlight)
                     {
-                        var badge = new Rect(point.x - 10, point.y - 27, 21, 18);
+                        var badge = ProgramBadge(point);
                         Plate(badge, entity == programTarget ? new Color(0.16f, 0.61f, 0.32f) :
                             highlight ? new Color(0.05f, 0.58f, 0.61f) : new Color(0.06f, 0.11f, 0.21f), 5);
                         GUI.Label(badge, slot < 0 ? "+" : (slot + 1).ToString(), PriceLabel);

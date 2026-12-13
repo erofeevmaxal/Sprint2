@@ -27,6 +27,7 @@ namespace Sprint2.Match
                     ProjectileLifetimeSeconds = Mathf.Max(0, balance.ProjectileLifetimeSeconds),
                     ProjectileFigureImpulse = Mathf.Max(0, balance.ProjectileFigureImpulse)
                 });
+                AddComponent(entity, new ArenaEvents());
                 AddComponent(entity, new RoundRoster
                 {
                     RobotPrefab = GetEntity(authoring.RoundRobotPrefab, TransformUsageFlags.Dynamic),
