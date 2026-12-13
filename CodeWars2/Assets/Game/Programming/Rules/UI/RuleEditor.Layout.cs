@@ -110,13 +110,18 @@ namespace Sprint2.Programming.Rules
             float maxWidth = Mathf.Min(630, Root.rect.width - 92);
             int perLine = Mathf.Max(2, Mathf.FloorToInt((maxWidth - 118) / Step));
             float width = 270, y = 0;
+            bool afterAlways = false;
             for (int i = 0; i < Current.Lines.Count; i++)
             {
                 int index = i;
                 var line = Current.Lines[index];
                 RuleButton number = null;
                 number = ButtonAt(Rows, 0, y, 25, Tile, (index + 1).ToString(), Ink, () => RowMenu(line, index, number.Rect));
-                Tooltip(number, () => "Порядок и удаление строки");
+                number.Press = screen => BeginReorder(number, line, null, screen);
+                string tip = afterAlways ? "Строка после «Всегда» не сработает." : "Порядок и удаление строки";
+                if (afterAlways) number.Caption.color = Gold;
+                Tooltip(number, () => tip);
+                afterAlways |= line.Test.Kind == BlockKind.Always;
                 Tag(28, y, "если", Blue);
                 DrawTile(line, line.Test, true, 50, y);
                 Tag(99, y, "то", Teal);

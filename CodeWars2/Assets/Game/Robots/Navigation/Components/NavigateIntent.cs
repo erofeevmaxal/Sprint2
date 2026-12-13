@@ -5,6 +5,8 @@ namespace Sprint2.Robots.Navigation
 {
     public struct NavigateIntent : IComponentData, IEnableableComponent
     {
+        public const float ArrivalTolerance = 0.03f;
+
         public Entity Target;
         public float StopDistance;
         public bool TouchTarget;

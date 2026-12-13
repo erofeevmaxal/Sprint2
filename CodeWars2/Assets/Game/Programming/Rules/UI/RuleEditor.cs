@@ -48,7 +48,7 @@ namespace Sprint2.Programming.Rules
 
         internal event Action<int> ProgramDeleted;
         internal bool Picking => placePoint != null;
-        internal bool Busy => Picking || moving != null;
+        internal bool Busy => Picking || moving != null || reorderSource != null;
         internal string ProgramName(int slot) => book.Programs[slot].Name;
         internal int ProgramCount => book.Programs.Count;
 
@@ -86,12 +86,15 @@ namespace Sprint2.Programming.Rules
             if (Time.unscaledTime >= hideHint && HintBox.gameObject.activeSelf) HideHint();
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             {
-                if (Picking) CancelPick();
+                if (reorderSource != null) CancelReorder();
+                else if (Picking) CancelPick();
                 else if (Popup.gameObject.activeSelf && Form.gameObject.activeSelf) HideOptions();
                 else if (MenuOpen) Dismiss();
                 else if (!Title.isFocused) Show(!expanded);
             }
             var mouse = Mouse.current;
+            if (reorderSource != null && mouse != null)
+                UpdateReorder(mouse.position.ReadValue(), mouse.leftButton.isPressed, mouse.leftButton.wasReleasedThisFrame);
             if (mouse != null && mouse.leftButton.wasPressedThisFrame && MenuOpen)
             {
                 var screen = mouse.position.ReadValue();
@@ -133,6 +136,7 @@ namespace Sprint2.Programming.Rules
 
         private void Refresh()
         {
+            CancelReorder();
             lastSize = Root.rect.size;
             Dismiss();
             HideHint();
@@ -170,9 +174,13 @@ namespace Sprint2.Programming.Rules
         {
             var program = book.Programs[slot];
             var error = program.Error(book);
-            if (error == null) return RuleCompiler.Compile(program, book);
-            Notify(error);
-            return null;
+            if (error != null)
+            {
+                Notify("Программа не назначена.\n" + error);
+                return null;
+            }
+
+            return RuleCompiler.Compile(program, book);
         }
 
         internal bool Covers(Vector2 screen) => Contains(Panel, screen) || Contains(Popup, screen) || Contains(Form, screen)
@@ -192,7 +200,7 @@ namespace Sprint2.Programming.Rules
         {
             b.Hover = () =>
             {
-                if (dragging || Picking || MenuOpen) return;
+                if (dragging || Busy || MenuOpen || HintBox.gameObject.activeSelf && !float.IsPositiveInfinity(hideHint)) return;
                 Hint.text = value();
                 HintBox.gameObject.SetActive(true);
                 hideHint = float.PositiveInfinity;

@@ -57,7 +57,7 @@ namespace Sprint2.Robots.Navigation
                         remaining = gap;
                     }
                 }
-                if (remaining <= 0.03f)
+                if (remaining <= NavigateIntent.ArrivalTolerance)
                 {
                     Finish(robot, progress, execution, "Прибыл");
                     continue;

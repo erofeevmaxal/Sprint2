@@ -64,8 +64,8 @@ namespace Sprint2.Programming.Rules
             for (int i = 0; i < Lines.Count; i++)
             {
                 var line = Lines[i];
-                if (line.Test.Kind == BlockKind.Empty || line.Actions.Count == 0)
-                    return $"Строка {i + 1}: выберите условие и действие.";
+                if (line.Test.Kind == BlockKind.Empty) return $"Строка {i + 1}: выберите условие.";
+                if (line.Actions.Count == 0) return $"Строка {i + 1}: добавьте действие.";
                 if (!line.Test.Supported(true) || line.Actions.Exists(action => !action.Supported(false)))
                     return $"Строка {i + 1}: замените или удалите устаревший блок.";
                 if (!line.Valid(book)) return $"Строка {i + 1}: выберите цель или метку.";
