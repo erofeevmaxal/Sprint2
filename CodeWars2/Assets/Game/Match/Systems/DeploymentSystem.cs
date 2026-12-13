@@ -126,6 +126,9 @@ namespace Sprint2.Match
             EntityManager.SetComponentData(robot, new ProgramExecutor { Robot = robot, Player = player, ProgramSlot = -1 });
             EntityManager.SetComponentData(robot, new ProgramExecution());
             EntityManager.SetComponentData(robot, new RobotRoute());
+
+            if (SystemAPI.TryGetSingletonRW<ArenaEvents>(out var events))
+                events.ValueRW.Deployments++;
         }
 
         internal const float ClearanceSquared = 2.2f * 2.2f;

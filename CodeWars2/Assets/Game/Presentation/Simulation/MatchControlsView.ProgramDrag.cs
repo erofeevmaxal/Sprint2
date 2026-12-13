@@ -76,10 +76,15 @@ namespace Sprint2.Presentation.Simulation
             if (programTarget == Entity.Null)
             {
                 Editor.Notify("Программа не назначена.");
+                sounds?.RejectProgram();
                 return;
             }
             var snapshot = Editor.Snapshot(draggingProgram);
-            if (snapshot == null) return;
+            if (snapshot == null)
+            {
+                sounds?.RejectProgram();
+                return;
+            }
 
             world.GetExistingSystemManaged<DeploymentSystem>().Assign(player, programTarget, draggingProgram, snapshot);
             assignedRobot = programTarget;
@@ -99,7 +104,10 @@ namespace Sprint2.Presentation.Simulation
                 return;
             }
             if (appliedAt < 0 && manager.GetComponentObject<ProgramExecution>(assignedRobot).Program == assignedProgram)
+            {
                 appliedAt = Time.unscaledTime;
+                sounds?.AssignProgram();
+            }
         }
     }
 }

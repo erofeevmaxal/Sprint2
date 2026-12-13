@@ -427,6 +427,8 @@ GameObject:
   - component: {fileID: 2319370416503821881}
   - component: {fileID: 4712649421634077925}
   - component: {fileID: 8055443550765629085}
+  - component: {fileID: 4118391278004096173}
+  - component: {fileID: 3906203801659743428}
   m_Layer: 0
   m_Name: ProgrammingShell
   m_TagString: Untagged
@@ -550,6 +552,128 @@ MonoBehaviour:
   - {fileID: 2800000, guid: 84b36204e37240a7b90f72b72c70ed74, type: 3}
   - {fileID: 2800000, guid: 6cb95647d91d4abe976cad46b6912778, type: 3}
   - {fileID: 2800000, guid: 274fea0841a14c7f910be72adb28683e, type: 3}
+--- !u!82 &4118391278004096173
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7069212103436050088}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!114 &3906203801659743428
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7069212103436050088}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 227e7daf9a0fa36c8ffcdd808ce78510, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Presentation.Audio.MatchSounds
+  Click: {fileID: 8300000, guid: 93adff18e69f4fbabe8464d0c5ca875c, type: 3}
+  Card: {fileID: 8300000, guid: a3d9ca4f7c36f8d0e349f07d52a542b5, type: 3}
+  Block: {fileID: 8300000, guid: e6f279f60d51da87c9efaf57d6ee1755, type: 3}
+  Rejected: {fileID: 8300000, guid: f28e9300557fb3b203ef9cd1d8533ef0, type: 3}
+  Assigned: {fileID: 8300000, guid: 4e9f4faa8a9ebb2a1bfe3b54787304b5, type: 3}
+  Deploy: {fileID: 8300000, guid: 89f6957b70775afe843460972c9978a2, type: 3}
+  Shot: {fileID: 8300000, guid: 71e07b99bab9dd8789d4f90da1c4b161, type: 3}
+  Splash: {fileID: 8300000, guid: 728a32d16adb7b80e80003dc73e046a1, type: 3}
+  Hit: {fileID: 8300000, guid: 5292ead56e9fa8198d8046afa5917bd0, type: 3}
+  Destroyed: {fileID: 8300000, guid: e68a07c77b072bcf67a85e2fb922a337, type: 3}
+  Victory: {fileID: 8300000, guid: 95846dac5112ec852f193a834e472118, type: 3}
+  Defeat: {fileID: 8300000, guid: f88170699fdf4927a0338c6ab41d3676, type: 3}
+  Draw: {fileID: 8300000, guid: 0a9bb69a24d812f8f4e9f553a966a5ca, type: 3}
 --- !u!1 &7414260973998231154
 GameObject:
   m_ObjectHideFlags: 0

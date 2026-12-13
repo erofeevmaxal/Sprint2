@@ -31,6 +31,7 @@ namespace Sprint2.WorldObjects.Combat
             if (!match.ValueRO.Running) return;
 
             float territoryDamage = match.ValueRO.EnemyTerritoryDamagePerSecond;
+            bool trackEvents = SystemAPI.TryGetSingletonRW<ArenaEvents>(out var events);
             territory.Refresh(cells);
             foreach (var (attack, affiliation, pose) in SystemAPI.Query<
                          RefRO<RobotAttack>, RefRO<ColorAffiliation>, RefRO<LocalTransform>>())
@@ -64,7 +65,14 @@ namespace Sprint2.WorldObjects.Combat
                     else stats.TerritoryTimer = 0;
 
                     health.ValueRW = stats;
-                    if (stats.Current <= 0) commands.DestroyEntity(entity);
+                    if (stats.Current <= 0)
+                    {
+                        if (trackEvents) events.ValueRW.RobotLosses++;
+                        commands.DestroyEntity(entity);
+                    }
+                    else if (trackEvents && stats.HitAt == SystemAPI.Time.ElapsedTime)
+                        events.ValueRW.RobotHits++;
+
                     continue;
                 }
 

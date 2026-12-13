@@ -45,6 +45,7 @@ namespace Sprint2.WorldObjects.Paint
             if (!match.Finished) territory.Refresh(cells);
             using var commands = new EntityCommandBuffer(Allocator.Temp);
             float deltaTime = SystemAPI.Time.DeltaTime;
+            bool trackEvents = SystemAPI.TryGetSingletonRW<ArenaEvents>(out var events);
 
             foreach (var (projectile, transform, affiliation, entity) in
                      SystemAPI.Query<RefRW<PaintProjectile>, RefRW<LocalTransform>, RefRO<ColorAffiliation>>().WithEntityAccess())
@@ -56,6 +57,8 @@ namespace Sprint2.WorldObjects.Paint
                 }
 
                 ref var bullet = ref projectile.ValueRW;
+                if (trackEvents && bullet.AgeSeconds == 0) events.ValueRW.Shots++;
+
                 ref var pose = ref transform.ValueRW;
                 var shotColor = affiliation.ValueRO.Color;
                 hit.Source = bullet.Source;

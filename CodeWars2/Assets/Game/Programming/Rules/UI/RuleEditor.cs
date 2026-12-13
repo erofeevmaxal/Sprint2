@@ -47,6 +47,8 @@ namespace Sprint2.Programming.Rules
         private RuleProgram Current => book.Programs[selected];
 
         internal event Action<int> ProgramDeleted;
+        internal event Action BlockPlaced;
+        internal event Action ButtonClicked;
         internal bool Picking => placePoint != null;
         internal bool Busy => Picking || moving != null || reorderSource != null;
         internal string ProgramName(int slot) => book.Programs[slot].Name;
@@ -189,10 +191,17 @@ namespace Sprint2.Programming.Rules
         private static bool Contains(RectTransform rect, Vector2 screen) =>
             rect.gameObject.activeInHierarchy && RectTransformUtility.RectangleContainsScreenPoint(rect, screen);
 
+        private void Click(Action action)
+        {
+            HideHint();
+            action();
+            ButtonClicked?.Invoke();
+        }
+
         private void Bind(RuleButton button, string symbol, string tip, Action click)
         {
             button.Icon.Set(symbol);
-            button.onClick.AddListener(() => { HideHint(); click(); });
+            button.onClick.AddListener(() => Click(click));
             Tooltip(button, () => tip);
         }
 

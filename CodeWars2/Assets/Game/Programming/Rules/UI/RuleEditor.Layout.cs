@@ -36,7 +36,7 @@ namespace Sprint2.Programming.Rules
                 tab.Caption.rectTransform.anchoredPosition = new Vector2(-6, 0);
                 tab.Caption.resizeTextForBestFit = false;
                 tab.Caption.fontSize = 16;
-                tab.Context = () => Menu(tab.Rect,
+                tab.Context = () => Click(() => Menu(tab.Rect,
                     ("Переименовать", () => { Select(slot); FocusTitle(); }),
                     ("Удалить программу", () => Confirm(tab.Rect, "Удалить программу?", () =>
                     {
@@ -45,7 +45,7 @@ namespace Sprint2.Programming.Rules
                         if (ProgramCount == 0) book.Add();
                         selected = Mathf.Clamp(selected > slot ? selected - 1 : selected, 0, ProgramCount - 1);
                         Changed();
-                    })));
+                    }))));
                 Tooltip(tab, () => ProgramName(slot));
                 tabs.Add(tab);
                 y += 47;
@@ -98,7 +98,7 @@ namespace Sprint2.Programming.Rules
             button.Icon.gameObject.SetActive(icon != null);
             if (icon != null) button.Icon.Set(icon);
             if (click == null) button.image.raycastTarget = false;
-            else button.onClick.AddListener(() => { HideHint(); click(); });
+            else button.onClick.AddListener(() => Click(click));
             button.gameObject.SetActive(true);
             return button;
         }

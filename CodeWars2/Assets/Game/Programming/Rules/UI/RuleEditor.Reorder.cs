@@ -58,7 +58,9 @@ namespace Sprint2.Programming.Rules
             }
 
             if (!held || released) CancelReorder();
-            if (changed) Changed();
+            if (!changed) return;
+            Changed();
+            BlockPlaced?.Invoke();
         }
 
         private bool PlaceAt(Vector2 local, bool released)

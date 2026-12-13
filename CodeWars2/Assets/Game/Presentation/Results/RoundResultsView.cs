@@ -1,4 +1,5 @@
 using Sprint2.Match;
+using Sprint2.Presentation.Audio;
 using Unity.Entities;
 using UnityEngine;
 using UnityEngine.UI;
@@ -45,6 +46,8 @@ namespace Sprint2.Presentation.Results
             if (!shown)
             {
                 Show(result);
+                var player = world.EntityManager.GetComponentData<LocalMatchSettings>(entity).Player;
+                GetComponentInParent<MatchSounds>()?.PlayResult(result.Winner, player);
                 advanceAt = Time.unscaledTime + 1.5f;
                 shown = true;
             }
