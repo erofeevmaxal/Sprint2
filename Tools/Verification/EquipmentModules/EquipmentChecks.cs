@@ -41,8 +41,8 @@ public static class EquipmentChecks
             var roots = main.GetRootGameObjects();
             Check(!roots.SelectMany(root => root.GetComponentsInChildren<Transform>(true))
                 .Any(view => view.name == "EquippedModule"), "Saved robots still have back icons.");
-            var badge = roots.SelectMany(root => root.GetComponentsInChildren<RobotPaintHover>(true)).Single();
-            Check(!badge.Badge.gameObject.activeSelf && !badge.Label.raycastTarget, "Paint badge intercepts the pointer.");
+            Check(!roots.SelectMany(root => root.GetComponentsInChildren<Transform>(true))
+                .Any(view => view.name == "RobotPaintBadge"), "Numeric stamina badge remains.");
             var toolbox = roots.SelectMany(root => root.GetComponentsInChildren<ProgrammingToolboxPanel>(true)).Single();
             Check(toolbox.Toggle.GetComponent<CanvasGroup>().ignoreParentGroups, "Toolbox button is locked with the editor.");
         }

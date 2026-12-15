@@ -108,6 +108,13 @@ namespace Sprint2.WorldObjects.Paint
                              PaintProjectileImpact.Reflects(EntityManager, hit.Target, shotColor,
                                  hit.Walls.HasBuffer(hit.Target), bullet.PaintRadius))
                     {
+                        if (bullet.Bounces >= match.ProjectileMaxBounces)
+                        {
+                            destroy = true;
+                            break;
+                        }
+
+                        bullet.Bounces++;
                         bullet.Direction = math.reflect(bullet.Direction, hit.Normal);
                         // Clear the surface and use the rest of this tick after the reflection.
                         const float separation = 0.001f;

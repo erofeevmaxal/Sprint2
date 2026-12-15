@@ -39,7 +39,7 @@ namespace Sprint2.Programming.Rules
                 tab.Caption.fontSize = 16;
                 if (!Foundation) tab.Context = () => Click(() => Menu(tab.Rect,
                     ("Переименовать", () => { Select(slot); FocusTitle(); }),
-                    ("Удалить программу", () => Confirm(tab.Rect, "Удалить программу?", () =>
+                    ("Удалить программу", () =>
                     {
                         if (book is PracticeRuleBook squad) squad.ForgetSlot(slot);
                         book.Programs.RemoveAt(slot);
@@ -47,7 +47,7 @@ namespace Sprint2.Programming.Rules
                         if (ProgramCount == 0) book.Add();
                         selected = Mathf.Clamp(selected > slot ? selected - 1 : selected, 0, ProgramCount - 1);
                         Changed();
-                    }))));
+                    })));
                 Tooltip(tab, () => TabTooltip(slot));
                 tabs.Add(tab);
                 y += 47;
@@ -148,6 +148,7 @@ namespace Sprint2.Programming.Rules
                 y += Step + 2;
             }
 
+            rowsEnd = y;
             var add = ButtonAt(Rows, 0, y, Tile, Tile, "", Plus, () =>
             {
                 Current.Lines.Add(new RuleLine());

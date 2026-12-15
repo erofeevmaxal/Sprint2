@@ -42,7 +42,7 @@ namespace Sprint2.Match
             }
 
             if (arena.WaitingForContact) return true;
-            if (proof.RestStarted < 0 && ActiveAction(execution, BlockKind.Stop) &&
+            if (proof.RestStarted < 0 && !double.IsNaN(execution.ResumeAt) &&
                 math.lengthsq(EntityManager.GetComponentData<PhysicsVelocity>(arena.Shooter).Linear) < 0.01f)
                 proof.RestStarted = SystemAPI.Time.ElapsedTime;
             if (proof.RestStarted >= 0 && SystemAPI.Time.ElapsedTime - proof.RestStarted >= 0.5)

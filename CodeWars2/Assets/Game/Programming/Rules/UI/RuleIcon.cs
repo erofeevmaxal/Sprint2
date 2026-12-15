@@ -7,7 +7,7 @@ namespace Sprint2.Programming.Rules
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class RuleIcon : MaskableGraphic
     {
-        private string symbol;
+        [SerializeField] private string symbol;
 
         public void Set(string value)
         {
@@ -20,6 +20,14 @@ namespace Sprint2.Programming.Rules
             mesh.Clear();
             switch (symbol)
             {
+                case "Route":
+                    float length = rectTransform.rect.width;
+                    Path(0, 10, length, 10);
+                    Path(length * 0.55f - 7, 16, length * 0.55f, 10, length * 0.55f - 7, 4);
+                    break;
+                case "Turn": Path(3, 3, 3, 10, 7, 15, 17, 15); Path(12, 20, 17, 15, 12, 10); break;
+                case "Signal": Ring(10, 10, 3); Ring(10, 10, 8); break;
+                case "SendSignal": Path(4, 1, 4, 18, 17, 16, 15, 9, 4, 10); break;
                 case "Move": Path(3, 10, 18, 18, 11, 2, 9, 9, 3, 10); break;
                 case "Enemy":
                     Path(1, 10, 5, 15, 10, 17, 15, 15, 19, 10, 15, 5, 10, 3, 5, 5, 1, 10);
@@ -93,7 +101,7 @@ namespace Sprint2.Programming.Rules
             void Vertex(Vector2 p)
             {
                 var rect = rectTransform.rect;
-                mesh.AddVert(rect.min + p * (rect.width / 20), color, Vector2.zero);
+                mesh.AddVert(rect.min + p * (symbol == "Route" ? 1 : rect.width / 20), color, Vector2.zero);
             }
         }
     }

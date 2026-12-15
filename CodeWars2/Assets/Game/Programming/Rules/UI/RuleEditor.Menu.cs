@@ -74,7 +74,7 @@ namespace Sprint2.Programming.Rules
             HideHint();
             ResetChildren(Options);
             Popup.gameObject.SetActive(true);
-            float width = dropdown ? source.rect.width : 176;
+            float width = dropdown ? Mathf.Max(source.rect.width, 195) : 204;
             float inset = dropdown ? 1 : 5;
             float step = dropdown ? 26 : 34;
             float y = inset, selectedY = 0;
@@ -102,7 +102,7 @@ namespace Sprint2.Programming.Rules
 
             float total = y + inset;
             Options.sizeDelta = new Vector2(width, total);
-            PlaceBelow(Popup, source, width, Mathf.Min(total, step * 8 + inset * 2), dropdown ? 1 : 4);
+            PlaceBelow(Popup, source, width, Mathf.Min(total, step * 9 + inset * 2), dropdown ? 1 : 4);
             Options.anchoredPosition = new Vector2(0, Mathf.Clamp(selectedY - step * 3, 0,
                 Mathf.Max(0, total - Popup.rect.height)));
         }

@@ -5,7 +5,6 @@ using Sprint2.Robots.Navigation;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
-using Unity.Physics;
 using Unity.Transforms;
 
 namespace Sprint2.Programming.Execution
@@ -18,7 +17,12 @@ namespace Sprint2.Programming.Execution
             switch (block.Kind)
             {
                 case BlockKind.Stop:
-                    EntityManager.SetComponentData(robot, new PhysicsVelocity());
+                    Halt(execution, entity, robot);
+                    return Dispatch.Yield;
+                case BlockKind.Patrol:
+                    return FollowPath(action, execution, entity);
+                case BlockKind.SendSignal:
+                    Send(action, execution, robot, now);
                     return Dispatch.Yield;
                 case BlockKind.Explore:
                     ExploreNext(block.Area, execution, entity, robot);
@@ -33,7 +37,22 @@ namespace Sprint2.Programming.Execution
             {
                 var mark = action.Book.Find(block.Point);
                 if (mark == null) return Dispatch.Yield;
-                point = mark.Position;
+                target = mark.Bound;
+                point = mark.IsObject ? Position(target) : (float2)mark.Position;
+            }
+            else if (block.Target == RuleTarget.ConditionPosition)
+            {
+                point = execution.ConditionPosition;
+            }
+            else if (block.Target == RuleTarget.Signal)
+            {
+                target = execution.Received.Object;
+                if (target != Entity.Null && !OnField(target, execution.Received.ObjectId))
+                {
+                    Halt(execution, entity, robot, now);
+                    return Dispatch.Yield;
+                }
+                point = target == Entity.Null ? execution.Received.Position : Position(target);
             }
             else
             {
@@ -43,6 +62,12 @@ namespace Sprint2.Programming.Execution
             }
 
             var pose = EntityManager.GetComponentData<LocalTransform>(robot);
+            if (block.Kind == BlockKind.Turn)
+            {
+                Turn(execution, entity, TurnIntentSystem.ClockwiseDegreesTo(pose.Rotation, point - pose.Position.xy));
+                return Dispatch.Yield;
+            }
+
             if (block.Kind == BlockKind.Shoot)
             {
                 float angle = TurnIntentSystem.ClockwiseDegreesTo(pose.Rotation, point - pose.Position.xy);
@@ -60,7 +85,7 @@ namespace Sprint2.Programming.Execution
                 distance = 0;
                 target = Entity.Null;
             }
-            else if (block.Target == RuleTarget.Point)
+            else if (block.Target == RuleTarget.Point && target == Entity.Null)
             {
                 execution.Destination = action;
             }
@@ -94,6 +119,11 @@ namespace Sprint2.Programming.Execution
                 return;
             }
 
+            UpdateDestination(execution, entity, marker);
+        }
+
+        private void UpdateDestination(ProgramExecution execution, Entity entity, Waypoint marker)
+        {
             var intent = EntityManager.GetComponentData<NavigateIntent>(entity);
             if (math.all(intent.Point == (float2)marker.Position)) return;
             intent.Point = marker.Position;

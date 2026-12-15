@@ -1,5 +1,8 @@
 using System;
 using System.Collections.Generic;
+using Sprint2.WorldObjects.Selection;
+using Unity.Entities;
+using Unity.Transforms;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -8,14 +11,17 @@ namespace Sprint2.Programming.Rules
     public sealed partial class RuleEditor
     {
         private readonly Dictionary<Waypoint, RuleButton> pins = new();
+        private readonly MapObjectTargets objects = new();
         private Action<Waypoint> placePoint;
+        private bool pickObject;
         private Waypoint moving;
         private Waypoint chosen;
         private RuleButton remove;
         private Vector2 markerPress;
         private bool pinHeld;
 
-        private string PointName(int id) => book.Find(id) is Waypoint p ? "Метка " + p.Name : "Выберите метку";
+        private string PointName(int id) => book.Find(id) is Waypoint p
+            ? (p.IsPath ? "Путь " : p.IsObject ? "Объект " : "Позиция ") + p.Name : "Выберите метку";
 
         private (string, Action)[] PointOptions(RuleBlock block, bool end, Action done)
         {
@@ -26,29 +32,39 @@ namespace Sprint2.Programming.Rules
                 else
                 {
                     block.Point = marker.Id;
-                    if (block.HasTarget) block.Target = RuleTarget.Point;
+                    if (block.HasTarget || block.Sight || block.Kind == BlockKind.SendSignal) block.Target = RuleTarget.Point;
                 }
                 done();
             }
 
             foreach (var marker in book.Points)
-                if (!Foundation || marker == TrainingTargetPoint)
-                    options.Add(("Метка " + marker.Name, () => Assign(marker)));
+                if (!marker.IsPath && (!Foundation || marker == TrainingTargetPoint))
+                    options.Add((PointName(marker.Id), () => Assign(marker)));
 
             if (Foundation) return options.ToArray();
-            options.Add(("+ На карте", () =>
+            options.Add(("+ Позиция на карте", () => Pick(false)));
+            options.Add(("+ Объект на карте", () => Pick(true)));
+            return options.ToArray();
+
+            void Pick(bool onObject)
             {
                 Dismiss();
                 placePoint = Assign;
+                pickObject = onObject;
                 Visibility();
-                Notify("Укажите точку на поле · Esc для отмены");
-            }));
-            return options.ToArray();
+                Notify(onObject ? "Выберите объект на поле · Esc для отмены" : "Укажите позицию · Esc для отмены");
+            }
         }
 
         private void CancelPick()
         {
             placePoint = null;
+            pickObject = false;
+            if (draftPath != null)
+            {
+                draftPath = null;
+                RebuildPins();
+            }
             pinHeld = false;
             moving = chosen = null;
             HideHint();
@@ -59,10 +75,12 @@ namespace Sprint2.Programming.Rules
         {
             ResetChildren(Pins);
             pins.Clear();
+            BuildPaths();
             foreach (var marker in book.Points)
             {
+                if (marker.IsPath) continue;
                 var pin = ButtonAt(Pins, 0, 0, 31, 31, marker.Name, Ink, null);
-                pin.Caption.color = Gold;
+                pin.Caption.color = marker.IsObject ? Active : Gold;
                 pin.Caption.fontSize = 17;
                 pin.Rect.pivot = Vector2.one * 0.5f;
                 pins.Add(marker, pin);
@@ -76,40 +94,73 @@ namespace Sprint2.Programming.Rules
         {
             var marker = chosen;
             if (marker == null) return;
-            void Delete()
-            {
-                book.Points.Remove(marker);
-                chosen = null;
-                RebuildPins();
-                Changed();
-            }
+            book.Points.Remove(marker);
+            chosen = null;
+            RebuildPins();
+            Changed();
+        }
 
-            if (book.Programs.Exists(p => p.Lines.Exists(l => l.Uses(marker.Id))))
-                Confirm(remove.Rect, $"Удалить метку {marker.Name} из программ?", Delete);
-            else Delete();
+        private void UpdateObjectMarks()
+        {
+            var world = World.DefaultGameObjectInjectionWorld;
+            if (world == null || !world.IsCreated) return;
+            var manager = world.EntityManager;
+            foreach (var marker in book.Points)
+            {
+                if (!marker.IsObject) continue;
+                if (marker.Bound == Entity.Null)
+                {
+                    objects.Refresh();
+                    if (objects.TryGet(marker.ObjectId, out var item)) marker.Bound = item.Entity;
+                }
+
+                bool present = manager.HasComponent<LocalTransform>(marker.Bound) &&
+                    manager.HasComponent<ObjectReferenceId>(marker.Bound) &&
+                    manager.GetComponentData<ObjectReferenceId>(marker.Bound).Value == marker.ObjectId;
+                pins[marker].Caption.color = present ? Active : new Color32(255, 112, 115, 255);
+                if (present) marker.Position = (Vector2)manager.GetComponentData<LocalTransform>(marker.Bound).Position.xy;
+            }
         }
 
         internal void MapInput(Camera camera, Rect arena, Rect hand, Vector2 pointer, bool down, bool up)
         {
             if (Foundation || camera == null || dragging) return;
+            UpdateObjectMarks();
             var screen = new Vector2(pointer.x, Screen.height - pointer.y);
             bool canPlace = arena.Contains(pointer) && !hand.Contains(pointer) && !Covers(screen);
             var uv = new Vector3((pointer.x - arena.xMin) / arena.width, (arena.yMax - pointer.y) / arena.height,
                 -camera.transform.position.z);
             Vector2 point = camera.ViewportToWorldPoint(uv);
-            if (down && canPlace && !Contains(remove.Rect, screen))
+            DrawPaths(camera);
+            if (down && canPlace && !Contains(remove.Rect, screen) && !OverPathTools(screen))
             {
                 chosen = null;
-                if (Picking)
+                if (draftPath != null) AddVertex(point, screen);
+                else if (Picking)
                 {
+                    if (pickObject) objects.Refresh();
+                    int id = pickObject ? objects.Find(point) : 0;
+                    if (pickObject && id == 0)
+                    {
+                        Notify("Здесь нет объекта. Выберите робота, блок, ворота или постройку.");
+                        return;
+                    }
                     var apply = placePoint;
                     CancelPick();
-                    var marker = book.Place(CoursePoint(point));
+                    var marker = book.Place(CoursePoint(point), id);
+                    if (id != 0 && objects.TryGet(id, out var item))
+                    {
+                        marker.Bound = item.Entity;
+                        marker.Position = item.Center;
+                    }
                     RebuildPins();
                     apply(marker);
                 }
                 else
                 {
+                    foreach (var path in paths)
+                        if (Contains(path.Nodes[0].Rect, screen)) chosen = path.Path;
+
                     foreach (var pair in pins)
                     {
                         if (!Contains(pair.Value.Rect, screen)) continue;
@@ -120,7 +171,7 @@ namespace Sprint2.Programming.Rules
                 }
             }
 
-            if (down) pinHeld = canPlace && chosen != null && !Contains(remove.Rect, screen);
+            if (down) pinHeld = canPlace && chosen != null && !chosen.IsObject && !chosen.IsPath && !Contains(remove.Rect, screen);
             if (pinHeld && moving == null && Vector2.Distance(pointer, markerPress) > 5)
             {
                 moving = chosen;
@@ -149,14 +200,17 @@ namespace Sprint2.Programming.Rules
                 var rect = pair.Value.Rect;
                 rect.gameObject.SetActive(projected.x >= 0 && projected.x <= 1 && projected.y >= 0 && projected.y <= 1);
                 rect.anchoredPosition = new Vector2(projected.x * Pins.rect.width, (projected.y - 1) * Pins.rect.height);
-                pair.Value.image.color = chosen == pair.Key ? Gold : Ink;
-                pair.Value.Caption.color = chosen == pair.Key ? Ink : Gold;
+                var tint = pair.Key.IsObject ? pair.Value.Caption.color : Gold;
+                pair.Value.image.color = chosen == pair.Key ? tint : Ink;
+                pair.Value.Caption.color = chosen == pair.Key ? Ink : tint;
             }
-            bool showRemove = chosen != null && moving == null && !Picking && pins[chosen].gameObject.activeSelf;
+            var selectedPin = chosen == null ? null : chosen.IsPath
+                ? paths.Find(path => path.Path == chosen)?.Nodes[0] : pins[chosen];
+            bool showRemove = selectedPin != null && moving == null && !Picking && selectedPin.gameObject.activeSelf;
             remove.gameObject.SetActive(showRemove);
             if (showRemove)
             {
-                var pin = pins[chosen].Rect.anchoredPosition;
+                var pin = selectedPin.Rect.anchoredPosition;
                 remove.Rect.anchoredPosition = pin + new Vector2(0, pin.y < -46 ? 32 : -32);
             }
         }

@@ -74,7 +74,8 @@ namespace Sprint2.Robots.Navigation
                     rounded = true;
                     break;
                 }
-                if (!rounded) return false;
+                // Near a wall there may be room for the original NavMesh corner only.
+                if (!rounded) result.Add(ToGame(corner));
             }
             result.Add(ToGame(to.position));
             return true;

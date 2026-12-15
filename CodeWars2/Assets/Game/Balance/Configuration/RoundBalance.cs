@@ -12,6 +12,7 @@ namespace Sprint2.Balance
         public float RoundDurationSeconds = 120f;
         public float EnemyTerritoryDamagePerSecond = 5f;
         public float ProjectileLifetimeSeconds = 20f;
+        public int ProjectileMaxBounces = 5;
         public float ProjectileFigureImpulse = 1f;
         public int CommonCost = 3;
         public int TankCost = 6;

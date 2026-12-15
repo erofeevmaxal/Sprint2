@@ -31,20 +31,29 @@ namespace Sprint2.Programming.Rules
                 Actions = { new RuleBlock(BlockKind.Explore) { Area = ExploreArea.Own } } });
         }
 
-        public Waypoint Place(Vector2 at)
+        public Waypoint Place(Vector2 at, int objectId = 0)
         {
-            const string letters = "АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЭЮЯ";
+            string letters = objectId != 0 ? "XYZ" : "АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЭЮЯ";
             int index = 0;
             string name;
             do
             {
-                name = index < letters.Length ? letters[index].ToString() : (index + 1).ToString();
+                name = index < letters.Length ? letters[index].ToString() : objectId == 0 ? (index + 1).ToString() : $"X{index - 2}";
                 index++;
             } while (Points.Exists(point => point.Name == name));
 
-            var mark = new Waypoint { Id = NextId++, Name = name, Position = at };
+            var mark = new Waypoint { Id = NextId++, Name = name, Position = at, ObjectId = objectId };
             Points.Add(mark);
             return mark;
+        }
+
+        public Waypoint AddPath(List<RouteVertex> vertices)
+        {
+            int number = 1;
+            while (Points.Exists(p => p.Name == $"П{number}")) number++;
+            var path = new Waypoint { Id = NextId++, Name = $"П{number}", Vertices = vertices };
+            Points.Add(path);
+            return path;
         }
 
         public Waypoint Find(int id)
@@ -61,6 +70,18 @@ namespace Sprint2.Programming.Rules
         public int Id;
         public string Name;
         public Vector2 Position;
+        public int ObjectId;
+        public List<RouteVertex> Vertices;
+        public bool IsObject => ObjectId != 0;
+        public bool IsPath => Vertices is { Count: > 0 };
+        [NonSerialized] internal Unity.Entities.Entity Bound;
+    }
+
+    [Serializable]
+    public struct RouteVertex
+    {
+        public Vector2 Position;
+        public int Marker;
     }
 
     [Serializable]
@@ -73,7 +94,6 @@ namespace Sprint2.Programming.Rules
 
         public string Error(RuleBook book)
         {
-            if (Lines.Count == 0) return "Добавьте строку программы.";
             for (int i = 0; i < Lines.Count; i++)
             {
                 var line = Lines[i];
@@ -81,7 +101,7 @@ namespace Sprint2.Programming.Rules
                 if (line.Actions.Count == 0) return $"Строка {i + 1}: добавьте действие.";
                 if (!line.Test.Supported(true) || line.Actions.Exists(action => !action.Supported(false)))
                     return $"Строка {i + 1}: замените или удалите устаревший блок.";
-                if (!line.Valid(book)) return $"Строка {i + 1}: выберите цель или метку.";
+                if (!line.Valid(book)) return $"Строка {i + 1}: проверьте объект, позицию или путь.";
             }
             return null;
         }

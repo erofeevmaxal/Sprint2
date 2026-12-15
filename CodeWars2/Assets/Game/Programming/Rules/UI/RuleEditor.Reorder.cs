@@ -11,6 +11,9 @@ namespace Sprint2.Programming.Rules
         private RuleBlock reorderAction;
         private Vector2 reorderStart;
         private RuleButton preview;
+        private Vector2 previewGrip;
+        private float rowsEnd;
+        private readonly List<Graphic> faded = new();
         private RuleButton insertion;
 
         private void BeginReorder(RuleButton source, RuleLine line, RuleBlock action, Vector2 screen)
@@ -31,10 +34,7 @@ namespace Sprint2.Programming.Rules
                 reorderSource.Dragged = true;
                 HideHint();
                 Dismiss();
-                preview = Instantiate(reorderSource, Root);
-                preview.image.raycastTarget = false;
-                preview.Rect.pivot = Vector2.one * 0.5f;
-                preview.Rect.localScale = Vector3.one * 0.9f;
+                CreatePreview();
                 insertion = ButtonAt(Rows, 0, 0, 0, 0, "", Gold, null);
                 insertion.image.sprite = null;
             }
@@ -45,10 +45,9 @@ namespace Sprint2.Programming.Rules
                 var view = (RectTransform)Rows.parent;
                 bool inside = Contains(view, screen);
                 insertion.gameObject.SetActive(inside);
-                preview.image.color = inside ? Teal : Error;
-                RectTransformUtility.ScreenPointToWorldPointInRectangle(Root, screen, null, out var world);
-                preview.Rect.position = world;
-                preview.Rect.anchoredPosition += Vector2.up * 34;
+                preview.image.color = inside ? Active : Error;
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(Root, screen, null, out var pointer);
+                preview.Rect.localPosition = pointer - previewGrip;
                 if (inside)
                 {
                     if (held) ScrollAtEdge(view, screen);
@@ -61,6 +60,37 @@ namespace Sprint2.Programming.Rules
             if (!changed) return;
             Changed();
             BlockPlaced?.Invoke();
+        }
+
+        private void CreatePreview()
+        {
+            const float pad = 3;
+            int row = Current.Lines.IndexOf(reorderLine);
+            float top = LineTop(row), bottom = LineTop(row + 1);
+            var origin = reorderAction == null ? new Vector2(0, -top) : reorderSource.Rect.anchoredPosition;
+            var size = reorderAction == null ? new Vector2(Rows.rect.width, bottom - top - 6) : reorderSource.Rect.sizeDelta;
+            preview = ButtonAt(Root, 0, 0, size.x + pad * 2, size.y + pad * 2, "", Active, null);
+            ButtonAt(preview.Rect, 2, 2, size.x + 2, size.y + 2, "", Ink, null);
+
+            // Include the row number, labels and every wrapped action under the same grab point.
+            origin += new Vector2(-pad, pad);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(Rows, reorderStart, null, out var press);
+            previewGrip = press - origin;
+            foreach (RectTransform child in Rows)
+            {
+                if (!child.gameObject.activeSelf) continue;
+                float y = -child.anchoredPosition.y;
+                if (reorderAction == null ? y < top || y >= bottom : child != reorderSource.Rect) continue;
+
+                var copy = Instantiate(child, preview.Rect);
+                copy.anchoredPosition = child.anchoredPosition - origin;
+                foreach (var graphic in child.GetComponentsInChildren<Graphic>())
+                {
+                    faded.Add(graphic);
+                    graphic.canvasRenderer.SetAlpha(0.3f);
+                }
+            }
+            foreach (var graphic in preview.GetComponentsInChildren<Graphic>()) graphic.raycastTarget = false;
         }
 
         private bool PlaceAt(Vector2 local, bool released)
@@ -86,7 +116,7 @@ namespace Sprint2.Programming.Rules
         }
 
         private float LineTop(int index) => index == Current.Lines.Count
-            ? Rows.rect.height - Tile : -tiles[Current.Lines[index].Test].Rect.anchoredPosition.y;
+            ? rowsEnd : -tiles[Current.Lines[index].Test].Rect.anchoredPosition.y;
 
         // Dropping on a tile's center moves the dragged item past that tile in either direction.
         private int LineInsertion(float y)
@@ -149,6 +179,8 @@ namespace Sprint2.Programming.Rules
         {
             if (reorderSource == null) return;
             Rows.parent.GetComponent<ScrollRect>().vertical = true;
+            foreach (var graphic in faded) graphic.canvasRenderer.SetAlpha(1);
+            faded.Clear();
             if (preview != null)
             {
                 Destroy(preview.gameObject);

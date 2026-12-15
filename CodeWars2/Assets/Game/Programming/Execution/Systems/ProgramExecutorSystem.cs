@@ -17,11 +17,27 @@ namespace Sprint2.Programming.Execution
         protected override void OnUpdate()
         {
             double now = SystemAPI.Time.ElapsedTime;
+            if (SystemAPI.TryGetSingleton<Match.MatchState>(out var match) && signalRound != match.RoundNumber)
+            {
+                signalRound = match.RoundNumber;
+                signals.Clear();
+            }
+
             foreach (var (execution, entity) in SystemAPI.Query<ProgramExecution>().WithEntityAccess())
             {
                 if (execution.Program == null || execution.Warning != null) continue;
 
                 var robot = EntityManager.GetComponentData<ProgramExecutor>(entity).Robot;
+                if (execution.Stopped || execution.RulesProgram?.Lines.Count == 0) continue;
+                if (execution.RulesProgram != null)
+                {
+                    if (LostObject(execution))
+                    {
+                        Halt(execution, entity, robot, now);
+                        continue;
+                    }
+                    if (execution.Path != null) TrackPath(execution, entity, robot);
+                }
                 TrackWaypoint(execution, entity, robot);
                 if (execution.Waiting && execution.Movement == null) continue;
 

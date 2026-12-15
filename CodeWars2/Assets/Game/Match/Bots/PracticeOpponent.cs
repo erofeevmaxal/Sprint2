@@ -11,11 +11,11 @@ namespace Sprint2.Match
         {
             var book = new RuleBook();
             var patrol = book.Add();
-            var nearby = new RuleBlock(BlockKind.Nearby) { Target = RuleTarget.Enemy, Amount = 5 };
+            var nearby = new RuleBlock(BlockKind.Enemy) { Target = RuleTarget.Enemy, Amount = 5 };
             patrol.Lines.Add(new RuleLine
             {
                 Test = nearby,
-                Actions = { new RuleBlock(BlockKind.Shoot, nearby), new RuleBlock(BlockKind.Wait) { Amount = 1 } }
+                Actions = { new RuleBlock(BlockKind.Shoot) { Target = RuleTarget.Condition }, new RuleBlock(BlockKind.Wait) { Amount = 1 } }
             });
             patrol.Lines.Add(new RuleLine
             {
@@ -31,11 +31,11 @@ namespace Sprint2.Match
             var post = book.Place(rally);
             var target = book.Place(enemyBase);
             var support = book.Add();
-            var nearby = new RuleBlock(BlockKind.Nearby) { Target = RuleTarget.Enemy, Amount = 5 };
+            var nearby = new RuleBlock(BlockKind.Enemy) { Target = RuleTarget.Enemy, Amount = 5 };
             support.Lines.Add(new RuleLine
             {
                 Test = nearby,
-                Actions = { new RuleBlock(BlockKind.Shoot, nearby), new RuleBlock(BlockKind.Wait) }
+                Actions = { new RuleBlock(BlockKind.Shoot) { Target = RuleTarget.Condition }, new RuleBlock(BlockKind.Wait) }
             });
             support.Lines.Add(new RuleLine
             {

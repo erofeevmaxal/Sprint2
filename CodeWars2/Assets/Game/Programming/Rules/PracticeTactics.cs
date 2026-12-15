@@ -69,6 +69,6 @@ namespace Sprint2.Programming.Rules
         }
 
         private static RuleBlock NearEnemy(int cells) =>
-            new RuleBlock(Nearby) { Target = RuleTarget.Enemy, Amount = cells };
+            new RuleBlock(Enemy) { Target = RuleTarget.Enemy, Amount = cells };
     }
 }

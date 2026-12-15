@@ -141,7 +141,13 @@ namespace Sprint2.Presentation.Simulation
                 assignedProgram = null;
                 return;
             }
-            if (appliedAt < 0 && manager.GetComponentObject<ProgramExecution>(assignedRobot).Program == assignedProgram)
+            var execution = manager.GetComponentObject<ProgramExecution>(assignedRobot);
+            if (execution.Program == assignedProgram && !double.IsNegativeInfinity(execution.LostAt))
+            {
+                assignedProgram = null;
+                return;
+            }
+            if (appliedAt < 0 && execution.Program == assignedProgram)
             {
                 appliedAt = Time.unscaledTime;
                 sounds?.AssignProgram();

@@ -25,6 +25,7 @@ namespace Sprint2.Match
                     RoundNumber = 1,
                     EnemyTerritoryDamagePerSecond = balance.EnemyTerritoryDamagePerSecond,
                     ProjectileLifetimeSeconds = Mathf.Max(0, balance.ProjectileLifetimeSeconds),
+                    ProjectileMaxBounces = Mathf.Max(0, balance.ProjectileMaxBounces),
                     ProjectileFigureImpulse = Mathf.Max(0, balance.ProjectileFigureImpulse)
                 });
                 AddComponent(entity, new ArenaEvents());

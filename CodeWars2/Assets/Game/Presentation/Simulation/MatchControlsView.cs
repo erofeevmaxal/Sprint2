@@ -80,6 +80,7 @@ namespace Sprint2.Presentation.Simulation
                 matchQuery.Dispose();
                 programTargets.Dispose();
             }
+            robotHud.Clear();
             assignedProgram = null;
             world = null;
         }

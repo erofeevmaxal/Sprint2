@@ -1,4 +1,5 @@
 using Sprint2.Affiliation;
+using Sprint2.Programming.Execution;
 using Sprint2.Robots;
 using Sprint2.Robots.Shooting;
 using Sprint2.WorldObjects.Combat;
@@ -84,7 +85,20 @@ namespace Sprint2.Presentation.Robots
             }
             else appearance.SetColor(team);
 
-            transform.SetPositionAndRotation(new Vector3(pose.Position.x, pose.Position.y, transform.position.z), pose.Rotation);
+            Vector3 position = new Vector3(pose.Position.x, pose.Position.y, transform.position.z);
+            Quaternion rotation = pose.Rotation;
+            if (world.EntityManager.HasComponent<ProgramExecution>(entity))
+            {
+                var execution = world.EntityManager.GetComponentObject<ProgramExecution>(entity);
+                float age = (float)(world.Time.ElapsedTime - execution.LostAt);
+                if (age < 1.2f)
+                {
+                    float fade = 1 - age / 1.2f;
+                    rotation *= Quaternion.Euler(0, 0, 32 * Mathf.Sin(age * 14) * fade);
+                    position += new Vector3(Mathf.Sin(age * 64), Mathf.Cos(age * 47), 0) * (0.075f * fade);
+                }
+            }
+            transform.SetPositionAndRotation(position, rotation);
         }
 
         private void ApplyBodyColor(AffiliationColor team)

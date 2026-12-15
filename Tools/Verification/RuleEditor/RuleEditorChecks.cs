@@ -14,6 +14,8 @@ using Sprint2.Robots.Shooting;
 using Sprint2.WorldObjects;
 using Sprint2.WorldObjects.Combat;
 using Unity.Entities;
+using Unity.Core;
+using Sprint2.WorldObjects.Selection;
 using Unity.Mathematics;
 using Unity.Physics;
 using Unity.Transforms;
@@ -36,7 +38,7 @@ public static class RuleEditorChecks
         var a = book.Place(new Vector2(4, 3));
         var b = book.Place(new Vector2(8, 9));
         var p = book.Add();
-        var route = new RuleBlock(BlockKind.Patrol) { Point = a.Id, End = b.Id };
+        var route = new RuleBlock(BlockKind.Patrol) { Point = a.Id, End = b.Id, WholePath = true };
         var line = new RuleLine { Test = new RuleBlock(BlockKind.AtPoint) { Point = a.Id } };
         line.Actions.Add(route);
         p.Lines.Add(line);
@@ -48,13 +50,16 @@ public static class RuleEditorChecks
         var copy = p.Copy();
         copy.Lines[0].Actions[0].Point = 0;
         Check(copy.Error(book) != null && p.Error(book) == null, "Isolated copy and invalid point");
+        Check(new RuleBlock(BlockKind.Shoot).Target == RuleTarget.Forward &&
+            new RuleBlock(BlockKind.Shoot, new RuleBlock(BlockKind.Enemy)).Target == RuleTarget.Forward, "Default forward");
         CheckLegacyRules(book);
         CheckScene(book);
         CheckExecution(book, p, a, b);
+        CheckCommands();
         book.Points.Remove(a);
         Check(p.Error(book) != null, "Removed marker");
         Check(book.Place(Vector2.zero).Id != a.Id && p.Error(book) != null, "Stale marker rebound");
-        return "Rule forms, reordering rows and actions, retired IDs, save, copy, scene, replacement during navigation, patrol, marker radius, ally, enemy and forward shot OK";
+        return "Rule forms, reordering rows and actions, retired IDs, save, copy, scene, replacement during navigation, paths, stop, turn, team signals, object loss, marker radius, ally, enemy and forward shot OK";
     }
 
     static void CheckLegacyRules(RuleBook book)
@@ -127,17 +132,60 @@ public static class RuleEditorChecks
         var tile = (RectTransform)editor.Rows.GetChild(2);
         Check(tile.rect.width == 46 && tile.rect.height == 46 && tile.GetComponent<RuleButton>().Icon.gameObject.activeSelf, "Square block");
         CheckForm(editor, 10, "Действие|Ждать|Секунды|1|Удалить|Готово", 3, "20");
-        const string move = "Действие|Ехать к|Цель|Ближайший враг|Дистанция|0 кл.|Робот подъедет вплотную к цели.|Удалить|Готово";
-        const string nearby = "Условие|Робот рядом|Кто|Враг|Радиус|5 кл.|Сработает, если между центрами\nроботов не больше 5 кл.|Удалить строку|Готово";
-        CheckForm(editor, 11, move, 1, "Ехать к|Стрелять|Ждать|Отступать от|Патрулировать|Исследовать|Остановиться");
-        CheckForm(editor, 11, move, 3, "Ближайший враг|Ближайший союзник|Метка А|Метка Б|+ На карте");
-        CheckForm(editor, 12, "Действие|Стрелять|Цель|Вперёд|Удалить|Готово", 3,
-            "Вперёд|Ближайший враг|Метка А|Метка Б|+ На карте");
-        CheckForm(editor, 2, nearby, 1, "Вижу врага|Робот рядом|У метки|Всегда");
-        CheckForm(editor, 2, nearby, 3, "Враг|Союзник");
+        const string move = "Действие|Ехать к|Куда|Ближайший враг|Дистанция|0 кл.|Подъедет к позиции или\nвплотную к объекту.|Удалить|Готово";
+        const string nearby = "Условие|Вижу|Кого|Чужой робот|Радиус|5 кл.|В прямой видимости в пределах\nуказанного радиуса.|Удалить строку|Готово";
+        CheckForm(editor, 11, move, 1, "Ехать к|Стрелять|Ждать|Отступать от|Перемещение по пути|Повернуться в сторону|Исследовать|Дать сигнал|Стоп");
+        CheckForm(editor, 11, move, 3, "Ближайший враг|Ближайший союзник|Позиция А|Позиция Б|+ Позиция на карте|+ Объект на карте");
+        CheckForm(editor, 12, "Действие|Стрелять|Куда|Вперёд|Удалить|Готово", 3,
+            "Вперёд|Ближайший враг|Позиция А|Позиция Б|+ Позиция на карте|+ Объект на карте");
+        CheckForm(editor, 2, nearby, 1, "Вижу|Сигнал|У метки|Всегда");
+        CheckForm(editor, 2, nearby, 3, "Любой робот|Чужой робот|Свой робот|Позиция А|Позиция Б|+ Позиция на карте|+ Объект на карте");
         CheckForm(editor, 2, nearby, 5, "20 кл.");
         CheckReorder(editor, uiBook.Programs[0]);
+        CheckSignalMenu(editor, uiBook);
         CheckAssignment(shell.GetComponent<MatchControlsView>(), book);
+    }
+
+    static void CheckSignalMenu(RuleEditor editor, RuleBook book)
+    {
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var line = new RuleLine { Test = new RuleBlock(BlockKind.Signal) };
+        var send = new RuleBlock(BlockKind.SendSignal);
+        var move = new RuleBlock(BlockKind.Move);
+        (string Name, Action Click)[] Options(RuleBlock action) =>
+            ((string, Action)[])typeof(RuleEditor).GetMethod("TargetOptions", flags)
+                .Invoke(editor, new object[] { line, action, (Action)(() => {}) });
+
+        foreach (var kind in new[] { BlockKind.Move, BlockKind.Retreat, BlockKind.Turn, BlockKind.Shoot, BlockKind.SendSignal })
+        {
+            var action = new RuleBlock(kind);
+            Options(action).Single(o => o.Name == "Цель из сигнала").Click();
+            Check(action.UsesSignal && action.Valid(book, line.Test), "Signal menu without a sender: " + kind);
+        }
+        line.Test = new RuleBlock(BlockKind.Enemy);
+        foreach (var action in new[] { send, move })
+        {
+            Options(action).Single(o => o.Name == "Объект условия").Click();
+            Check(action.Target == RuleTarget.Condition && action.Valid(book, line.Test), "Condition object option");
+            Options(action).Single(o => o.Name == "Позиция условия").Click();
+            Check(action.Target == RuleTarget.ConditionPosition && action.Valid(book, line.Test), "Condition position option");
+            Options(action).Single(o => o.Name == "Позиция А").Click();
+            Check(action.Point == book.Points[0].Id && action.Target == RuleTarget.Point, "Replace dynamic target");
+        }
+        line.Test = new RuleBlock(BlockKind.AtPoint) { Point = book.Points[0].Id };
+        Check(!Options(send).Any(o => o.Name == "Объект условия") &&
+            Options(send).Any(o => o.Name == "Позиция условия"), "Position condition payload");
+        line.Test.Point = book.Place(Vector2.zero, 999).Id;
+        Check(Options(send).Any(o => o.Name == "Объект условия"), "Object marker condition payload");
+
+        line.Actions.Add(send);
+        book.Programs[0].Lines.Clear();
+        book.Programs[0].Lines.Add(line);
+        typeof(RuleEditor).GetMethod("Refresh", flags).Invoke(editor, null);
+        editor.Rows.GetChild(4).GetComponent<RuleButton>().onClick.Invoke();
+        var chips = editor.Form.GetComponentsInChildren<RuleButton>().Where(b => b.image.rectTransform.sizeDelta == new Vector2(24, 24)).ToArray();
+        Check(chips.Length == 6 && chips.All(b => b.Caption.text == "") &&
+            chips.Select(b => b.image.color).Distinct().Count() == 6 && chips[0].Icon.gameObject.activeSelf, "Signal swatches");
     }
 
     static void CheckReorder(RuleEditor editor, RuleProgram program)
@@ -173,6 +221,13 @@ public static class RuleEditorChecks
         Cancel();
         var fallback = program.Lines[1];
         Start(6);
+        var preview = (RuleButton)type.GetField("preview", flags).GetValue(editor);
+        var copies = preview.GetComponentsInChildren<RuleButton>();
+        Check(copies.Any(b => b.Caption.text == "если") && copies.Any(b => b.Caption.text == "Вперёд") &&
+            copies.Any(b => b.Caption.text == "то") && copies.All(b => !b.image.raycastTarget), "Drag the entire row");
+        var old = preview.transform.localPosition;
+        Invoke("UpdateReorder", new Vector2(-125, -125), true, false);
+        Check(preview.transform.localPosition != old, "Row follows the pointer");
         Check((bool)Invoke("PlaceAt", Center(0), true) && program.Lines[0] == fallback &&
             program.Copy().Lines[0].Actions[2].Kind == BlockKind.Wait, "Move row with all its actions and save order");
         Cancel();
@@ -231,7 +286,8 @@ public static class RuleEditorChecks
         type.GetMethod("DropProgram", flags).Invoke(view, new object[] { 0 });
         Check(type.GetField("assignedProgram", flags).GetValue(view) == null &&
             view.Editor.Hint.text.Contains("Строка 2"), "Identify the unfinished row when replacement fails");
-        replacement.Lines.RemoveAt(1);
+        replacement.Lines.Clear();
+        Check(replacement.Error(drafts) == null, "Empty draft should be valid");
         type.GetMethod("DropProgram", flags).Invoke(view, new object[] { 0 });
         Check(!Applied(), "Previous program in the same slot must not confirm a new drop");
         deployment.Update();
@@ -239,7 +295,8 @@ public static class RuleEditorChecks
         book.Points[0].Position += Vector2.up;
         system.Update();
         book.Points[0].Position -= Vector2.up;
-        Check(!execution.Waiting && !em.IsComponentEnabled<NavigateIntent>(robot) && route.Points.Count == 0 &&
+        Check(!execution.Waiting && execution.Warning == null && execution.SourceBlockId == null &&
+            !em.IsComponentEnabled<NavigateIntent>(robot) && route.Points.Count == 0 &&
             math.all(em.GetComponentData<PhysicsVelocity>(robot).Linear == float3.zero), "Do not follow the old marker");
         em.DestroyEntity(robot);
         Applied();
@@ -253,11 +310,13 @@ public static class RuleEditorChecks
         var controls = editor.Form.GetComponentsInChildren<RuleButton>();
         Check(editor.Form.gameObject.activeSelf && editor.Form.rect.width == 258 &&
             string.Join("|", controls.Select(c => c.Caption.text)) == fields, "Form: " + fields);
+        var delete = controls.Single(c => c.Caption.text.StartsWith("Удалить"));
+        Check(delete.image.color.r > 2 * delete.image.color.g, "Red delete button");
         var field = (RectTransform)controls[fieldIndex].transform;
         controls[fieldIndex].onClick.Invoke();
         var options = editor.Options.GetComponentsInChildren<RuleButton>();
         Check(editor.Form.gameObject.activeSelf && editor.Popup.gameObject.activeSelf &&
-            editor.Popup.rect.width == 160 && Mathf.Abs(editor.Popup.position.x - field.position.x) < 1 &&
+            editor.Popup.rect.width == 195 && Mathf.Abs(editor.Popup.position.x - field.position.x) < 1 &&
             (expectedOption.Contains("|") ? string.Join("|", options.Select(b => b.Caption.text)) == expectedOption
                 : options.Any(b => b.Caption.text == expectedOption)), "Dropdown: " + expectedOption);
         controls[fieldIndex].onClick.Invoke();
@@ -272,7 +331,7 @@ public static class RuleEditorChecks
         using var world = new World("Edit Mode rule checks");
         var em = world.EntityManager;
         var robot = em.CreateEntity(typeof(LocalTransform), typeof(PhysicsVelocity), typeof(RobotIdentity), typeof(RobotMotion),
-            typeof(ProgramExecutor), typeof(NavigateIntent), typeof(ActionProgress));
+            typeof(ProgramExecutor), typeof(NavigateIntent), typeof(ActionProgress), typeof(TurnIntent), typeof(MoveIntent));
         em.SetComponentData(robot, new ProgramExecutor { Robot = robot });
         em.SetComponentData(robot, LocalTransform.FromPosition(new float3(a.Position.x + 1.02f, a.Position.y, 0)));
         var execution = new ProgramExecution();
@@ -285,6 +344,7 @@ public static class RuleEditorChecks
         system.Update();
         Check(math.all(em.GetComponentData<NavigateIntent>(robot).Point == (float2)a.Position), "Moving marker");
         execution.Waiting = false;
+        execution.LastActionSucceeded = true;
         system.Update();
         Check(execution.Waiting && math.all(em.GetComponentData<NavigateIntent>(robot).Point == (float2)b.Position), "Do not interrupt the row");
         execution.Waiting = false;
@@ -306,7 +366,7 @@ public static class RuleEditorChecks
         em.SetComponentData(robot, LocalTransform.Identity);
         var react = new RuleLine { Test = new RuleBlock(BlockKind.Nearby) };
         react.Actions.Add(new RuleBlock(BlockKind.Move, react.Test) { Amount = 2 });
-        react.Actions.Add(new RuleBlock(BlockKind.Shoot, react.Test));
+        react.Actions.Add(new RuleBlock(BlockKind.Shoot) { Target = RuleTarget.Condition });
         var plan = new RuleProgram();
         plan.Lines.Add(react);
         execution.SetProgram(RuleCompiler.Compile(plan, book));
@@ -335,5 +395,181 @@ public static class RuleEditorChecks
         Check(em.GetComponentData<RobotAttack>(robot).FireRequested && !execution.Waiting &&
             math.all(em.GetComponentData<LocalTransform>(robot).Rotation.value == heading.value), "Shoot forward without target");
         Check(!new RuleBlock(BlockKind.Move) { Target = RuleTarget.Forward }.Valid(book, react.Test), "Forward only for shooting");
+    }
+
+    static void CheckCommands()
+    {
+        using var world = new World("Path and signal checks");
+        var em = world.EntityManager;
+        var runner = world.GetOrCreateSystemManaged<ProgramExecutorSystem>();
+        var book = new RuleBook();
+        var trigger = book.Place(new Vector2(8, 0));
+        var mark = book.Place(new Vector2(4, 0), 77);
+        var path = book.AddPath(new()
+        {
+            new RouteVertex { Position = Vector2.right },
+            new RouteVertex { Position = Vector2.right * 2 },
+            new RouteVertex { Position = Vector2.right * 3 }
+        });
+        Check(mark.Name == "X" && path.Name == "П1" && trigger.Name == "А", "Independent marker names");
+        var target = em.CreateEntity(typeof(LocalTransform), typeof(ObjectReferenceId));
+        em.SetComponentData(target, LocalTransform.FromPosition(new float3(4, 0, 0)));
+        em.SetComponentData(target, new ObjectReferenceId { Value = 77 });
+
+        Entity AddRobot(int player)
+        {
+            var e = em.CreateEntity(typeof(LocalTransform), typeof(RobotIdentity), typeof(PhysicsVelocity),
+                typeof(ProgramExecutor), typeof(NavigateIntent), typeof(ActionProgress), typeof(MoveIntent), typeof(TurnIntent));
+            em.SetComponentData(e, LocalTransform.Identity);
+            em.SetComponentData(e, new RobotIdentity { Player = player });
+            em.SetComponentData(e, new ProgramExecutor { Robot = e, Player = player });
+            em.AddComponentObject(e, new ProgramExecution());
+            return e;
+        }
+
+        void Set(Entity e, params RuleLine[] lines)
+        {
+            var program = new RuleProgram();
+            program.Lines.AddRange(lines);
+            em.GetComponentObject<ProgramExecution>(e).SetProgram(RuleCompiler.Compile(program, book));
+            em.SetComponentEnabled<NavigateIntent>(e, false);
+            em.SetComponentEnabled<TurnIntent>(e, false);
+            em.SetComponentEnabled<MoveIntent>(e, false);
+        }
+        RuleLine Always(params RuleBlock[] actions)
+        {
+            var line = new RuleLine { Test = new RuleBlock(BlockKind.Always) };
+            line.Actions.AddRange(actions);
+            return line;
+        }
+
+        var robot = AddRobot(0);
+        var state = em.GetComponentObject<ProgramExecution>(robot);
+        var move = new RuleBlock(BlockKind.Patrol) { Point = path.Id };
+        var overrideLine = new RuleLine
+        {
+            Test = new RuleBlock(BlockKind.AtPoint) { Point = trigger.Id },
+            Actions = { new RuleBlock(BlockKind.Turn) { Point = mark.Id, Target = RuleTarget.Point } }
+        };
+        var saved = JsonUtility.FromJson<RuleBook>(JsonUtility.ToJson(book));
+        Check(saved.Find(path.Id).Vertices.Count == 3 && saved.Find(mark.Id).ObjectId == 77, "Saved marker data");
+        void Arrive()
+        {
+            state.LastActionSucceeded = true;
+            state.Waiting = false;
+            runner.Update();
+        }
+        bool Going(int x) => state.Waiting && em.IsComponentEnabled<NavigateIntent>(robot) &&
+            em.GetComponentData<NavigateIntent>(robot).Point.x == x;
+        Set(robot, overrideLine, Always(move));
+        runner.Update();
+        Check(Going(1), "Begin path");
+        Arrive();
+        Check(Going(2), "Advance path");
+        trigger.Position = Vector2.zero;
+        runner.Update();
+        Check(!em.IsComponentEnabled<NavigateIntent>(robot) && em.IsComponentEnabled<TurnIntent>(robot) &&
+            math.abs(em.GetComponentData<TurnIntent>(robot).Degrees + 90) < 0.01f, "Interrupt path and turn");
+        trigger.Position = Vector2.right * 8;
+        state.Waiting = false;
+        em.SetComponentEnabled<TurnIntent>(robot, false);
+        runner.Update();
+        runner.Update();
+        Check(Going(2), "Resume at unfinished vertex");
+        Arrive();
+        Check(Going(3), "Third vertex");
+        Arrive();
+        runner.Update();
+        Check(Going(1), "Loop to first vertex");
+
+        move.WholePath = true;
+        Set(robot, overrideLine, Always(move, new RuleBlock(BlockKind.Stop)));
+        runner.Update();
+        trigger.Position = Vector2.zero;
+        Arrive();
+        Check(Going(2), "Uninterruptible route");
+        Arrive();
+        Check(Going(3), "Complete route before testing again");
+        Arrive();
+        Check(em.IsComponentEnabled<TurnIntent>(robot), "Recheck condition at end of whole path");
+        Set(robot, Always(new RuleBlock(BlockKind.Stop), new RuleBlock(BlockKind.Turn)));
+        runner.Update();
+        runner.Update();
+        Check(state.Stopped && !state.Waiting && !em.IsComponentEnabled<TurnIntent>(robot), "Persistent stop");
+
+        var sender = AddRobot(0);
+        var other = AddRobot(1);
+        var send = new RuleBlock(BlockKind.SendSignal)
+            { Mode = SignalMode.Timed, Amount = 2, Signal = SignalColor.Blue, Point = trigger.Id };
+        var receive = new RuleLine
+        {
+            Test = new RuleBlock(BlockKind.Signal) { Signal = SignalColor.Blue },
+            Actions = { new RuleBlock(BlockKind.Move) { Target = RuleTarget.Signal } }
+        };
+        world.SetTime(new TimeData(1, 0.016f));
+        Set(sender, Always(send, new RuleBlock(BlockKind.Stop)));
+        runner.Update();
+        Set(robot, receive);
+        Set(other, receive);
+        runner.Update();
+        Check(!state.Stopped && Going(0) && !em.IsComponentEnabled<NavigateIntent>(other), "Team position payload");
+        world.SetTime(new TimeData(3, 0.016f));
+        Set(robot, receive);
+        runner.Update();
+        Check(!state.Waiting, "Expired signal");
+        send.Mode = SignalMode.On;
+        send.Point = mark.Id;
+        Set(sender, Always(send, new RuleBlock(BlockKind.Stop)));
+        runner.Update();
+        runner.Update();
+        Check(state.Waiting && em.GetComponentData<NavigateIntent>(robot).Target == target, "Signal tracks object");
+        em.SetComponentData(target, new ObjectReferenceId());
+        runner.Update();
+        Check(state.Stopped && state.LostAt == 3, "Collected signal object leaves field without destroying entity");
+        em.SetComponentData(target, new ObjectReferenceId { Value = 77 });
+        send.Point = 0;
+        Set(sender, Always(send, new RuleBlock(BlockKind.Stop)));
+        runner.Update();
+        Set(robot, receive);
+        runner.Update();
+        Check(!state.Waiting, "No target in empty signal");
+
+        var sight = new RuleLine
+        {
+            Test = new RuleBlock(BlockKind.Enemy),
+            Actions = { send, new RuleBlock(BlockKind.Stop) }
+        };
+        em.AddComponentData(other, new ObjectReferenceId { Value = 10123 });
+        em.SetComponentData(other, LocalTransform.FromPosition(new float3(6, 0, 0)));
+        send.Target = RuleTarget.ConditionPosition;
+        Set(sender, sight);
+        runner.Update();
+        em.SetComponentData(other, LocalTransform.FromPosition(new float3(7, 0, 0)));
+        Set(robot, receive);
+        runner.Update();
+        Check(Going(6) && em.GetComponentData<NavigateIntent>(robot).FixedPoint, "Share detected position");
+        send.Target = RuleTarget.Condition;
+        Set(sender, sight);
+        runner.Update();
+        Set(robot, receive);
+        runner.Update();
+        Check(state.Waiting && em.GetComponentData<NavigateIntent>(robot).Target == other, "Share detected robot");
+        send.Mode = SignalMode.Off;
+        Set(sender, Always(send, new RuleBlock(BlockKind.Stop)));
+        runner.Update();
+        Set(robot, receive);
+        runner.Update();
+        Check(!state.Waiting, "Switch off");
+        Set(robot, new RuleLine
+        {
+            Test = new RuleBlock(BlockKind.Enemy) { Target = RuleTarget.Point, Point = mark.Id, Amount = 5 },
+            Actions = { new RuleBlock(BlockKind.Move) { Target = RuleTarget.Condition } }
+        });
+        runner.Update();
+        Check(state.Waiting && em.GetComponentData<NavigateIntent>(robot).Target == target, "See marked object");
+        em.DestroyEntity(target);
+        runner.Update();
+        Check(state.Stopped && state.LostAt == 3 && !state.Waiting && !em.IsComponentEnabled<NavigateIntent>(robot),
+            "Stop immediately on object loss");
     }
 }

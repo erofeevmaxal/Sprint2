@@ -18,13 +18,15 @@ namespace Sprint2.Programming
     {
         internal readonly struct Target
         {
+            internal Entity Entity { get; }
             internal readonly Vector2 Center;
             internal readonly float Radius;
             internal readonly string Label;
             private readonly ArenaWallTriangle[] triangles;
 
-            internal Target(Vector2 center, float radius, string label, ArenaWallTriangle[] triangles = null)
+            internal Target(Entity entity, Vector2 center, float radius, string label, ArenaWallTriangle[] triangles = null)
             {
+                Entity = entity;
                 Center = center;
                 Radius = radius;
                 Label = label;
@@ -58,7 +60,7 @@ namespace Sprint2.Programming
             if (world == null || !world.IsCreated) return;
 
             var manager = world.EntityManager;
-            using var query = manager.CreateEntityQuery(typeof(ObjectReferenceId), typeof(LocalTransform), typeof(ColorAffiliation));
+            using var query = manager.CreateEntityQuery(typeof(ObjectReferenceId), typeof(LocalTransform));
             using var entities = query.ToEntityArray(Allocator.Temp);
             foreach (var entity in entities)
             {
@@ -74,7 +76,7 @@ namespace Sprint2.Programming
                     isWorldObject ? ObjectLabel(manager.GetComponentData<WorldObject>(entity).Type) : "Объект";
                 ArenaWallTriangle[] footprint = null;
                 var center = new Vector2(pose.Position.x, pose.Position.y);
-                if (manager.HasComponent<Wall>(entity))
+                if (manager.HasBuffer<ArenaWallTriangle>(entity))
                 {
                     var triangles = manager.GetBuffer<ArenaWallTriangle>(entity, true);
                     footprint = new ArenaWallTriangle[triangles.Length];
@@ -87,7 +89,7 @@ namespace Sprint2.Programming
                             Vector2.Distance(center, new Vector2(triangle.C.x, triangle.C.y)));
                     }
                 }
-                targets[id] = new Target(center, radius, label, footprint);
+                targets[id] = new Target(entity, center, radius, label, footprint);
             }
         }
 

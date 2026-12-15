@@ -43,7 +43,7 @@ public static class FieldAssetChecks
                     .All(point => point.Building != BuildingKind.Base), "A base spawn point remains.");
                 Check(roots.SelectMany(root => root.GetComponentsInChildren<PaintBarView>(true)).Count() == 0,
                     "An obsolete source bar remains.");
-                robotHover |= roots.Any(root => root.GetComponentInChildren<RobotPaintHover>(true) != null);
+                robotHover |= roots.Any(root => root.GetComponentInChildren<Sprint2.Presentation.Simulation.MatchControlsView>(true) != null);
                 foreach (var robot in roots.SelectMany(root => root.GetComponentsInChildren<RobotBodyAuthoring>(true)))
                 {
                     Check(BalanceConfig.Read<RobotBalance>(robot.Config).PaintRefillPerSecond == 5, "Robot refill configuration is missing.");
@@ -56,7 +56,7 @@ public static class FieldAssetChecks
             finally { if (opened) EditorSceneManager.CloseScene(scene, true); }
         }
         Check(robotHover && robots == 4, "Robot paint hover or one of the four robots is missing.");
-        return $"PASS: {cells.Length} coloured cells, all scene overrides checked; no bases or active source authoring; robot hover retained and all four robots refill at 5/s.";
+        return $"PASS: {cells.Length} coloured cells, all scene overrides checked; no bases or active source authoring; robot HUD retained and all four robots refill at 5/s.";
     }
 
     private static void Check(bool value, string message)

@@ -36,7 +36,7 @@ namespace Sprint2.Match
                     arena.StageProgress = 2;
                 return false;
             }
-            if (proof.RestStarted < 0 && ActiveAction(execution, BlockKind.Stop))
+            if (proof.RestStarted < 0 && !double.IsNaN(execution.ResumeAt))
                 proof.RestStarted = SystemAPI.Time.ElapsedTime;
             if (proof.RestStarted >= 0 && SystemAPI.Time.ElapsedTime - proof.RestStarted >= 0.5)
             {

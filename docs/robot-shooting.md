@@ -31,8 +31,9 @@ JSON назначен в `RobotBodyAuthoring.ShootingConfig`; префаб пу�
 Пуля создаётся из сохранённого `RobotBullet.prefab`. Роботы и пушки используют
 общий компонент `PaintProjectile` и систему `PaintProjectileSystem` в
 `WorldObjects/Paint/Projectiles`. Пуля летит до поглощения, завершения матча или истечения
-срока жизни. Параметр `ProjectileLifetimeSeconds` в `Balance/Match/Round.json`
-по умолчанию равен 20 секундам.
+срока жизни. В `Balance/Match/Round.json` задано время жизни 10 секунд
+(`ProjectileLifetimeSeconds`) и до 5 отскоков (`ProjectileMaxBounces`).
+При следующем отражении пуля исчезает. Значение 0 отключает отскоки.
 
 Пуля проходит сквозь свою землю, подбираемые улучшения и роботов своей команды.
 Первая чужая или нейтральная клетка поглощает пулю и перекрашивается.

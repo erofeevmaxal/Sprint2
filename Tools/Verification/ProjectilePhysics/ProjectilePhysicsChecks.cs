@@ -179,11 +179,21 @@ public static class ProjectilePhysicsChecks
         }
         using (var scene = new Scene(-2, 2))
         {
-            var bullet = scene.Bullet(100);
+            var bullet = scene.Bullet(16);
             scene.Tick(1);
-            Check(scene.Manager.Exists(bullet) && math.abs(scene.Position(bullet).x) <= 1.751f &&
-                math.abs(math.length(scene.Projectile(bullet).Direction) - 1) < 0.001f,
-                "Repeated reflections escaped the arena or consumed a ricochet limit.");
+            Check(scene.Manager.Exists(bullet) && scene.Projectile(bullet).Bounces == 5,
+                "The fifth bounce should still reflect.");
+            scene.Tick(1);
+            Check(!scene.Manager.Exists(bullet), "The sixth reflection must be absorbed across ticks.");
+
+            bullet = scene.Bullet(100);
+            scene.Tick(1);
+            Check(!scene.Manager.Exists(bullet), "The bounce limit was ignored within a tick.");
+
+            scene.Manager.SetComponentData(scene.Match, new MatchState { Running = true, ProjectileMaxBounces = 0 });
+            bullet = scene.Bullet(2);
+            scene.Tick(1);
+            Check(!scene.Manager.Exists(bullet), "Zero should disable reflections.");
         }
         using (var scene = new Scene(2))
         {
@@ -337,7 +347,7 @@ public static class ProjectilePhysicsChecks
         foreach (float impulse in new[] { 0f, 1f })
         using (var scene = new Scene(2))
         {
-            scene.Manager.SetComponentData(scene.Match, new MatchState { Running = true, ProjectileFigureImpulse = impulse });
+            scene.Manager.SetComponentData(scene.Match, new MatchState { Running = true, ProjectileMaxBounces = 5, ProjectileFigureImpulse = impulse });
             scene.Figure(color, color == AffiliationColor.Blue ? 10 : 0, color == AffiliationColor.Red ? 10 : 0);
             var target = scene.Targets[0];
             var initial = new PhysicsVelocity { Linear = new float3(0, 2, 0), Angular = new float3(0, 0, 3) };
@@ -365,7 +375,7 @@ public static class ProjectilePhysicsChecks
         public Scene(params float[] positions)
         {
             Match = Manager.CreateEntity(typeof(MatchState));
-            Manager.SetComponentData(Match, new MatchState { Running = true });
+            Manager.SetComponentData(Match, new MatchState { Running = true, ProjectileMaxBounces = 5 });
             for (int x = -64; x < 64; x++) SetCell(x, 0, TerritoryOwner.Blue);
             Targets = new Entity[positions.Length];
             collider = Unity.Physics.SphereCollider.Create(new SphereGeometry { Radius = 0.25f }, CollisionFilter.Default);

@@ -14,6 +14,8 @@ using Unity.Core;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Physics;
+using Unity.Rendering;
+using Sprint2.Presentation.Affiliation;
 using Unity.Transforms;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -59,6 +61,13 @@ public static class ArenaGateChecks
         using var parts = dividers.ToEntityArray(Allocator.Temp);
         using var turns = gates.ToEntityArray(Allocator.Temp);
         Check(figures.Length == 4 && parts.Length == 5 && turns.Length == 2, "Baked object counts");
+        Check(turns.Select(e => em.GetComponentData<LocalTransform>(e).Position.y).OrderBy(y => y)
+            .SequenceEqual(new[] { -6.5f, 6.5f }), "Gate symmetry");
+        foreach (var gate in turns)
+        {
+            var aabb = em.GetComponentData<PhysicsCollider>(gate).Value.Value.CalculateAabb();
+            Check(math.abs(aabb.Extents.x - 1.4f) < 0.001f, "Gate thickness");
+        }
         foreach (var e in parts)
             Check(!em.HasComponent<Wall>(e) && !em.HasComponent<WallPaint>(e) &&
                 em.GetComponentData<PhysicsMass>(e).InverseMass == 0, "Divider must be fixed and unpaintable");
@@ -67,6 +76,24 @@ public static class ArenaGateChecks
                 em.GetComponentData<WallPaint>(e).Capacity > 0, "Mobile paintable block");
 
         var block = figures.First(e => em.GetComponentData<ObjectReferenceId>(e).Value == 20010);
+        Check(turns.Select(e => em.GetComponentData<ObjectReferenceId>(e).Value).OrderBy(id => id)
+            .SequenceEqual(new[] { 31001, 31002 }), "Selectable gates");
+        var material = world.GetOrCreateSystemManaged<AffiliationMaterialSystem>();
+        var original = em.GetComponentData<WallPaint>(block);
+        float4 ColorAt(int blue, int red)
+        {
+            em.SetComponentData(block, new WallPaint { Capacity = 10, Blue = blue, Red = red });
+            material.Update();
+            return em.GetComponentData<URPMaterialPropertyBaseColor>(block).Value;
+        }
+        var neutral = ColorAt(0, 0);
+        var partial = ColorAt(2, 0);
+        var blueTint = ColorAt(10, 0);
+        var redTint = ColorAt(0, 10);
+        Check(neutral.x > partial.x && partial.x > blueTint.x && blueTint.z > blueTint.x &&
+            redTint.x > redTint.z && redTint.x > neutral.x, "Paint-dependent block material");
+        em.SetComponentData(block, original);
+
         var pusher = robots.GetSingletonEntity();
         var attack = em.GetComponentData<RobotAttack>(pusher);
         Check(attack.Kind == RobotKind.Push && attack.Cooldown > 1, "Push profile");
@@ -105,11 +132,11 @@ public static class ArenaGateChecks
             var initial = em.GetComponentData<LocalTransform>(gate);
             Check(math.abs(initial.Position.x) < 0.001f && math.abs(initial.Rotation.value.z) < 0.001f, "Initial gate");
             Check(Gap(em, gate, block, initial.Position, 0) < 0, "Vertical gate does not close the gap");
-            var lane = initial.Position.xy - new float2(0, 2.9f);
+            var lane = initial.Position.xy - new float2(0, 3.45f);
             Check(Placement(deployment, lane) == "Blocked", "Closed gate allowed placement");
             for (int i = 0; i < 2; i++)
             {
-                var offset = i == 0 ? new float3(-radius - 0.35f, 2, -0.1f) : new float3(2, radius + 0.35f, -0.1f);
+                var offset = i == 0 ? new float3(-radius - 0.7f, 2, -0.1f) : new float3(2, radius + 0.7f, -0.1f);
                 var rotation = i == 0 ? quaternion.RotateZ(math.PIHALF) : quaternion.identity;
                 em.SetComponentData(pusher, LocalTransform.FromPositionRotation(initial.Position + offset, rotation));
                 world.SetTime(new TimeData(time, Dt));
@@ -136,12 +163,12 @@ public static class ArenaGateChecks
                 foreach (var part in parts)
                 for (int step = -32; step <= 32; step++)
                 {
-                    float3 p = pose.Position + new float3(step * 0.25f, side * 2.9f, 0);
+                    float3 p = pose.Position + new float3(step * 0.25f, side * 3.45f, 0);
                     Check(Gap(em, part, block, p, angle) > 0, "Insufficient block clearance at " + p);
                 }
             }
         }
-        return $"PASS: 4 baked blocks, 3 fixed spans, both gates open and close on Push. All four lanes clear at 0 and 45 degrees. Free stroke {travel:F3}, cooldown {attack.Cooldown:F1}s.";
+        return $"PASS: 4 baked blocks, dynamic material colors, 3 fixed spans, both gates open and close on Push. All four lanes clear at 0 and 45 degrees. Free stroke {travel:F3}, cooldown {attack.Cooldown:F1}s.";
     }
 
     private static string Placement(DeploymentSystem deployment, float2 point)

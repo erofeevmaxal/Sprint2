@@ -45,7 +45,7 @@ namespace Sprint2.Training
                 case WorkshopPart.Area: return block.Area == (ExploreArea)Value;
                 case WorkshopPart.Target:
                     return block.Target == (RuleTarget)Value || (block.Target == RuleTarget.Condition && Column >= 0 &&
-                        program.Lines[Row].Test.Kind == BlockKind.Nearby &&
+                        program.Lines[Row].Test.Sight &&
                         program.Lines[Row].Test.Target == (RuleTarget)Value);
                 case WorkshopPart.Marker:
                 case WorkshopPart.End:

@@ -41,6 +41,15 @@ namespace Sprint2.Robots.Navigation
                     destination = position + new Vector3(away.x, away.y, 0) * 3;
                 }
                 float stopDistance = request.StopDistance;
+                if (request.FixedPoint && request.AvoidObstacles && !request.Away && execution.RulesProgram != null)
+                {
+                    var approach = CellNavigationTarget.Approach(request.Point, stopDistance);
+                    if (math.any(approach != request.Point))
+                    {
+                        destination = new Vector3(approach.x, approach.y, position.z);
+                        stopDistance = CellNavigationTarget.StopDistance;
+                    }
+                }
                 float remaining = Vector2.Distance(position, destination) - stopDistance;
                 bool approachContact = false;
                 Vector3 targetCenter = destination;

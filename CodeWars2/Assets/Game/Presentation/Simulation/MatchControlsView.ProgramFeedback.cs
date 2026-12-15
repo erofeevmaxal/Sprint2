@@ -15,6 +15,22 @@ namespace Sprint2.Presentation.Simulation
         {
             if (!carrying && (assignedProgram == null || appliedAt < 0)) return;
 
+            EnsureCardStyles();
+            PaintFeedback(arena, camera);
+        }
+
+        private void DrawLostTarget(Rect arena, Vector2 center, float age)
+        {
+            EnsureCardStyles();
+            var tint = GUI.color;
+            GUI.color = new Color(1, 1, 1, Mathf.Clamp01((1.5f - age) * 4));
+            DrawProgramCard(arena, center, "Потерял цель", "!", new Color(1, 0.28f, 0.31f),
+                80 + age * 18, 1, 0);
+            GUI.color = tint;
+        }
+
+        private void EnsureCardStyles()
+        {
             if (cardTitle == null)
             {
                 cardTitle = new GUIStyle(PriceLabel) { richText = false, fontSize = 14 };
@@ -22,7 +38,10 @@ namespace Sprint2.Presentation.Simulation
                 cardNumber = new GUIStyle(cardTitle) { fontSize = 16 };
                 cardNumber.normal.textColor = Navy;
             }
+        }
 
+        private void PaintFeedback(Rect arena, Camera camera)
+        {
             var matrix = GUI.matrix;
             var tint = GUI.color;
             if (carrying)
@@ -66,7 +85,7 @@ namespace Sprint2.Presentation.Simulation
             GUIUtility.ScaleAroundPivot(Vector2.one * scale, card.center);
             Plate(new Rect(x, y + 5, width, 36), new Color(0.01f, 0.03f, 0.12f, 0.48f), 10);
             Plate(card, accent, 9);
-            Plate(new Rect(x + 2, y + 2, width - 4, 32), Navy, 7);
+            Plate(new Rect(x + 2, y + 2, width - 4, 32), number == "!" ? new Color(0.61f, 0.07f, 0.1f) : Navy, 7);
             var badge = new Rect(x + 5, y + 5, 28, 26);
             Plate(badge, accent, 5);
             GUI.Label(new Rect(x + 38, y, width - 44, 36), text, cardTitle);

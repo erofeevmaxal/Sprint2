@@ -8,6 +8,7 @@ namespace Sprint2.Match
         public bool Running;
         public float EnemyTerritoryDamagePerSecond;
         public float ProjectileLifetimeSeconds;
+        public int ProjectileMaxBounces;
         public float ProjectileFigureImpulse;
         public bool Finished;
         public bool BlueBaseDestroyed;

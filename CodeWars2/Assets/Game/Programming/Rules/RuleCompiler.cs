@@ -8,6 +8,7 @@ namespace Sprint2.Programming.Rules
     internal sealed class ChooseLine : Command
     {
         internal readonly RuleBook Book;
+        internal readonly List<Waypoint> Objects = new();
         internal readonly List<(RuleLine Line, SequenceCommand Body)> Lines = new();
 
         internal ChooseLine(RuleBook book) : base("rules") => Book = book;
@@ -46,15 +47,18 @@ namespace Sprint2.Programming.Rules
                     string id = $"{row}-{commands.Count}";
                     if (block.Kind == BlockKind.Wait)
                         commands.Add(new WaitCommand(id, block.Amount));
-                    else if (block.Kind == BlockKind.Patrol)
-                    {
-                        foreach (int point in new[] { block.Point, block.End })
-                            commands.Add(new RuleAction($"{row}-{commands.Count}", new RuleBlock(BlockKind.Move)
-                                { Target = RuleTarget.Point, Point = point }, book, BlockKind.Patrol));
-                    }
                     else commands.Add(new RuleAction(id, block, book));
                 }
                 choose.Lines.Add((line, new SequenceCommand(row, commands)));
+            }
+
+            foreach (var point in book.Points)
+            {
+                if (!point.IsObject) continue;
+                bool Used(RuleBlock block) => block.Uses(point.Id) ||
+                    block.Kind == BlockKind.Patrol && book.Find(block.Point)?.Vertices?.Exists(v => v.Marker == point.Id) == true;
+                if (choose.Lines.Exists(row => Used(row.Line.Test) || row.Line.Actions.Exists(Used)))
+                    choose.Objects.Add(point);
             }
 
             var state = new ProgramState("rules", "rules", new SequenceCommand("rules", new List<Command> { choose }));

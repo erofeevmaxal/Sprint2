@@ -58,6 +58,7 @@ namespace Sprint2.Programming.Rules
 
         private void Start()
         {
+            Hint.supportRichText = false;
             training = TrainingSession.Active;
             practice = TrainingSession.Practice;
             if (training)
@@ -116,6 +117,8 @@ namespace Sprint2.Programming.Rules
                 else if (MenuOpen) Dismiss();
                 else if (!Title.isFocused) Show(!expanded);
             }
+            if (draftPath != null && Keyboard.current != null && Keyboard.current.enterKey.wasPressedThisFrame)
+                FinishPath();
             var mouse = Mouse.current;
             if (reorderSource != null && mouse != null)
                 UpdateReorder(mouse.position.ReadValue(), mouse.leftButton.isPressed, mouse.leftButton.wasReleasedThisFrame);
@@ -241,7 +244,8 @@ namespace Sprint2.Programming.Rules
             bool editing = Foundation ? TrainingCanEdit : !training || practice || courseEditorOpened;
             Panel.gameObject.SetActive(editing && expanded && !dragging && !Picking && moving == null);
             Toggle.gameObject.SetActive(editing);
-            Rail.parent.gameObject.SetActive(Foundation ? TrainingSession.Stage != TrainingStage.PlaceRobot && !ObservingHazard : editing);
+            Rail.parent.gameObject.SetActive(!Picking && (Foundation
+                ? TrainingSession.Stage != TrainingStage.PlaceRobot && !ObservingHazard : editing));
             Toggle.Icon.Set(Picking ? "Close" : expanded ? "Fold" : "Open");
             Pins.gameObject.SetActive(!dragging && !Foundation);
             if (practice)
@@ -261,7 +265,7 @@ namespace Sprint2.Programming.Rules
             return null;
         }
 
-        internal bool Covers(Vector2 screen) => Contains(Panel, screen) || Contains(Popup, screen) || Contains(Form, screen)
+        internal bool Covers(Vector2 screen) => OverPathTools(screen) || Contains(Panel, screen) || Contains(Popup, screen) || Contains(Form, screen)
             || Contains(Toggle.Rect, screen) || Contains((RectTransform)Rail.parent, screen);
 
         private static bool Contains(RectTransform rect, Vector2 screen) =>
@@ -286,6 +290,11 @@ namespace Sprint2.Programming.Rules
             b.Hover = () =>
             {
                 if (dragging || Busy || MenuOpen || HintBox.gameObject.activeSelf && !float.IsPositiveInfinity(hideHint)) return;
+                HintBox.SetAsLastSibling();
+                bool tab = b.Rect.parent == Rail;
+                HintBox.GetComponent<Image>().color = tab ? Gold : Ink;
+                Hint.color = tab ? Ink : Color.white;
+                Hint.fontStyle = tab ? FontStyle.Bold : FontStyle.Normal;
                 Hint.text = value();
                 HintBox.gameObject.SetActive(true);
                 hideHint = float.PositiveInfinity;
@@ -300,6 +309,9 @@ namespace Sprint2.Programming.Rules
         internal void Notify(string text)
         {
             HintBox.gameObject.SetActive(true);
+            HintBox.GetComponent<Image>().color = Ink;
+            Hint.color = Color.white;
+            Hint.fontStyle = FontStyle.Normal;
             Hint.text = text;
             float top = training ? Mathf.Max(110, TrainingHud.CardBottom + 6) : 110;
             HintBox.anchoredPosition = new Vector2((Root.rect.width - HintBox.rect.width) / 2, -top);

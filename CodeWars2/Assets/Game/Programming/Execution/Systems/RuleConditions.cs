@@ -1,3 +1,4 @@
+using Sprint2.Arena;
 using Sprint2.Programming.Rules;
 using Sprint2.Robots;
 using Sprint2.Robots.Navigation;
@@ -5,7 +6,6 @@ using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
-using UnityEngine.AI;
 
 namespace Sprint2.Programming.Execution
 {
@@ -13,14 +13,37 @@ namespace Sprint2.Programming.Execution
     {
         private void SelectLine(ChooseLine program, ProgramExecution execution, Entity robot)
         {
-            execution.ConditionTarget = Entity.Null;
+            execution.ActiveLine = FirstMatch(program, robot, out var target, out var signal, out var body);
+            execution.ConditionTarget = target;
+            // Keep the position at detection time, even if a later command waits before sending it.
+            var test = execution.ActiveLine?.Test;
+            execution.ConditionPosition = target != Entity.Null && test != null ? Position(target) :
+                test?.NeedsPoint == true ? (float2)program.Book.Find(test.Point).Position : default;
+            execution.Received = signal;
+            if (body != null) execution.Frames.Add(new ExecutionFrame(body, 1));
+        }
+
+        private RuleLine FirstMatch(ChooseLine program, Entity robot, out Entity target, out RuleSignal signal,
+            out Model.Commands.SequenceCommand sequence)
+        {
+            target = Entity.Null;
+            signal = default;
             foreach (var (line, body) in program.Lines)
             {
-                if (!line.Valid(program.Book) || !Matches(line.Test, program.Book, robot, out var target)) continue;
-                execution.ConditionTarget = target;
-                execution.Frames.Add(new ExecutionFrame(body, 1));
-                return;
+                if (!line.Valid(program.Book)) continue;
+                if (line.Test.Kind == BlockKind.Signal)
+                {
+                    if (!Receive(line, robot, out var message)) continue;
+                    target = Entity.Null;
+                    if (line.Actions.Exists(action => action.UsesSignal)) signal = message;
+                }
+                else if (!Matches(line.Test, program.Book, robot, out target)) continue;
+
+                sequence = body;
+                return line;
             }
+            sequence = null;
+            return null;
         }
 
         private bool Matches(RuleBlock test, RuleBook book, Entity robot, out Entity target)
@@ -31,13 +54,27 @@ namespace Sprint2.Programming.Execution
                 case BlockKind.Always:
                     return true;
                 case BlockKind.AtPoint:
-                    return math.distance(Position(robot), (float2)book.Find(test.Point).Position)
-                        <= test.Amount + NavigateIntent.ArrivalTolerance;
+                    var marker = book.Find(test.Point);
+                    if (!marker.IsObject)
+                        return CellNavigationTarget.AtMarker(Position(robot), marker.Position, test.Amount);
+
+                    target = marker.Bound;
+                    float distance = TargetContactDistance.TryGetApproach(EntityManager, robot, target, out _, out float gap)
+                        ? gap : math.distance(Position(robot), Position(target));
+                    return distance <= test.Amount + NavigateIntent.ArrivalTolerance;
                 case BlockKind.Enemy:
-                    target = Nearest(robot, RuleTarget.Enemy, visible: true);
-                    return target != Entity.Null;
                 case BlockKind.Nearby:
-                    target = Nearest(robot, test.Target, test.Amount + NavigateIntent.ArrivalTolerance);
+                    float range = test.Amount > 0 ? test.Amount : float.PositiveInfinity;
+                    if (test.Target != RuleTarget.Point)
+                        target = Nearest(robot, test.Target, range, visible: true);
+                    else
+                    {
+                        var point = book.Find(test.Point);
+                        target = point.Bound;
+                        var from = Position(robot);
+                        var to = point.IsObject ? Position(target) : (float2)point.Position;
+                        return math.distance(from, to) <= range && VisibleObject(from, to, target);
+                    }
                     return target != Entity.Null;
                 default:
                     return false;
@@ -58,20 +95,44 @@ namespace Sprint2.Programming.Execution
             {
                 if (item == robot) continue;
                 bool ally = EntityManager.GetComponentData<RobotIdentity>(item).Player == player;
-                if (ally != (kind == RuleTarget.Ally)) continue;
+                if (kind != RuleTarget.Any && ally != (kind == RuleTarget.Ally)) continue;
 
                 var point = Position(item);
                 float distance = math.distancesq(origin, point);
-                if (distance > best || visible && !ClearView(origin, point)) continue;
+                if (distance > best || visible && !VisibleObject(origin, point, item)) continue;
                 best = distance;
                 result = item;
             }
             return result;
         }
 
-        private static bool ClearView(float2 from, float2 to) =>
-            NavMesh.SamplePosition(SmoothNavigationPath.ToNav(new float3(from, 0)), out var start, 0.8f, NavMesh.AllAreas)
-            && NavMesh.SamplePosition(SmoothNavigationPath.ToNav(new float3(to, 0)), out var end, 0.8f, NavMesh.AllAreas)
-            && !NavMesh.Raycast(start.position, end.position, out _, NavMesh.AllAreas);
+        private bool VisibleObject(float2 from, float2 to, Entity target)
+        {
+            // Use the physical outline, including rotating gates, up to the nearest face.
+            var query = GetEntityQuery(ComponentType.ReadOnly<ArenaWallTriangle>());
+            using var obstacles = query.ToEntityArray(Allocator.Temp);
+            float first = float.PositiveInfinity;
+            Entity hit = Entity.Null;
+            foreach (var obstacle in obstacles)
+            foreach (var triangle in EntityManager.GetBuffer<ArenaWallTriangle>(obstacle, true))
+            {
+                CheckEdge(triangle.A, triangle.B, obstacle);
+                CheckEdge(triangle.B, triangle.C, obstacle);
+                CheckEdge(triangle.C, triangle.A, obstacle);
+            }
+            return hit == Entity.Null || hit == target;
+
+            void CheckEdge(float2 a, float2 b, Entity obstacle)
+            {
+                float2 ray = to - from, edge = b - a;
+                float cross = math.determinant(new float2x2(ray, edge));
+                if (math.abs(cross) < 1e-6f) return;
+                float t = math.determinant(new float2x2(a - from, edge)) / cross;
+                float u = math.determinant(new float2x2(a - from, ray)) / cross;
+                if (t <= 0 || t >= 1 - 1e-5f || t >= first || u < 0 || u > 1) return;
+                first = t;
+                hit = obstacle;
+            }
+        }
     }
 }

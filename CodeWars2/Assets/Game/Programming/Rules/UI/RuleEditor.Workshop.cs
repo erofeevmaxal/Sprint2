@@ -56,7 +56,7 @@ namespace Sprint2.Programming.Rules
                     Current.Lines[0].Actions[0].Kind == BlockKind.Move)
                     workshopPlan = WorkshopPlans.PatrolViaTwoMoves;
                 if (CourseTaskNow is (CourseTask.Escort or CourseTask.Retreat or CourseTask.RangeGate) && Current.Lines.Count >= 2 &&
-                    Current.Lines[0].Test.Kind == BlockKind.Always && Current.Lines[1].Test.Kind == BlockKind.Nearby)
+                    Current.Lines[0].Test.Kind == BlockKind.Always && Current.Lines[1].Test.Sight)
                     workshopPlan = WorkshopPlans.RaiseSensor;
                 if (MeetsCourseGoal(selected))
                 {
@@ -85,7 +85,7 @@ namespace Sprint2.Programming.Rules
                 {
                     CourseTask.RangeGate when Current.Lines[0].Actions.Count > 1 =>
                         "В верхней строке оставь только выстрел по врагу.",
-                    CourseTask.RangeGate => "В запасной строке оставь только «Остановиться».",
+                    CourseTask.RangeGate => "В запасной строке оставь только «Ждать».",
                     CourseTask.ReserveShot => "Оставь одно действие — выстрел по ближайшему врагу.",
                     CourseTask.FiringPosition => "Оставь два действия по порядку — выстрел по врагу и движение к А.",
                     _ => "Проверь порядок строк, команды и параметры."
@@ -111,11 +111,11 @@ namespace Sprint2.Programming.Rules
             return step.Part switch
             {
                 Kind => step.Column < 0 ? "Условие" : "Действие",
-                Target => block?.Kind == BlockKind.Nearby ? "Кто" : "Цель",
-                Marker => block?.Kind == BlockKind.Patrol ? "От" : block?.Kind == BlockKind.AtPoint ? "Метка" : "Цель",
+                Target => block?.Sight == true ? "Кого" : "Куда",
+                Marker => block?.Kind == BlockKind.Patrol ? "От" : block?.Kind == BlockKind.AtPoint ? "Метка" : "Куда",
                 End => "До",
                 Area => "Область",
-                Amount => block?.Kind == BlockKind.Wait ? "Секунды" : "Клетки",
+                Amount => block?.Kind == BlockKind.Wait ? "Секунды" : step.Column < 0 ? "Радиус" : "Дистанция",
                 _ => null
             };
         }
@@ -125,19 +125,19 @@ namespace Sprint2.Programming.Rules
             return step.Part switch
             {
                 Kind => Label((BlockKind)step.Value),
-                Amount => step.Value.ToString(),
+                Amount => step.Block(Current)?.Kind == BlockKind.Wait ? step.Value.ToString() : $"{step.Value} кл.",
                 Area => (ExploreArea)step.Value switch
                     { ExploreArea.Own => "Своя территория", ExploreArea.Enemy => "Чужая территория", _ => "Вся карта" },
-                End => "Метка Б",
-                Marker when step.Value == 2 => "Метка Укрытие",
-                Marker when InCourse && CourseTaskNow == CourseTask.Waypoint => "+ На карте",
-                Marker => step.Value == 1 ? "Метка Б" : "Метка А",
+                End => "Позиция Б",
+                Marker when step.Value == 2 => "Позиция Укрытие",
+                Marker when InCourse && CourseTaskNow == CourseTask.Waypoint => "+ Позиция на карте",
+                Marker => step.Value == 1 ? "Позиция Б" : "Позиция А",
                 Priority => "Переместить выше",
                 Target => (RuleTarget)step.Value switch
                 {
-                    RuleTarget.Forward => "Вперёд", RuleTarget.Condition => "Цель условия",
-                    RuleTarget.Ally => step.Column < 0 ? "Союзник" : "Ближайший союзник",
-                    RuleTarget.Enemy => step.Column < 0 ? "Враг" : "Ближайший враг", _ => null
+                    RuleTarget.Forward => "Вперёд", RuleTarget.Condition => "Объект условия",
+                    RuleTarget.Ally => step.Column < 0 ? "Свой робот" : "Ближайший союзник",
+                    RuleTarget.Enemy => step.Column < 0 ? "Чужой робот" : "Ближайший враг", _ => null
                 },
                 _ => null
             };
