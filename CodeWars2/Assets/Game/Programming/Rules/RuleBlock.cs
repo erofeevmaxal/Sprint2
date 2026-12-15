@@ -66,6 +66,7 @@ namespace Sprint2.Programming.Rules
         }
 
         public bool SignalOff => Kind == BlockKind.Signal && Mode == SignalMode.Off;
+        public bool SignalSwitched => Kind == BlockKind.Signal && Mode == SignalMode.Switched;
         public bool ForwardMove => Kind == BlockKind.Move && Target == RuleTarget.Forward;
 
         public void SetTarget(RuleTarget target, int point = 0)

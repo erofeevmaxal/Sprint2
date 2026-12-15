@@ -47,7 +47,7 @@ namespace Sprint2.Programming.Rules
         {
             Damaged or Died => TargetLabel(line, block, true),
             Enemy or Nearby => TargetLabel(line, block, true) + (block.Amount > 0 ? " " + block.Amount : ""),
-            Signal => block.SignalOff ? "Выкл" : "Горит",
+            Signal => block.SignalSwitched ? "Перекл." : block.SignalOff ? "Выкл" : "Горит",
             SendSignal => block.Mode == SignalMode.Pulse ? "Имп." : block.Mode == SignalMode.Timed ? block.Amount + " с" : block.Mode == SignalMode.On ? "Вкл" : "Выкл",
             AtPoint => Mark(block.Point), Always => "Всегда", Patrol => block.End == 0 ? Mark(block.Point) : Mark(block.Point) + "–" + Mark(block.End),
             Move when block.ForwardMove => "↑ " + block.Amount + " с",

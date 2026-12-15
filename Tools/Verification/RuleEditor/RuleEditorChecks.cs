@@ -60,7 +60,7 @@ public static class RuleEditorChecks
         book.Points.Remove(a);
         Check(p.Error(book) != null, "Removed marker");
         Check(book.Place(Vector2.zero).Id != a.Id && p.Error(book) != null, "Stale marker rebound");
-        return "Path controls, yellow hints, hover animation, Stop, on/off signal and pulse, move defaults and timer, inline second condition, rule forms, reordering rows and actions, retired IDs, save, copy, scene, replacement during navigation, paths, stop, turn, team signals, queued pulses, paired conditions, damage, death, object loss, marker lifetime, pin scaling, ally, enemy and forward shot OK";
+        return "Yellow paths, row trash, hints, hover animation, Stop, on/off/switched signal and pulse, move defaults and timer, inline second condition, rule forms, reordering rows and actions, retired IDs, save, copy, scene, replacement during navigation, paths, stop, turn, team signals, queued pulses, paired conditions, damage, death, object loss, marker lifetime, pin scaling, ally, enemy and forward shot OK";
     }
 
     static void CheckMoveDefaults()
@@ -192,13 +192,47 @@ public static class RuleEditorChecks
         object Call(string name, params object[] args) => type.GetMethod(name, flags).Invoke(editor, args);
         RuleButton Cell(int index) => editor.Rows.GetChild(index).GetComponent<RuleButton>();
         var hover = typeof(RuleButton).GetField("Hover", flags);
-        Check(hover.GetValue(Cell(3)) == null && hover.GetValue(Cell(6)) == null && hover.GetValue(Cell(16)) == null,
-            "No hints for add buttons");
+        Check(editor.Rows.GetComponentsInChildren<RuleButton>(true).All(button => hover.GetValue(button) == null),
+            "No tips on numbers, conditions, actions or add buttons");
+        Cell(0).onClick.Invoke();
+        Check(!editor.Popup.gameObject.activeSelf, "No row menu");
+        var number = Cell(0).image.rectTransform;
+        var trash = number.GetComponentsInChildren<RuleButton>(true).Single(button => button != Cell(0));
+        void PointAt(float x, float delta)
+        {
+            var screen = RectTransformUtility.WorldToScreenPoint(null, number.TransformPoint(x, -23, 0));
+            Call("UpdateRowDeletes", screen, delta);
+        }
+        Canvas.ForceUpdateCanvases();
+        PointAt(-10, 0.2f);
+        Check(!trash.gameObject.activeSelf, "Hidden until number hover");
+        PointAt(10, 0.06f);
+        Check(trash.gameObject.activeSelf && trash.transform.localScale.x > 0 && trash.transform.localScale.x < 1,
+            "Animated delete button");
+        PointAt(-6, 0.2f);
+        var rectTrash = trash.image.rectTransform;
+        Check(trash.gameObject.activeSelf && trash.image.color.r > trash.image.color.g * 2 &&
+            rectTrash.rect.width == rectTrash.rect.height && trash.Icon.gameObject.activeSelf &&
+            rectTrash.TransformPoint(rectTrash.rect.max).x <= number.TransformPoint(number.rect.min).x + 0.01f,
+            "Red square on the left remains visible over trash");
+        PointAt(35, 0.2f);
+        Check(!trash.gameObject.activeSelf, "Hide trash immediately on leave");
+        PointAt(10, 0.2f);
+        var lines = book.Programs[0].Lines;
+        var first = lines[0];
+        var second = lines[1];
+        var training = type.GetField("training", flags);
+        training.SetValue(editor, true);
+        trash.onClick.Invoke();
+        training.SetValue(editor, false);
+        Check(lines.Count == 1 && lines[0] == second, "Delete exactly the hovered line");
+        lines.Insert(0, first);
+        Call("Refresh");
         var root = (RectTransform)editor.transform;
         var hint = (RectTransform)editor.Hint.transform.parent;
         foreach (var b in new[] { editor.Copy, editor.Paste, editor.Clear })
         {
-            Call("Tooltip", b, (Func<string>)(() => "Проверка"), false);
+            Call("Tooltip", b, (Func<string>)(() => "Проверка"));
             ((Action)hover.GetValue(b))();
             Vector2 cursor = new Vector2(root.rect.width / 2, 80);
             Call("PositionCursorHint", RectTransformUtility.WorldToScreenPoint(null,
@@ -230,6 +264,17 @@ public static class RuleEditorChecks
                 root.InverseTransformPoint(hint.TransformPoint(hint.rect.max)).y, "Path hint below buttons");
         }
         Call("CancelPick");
+        var path = book.AddPath(new() { new RouteVertex(), new RouteVertex { Position = Vector2.up } });
+        var chosen = type.GetField("chosen", flags);
+        chosen.SetValue(editor, path);
+        Call("RebuildPins");
+        Call("DrawPaths", Camera.main);
+        var node = editor.Pins.GetComponentsInChildren<RuleButton>().Single(b => b.Caption.text == path.Name);
+        Check(node.image.color == (Color)new Color32(255, 215, 120, 255) && node.Caption.color.r < 0.2f,
+            "Selected path uses gold with dark text");
+        chosen.SetValue(editor, null);
+        book.Points.Remove(path);
+        Call("RebuildPins");
         Call("Refresh");
     }
 
@@ -299,12 +344,18 @@ public static class RuleEditorChecks
         editor.Rows.GetChild(2).GetComponent<RuleButton>().onClick.Invoke();
         editor.Form.GetComponentsInChildren<RuleButton>().Single(b => b.Caption.text == "Горит").onClick.Invoke();
         var states = editor.Options.GetComponentsInChildren<RuleButton>();
-        Check(string.Join("|", states.Select(b => b.Caption.text)) == "Горит|Выключен", "Signal state options");
+        Check(string.Join("|", states.Select(b => b.Caption.text)) == "Горит|Выключен|Переключился", "Signal state options");
         var training = typeof(RuleEditor).GetField("training", flags);
         training.SetValue(editor, true);
         states[1].onClick.Invoke();
         training.SetValue(editor, false);
         Check(line.Test.SignalOff && book.Programs[0].Copy().Lines[0].Test.SignalOff, "Off condition persists");
+        editor.Form.GetComponentsInChildren<RuleButton>().Single(b => b.Caption.text == "Выключен").onClick.Invoke();
+        training.SetValue(editor, true);
+        editor.Options.GetComponentsInChildren<RuleButton>().Single(b => b.Caption.text == "Переключился").onClick.Invoke();
+        training.SetValue(editor, false);
+        Check(line.Test.SignalSwitched && book.Programs[0].Copy().Lines[0].Test.SignalSwitched,
+            "Switched condition persists");
     }
 
     static void CheckControls(GameObject shell, RuleEditor editor, RuleBook book)
@@ -983,6 +1034,58 @@ public static class RuleEditorChecks
         runner.Update();
         runner.Update();
         Check(state.Stopped, "Off resumes on next check");
+
+        var switched = new RuleLine
+        {
+            Test = new RuleBlock(BlockKind.Always),
+            Second = new RuleBlock(BlockKind.Signal) { Mode = SignalMode.Switched, Signal = SignalColor.Green },
+            Actions = { new RuleBlock(BlockKind.SendSignal) { Mode = SignalMode.Off, Signal = SignalColor.Orange } }
+        };
+        var counter = typeof(ProgramExecution).GetField("SignalSequence", flags);
+        uint Count(Entity e) => (uint)counter.GetValue(em.GetComponentObject<ProgramExecution>(e));
+        void Green() => typeof(ProgramExecutorSystem).GetMethod("ToggleSignal", flags)
+            .Invoke(runner, new object[] { 0, SignalColor.Green });
+        void Publish(SignalMode mode) => Set(sender, Always(new RuleBlock(BlockKind.SendSignal)
+            { Mode = mode, Signal = SignalColor.Green, Amount = 1 }, new RuleBlock(BlockKind.Stop)));
+        void Tick(int times)
+        {
+            for (int i = 0; i < times; i++) runner.Update();
+        }
+        Set(sender);
+        Set(robot, switched);
+        Set(other, switched);
+        uint initial = Count(robot), opponent = Count(other);
+        Tick(2);
+        Green();
+        Tick(3);
+        Check(Count(robot) == initial, "Startup and switching on are not falling edges");
+        Green();
+        Tick(5);
+        Check(Count(robot) == initial + 1, "Manual switch off once");
+        world.SetTime(new TimeData(11, 0.016f));
+        Publish(SignalMode.On);
+        Tick(3);
+        Publish(SignalMode.Off);
+        Tick(4);
+        Publish(SignalMode.Off);
+        Tick(4);
+        Check(Count(robot) == initial + 2, "Robot switch off once even after repeated off");
+        Publish(SignalMode.Timed);
+        Tick(3);
+        world.SetTime(new TimeData(12, 0.016f));
+        Tick(4);
+        Check(Count(robot) == initial + 3, "Timer expiry once");
+        state.Waiting = true;
+        Publish(SignalMode.Pulse);
+        Tick(3);
+        Publish(SignalMode.Pulse);
+        Tick(3);
+        Check(Count(robot) == initial + 3, "Switch events wait for condition checks");
+        state.Waiting = false;
+        Tick(8);
+        Check(Count(robot) == initial + 5 && Count(other) == opponent, "Each pulse once, own team only");
+        Set(other);
+        Set(robot);
         world.SetTime(new TimeData(8, 0.016f));
 
         var match = em.CreateEntity(typeof(MatchState));

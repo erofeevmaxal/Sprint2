@@ -22,10 +22,14 @@ namespace Sprint2.Programming.Execution
             {
                 signalRound = match.RoundNumber;
                 signals.Clear();
-                manual.Clear();
+                outgoing.Clear();
                 pulseTimes.Clear();
                 if (hasReports) reports.Clear();
             }
+
+            // Timer expiry and manual changes are visible on the next condition check.
+            foreach (var pair in signals) UpdateChannel(pair.Key, pair.Value, now);
+            if (outgoing.Count > 0) DeliverSignalEvents();
 
             foreach (var (execution, entity) in SystemAPI.Query<ProgramExecution>().WithEntityAccess())
             {
@@ -57,7 +61,8 @@ namespace Sprint2.Programming.Execution
             }
 
             if (hasReports) reports.Clear();
-            if (outgoing.Count > 0) DeliverPulses();
+            // Robot events are published together, independent of ECS iteration order.
+            if (outgoing.Count > 0) DeliverSignalEvents();
         }
 
         private void Advance(ProgramExecution execution, Entity entity, Entity robot, double now)

@@ -5,7 +5,7 @@ namespace Sprint2.Programming.Rules
 {
     public sealed partial class RuleEditor
     {
-        private static readonly string[] SignalStates = { "Горит", "Выключен" };
+        private static readonly string[] SignalStates = { "Горит", "Выключен", "Переключился" };
         private static readonly string[] ModeNames = { "Включить", "Выключить", "На время", "Импульс" };
         internal static readonly Color[] SignalColors =
         {

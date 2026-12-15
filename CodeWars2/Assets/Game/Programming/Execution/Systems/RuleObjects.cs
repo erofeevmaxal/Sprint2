@@ -69,7 +69,7 @@ namespace Sprint2.Programming.Execution
             execution.Stopped = true;
             execution.LostAt = lostAt;
             execution.Frames.Clear();
-            execution.Pulses.Clear();
+            execution.SignalEvents.Clear();
             execution.CombatEvents.Clear();
             if (!double.IsNegativeInfinity(lostAt)) Result(execution, false, "Цель не определена");
         }

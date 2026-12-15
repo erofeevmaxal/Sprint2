@@ -70,8 +70,12 @@ namespace Sprint2.Programming.Rules
                 y += 41;
                 if (kind == Signal)
                 {
-                    FieldRow("Состояние", SignalStates[block.SignalOff ? 1 : 0], Choices(SignalStates,
-                        i => { block.Mode = i == 0 ? SignalMode.On : SignalMode.Off; RefreshParameters(); }));
+                    int state = block.SignalSwitched ? 2 : block.SignalOff ? 1 : 0;
+                    FieldRow("Состояние", SignalStates[state], Choices(SignalStates, i =>
+                    {
+                        block.Mode = i switch { 1 => SignalMode.Off, 2 => SignalMode.Switched, _ => SignalMode.On };
+                        RefreshParameters();
+                    }));
                 }
                 else
                 {
@@ -157,6 +161,7 @@ namespace Sprint2.Programming.Rules
             Patrol => block.WholePath ? "Сначала доедет до конца пути,\nпотом проверит условия."
                 : "При смене строки запомнит,\nк какой вершине ехал.",
             Stop => "Остановится до назначения\nновой программы.",
+            Signal when block.SignalSwitched => "Один раз при выключении\nили на каждый импульс.",
             Signal when block.SignalOff => "Сработает, если сигнал выключен\nи нет нового импульса.",
             Signal => "Сработает при включённом сигнале\nили один раз на каждый импульс.",
             SendSignal when block.Mode == SignalMode.Pulse => "Каждый робот получит импульс\nодин раз при проверке условия.",

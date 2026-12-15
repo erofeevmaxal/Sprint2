@@ -168,15 +168,16 @@ namespace Sprint2.Programming.Rules
             {
                 Current.Lines.Add(new RuleLine());
                 Changed();
-                Rows.anchoredPosition = new Vector2(0, Mathf.Max(0, Rows.rect.height - ((RectTransform)Rows.parent).rect.height));
+                Rows.anchoredPosition = new Vector2(Rows.anchoredPosition.x,
+                    Mathf.Max(0, Rows.rect.height - ((RectTransform)Rows.parent).rect.height));
             }, "Add");
             add.gameObject.SetActive(!Foundation || Current.Lines.Count == 0 ||
                 (TrainingSession.Stage == TrainingStage.DefeatRobot && Current.Lines.Count < 2));
             if (FocusRowButton(Current.Lines.Count, -1, WorkshopPart.Row)) MarkWorkshopButton(add);
             Rows.sizeDelta = new Vector2(width, y + (add.gameObject.activeSelf ? Tile : 0));
             float height = Mathf.Min(Rows.rect.height, Mathf.Max(110, Root.rect.height - 305));
-            var viewport = (RectTransform)Rows.parent;
-            viewport.offsetMin = new Vector2(12 + gutter, viewport.offsetMin.y);
+            // The delete buttons extend left from the numbers, inside the scroll mask.
+            Rows.anchoredPosition = new Vector2(gutter, Rows.anchoredPosition.y);
             Panel.sizeDelta = new Vector2(width + 24 + gutter, height + (Foundation ? 65 : 106));
             Clear.interactable = Current.Lines.Count > 0;
         }

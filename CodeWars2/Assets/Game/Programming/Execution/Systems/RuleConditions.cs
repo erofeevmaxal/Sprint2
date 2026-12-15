@@ -28,19 +28,19 @@ namespace Sprint2.Programming.Execution
             target = Entity.Null;
             signal = default;
             sequence = null;
-            if (select) execution.ActivePulse = false;
-            int checkedPulses = 0;
+            if (select) execution.ActiveSignalEvent = false;
+            int checkedSignalEvents = 0;
             RuleLine chosen = null;
 
             foreach (var (line, body) in program.Lines)
             {
                 var test = line.Predicate;
                 bool tracking = !select && execution.ActiveLine == line;
-                bool pulse = tracking && execution.ActivePulse;
+                bool triggered = tracking && execution.ActiveSignalEvent;
                 RuleSignal message = default;
-                bool received = line.SignalTest == null || pulse ||
-                    Receive(line, robot, execution, out message, out pulse);
-                if (pulse && select) checkedPulses |= 1 << (int)line.SignalTest.Signal;
+                bool received = line.SignalTest == null || triggered ||
+                    Receive(line, robot, execution, out message, out triggered);
+                if (triggered && select) checkedSignalEvents |= 1 << (int)line.SignalTest.Signal;
 
                 Entity subject = Entity.Null;
                 bool matches = test.Kind == BlockKind.Signal || (test.CombatEvent
@@ -51,7 +51,7 @@ namespace Sprint2.Programming.Execution
 
                 chosen = line;
                 target = subject;
-                if (select) execution.ActivePulse = pulse;
+                if (select) execution.ActiveSignalEvent = triggered;
                 if (line.SignalTest != null && line.Actions.Exists(action => action.UsesSignal)) signal = message;
                 sequence = body;
                 break;
@@ -59,9 +59,9 @@ namespace Sprint2.Programming.Execution
 
             // A scan can try several rows of one color. It consumes only one message per color.
             // Path interruption probes never consume pending events.
-            if (checkedPulses != 0)
-                foreach (var pair in execution.Pulses)
-                    if ((checkedPulses & (1 << (int)pair.Key)) != 0) pair.Value.Dequeue();
+            if (checkedSignalEvents != 0)
+                foreach (var pair in execution.SignalEvents)
+                    if ((checkedSignalEvents & (1 << (int)pair.Key)) != 0) pair.Value.Dequeue();
             return chosen;
         }
 

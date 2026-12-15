@@ -8,10 +8,9 @@ namespace Sprint2.Programming.Execution
 {
     public partial class ProgramExecutorSystem
     {
-        private readonly Dictionary<(int Player, SignalColor Color), RuleSignal> signals = new();
-        private readonly Dictionary<(int Player, SignalColor Color), (bool On, double Until)> manual = new();
+        private readonly Dictionary<(int Player, SignalColor Color), SignalChannel> signals = new();
         private readonly Dictionary<(int Player, SignalColor Color), double> pulseTimes = new();
-        private readonly List<(int Player, SignalColor Color, RuleSignal Signal)> outgoing = new();
+        private readonly List<(int Player, SignalColor Color, RuleSignal Signal, bool Fell)> outgoing = new();
         private int signalRound;
 
         internal double PulseTime(int player, SignalColor color) =>
@@ -19,25 +18,36 @@ namespace Sprint2.Programming.Execution
 
         internal bool SignalOn(int player, SignalColor color) => ReadSignal((player, color), out _);
 
+        private SignalChannel Channel((int Player, SignalColor Color) key)
+        {
+            if (!signals.TryGetValue(key, out var channel)) signals.Add(key, channel = new SignalChannel());
+            return channel;
+        }
+
         internal void ToggleSignal(int player, SignalColor color)
         {
             var key = (player, color);
-            bool on = !SignalOn(player, color);
-            if (on) signals[key] = new RuleSignal { Until = double.PositiveInfinity };
-            else signals.Remove(key);
-
-            // Keep the new state visible to receivers while robots can still publish their next update.
-            manual[key] = (on, World.Time.ElapsedTime + 0.35);
+            var channel = Channel(key);
+            double now = World.Time.ElapsedTime;
+            UpdateChannel(key, channel, now);
+            channel.ManualOn = !channel.On;
+            channel.ManualUntil = now + 0.35;
+            channel.Level = channel.ManualOn ? new RuleSignal { Until = double.PositiveInfinity } : default;
+            UpdateChannel(key, channel, now);
         }
 
         private bool ReadSignal((int Player, SignalColor Color) key, out RuleSignal signal)
         {
-            double now = World.Time.ElapsedTime;
-            bool active = signals.TryGetValue(key, out signal) && signal.Until > now;
-            if (!manual.TryGetValue(key, out var change) || change.Until <= now) return active;
+            signal = default;
+            return signals.TryGetValue(key, out var channel) && channel.Read(World.Time.ElapsedTime, out signal);
+        }
 
-            if (!active) signal = default;
-            return change.On;
+        private void UpdateChannel((int Player, SignalColor Color) key, SignalChannel channel, double now)
+        {
+            bool on = channel.Read(now, out var message);
+            if (channel.On && !on) outgoing.Add((key.Player, key.Color, channel.LastMessage, true));
+            channel.On = on;
+            channel.LastMessage = message;
         }
 
         private void Send(RuleAction action, ProgramExecution execution, Entity robot, double now)
@@ -74,32 +84,36 @@ namespace Sprint2.Programming.Execution
             if (block.Mode == SignalMode.Pulse)
             {
                 pulseTimes[key] = now;
-                outgoing.Add((key.Player, block.Signal, signal));
+                outgoing.Add((key.Player, block.Signal, signal, false));
             }
-            else if (block.Mode == SignalMode.Off) signals.Remove(key);
-            else signals[key] = signal;
+            else
+            {
+                var channel = Channel(key);
+                channel.Level = block.Mode == SignalMode.Off ? default : signal;
+                UpdateChannel(key, channel, now);
+            }
 
             execution.SentColor = block.Signal;
             execution.SentOff = block.Mode == SignalMode.Off;
             execution.SignalSequence++;
         }
 
-        // Publish after all robots advance, so delivery is independent of ECS iteration order.
-        private void DeliverPulses()
+        private void DeliverSignalEvents()
         {
             foreach (var (execution, executor) in SystemAPI.Query<ProgramExecution, RefRO<ProgramExecutor>>())
             {
                 if (execution.Stopped || execution.RulesProgram == null) continue;
-                foreach (var (player, color, message) in outgoing)
+                foreach (var (player, color, message, fell) in outgoing)
                 {
                     if (executor.ValueRO.Player != player) continue;
                     foreach (var (line, _) in execution.RulesProgram.Lines)
                     {
-                        if (line.SignalTest?.Signal != color) continue;
+                        var test = line.SignalTest;
+                        if (test?.Signal != color || fell && !test.SignalSwitched) continue;
                         if (message.Data == default && line.Actions.Exists(action => action.UsesSignal)) continue;
-                        if (!execution.Pulses.TryGetValue(color, out var queue))
-                            execution.Pulses.Add(color, queue = new Queue<RuleSignal>());
-                        queue.Enqueue(message);
+                        if (!execution.SignalEvents.TryGetValue(color, out var queue))
+                            execution.SignalEvents.Add(color, queue = new Queue<(RuleSignal, bool)>());
+                        queue.Enqueue((message, fell));
                         break;
                     }
                 }
@@ -108,12 +122,20 @@ namespace Sprint2.Programming.Execution
         }
 
         private bool Receive(RuleLine line, Entity robot, ProgramExecution execution, out RuleSignal signal,
-            out bool pulse)
+            out bool triggered)
         {
             var test = line.SignalTest;
             signal = default;
-            pulse = execution.Pulses.TryGetValue(test.Signal, out var queue) && queue.TryPeek(out signal);
-            bool on = pulse || ReadSignal((EntityManager.GetComponentData<RobotIdentity>(robot).Player, test.Signal), out signal);
+            triggered = false;
+            if (execution.SignalEvents.TryGetValue(test.Signal, out var queue) && queue.TryPeek(out var pending)
+                && (!pending.Fell || test.SignalSwitched))
+            {
+                triggered = true;
+                signal = pending.Message;
+            }
+
+            bool on = triggered || !test.SignalSwitched &&
+                ReadSignal((EntityManager.GetComponentData<RobotIdentity>(robot).Player, test.Signal), out signal);
             if (test.SignalOff)
             {
                 signal = default;

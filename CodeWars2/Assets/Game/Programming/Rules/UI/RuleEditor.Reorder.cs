@@ -20,6 +20,7 @@ namespace Sprint2.Programming.Rules
         {
             if (Busy || dragging || (action == null ? Current.Lines.Count : line.Actions.Count) < 2) return;
 
+            foreach (var (_, trash) in rowDeletes) trash.gameObject.SetActive(false);
             reorderSource = source;
             reorderLine = line;
             reorderAction = action;
@@ -111,7 +112,7 @@ namespace Sprint2.Programming.Rules
             float speed = Mathf.Clamp01(1 - (local.y - view.rect.yMin) / 24)
                 - Mathf.Clamp01(1 - (view.rect.yMax - local.y) / 24);
             float limit = Mathf.Max(0, Rows.rect.height - view.rect.height);
-            Rows.anchoredPosition = new Vector2(0, Mathf.Clamp(Rows.anchoredPosition.y +
+            Rows.anchoredPosition = new Vector2(Rows.anchoredPosition.x, Mathf.Clamp(Rows.anchoredPosition.y +
                 speed * 360 * Time.unscaledDeltaTime, 0, limit));
         }
 
