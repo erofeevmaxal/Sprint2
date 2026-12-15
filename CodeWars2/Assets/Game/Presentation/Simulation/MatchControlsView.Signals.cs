@@ -1,0 +1,71 @@
+using Sprint2.Programming.Execution;
+using Sprint2.Programming.Rules;
+using UnityEngine;
+
+namespace Sprint2.Presentation.Simulation
+{
+    public sealed partial class MatchControlsView
+    {
+        private static Rect SignalTray(Rect hand) =>
+            new Rect(hand.x - hand.height * 1.5f, hand.y, hand.height * 1.42f, hand.height);
+
+        private static Rect SignalButton(Rect tray, int index)
+        {
+            float step = tray.height * 0.42f;
+            float size = tray.height * 0.36f;
+            return new Rect(tray.x + tray.height * 0.11f + index % 3 * step,
+                tray.y + tray.height * 0.11f + index / 3 * step, size, size);
+        }
+
+        private void SignalPanel(Rect tray, int player, bool draw, bool down)
+        {
+            if (!draw && !down) return;
+            var runner = world.GetExistingSystemManaged<ProgramExecutorSystem>();
+            if (draw)
+            {
+                Plate(tray, new Color(0.41f, 0.48f, 0.68f), tray.height * 0.1f);
+                Plate(Inset(tray, 2), Navy, tray.height * 0.09f);
+            }
+
+            for (int i = 0; i < RuleEditor.SignalColors.Length; i++)
+            {
+                var rect = SignalButton(tray, i);
+                var color = (SignalColor)i;
+                bool hover = rect.Contains(pointer) && !Editor.Busy && !Editor.Covers(new Vector2(pointer.x, Screen.height - pointer.y));
+                if (down && hover)
+                {
+                    runner.ToggleSignal(player, color);
+                    if (runner.SignalOn(player, color)) sounds.GiveSignal(manual: true);
+                    else sounds.ClickButton();
+                }
+                if (!draw) continue;
+
+                bool on = runner.SignalOn(player, color);
+                var tint = RuleEditor.SignalColors[i];
+                float age = (float)(world.Time.ElapsedTime - runner.PulseTime(player, color));
+                float glow = 1 - Mathf.SmoothStep(0, 1, (age - 0.16f) / 0.46f);
+                var edge = on ? Color.Lerp(tint, Color.white, 0.55f) : Color.Lerp(Navy, tint, 0.58f);
+                var face = on ? tint : Color.Lerp(Navy, tint, 0.25f);
+                if (glow > 0)
+                {
+                    face = Color.Lerp(face, Color.Lerp(tint, Color.white, 0.38f), glow);
+                    edge = Color.Lerp(edge, Color.white, glow);
+                    var halo = tint;
+                    halo.a = glow * 0.8f;
+                    Plate(Inset(rect, -3 * glow), halo, rect.width * 0.24f);
+                }
+                Plate(rect, hover ? Color.white : edge, rect.width * 0.2f);
+                Plate(Inset(rect, 2), face, rect.width * 0.15f);
+                if (on)
+                {
+                    var gloss = Inset(rect, rect.width * 0.15f);
+                    gloss.height = rect.height * 0.2f;
+                    Plate(gloss, new Color(1, 1, 1, 0.32f), gloss.height / 2);
+                }
+            }
+        }
+
+        private static Rect Inset(Rect rect, float amount) =>
+            Rect.MinMaxRect(rect.xMin + amount, rect.yMin + amount, rect.xMax - amount, rect.yMax - amount);
+    }
+}

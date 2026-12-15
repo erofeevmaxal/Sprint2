@@ -10,10 +10,12 @@ namespace Sprint2.Presentation.Audio
         public AudioClip Click;
         public AudioClip Card;
         public AudioClip Block;
+        public AudioClip MarkerRemoved;
         public AudioClip Rejected;
         public AudioClip Assigned;
 
         [Header("Arena")]
+        public AudioClip Signal;
         public AudioClip Deploy;
         public AudioClip Shot;
         public AudioClip Splash;
@@ -28,6 +30,7 @@ namespace Sprint2.Presentation.Audio
         private AudioSource source;
         private int blockFrame = -1;
         private ArenaEvents previous;
+        private float nextSignal;
         private float nextShot;
         private float nextSplash;
         private float nextHit;
@@ -40,14 +43,24 @@ namespace Sprint2.Presentation.Audio
             if (blockFrame != Time.frameCount) source.PlayOneShot(Click, 0.3f);
         }
 
-        internal void PlaceBlock()
+        internal void PlaceBlock() => PlayEdit(Block);
+        internal void RemoveMarker() => PlayEdit(MarkerRemoved);
+
+        private void PlayEdit(AudioClip clip)
         {
             blockFrame = Time.frameCount;
-            source.PlayOneShot(Block, 0.77f);
+            source.PlayOneShot(clip, 0.77f);
         }
 
         internal void RejectProgram() => source.PlayOneShot(Rejected, 0.73f);
         internal void AssignProgram() => source.PlayOneShot(Assigned, 0.86f);
+
+        internal void GiveSignal(bool manual = false)
+        {
+            if (!manual && Time.unscaledTime < nextSignal) return;
+            nextSignal = Time.unscaledTime + 0.18f;
+            source.PlayOneShot(Signal, 0.65f);
+        }
 
         internal void PlayArena(in ArenaEvents current)
         {

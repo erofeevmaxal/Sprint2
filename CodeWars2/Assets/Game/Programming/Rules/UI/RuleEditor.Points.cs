@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Sprint2.Robots;
 using Sprint2.WorldObjects.Selection;
 using Unity.Entities;
 using Unity.Transforms;
@@ -13,7 +14,7 @@ namespace Sprint2.Programming.Rules
         private readonly Dictionary<Waypoint, RuleButton> pins = new();
         private readonly MapObjectTargets objects = new();
         private Action<Waypoint> placePoint;
-        private bool pickObject;
+        private bool pickObject, pickRobot;
         private Waypoint moving;
         private Waypoint chosen;
         private RuleButton remove;
@@ -29,20 +30,19 @@ namespace Sprint2.Programming.Rules
             void Assign(Waypoint marker)
             {
                 if (end) block.End = marker.Id;
-                else
-                {
-                    block.Point = marker.Id;
-                    if (block.HasTarget || block.Sight || block.Kind == BlockKind.SendSignal) block.Target = RuleTarget.Point;
-                }
+                else if (block.HasTarget || block.Sight || block.CombatEvent || block.Kind == BlockKind.SendSignal)
+                    block.SetTarget(RuleTarget.Point, marker.Id);
+                else block.Point = marker.Id;
                 done();
             }
 
             foreach (var marker in book.Points)
-                if (!marker.IsPath && (!Foundation || marker == TrainingTargetPoint))
+                if (!marker.IsPath && (!block.CombatEvent || marker.IsObject) &&
+                    (block.Kind != BlockKind.Died || marker.IsRobot) && (!Foundation || marker == TrainingTargetPoint))
                     options.Add((PointName(marker.Id), () => Assign(marker)));
 
             if (Foundation) return options.ToArray();
-            options.Add(("+ Позиция на карте", () => Pick(false)));
+            if (!block.CombatEvent) options.Add(("+ Позиция на карте", () => Pick(false)));
             options.Add(("+ Объект на карте", () => Pick(true)));
             return options.ToArray();
 
@@ -51,15 +51,17 @@ namespace Sprint2.Programming.Rules
                 Dismiss();
                 placePoint = Assign;
                 pickObject = onObject;
+                pickRobot = block.Kind == BlockKind.Died;
                 Visibility();
-                Notify(onObject ? "Выберите объект на поле · Esc для отмены" : "Укажите позицию · Esc для отмены");
+                Notify(pickRobot ? "Выберите робота на поле · Esc для отмены" :
+                    onObject ? "Выберите объект на поле · Esc для отмены" : "Укажите позицию · Esc для отмены");
             }
         }
 
         private void CancelPick()
         {
             placePoint = null;
-            pickObject = false;
+            pickObject = pickRobot = false;
             if (draftPath != null)
             {
                 draftPath = null;
@@ -95,9 +97,17 @@ namespace Sprint2.Programming.Rules
             var marker = chosen;
             if (marker == null) return;
             book.Points.Remove(marker);
+            MarkerDeleted?.Invoke();
             chosen = null;
             RebuildPins();
             Changed();
+        }
+
+        private void LayoutRobotPin(RectTransform pin, Vector2 center, float units)
+        {
+            float size = Mathf.Min(pin.rect.width / 1.3f, units * 1.15f);
+            pin.localScale = Vector3.one * (size / pin.rect.width);
+            pin.anchoredPosition = center;
         }
 
         private void UpdateObjectMarks()
@@ -105,9 +115,18 @@ namespace Sprint2.Programming.Rules
             var world = World.DefaultGameObjectInjectionWorld;
             if (world == null || !world.IsCreated) return;
             var manager = world.EntityManager;
-            foreach (var marker in book.Points)
+            bool removed = false;
+            for (int i = book.Points.Count - 1; i >= 0; i--)
             {
+                var marker = book.Points[i];
                 if (!marker.IsObject) continue;
+                if (marker.IsRobot && !manager.HasComponent<RobotIdentity>(marker.Bound))
+                {
+                    if (chosen == marker) chosen = null;
+                    book.Points.RemoveAt(i);
+                    removed = true;
+                    continue;
+                }
                 if (marker.Bound == Entity.Null)
                 {
                     objects.Refresh();
@@ -120,12 +139,15 @@ namespace Sprint2.Programming.Rules
                 pins[marker].Caption.color = present ? Active : new Color32(255, 112, 115, 255);
                 if (present) marker.Position = (Vector2)manager.GetComponentData<LocalTransform>(marker.Bound).Position.xy;
             }
+
+            if (!removed) return;
+            RebuildPins();
+            Changed();
         }
 
         internal void MapInput(Camera camera, Rect arena, Rect hand, Vector2 pointer, bool down, bool up)
         {
             if (Foundation || camera == null || dragging) return;
-            UpdateObjectMarks();
             var screen = new Vector2(pointer.x, Screen.height - pointer.y);
             bool canPlace = arena.Contains(pointer) && !hand.Contains(pointer) && !Covers(screen);
             var uv = new Vector3((pointer.x - arena.xMin) / arena.width, (arena.yMax - pointer.y) / arena.height,
@@ -140,6 +162,12 @@ namespace Sprint2.Programming.Rules
                 {
                     if (pickObject) objects.Refresh();
                     int id = pickObject ? objects.Find(point) : 0;
+                    if (pickRobot && (!objects.TryGet(id, out var robot) ||
+                        !World.DefaultGameObjectInjectionWorld.EntityManager.HasComponent<RobotIdentity>(robot.Entity)))
+                    {
+                        Notify("Выберите робота на поле.");
+                        return;
+                    }
                     if (pickObject && id == 0)
                     {
                         Notify("Здесь нет объекта. Выберите робота, блок, ворота или постройку.");
@@ -199,7 +227,14 @@ namespace Sprint2.Programming.Rules
                 var projected = camera.WorldToViewportPoint(position);
                 var rect = pair.Value.Rect;
                 rect.gameObject.SetActive(projected.x >= 0 && projected.x <= 1 && projected.y >= 0 && projected.y <= 1);
-                rect.anchoredPosition = new Vector2(projected.x * Pins.rect.width, (projected.y - 1) * Pins.rect.height);
+                var center = new Vector2(projected.x * Pins.rect.width, (projected.y - 1) * Pins.rect.height);
+                if (pair.Key.IsRobot)
+                    LayoutRobotPin(rect, center, Pins.rect.height / (2 * camera.orthographicSize));
+                else
+                {
+                    rect.localScale = Vector3.one;
+                    rect.anchoredPosition = center;
+                }
                 var tint = pair.Key.IsObject ? pair.Value.Caption.color : Gold;
                 pair.Value.image.color = chosen == pair.Key ? tint : Ink;
                 pair.Value.Caption.color = chosen == pair.Key ? Ink : tint;

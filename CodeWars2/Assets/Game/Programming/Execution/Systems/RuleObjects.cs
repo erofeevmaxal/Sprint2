@@ -13,26 +13,38 @@ namespace Sprint2.Programming.Execution
     {
         private bool LostObject(ProgramExecution execution)
         {
-            foreach (var mark in execution.RulesProgram.Objects)
+            var program = execution.RulesProgram;
+            foreach (var mark in program.DeathWatches.Values)
             {
-                if (mark.Bound == Entity.Null)
-                {
-                    var query = GetEntityQuery(ComponentType.ReadOnly<ObjectReferenceId>(), ComponentType.ReadOnly<LocalTransform>());
-                    using var objects = query.ToEntityArray(Allocator.Temp);
-                    foreach (var item in objects)
-                    {
-                        if (EntityManager.GetComponentData<ObjectReferenceId>(item).Value != mark.ObjectId) continue;
-                        mark.Bound = item;
-                        break;
-                    }
-                }
+                // A death watch can outlive its subject, but deleting a live marker cancels it.
+                BindMarker(mark);
+                if (EntityManager.Exists(mark.Bound) && program.Book.Find(mark.Id) != mark) return true;
+            }
 
+            foreach (var mark in program.References)
+            {
+                if (program.Book.Find(mark.Id) != mark) return true;
+                if (!mark.IsObject) continue;
+                BindMarker(mark);
                 // An object ID (for example a deployment slot) may be reused after destruction.
                 if (!OnField(mark.Bound, mark.ObjectId)) return true;
             }
 
             return execution.Received.Data == RuleTarget.SignalObject &&
                 !OnField(execution.Received.Object, execution.Received.ObjectId);
+        }
+
+        private void BindMarker(Waypoint mark)
+        {
+            if (mark.Bound != Entity.Null) return;
+            var query = GetEntityQuery(ComponentType.ReadOnly<ObjectReferenceId>(), ComponentType.ReadOnly<LocalTransform>());
+            using var objects = query.ToEntityArray(Allocator.Temp);
+            foreach (var item in objects)
+            {
+                if (EntityManager.GetComponentData<ObjectReferenceId>(item).Value != mark.ObjectId) continue;
+                mark.Bound = item;
+                break;
+            }
         }
 
         private bool OnField(Entity item, int id) =>
@@ -57,7 +69,9 @@ namespace Sprint2.Programming.Execution
             execution.Stopped = true;
             execution.LostAt = lostAt;
             execution.Frames.Clear();
-            if (!double.IsNegativeInfinity(lostAt)) Result(execution, false, "Потерял цель");
+            execution.Pulses.Clear();
+            execution.CombatEvents.Clear();
+            if (!double.IsNegativeInfinity(lostAt)) Result(execution, false, "Цель не определена");
         }
     }
 }

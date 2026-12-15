@@ -5,9 +5,9 @@ namespace Sprint2.Programming.Rules
 {
     public sealed partial class RuleEditor
     {
-        private static readonly string[] SignalNames = { "Красный", "Зелёный", "Синий", "Жёлтый", "Фиолетовый", "Оранжевый" };
-        private static readonly string[] ModeNames = { "Включить", "Выключить", "На время" };
-        private static readonly Color[] SignalColors =
+        private static readonly string[] SignalStates = { "Горит", "Выключен" };
+        private static readonly string[] ModeNames = { "Включить", "Выключить", "На время", "Импульс" };
+        internal static readonly Color[] SignalColors =
         {
             new Color32(255, 104, 119, 255), new Color32(106, 250, 159, 255), new Color32(109, 202, 255, 255),
             new Color32(255, 227, 87, 255), new Color32(214, 159, 255, 255), new Color32(255, 167, 80, 255)

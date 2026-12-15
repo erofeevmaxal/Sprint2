@@ -47,12 +47,12 @@ namespace Sprint2.Programming.Execution
         private void TrackPath(ProgramExecution execution, Entity entity, Entity robot)
         {
             var action = execution.Path;
-            bool valid = action.Block.Valid(action.Book, execution.ActiveLine.Test);
+            bool valid = execution.ActiveLine.ValidAction(action.Block, action.Book);
             execution.NextVertex.TryGetValue(action, out int index);
             int count = !valid ? 0 : action.Block.End == 0 ? action.Book.Find(action.Block.Point).Vertices.Count : 2;
             bool finished = !execution.Waiting && execution.LastActionSucceeded && index + 1 == count;
             if (valid && (action.Block.WholePath && !finished ||
-                FirstMatch(execution.RulesProgram, robot, out _, out _, out _) == execution.ActiveLine))
+                FirstMatch(execution.RulesProgram, execution, robot, false, out _, out _, out _) == execution.ActiveLine))
             {
                 if (!execution.Waiting) return;
                 var block = action.Block;

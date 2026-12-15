@@ -13,37 +13,56 @@ namespace Sprint2.Programming.Execution
     {
         private void SelectLine(ChooseLine program, ProgramExecution execution, Entity robot)
         {
-            execution.ActiveLine = FirstMatch(program, robot, out var target, out var signal, out var body);
+            execution.ActiveLine = FirstMatch(program, execution, robot, true, out var target, out var signal, out var body);
             execution.ConditionTarget = target;
-            // Keep the position at detection time, even if a later command waits before sending it.
-            var test = execution.ActiveLine?.Test;
-            execution.ConditionPosition = target != Entity.Null && test != null ? Position(target) :
-                test?.NeedsPoint == true ? (float2)program.Book.Find(test.Point).Position : default;
+            var test = execution.ActiveLine?.Predicate;
+            execution.ConditionPosition = test?.NeedsPoint == true && !test.CombatEvent && target == Entity.Null
+                ? (float2)program.Book.Find(test.Point).Position : default;
             execution.Received = signal;
             if (body != null) execution.Frames.Add(new ExecutionFrame(body, 1));
         }
 
-        private RuleLine FirstMatch(ChooseLine program, Entity robot, out Entity target, out RuleSignal signal,
-            out Model.Commands.SequenceCommand sequence)
+        private RuleLine FirstMatch(ChooseLine program, ProgramExecution execution, Entity robot, bool select,
+            out Entity target, out RuleSignal signal, out Model.Commands.SequenceCommand sequence)
         {
             target = Entity.Null;
             signal = default;
+            sequence = null;
+            if (select) execution.ActivePulse = false;
+            int checkedPulses = 0;
+            RuleLine chosen = null;
+
             foreach (var (line, body) in program.Lines)
             {
-                if (!line.Valid(program.Book)) continue;
-                if (line.Test.Kind == BlockKind.Signal)
-                {
-                    if (!Receive(line, robot, out var message)) continue;
-                    target = Entity.Null;
-                    if (line.Actions.Exists(action => action.UsesSignal)) signal = message;
-                }
-                else if (!Matches(line.Test, program.Book, robot, out target)) continue;
+                var test = line.Predicate;
+                bool tracking = !select && execution.ActiveLine == line;
+                bool pulse = tracking && execution.ActivePulse;
+                RuleSignal message = default;
+                bool received = line.SignalTest == null || pulse ||
+                    Receive(line, robot, execution, out message, out pulse);
+                if (pulse && select) checkedPulses |= 1 << (int)line.SignalTest.Signal;
 
+                Entity subject = Entity.Null;
+                bool matches = test.Kind == BlockKind.Signal || (test.CombatEvent
+                    ? tracking || CombatMatches(execution, test, out subject)
+                    : Matches(test, program.Book, robot, out subject));
+                if (select && test.CombatEvent) execution.CombatEvents.Remove(test);
+                if (!received || !matches) continue;
+
+                chosen = line;
+                target = subject;
+                if (select) execution.ActivePulse = pulse;
+                if (line.SignalTest != null && line.Actions.Exists(action => action.UsesSignal)) signal = message;
                 sequence = body;
-                return line;
+                break;
             }
-            sequence = null;
-            return null;
+
+            // A scan can try several rows of one color. It consumes only one message per color.
+            // Path interruption probes never consume pending events.
+            if (checkedPulses != 0)
+                foreach (var pair in execution.Pulses)
+                    if ((checkedPulses & (1 << (int)pair.Key)) != 0) pair.Value.Dequeue();
+            return chosen;
         }
 
         private bool Matches(RuleBlock test, RuleBook book, Entity robot, out Entity target)

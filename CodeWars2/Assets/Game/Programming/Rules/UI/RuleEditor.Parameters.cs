@@ -24,13 +24,13 @@ namespace Sprint2.Programming.Rules
                 Parameters(tiles[block].Rect, line, block, test);
             }
 
-            void FieldRow(string label, string value, (string, Action)[] options)
+            void FieldRow(string label, string value, (string, Action)[] options, bool missing = false)
             {
                 var title = ButtonAt(Form, 10, y, 74, 33, label, Color.clear, null);
                 LeftText(title, 74);
 
                 RuleButton field = null;
-                field = ButtonAt(Form, 88, y, 160, 33, value, Field,
+                field = ButtonAt(Form, 88, y, 160, 33, value, missing ? Error : Field,
                     () => ShowOptions(field.Rect, options, value), "Down");
                 LeftText(field, 128);
                 field.Caption.rectTransform.anchoredPosition = new Vector2(-6, 0);
@@ -45,17 +45,18 @@ namespace Sprint2.Programming.Rules
             }
 
             FieldRow(test ? "Условие" : "Действие", Label(kind), Kinds(line, block, test));
-            if (block.HasTarget || block.Sight && !Foundation)
+            if (block.HasTarget || block.Sight && !Foundation || block.CombatEvent)
             {
-                string value = block.CanTarget(block.Target, line.Test, book) ? TargetLabel(block) : "Выберите объект или позицию";
-                FieldRow(block.Sight ? "Кого" : "Куда", value, TargetOptions(line, block, RefreshParameters));
+                string value = line.Allows(block, block.Target, book) ? TargetLabel(line, block) : "Выберите объект или позицию";
+                FieldRow(block.CombatEvent ? "Кто" : block.Sight ? "Кого" : "Куда", value,
+                    TargetOptions(line, block, RefreshParameters), block.NeedsPoint && book.Find(block.Point) == null);
             }
             if (kind == AtPoint || kind == Patrol && InCourse)
                 FieldRow(kind == Patrol ? "От" : "Метка", PointName(block.Point), PointOptions(block, false, RefreshParameters));
             if (kind == Patrol)
             {
                 if (InCourse) FieldRow("До", PointName(block.End), PointOptions(block, true, RefreshParameters));
-                else FieldRow("Путь", block.End != 0 ? Caption(block) : block.Point == 0 ? "Задайте путь" : PointName(block.Point),
+                else FieldRow("Путь", block.End != 0 ? Caption(line, block) : block.Point == 0 ? "Задайте путь" : PointName(block.Point),
                     PathOptions(block, RefreshParameters));
                 FieldRow("Режим", block.WholePath ? "Весь сразу" : "Пока условие", new (string, Action)[]
                 {
@@ -67,13 +68,18 @@ namespace Sprint2.Programming.Rules
             {
                 SignalRow(block, y, RefreshParameters);
                 y += 41;
-                if (kind == SendSignal)
+                if (kind == Signal)
+                {
+                    FieldRow("Состояние", SignalStates[block.SignalOff ? 1 : 0], Choices(SignalStates,
+                        i => { block.Mode = i == 0 ? SignalMode.On : SignalMode.Off; RefreshParameters(); }));
+                }
+                else
                 {
                     FieldRow("Режим", ModeNames[(int)block.Mode], Choices(ModeNames,
                         i => { block.Mode = (SignalMode)i; RefreshParameters(); }));
                     if (block.Mode != SignalMode.Off)
                     {
-                        FieldRow("Данные", block.SendsData ? DataLabel(block) : "+ Информация",
+                        FieldRow("Данные", block.SendsData ? DataLabel(line, block) : "Без данных",
                             TargetOptions(line, block, RefreshParameters));
                     }
                 }
@@ -90,19 +96,23 @@ namespace Sprint2.Programming.Rules
                 });
             }
 
-            if (!Foundation && (block.Sight || kind is Move or Retreat or AtPoint or Wait ||
+            if (!Foundation && (block.Sight || block.CombatEvent || kind is Move or Retreat or AtPoint or Wait ||
                 kind == SendSignal && block.Mode == SignalMode.Timed))
             {
                 string label = kind switch
                 {
+                    Move when block.ForwardMove => "Секунды",
                     Wait or SendSignal => "Секунды",
+                    Damaged or Died => "Где",
                     AtPoint or Enemy or Nearby => "Радиус",
                     _ => "Дистанция"
                 };
-                string Value(int amount) => kind is Wait or SendSignal ? amount.ToString()
+                string Value(int amount) => block.ForwardMove || kind is Wait or SendSignal ? amount.ToString()
+                    : block.CombatEvent ? amount == 0 ? "Где угодно" : $"В радиусе {amount} кл."
                     : block.Sight && amount == 0 ? "Без ограничения" : $"{amount} кл.";
                 var values = new List<(string, Action)>();
-                for (int i = kind == Move || block.Sight ? 0 : 1; i <= 20; i++)
+                int minimum = kind == Move && !block.ForwardMove || block.Sight || block.CombatEvent ? 0 : 1;
+                for (int i = minimum; i <= 20; i++)
                 {
                     int value = i;
                     values.Add((Value(value), () => { block.Amount = value; RefreshParameters(); }));
@@ -120,10 +130,16 @@ namespace Sprint2.Programming.Rules
                 y += 46;
             }
 
-            if (!Foundation) ButtonAt(Form, 10, y, test ? 116 : 70, 33, test ? "Удалить строку" : "Удалить", Error, () =>
+            string delete = test ? line.Paired ? "Удалить условие" : "Удалить строку" : "Удалить";
+            if (!Foundation) ButtonAt(Form, 10, y, test ? 142 : 70, 33, delete, Error, () =>
             {
-                if (test) Current.Lines.Remove(line);
-                else line.Actions.Remove(block);
+                if (!test) line.Actions.Remove(block);
+                else if (!line.Paired) Current.Lines.Remove(line);
+                else
+                {
+                    if (block == line.Test) line.Test = line.Second;
+                    line.Second = new RuleBlock();
+                }
                 Changed();
             }).Caption.resizeTextMaxSize = 13;
             var ok = ButtonAt(Form, 185, y, 63, 33, "Готово", Done, Dismiss);
@@ -141,7 +157,10 @@ namespace Sprint2.Programming.Rules
             Patrol => block.WholePath ? "Сначала доедет до конца пути,\nпотом проверит условия."
                 : "При смене строки запомнит,\nк какой вершине ехал.",
             Stop => "Остановится до назначения\nновой программы.",
-            Signal => "Сработает, пока у команды\nвключён сигнал этого цвета.",
+            Signal when block.SignalOff => "Сработает, если сигнал выключен\nи нет нового импульса.",
+            Signal => "Сработает при включённом сигнале\nили один раз на каждый импульс.",
+            SendSignal when block.Mode == SignalMode.Pulse => "Каждый робот получит импульс\nодин раз при проверке условия.",
+            Move when block.ForwardMove => "Поедет прямо в направлении,\nкуда повёрнут робот.",
             Move when block.Amount == 0 => "Подъедет к позиции или\nвплотную к объекту.",
             Move => $"Остановится за {block.Amount} кл. до объекта\nили позиции.",
             Retreat => $"Отъедет от объекта или позиции\nминимум на {block.Amount} кл.",
@@ -153,20 +172,21 @@ namespace Sprint2.Programming.Rules
             var options = new List<(string, Action)>();
             void Choice(string label, RuleTarget value)
             {
-                if (block.CanTarget(value, line.Test, book) && (!Foundation || TrainingTargetAllowed(value)))
-                    options.Add((label, () => { block.Target = value; block.Point = 0; done(); }));
+                if (line.Allows(block, value, book) && (!Foundation || TrainingTargetAllowed(value)))
+                    options.Add((label, () => { block.SetTarget(value); done(); }));
             }
 
             if (block.Kind == SendSignal)
                 options.Add(("Без данных", () => { block.Point = 0; block.Target = default; done(); }));
-            Choice("Вперёд", RuleTarget.Forward);
-            Choice("Объект условия", RuleTarget.Condition);
+            Choice("Моя позиция", RuleTarget.SelfPosition);
+            Choice(ConditionName(line.Predicate), RuleTarget.Condition);
             Choice("Позиция условия", RuleTarget.ConditionPosition);
             Choice("Цель из сигнала", RuleTarget.Signal);
-            Choice("Любой робот", RuleTarget.Any);
-            Choice(block.Sight ? "Чужой робот" : "Ближайший враг", RuleTarget.Enemy);
-            Choice(block.Sight ? "Свой робот" : "Ближайший союзник", RuleTarget.Ally);
-            if (block.CanTarget(RuleTarget.Point, line.Test, book)) options.AddRange(PointOptions(block, false, done));
+            Choice("Вперёд", RuleTarget.Forward);
+            Choice(block.CombatEvent ? "Любой" : "Любой робот", RuleTarget.Any);
+            Choice(block.CombatEvent ? "Чужой" : block.Sight ? "Чужой робот" : "Ближайший враг", RuleTarget.Enemy);
+            Choice(block.CombatEvent ? "Свой" : block.Sight ? "Свой робот" : "Ближайший союзник", RuleTarget.Ally);
+            if (line.Allows(block, RuleTarget.Point, book)) options.AddRange(PointOptions(block, false, done));
             return options.ToArray();
         }
     }

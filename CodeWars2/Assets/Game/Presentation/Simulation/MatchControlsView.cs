@@ -22,6 +22,7 @@ namespace Sprint2.Presentation.Simulation
             sounds = GetComponent<MatchSounds>();
             Editor.ButtonClicked += sounds.ClickButton;
             Editor.BlockPlaced += sounds.PlaceBlock;
+            Editor.MarkerDeleted += sounds.RemoveMarker;
             Editor.ProgramDeleted += RemoveProgram;
         }
 
@@ -68,6 +69,7 @@ namespace Sprint2.Presentation.Simulation
             {
                 Editor.ButtonClicked -= sounds.ClickButton;
                 Editor.BlockPlaced -= sounds.PlaceBlock;
+                Editor.MarkerDeleted -= sounds.RemoveMarker;
             }
             Editor.ProgramDeleted -= RemoveProgram;
             Disconnect();

@@ -17,10 +17,14 @@ namespace Sprint2.Programming.Execution
         protected override void OnUpdate()
         {
             double now = SystemAPI.Time.ElapsedTime;
+            bool hasReports = SystemAPI.TryGetSingletonBuffer<WorldObjects.Combat.CombatEvent>(out var reports);
             if (SystemAPI.TryGetSingleton<Match.MatchState>(out var match) && signalRound != match.RoundNumber)
             {
                 signalRound = match.RoundNumber;
                 signals.Clear();
+                manual.Clear();
+                pulseTimes.Clear();
+                if (hasReports) reports.Clear();
             }
 
             foreach (var (execution, entity) in SystemAPI.Query<ProgramExecution>().WithEntityAccess())
@@ -28,7 +32,7 @@ namespace Sprint2.Programming.Execution
                 if (execution.Program == null || execution.Warning != null) continue;
 
                 var robot = EntityManager.GetComponentData<ProgramExecutor>(entity).Robot;
-                if (execution.Stopped || execution.RulesProgram?.Lines.Count == 0) continue;
+                if (!double.IsNegativeInfinity(execution.LostAt) || execution.RulesProgram?.Lines.Count == 0) continue;
                 if (execution.RulesProgram != null)
                 {
                     if (LostObject(execution))
@@ -36,6 +40,8 @@ namespace Sprint2.Programming.Execution
                         Halt(execution, entity, robot, now);
                         continue;
                     }
+                    if (execution.Stopped) continue;
+                    if (hasReports && reports.Length > 0) ObserveCombat(execution, robot, reports);
                     if (execution.Path != null) TrackPath(execution, entity, robot);
                 }
                 TrackWaypoint(execution, entity, robot);
@@ -49,6 +55,9 @@ namespace Sprint2.Programming.Execution
                     execution.Warning = error.Message;
                 }
             }
+
+            if (hasReports) reports.Clear();
+            if (outgoing.Count > 0) DeliverPulses();
         }
 
         private void Advance(ProgramExecution execution, Entity entity, Entity robot, double now)
@@ -143,6 +152,7 @@ namespace Sprint2.Programming.Execution
                 case PointMovementCommand pointMovement:
                     return MovePoint(pointMovement, execution, context, entity, robot);
                 case MoveCommand move:
+                    execution.LastRuleStep = move;
                     EntityManager.SetComponentData(entity, new MoveIntent { Limit = move.Limit, Amount = move.Amount });
                     EntityManager.SetComponentEnabled<MoveIntent>(entity, true);
                     Request(execution, entity);

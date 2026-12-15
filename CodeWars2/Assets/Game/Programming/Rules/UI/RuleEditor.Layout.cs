@@ -108,43 +108,58 @@ namespace Sprint2.Programming.Rules
         {
             workshopTile = workshopField = null;
             tiles.Clear();
+            conditionButtons.Clear();
+            rowDeletes.Clear();
             ResetChildren(Rows);
-            float maxWidth = Mathf.Min(630, Root.rect.width - 92);
-            int perLine = Mathf.Max(2, Mathf.FloorToInt((maxWidth - 118) / Step));
+            float gutter = Foundation || Current.Lines.Count == 0 ? 0 : DeleteSize;
+            float maxWidth = Mathf.Min(630, Root.rect.width - 92 - gutter);
             float width = 270, y = 0;
             bool afterAlways = false;
             for (int i = 0; i < Current.Lines.Count; i++)
             {
                 int index = i;
                 var line = Current.Lines[index];
-                RuleButton number = null;
-                number = ButtonAt(Rows, 0, y, 25, Tile, (index + 1).ToString(), Ink, () => RowMenu(line, index, number.Rect));
-                string tip = afterAlways ? "Строка после «Всегда» не сработает." : "Порядок и удаление строки";
+                var number = ButtonAt(Rows, 0, y, 25, Tile, (index + 1).ToString(), Ink, null);
+                number.image.raycastTarget = true;
+                if (!Foundation) AddRowDelete(number.Rect, line);
                 if (afterAlways) number.Caption.color = Gold;
-                afterAlways |= line.Test.Kind == BlockKind.Always;
+                afterAlways |= line.Test.Kind == BlockKind.Always && !line.Paired;
                 if (FocusRowButton(index, -1, WorkshopPart.Priority)) MarkWorkshopButton(number);
                 if (Foundation && (TrainingSession.Stage != TrainingStage.DefeatRobot || Current.Lines.Count != 2))
                     number.interactable = false;
-                else
-                {
-                    number.Press = screen => BeginReorder(number, line, null, screen);
-                    Tooltip(number, () => tip);
-                }
+                else number.Press = screen => BeginReorder(number, line, null, screen);
+
                 Tag(28, y, "если", Blue);
                 DrawTile(line, line.Test, true, 50, y);
-                Tag(99, y, "то", Teal);
-                for (int column = 0; column <= line.Actions.Count; column++)
+                RuleButton addCondition = null;
+                float start = 121;
+                if (line.Paired)
+                {
+                    Tag(99, y, "и", Blue);
+                    DrawTile(line, line.Second, true, 121, y);
+                    start += 71;
+                }
+                else if (!Foundation && !InCourse && line.Test.Kind != BlockKind.Empty)
+                {
+                    addCondition = AddTile(50 + Step, y, source => AddCondition(line, source));
+                    start += Step;
+                }
+                Tag(start - 22, y, "то", Teal);
+                int perLine = Mathf.Max(1, Mathf.FloorToInt((maxWidth - start + 3) / Step));
+                bool canAdd = !line.Actions.Exists(action => action.Kind == BlockKind.Stop) &&
+                    (!Foundation || line.Test.Kind != BlockKind.Empty && line.Actions.Count == 0);
+                int columns = line.Actions.Count + (canAdd ? 1 : 0);
+                for (int column = 0; column < columns; column++)
                 {
                     if (column > 0 && column % perLine == 0) y += Step;
-                    float x = 121 + column % perLine * Step;
+                    float x = start + column % perLine * Step;
                     width = Mathf.Max(width, x + Tile);
-                    if (column == line.Actions.Count)
-                    {
-                        if (!Foundation || (line.Test.Kind != BlockKind.Empty && line.Actions.Count == 0))
-                            AddAction(line, x, y);
-                    }
+                    if (column == line.Actions.Count) AddAction(line, x, y);
                     else DrawTile(line, line.Actions[column], false, x, y);
                 }
+
+                if (addCondition != null)
+                    conditionButtons.Add(new ConditionButton(Rows, tiles[line.Test].Rect, addCondition.Rect));
                 y += Step + 2;
             }
 
@@ -158,10 +173,11 @@ namespace Sprint2.Programming.Rules
             add.gameObject.SetActive(!Foundation || Current.Lines.Count == 0 ||
                 (TrainingSession.Stage == TrainingStage.DefeatRobot && Current.Lines.Count < 2));
             if (FocusRowButton(Current.Lines.Count, -1, WorkshopPart.Row)) MarkWorkshopButton(add);
-            Tooltip(add, () => "Добавить строку");
             Rows.sizeDelta = new Vector2(width, y + (add.gameObject.activeSelf ? Tile : 0));
             float height = Mathf.Min(Rows.rect.height, Mathf.Max(110, Root.rect.height - 305));
-            Panel.sizeDelta = new Vector2(width + 24, height + (Foundation ? 65 : 106));
+            var viewport = (RectTransform)Rows.parent;
+            viewport.offsetMin = new Vector2(12 + gutter, viewport.offsetMin.y);
+            Panel.sizeDelta = new Vector2(width + 24 + gutter, height + (Foundation ? 65 : 106));
             Clear.interactable = Current.Lines.Count > 0;
         }
 

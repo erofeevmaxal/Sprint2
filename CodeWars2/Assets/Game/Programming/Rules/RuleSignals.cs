@@ -4,7 +4,7 @@ using Unity.Mathematics;
 namespace Sprint2.Programming.Rules
 {
     public enum SignalColor { Red, Green, Blue, Yellow, Purple, Orange }
-    public enum SignalMode { On, Off, Timed }
+    public enum SignalMode { On, Off, Timed, Pulse }
 
     internal struct RuleSignal
     {

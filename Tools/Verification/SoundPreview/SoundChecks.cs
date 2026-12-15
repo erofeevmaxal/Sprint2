@@ -41,9 +41,9 @@ public static class SoundChecks
             Check(click && click.clip == sounds.Click && !click.playOnAwake && Mathf.Approximately(click.volume, 0.3f),
                 "Start menu click");
             var clips = new[] { sounds.Click, sounds.Card, sounds.Block, sounds.Rejected, sounds.Deploy, sounds.Assigned,
-                sounds.Shot, sounds.Splash, sounds.Hit, sounds.Destroyed, sounds.Victory, sounds.Defeat, sounds.Draw };
+                sounds.Shot, sounds.Splash, sounds.Hit, sounds.Destroyed, sounds.Victory, sounds.Defeat, sounds.Draw, sounds.Signal };
             string[] names = { "Click_014", "Card_005", "Block_001", "Rejected_042", "Deploy_056", "Assigned_031", "Shot_035",
-                "Splash_032", "Hit_040", "Destroyed_043", "Victory_027", "Defeat_075", "Draw_078" };
+                "Splash_032", "Hit_040", "Destroyed_043", "Victory_027", "Defeat_075", "Draw_078", "Signal" };
             for (int i = 0; i < clips.Length; i++)
             {
                 var clip = clips[i];
@@ -56,7 +56,7 @@ public static class SoundChecks
         finally { EditorSceneManager.ClosePreviewScene(scene); }
 
         CheckEvents();
-        return "PASS: Main, menu click, listener, 2D source, 13 stereo PCM clips, shot, splash, damage and destruction events";
+        return "PASS: Main, menu click, listener, 2D source, 14 stereo PCM clips, shot, splash, damage and destruction events";
     }
 
     private static void CheckEvents()

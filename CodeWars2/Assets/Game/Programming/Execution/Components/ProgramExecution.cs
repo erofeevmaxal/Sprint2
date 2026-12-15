@@ -27,6 +27,12 @@ namespace Sprint2.Programming.Execution
         internal Rules.ChooseLine RulesProgram;
         internal Rules.RuleLine ActiveLine;
         internal Rules.RuleSignal Received;
+        internal readonly Dictionary<Rules.SignalColor, Queue<Rules.RuleSignal>> Pulses = new();
+        internal readonly Dictionary<Rules.RuleBlock, Entity> CombatEvents = new();
+        internal bool ActivePulse;
+        internal uint SignalSequence;
+        internal Rules.SignalColor SentColor;
+        internal bool SentOff;
         internal readonly Dictionary<Rules.RuleAction, int> NextVertex = new();
         internal Rules.RuleAction Path;
         internal Entity ConditionTarget;
@@ -45,6 +51,9 @@ namespace Sprint2.Programming.Execution
                 ? program.InitialState.Body.Commands[0] as Rules.ChooseLine : null;
             ActiveLine = null;
             Received = default;
+            Pulses.Clear();
+            CombatEvents.Clear();
+            ActivePulse = false;
             NextVertex.Clear();
             Path = null;
             Warning = null;

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Sprint2.Match;
 using Sprint2.Programming.Execution;
+using Sprint2.Programming.Rules;
 using Sprint2.Robots;
 using Sprint2.Robots.Shooting;
 using Sprint2.Training;
@@ -19,6 +20,13 @@ namespace Sprint2.Presentation.Simulation
             internal float Stamina;
             internal double ChangedAt = double.NegativeInfinity;
             internal double Loss = double.NegativeInfinity;
+            internal float LostShownAt = float.NegativeInfinity;
+            internal uint SignalSequence;
+            internal float PulseAt = float.NegativeInfinity;
+            internal SignalColor PulseColor;
+            internal bool PulseOff;
+            internal Vector3 PulseOrigin;
+            internal Vector3 PulseForward;
             internal float Reveal;
             internal int Frame;
         }
@@ -75,14 +83,6 @@ namespace Sprint2.Presentation.Simulation
                     manager.HasComponent<ProgramExecutor>(entity))
                 {
                     int slot = manager.GetComponentData<ProgramExecutor>(entity).ProgramSlot;
-                    var execution = manager.GetComponentObject<ProgramExecution>(entity);
-                    if (hud.Loss != execution.LostAt)
-                    {
-                        hud.Loss = execution.LostAt;
-                        if (now - hud.Loss < 1.5) sounds?.RejectProgram();
-                    }
-                    if (now - hud.Loss < 1.5) DrawLostTarget(arena, center, (float)(now - hud.Loss));
-
                     bool highlight = carrying;
                     if (slot >= 0 || highlight)
                     {

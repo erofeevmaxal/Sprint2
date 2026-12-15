@@ -117,19 +117,19 @@ namespace Sprint2.Programming.Rules
         private void Confirm(RectTransform source, string caption, Action yes) =>
             Menu(source, (caption, () => { Dismiss(); yes(); }), ("Отмена", Dismiss));
 
-        private void RowMenu(RuleLine line, int index, RectTransform source)
+        private void AddCondition(RuleLine line, RectTransform source)
         {
-            void Move(int offset)
+            if (line.Test.Kind == BlockKind.Signal)
             {
-                Current.Lines.RemoveAt(index);
-                Current.Lines.Insert(index + offset, line);
-                Changed();
+                line.Second = new RuleBlock();
+                Choose(source, line, line.Second, true);
+                return;
             }
 
-            Menu(source,
-                (index > 0 ? "Переместить выше" : null, () => Move(-1)),
-                (index + 1 < Current.Lines.Count ? "Переместить ниже" : null, () => Move(1)),
-                (Foundation ? null : "Удалить строку", () => { Current.Lines.Remove(line); Changed(); }));
+            line.Second = new RuleBlock(BlockKind.Signal);
+            Changed();
+            BlockPlaced?.Invoke();
+            Parameters(tiles[line.Second].Rect, line, line.Second, true);
         }
     }
 }

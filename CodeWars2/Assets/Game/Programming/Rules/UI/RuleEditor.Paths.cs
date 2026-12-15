@@ -78,14 +78,15 @@ namespace Sprint2.Programming.Rules
                 if (path.IsPath) BuildPath(path);
             if (draftPath == null) return;
             BuildPath(draftPath);
-            float x = Pins.rect.width / 2;
-            undoVertex = ButtonAt(Pins, x - 123, 58, 112, 34, "Шаг назад", Item, () =>
+            undoVertex = ButtonAt(Pins, -116, EditorTop, 112, 34, "Шаг назад", Item, () =>
             {
                 draftPath.Vertices.RemoveAt(draftPath.Vertices.Count - 1);
                 RebuildPins();
             });
             undoVertex.interactable = draftPath.Vertices.Count > 0;
-            finishPath = ButtonAt(Pins, x - 6, 58, 130, 34, $"Готово · {draftPath.Vertices.Count}", Done, FinishPath);
+            finishPath = ButtonAt(Pins, 4, EditorTop, 112, 34, "Готово", Done, FinishPath);
+            undoVertex.Rect.anchorMin = undoVertex.Rect.anchorMax = new Vector2(0.5f, 1);
+            finishPath.Rect.anchorMin = finishPath.Rect.anchorMax = new Vector2(0.5f, 1);
             finishPath.Caption.color = Ink;
             finishPath.interactable = draftPath.Vertices.Count >= 2;
         }
@@ -125,7 +126,10 @@ namespace Sprint2.Programming.Rules
                     var pos = new Vector2(uv.x * Pins.rect.width, (uv.y - 1) * Pins.rect.height);
                     var node = view.Nodes[i];
                     node.Rect.anchoredPosition = pos + (mark != null ? Vector2.up * 29 : Vector2.zero);
-                    node.image.color = mark == null && v.Marker != 0 ? Error : view.Path == chosen ? Blue : Ink;
+                    bool missing = mark == null && v.Marker != 0;
+                    bool highlighted = !missing && view.Path == chosen;
+                    node.image.color = missing ? Error : highlighted ? Gold : Ink;
+                    node.Caption.color = highlighted ? Ink : Gold;
                     if (i > 0)
                     {
                         var arrow = view.Arrows[i - 1];

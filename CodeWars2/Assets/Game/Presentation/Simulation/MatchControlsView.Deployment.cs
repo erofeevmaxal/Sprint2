@@ -92,10 +92,13 @@ namespace Sprint2.Presentation.Simulation
             var deployment = world.EntityManager.GetBuffer<PlayerDeployment>(match, true)[player];
             var roster = world.EntityManager.GetBuffer<RobotRosterEntry>(match, true);
             var hand = HandBounds(arena, roster.Length);
+            var tray = SignalTray(hand);
+            var controls = Rect.MinMaxRect(tray.xMin, hand.yMin, hand.xMax, hand.yMax);
+            SignalPanel(tray, player, draw, down);
             if (!draw)
             {
                 CheckAssignment();
-                Editor.MapInput(camera, arena, hand, pointer, down, up && !overLesson);
+                Editor.MapInput(camera, arena, controls, pointer, down, up && !overLesson);
                 if (down && !Editor.Busy)
                 {
                     draggingProgram = Editor.PressTab(Mouse.current.position.ReadValue());
@@ -143,11 +146,12 @@ namespace Sprint2.Presentation.Simulation
             bool moved = carrying || Vector2.Distance(pointer, dragStart) >= 5;
             if (!draw && moved && (draggingRobot >= 0 || draggingProgram >= 0)) Editor.SetDragging(true);
             if (!draw && draggingProgram >= 0 && moved)
-                UpdateProgramDrag(arena, hand, camera, player);
+                UpdateProgramDrag(arena, controls, camera, player);
 
             if (draw)
             {
                 DrawProgramFeedback(arena, camera);
+                DrawRobotFeedback(arena, camera, player, controls);
                 if (training && !TrainingSession.Advanced && TrainingSession.Stage == TrainingStage.AssignRule &&
                     lessonArena.Shooter != Entity.Null && Editor.Rail.childCount > 0)
                     DrawTrainingDragGuide(ScreenRect((RectTransform)Editor.Rail.GetChild(0)),
@@ -177,7 +181,7 @@ namespace Sprint2.Presentation.Simulation
             }
             if (draggingProgram >= 0 && moved)
                 DropProgram(player);
-            else if (draggingRobot >= 0 && moved && arena.Contains(pointer) && !hand.Contains(pointer))
+            else if (draggingRobot >= 0 && moved && arena.Contains(pointer) && !controls.Contains(pointer))
             {
                 var uv = new Vector3((pointer.x - arena.xMin) / arena.width,
                     (arena.yMax - pointer.y) / arena.height, -camera.transform.position.z);

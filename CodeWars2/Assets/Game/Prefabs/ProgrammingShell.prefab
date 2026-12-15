@@ -570,6 +570,8 @@ MonoBehaviour:
   Click: {fileID: 8300000, guid: 93adff18e69f4fbabe8464d0c5ca875c, type: 3}
   Card: {fileID: 8300000, guid: a3d9ca4f7c36f8d0e349f07d52a542b5, type: 3}
   Block: {fileID: 8300000, guid: e6f279f60d51da87c9efaf57d6ee1755, type: 3}
+  Signal: {fileID: 8300000, guid: c690ac48efe24b7386e23b78f05a031a, type: 3}
+  MarkerRemoved: {fileID: 8300000, guid: d6a87387bd6741b1969d1691316472f6, type: 3}
   Rejected: {fileID: 8300000, guid: f28e9300557fb3b203ef9cd1d8533ef0, type: 3}
   Assigned: {fileID: 8300000, guid: 4e9f4faa8a9ebb2a1bfe3b54787304b5, type: 3}
   Deploy: {fileID: 8300000, guid: 89f6957b70775afe843460972c9978a2, type: 3}

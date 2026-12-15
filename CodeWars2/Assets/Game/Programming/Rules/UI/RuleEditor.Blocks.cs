@@ -11,7 +11,8 @@ namespace Sprint2.Programming.Rules
         internal static string Label(BlockKind kind) => kind switch
         {
             Enemy or Nearby => "Вижу", Signal => "Сигнал", SendSignal => "Дать сигнал",
-            AtPoint => "У метки", Always => "Всегда", Move => "Ехать к", Retreat => "Отступать от",
+            Damaged => "Получил урон", Died => "Робот умер",
+            AtPoint => "У метки", Always => "Всегда", Move => "Ехать", Retreat => "Отступать от",
             Patrol => "Перемещение по пути", Explore => "Исследовать", Stop => "Стоп",
             Turn => "Повернуться в сторону",
             Shoot => "Стрелять", Wait => "Ждать", _ => "Заменить блок"
@@ -19,54 +20,51 @@ namespace Sprint2.Programming.Rules
 
         private string Mark(int id) => book.Find(id)?.Name ?? "?";
 
-        private string TargetLabel(RuleBlock block, bool compact = false) => block.Target switch
+        private static string ConditionName(RuleBlock test) => test.Kind switch
         {
+            Damaged => "Получивший урон",
+            Enemy or Nearby => "Увиденный",
+            _ => "Объект условия"
+        };
+
+        private string TargetLabel(RuleLine line, RuleBlock block, bool compact = false) => block.Target switch
+        {
+            RuleTarget.SelfPosition => "Моя позиция",
             RuleTarget.Forward => "Вперёд",
             RuleTarget.Point => compact ? Mark(block.Point) : PointName(block.Point),
-            RuleTarget.Enemy => compact ? "Враг" : block.Sight ? "Чужой робот" : "Ближайший враг",
-            RuleTarget.Ally => compact ? "Свой" : block.Sight ? "Свой робот" : "Ближайший союзник",
-            RuleTarget.Any => compact ? "Любой" : "Любой робот",
+            RuleTarget.Enemy => block.CombatEvent ? "Чужой" : compact ? "Враг" : block.Sight ? "Чужой робот" : "Ближайший враг",
+            RuleTarget.Ally => compact || block.CombatEvent ? "Свой" : block.Sight ? "Свой робот" : "Ближайший союзник",
+            RuleTarget.Any => compact || block.CombatEvent ? "Любой" : "Любой робот",
             RuleTarget.Signal => compact ? "Сигнал" : "Цель из сигнала",
             RuleTarget.ConditionPosition => compact ? "Позиц." : "Позиция условия",
-            RuleTarget.Condition => compact ? "Объект" : "Объект условия",
+            RuleTarget.Condition => compact && line.Predicate.Kind == Damaged ? "Ранен" : ConditionName(line.Predicate),
             _ => compact ? "?" : "Выберите объект или позицию"
         };
 
-        private string DataLabel(RuleBlock block) => block.Point != 0 ? PointName(block.Point) : TargetLabel(block);
+        private string DataLabel(RuleLine line, RuleBlock block) => block.Point != 0 ? PointName(block.Point) : TargetLabel(line, block);
 
-        private string Caption(RuleBlock block) => block.Kind switch
+        private string Caption(RuleLine line, RuleBlock block) => block.Kind switch
         {
-            Enemy or Nearby => TargetLabel(block, true) + (block.Amount > 0 ? " " + block.Amount : ""),
-            Signal => "",
-            SendSignal => block.Mode == SignalMode.Timed ? block.Amount + " с" : block.Mode == SignalMode.On ? "Вкл" : "Выкл",
+            Damaged or Died => TargetLabel(line, block, true),
+            Enemy or Nearby => TargetLabel(line, block, true) + (block.Amount > 0 ? " " + block.Amount : ""),
+            Signal => block.SignalOff ? "Выкл" : "Горит",
+            SendSignal => block.Mode == SignalMode.Pulse ? "Имп." : block.Mode == SignalMode.Timed ? block.Amount + " с" : block.Mode == SignalMode.On ? "Вкл" : "Выкл",
             AtPoint => Mark(block.Point), Always => "Всегда", Patrol => block.End == 0 ? Mark(block.Point) : Mark(block.Point) + "–" + Mark(block.End),
+            Move when block.ForwardMove => "↑ " + block.Amount + " с",
             Wait => block.Amount + " с", Stop => "Стоп",
             Explore => block.Area == ExploreArea.All ? "Карта" : block.Area == ExploreArea.Own ? "Своя" : "Чужая",
-            _ => TargetLabel(block, true)
+            _ => TargetLabel(line, block, true)
         };
-
-        private string Description(RuleBlock block)
-        {
-            string label = Label(block.Kind);
-            if (block.HasTarget || block.Sight) label += " · " + TargetLabel(block);
-            if (block.Kind is AtPoint or Patrol or Explore or Wait) label += " · " + Caption(block);
-            if (block.Kind == Patrol) label += block.WholePath ? " · Весь сразу" : " · Пока условие";
-            if (block.Kind is Signal or SendSignal) label += " · " + SignalNames[(int)block.Signal];
-            if (block.Kind == SendSignal) label += " · " + Caption(block) + (block.SendsData ? " · " + DataLabel(block) : "");
-            if (block.Kind == AtPoint || block.Sight && block.Amount > 0) label += $" · радиус {block.Amount} кл.";
-            if (block.Kind is Move or Retreat) label += $" · дистанция {block.Amount} кл.";
-            return label;
-        }
 
         private void DrawTile(RuleLine line, RuleBlock block, bool test, float x, float y)
         {
             bool empty = block.Kind == Empty;
             bool supported = block.Supported(test);
-            bool valid = block.Valid(book, test ? null : line.Test);
+            bool valid = test ? block.Valid(book, null) : line.ValidAction(block, book);
             var color = test ? Blue : Teal;
             if (!valid) color = empty ? Plus : Error;
             RuleButton tile = null;
-            tile = ButtonAt(Rows, x, y, Tile, Tile, empty ? "" : supported ? Caption(block) : "?", color, () =>
+            tile = ButtonAt(Rows, x, y, Tile, Tile, empty ? "" : supported ? Caption(line, block) : "?", color, () =>
             {
                 if (empty) Choose(tile.Rect, line, block, test);
                 else Parameters(tile.Rect, line, block, test);
@@ -74,7 +72,7 @@ namespace Sprint2.Programming.Rules
             if (supported)
             {
                 if (block.Kind is Signal or SendSignal) tile.Icon.color = SignalColors[(int)block.Signal];
-                tile.Icon.rectTransform.anchoredPosition = new Vector2(0, block.Kind == Signal ? 0 : 8);
+                tile.Icon.rectTransform.anchoredPosition = new Vector2(0, 8);
                 tile.Caption.rectTransform.sizeDelta = new Vector2(44, 17);
                 tile.Caption.rectTransform.anchoredPosition = new Vector2(0, -12);
                 tile.Caption.fontSize = 12;
@@ -85,17 +83,20 @@ namespace Sprint2.Programming.Rules
             tile.interactable = TrainingEditable(line);
             tiles[block] = tile;
             tile.Press = screen => BeginReorder(tile, line, test ? null : block, screen);
-            Tooltip(tile, () => empty ? "Выбрать условие" : !supported ? "Замените или удалите устаревший блок"
-                : !valid ? "Выберите объект или позицию" : Description(block));
+        }
+
+        private RuleButton AddTile(float x, float y, Action<RectTransform> click)
+        {
+            RuleButton plus = null;
+            plus = ButtonAt(Rows, x, y, Tile, Tile, "", Plus, () => click(plus.Rect), "Add");
+            return plus;
         }
 
         private void AddAction(RuleLine line, float x, float y)
         {
-            RuleButton plus = null;
-            plus = ButtonAt(Rows, x, y, Tile, Tile, "", Plus, () => Choose(plus.Rect, line, null, false), "Add");
+            var plus = AddTile(x, y, source => Choose(source, line, null, false));
             if (FocusRowButton(Current.Lines.IndexOf(line), line.Actions.Count, WorkshopPart.Kind)) MarkWorkshopButton(plus);
             plus.interactable = TrainingEditable(line);
-            Tooltip(plus, () => "Добавить действие");
         }
 
         private void Choose(RectTransform source, RuleLine line, RuleBlock previous, bool test)
@@ -109,13 +110,19 @@ namespace Sprint2.Programming.Rules
             foreach (var kind in test ? RuleBlock.Tests : RuleBlock.Actions)
             {
                 if (!TrainingChoice(kind, test)) continue;
+                if (test && (line.Paired || previous == line.Second))
+                {
+                    var other = previous == line.Test ? line.Second : line.Test;
+                    if ((kind == Signal) == (other.Kind == Signal)) continue;
+                }
                 items.Add((Label(kind), () =>
                 {
                     if (previous?.Kind == kind) return;
-                    var next = new RuleBlock(kind, test ? null : line.Test);
-                    if (next.Target == RuleTarget.Condition && !next.CanTarget(next.Target, line.Test, book))
+                    var next = new RuleBlock(kind, test ? null : line.Predicate, book);
+                    if (next.Target == RuleTarget.Condition && !line.Allows(next, next.Target, book))
                         next.Target = RuleTarget.ConditionPosition;
-                    if (test) line.Test = next;
+                    if (test && previous == line.Second) line.Second = next;
+                    else if (test) line.Test = next;
                     else if (previous == null) line.Actions.Add(next);
                     else line.Actions[line.Actions.IndexOf(previous)] = next;
 

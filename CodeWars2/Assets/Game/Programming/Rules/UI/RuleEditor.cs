@@ -50,6 +50,7 @@ namespace Sprint2.Programming.Rules
 
         internal event Action<int> ProgramDeleted;
         internal event Action BlockPlaced;
+        internal event Action MarkerDeleted;
         internal event Action ButtonClicked;
         internal bool Picking => placePoint != null;
         internal bool Busy => Picking || moving != null || reorderSource != null;
@@ -69,7 +70,7 @@ namespace Sprint2.Programming.Rules
             OpenBook(ProgramStorage.Load);
             Title.onEndEdit.AddListener(Rename);
             Bind(Toggle, "Fold", "Свернуть / развернуть", () => Show(Picking || !expanded));
-            Bind(Close, "Close", "Закрыть редактор", () => Show(false));
+            Bind(Close, "Close", null, () => Show(false));
             Bind(Copy, "Copy", "Копировать программу", () => { clipboard = Current.Copy(); Paste.interactable = true; Notify("Скопировано"); });
             Bind(Paste, "Paste", "Вставить программу", () =>
             {
@@ -105,6 +106,7 @@ namespace Sprint2.Programming.Rules
                 }
                 if (!allow) return;
             }
+            if (!Foundation) UpdateObjectMarks();
             if (Foundation) UpdateTraining();
             else if (InCourse) UpdateCourse();
             if (lastSize != Root.rect.size) Refresh();
@@ -120,6 +122,13 @@ namespace Sprint2.Programming.Rules
             if (draftPath != null && Keyboard.current != null && Keyboard.current.enterKey.wasPressedThisFrame)
                 FinishPath();
             var mouse = Mouse.current;
+            if (mouse != null)
+            {
+                var screen = mouse.position.ReadValue();
+                UpdateConditionButtons(screen, Time.unscaledDeltaTime);
+                UpdateRowDeletes(screen, Time.unscaledDeltaTime);
+                if (cursorHint) PositionCursorHint(screen);
+            }
             if (reorderSource != null && mouse != null)
                 UpdateReorder(mouse.position.ReadValue(), mouse.leftButton.isPressed, mouse.leftButton.wasReleasedThisFrame);
             if (mouse != null && mouse.leftButton.wasPressedThisFrame && MenuOpen)
@@ -282,38 +291,21 @@ namespace Sprint2.Programming.Rules
         {
             button.Icon.Set(symbol);
             button.onClick.AddListener(() => Click(click));
-            Tooltip(button, () => tip);
+            if (tip != null) Tooltip(button, () => tip);
         }
 
-        private void Tooltip(RuleButton b, Func<string> value)
-        {
-            b.Hover = () =>
-            {
-                if (dragging || Busy || MenuOpen || HintBox.gameObject.activeSelf && !float.IsPositiveInfinity(hideHint)) return;
-                HintBox.SetAsLastSibling();
-                bool tab = b.Rect.parent == Rail;
-                HintBox.GetComponent<Image>().color = tab ? Gold : Ink;
-                Hint.color = tab ? Ink : Color.white;
-                Hint.fontStyle = tab ? FontStyle.Bold : FontStyle.Normal;
-                Hint.text = value();
-                HintBox.gameObject.SetActive(true);
-                hideHint = float.PositiveInfinity;
-                PositionBy(HintBox, b.Rect);
-            };
-            b.Leave = () => { if (float.IsPositiveInfinity(hideHint)) HideHint(); };
-        }
-
-        private RectTransform HintBox => (RectTransform)Hint.transform.parent;
-        private void HideHint() => HintBox.gameObject.SetActive(false);
+        // The territory score occupies the first 102 canvas units.
+        private float EditorTop => training ? Mathf.Max(110, TrainingHud.CardBottom + 6) : 110;
 
         internal void Notify(string text)
         {
+            cursorHint = false;
             HintBox.gameObject.SetActive(true);
             HintBox.GetComponent<Image>().color = Ink;
             Hint.color = Color.white;
             Hint.fontStyle = FontStyle.Normal;
             Hint.text = text;
-            float top = training ? Mathf.Max(110, TrainingHud.CardBottom + 6) : 110;
+            float top = EditorTop + (draftPath == null ? 0 : 42);
             HintBox.anchoredPosition = new Vector2((Root.rect.width - HintBox.rect.width) / 2, -top);
             hideHint = Time.unscaledTime + 2.5f;
         }

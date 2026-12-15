@@ -48,6 +48,7 @@ namespace Sprint2.Training
                 if (!body.Commands.Contains(step)) continue;
                 string action;
                 if (step is WaitCommand wait) action = $"Ждать {wait.Seconds:0.#} с";
+                else if (step is MoveCommand move) action = $"Ехать вперёд {move.Amount:0.#} с";
                 else if (step is RuleAction rule)
                 {
                     action = RuleEditor.Label(rule.SourceKind);

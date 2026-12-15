@@ -41,6 +41,16 @@ public static class ArenaGateChecks
             Check(Mathf.Abs(r.bounds.size.x - 3.71151f) < 0.001f && r.sharedMaterial.mainTexture != null, "Block appearance");
         }
 
+        var trim = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/Game/Arena/Dividers/Meshes/PivotGateTrim.asset");
+        var vertices = trim.vertices;
+        foreach (int ringIndex in new[] { 112, 136, 244, 268, 292, 316, 340, 364 })
+        {
+            var center = (vertices[ringIndex] + vertices[ringIndex + 12]) / 2;
+            float ringRadius = Vector3.Distance(vertices[ringIndex], center);
+            Check(ringRadius > 0.1f && vertices.Skip(ringIndex).Take(24).All(v =>
+                Mathf.Abs(Vector3.Distance(v, center) - ringRadius) < 0.0001f), "Round gate hubs " + ringIndex);
+        }
+
         var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Match/Prefabs/RobotPush.prefab");
         var robot = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
         using var store = new BlobAssetStore(128);

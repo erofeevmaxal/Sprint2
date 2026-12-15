@@ -54,13 +54,19 @@ namespace Sprint2.Programming.Rules
                 if (draft?.Programs == null || draft.Programs.Count == 0 || draft.Points == null ||
                     draft.Points.Exists(p => p == null) || draft.Programs.Exists(p => p?.Lines == null ||
                         p.Lines.Exists(l => l?.Test == null || l.Actions == null || l.Actions.Contains(null)))) return null;
+                draft.Points.RemoveAll(marker => marker.IsRobot);
                 foreach (var program in draft.Programs)
                 foreach (var line in program.Lines)
                 {
                     if (line.Test.Kind == BlockKind.Nearby) line.Test.Kind = BlockKind.Enemy;
                     foreach (var action in line.Actions)
+                    {
                         if (action.Target is RuleTarget.SignalPosition or RuleTarget.SignalObject)
                             action.Target = RuleTarget.Signal;
+                        if (action.Target == RuleTarget.ConditionPosition &&
+                            line.Allows(action, RuleTarget.Condition, draft))
+                            action.Target = RuleTarget.Condition;
+                    }
                 }
                 return draft;
             }

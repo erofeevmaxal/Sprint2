@@ -6,9 +6,12 @@ namespace Sprint2.Presentation.Simulation
     {
         private Rect HandBounds(Rect arena, int count)
         {
-            float width = Mathf.Min(arena.width * 0.94f, 336 * matchCanvas.scaleFactor, arena.height * 0.90f);
-            float height = width / count + width * 0.065f;
-            return new Rect(arena.center.x - width / 2, arena.yMax - height - 5, width, height);
+            float ratio = 1f / count + 0.065f;
+            float width = Mathf.Min(arena.width * 0.94f / (1 + ratio * 1.5f),
+                336 * matchCanvas.scaleFactor, arena.height * 0.90f);
+            float height = width * ratio;
+            float x = Mathf.Max(arena.center.x - width / 2, arena.xMin + arena.width * 0.03f + height * 1.5f);
+            return new Rect(x, arena.yMax - height - 5, width, height);
         }
 
         private static Rect HandCard(Rect hand, int index, int count)

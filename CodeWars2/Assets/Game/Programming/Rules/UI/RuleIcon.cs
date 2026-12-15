@@ -26,6 +26,11 @@ namespace Sprint2.Programming.Rules
                     Path(length * 0.55f - 7, 16, length * 0.55f, 10, length * 0.55f - 7, 4);
                     break;
                 case "Turn": Path(3, 3, 3, 10, 7, 15, 17, 15); Path(12, 20, 17, 15, 12, 10); break;
+                case "Damaged":
+                    Path(1, 10, 5, 10, 8, 18, 12, 2, 15, 10, 19, 10); break;
+                case "Died":
+                    Path(3, 5, 3, 15, 17, 15, 17, 5, 3, 5); Path(10, 15, 10, 19);
+                    Path(5, 8, 8, 12); Path(5, 12, 8, 8); Path(12, 8, 15, 12); Path(12, 12, 15, 8); break;
                 case "Signal": Ring(10, 10, 3); Ring(10, 10, 8); break;
                 case "SendSignal": Path(4, 1, 4, 18, 17, 16, 15, 9, 4, 10); break;
                 case "Move": Path(3, 10, 18, 18, 11, 2, 9, 9, 3, 10); break;

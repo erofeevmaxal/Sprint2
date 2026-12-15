@@ -34,6 +34,7 @@ namespace Sprint2.WorldObjects.Combat
             bool rescue = training && Training.TrainingSession.Stage == Training.TrainingStage.Rescue;
             float territoryDamage = match.ValueRO.EnemyTerritoryDamagePerSecond;
             bool trackEvents = SystemAPI.TryGetSingletonRW<ArenaEvents>(out var events);
+            bool report = SystemAPI.TryGetSingletonBuffer<CombatEvent>(out var reports);
             territory.Refresh(cells);
             foreach (var (attack, affiliation, pose) in SystemAPI.Query<
                          RefRO<RobotAttack>, RefRO<ColorAffiliation>, RefRO<LocalTransform>>())
@@ -78,6 +79,12 @@ namespace Sprint2.WorldObjects.Combat
                         arena.Recovered = true;
 
                     health.ValueRW = stats;
+                    if (report && (stats.Current <= 0 || stats.HitAt == SystemAPI.Time.ElapsedTime))
+                        reports.Add(new CombatEvent
+                        {
+                            Subject = entity, Position = pose.ValueRO.Position.xy,
+                            Player = EntityManager.GetComponentData<RobotIdentity>(entity).Player, Died = stats.Current <= 0
+                        });
                     if (stats.Current <= 0)
                     {
                         if (trackEvents) events.ValueRW.RobotLosses++;
@@ -89,6 +96,12 @@ namespace Sprint2.WorldObjects.Combat
                     continue;
                 }
 
+                if (report && stats.HitAt == SystemAPI.Time.ElapsedTime && stats.Current > 0)
+                    reports.Add(new CombatEvent
+                    {
+                        Subject = entity, Position = pose.ValueRO.Position.xy,
+                        Player = color == AffiliationColor.Blue ? 0 : 1
+                    });
                 if (stats.Current > 0) continue;
                 if (color == AffiliationColor.Blue) match.ValueRW.BlueBaseDestroyed = true;
                 if (color == AffiliationColor.Red) match.ValueRW.RedBaseDestroyed = true;

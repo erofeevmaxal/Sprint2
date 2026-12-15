@@ -56,6 +56,11 @@ namespace Sprint2.Programming.Rules
             return path;
         }
 
+        internal Waypoint DefaultMarker => Points.Find(p => !p.IsPath && !p.IsObject) ?? Points.Find(p => p.IsObject);
+
+        internal bool ValidPath(Waypoint path) => path.IsPath && path.Vertices.Count >= 2 &&
+            path.Vertices.TrueForAll(v => v.Marker == 0 || Find(v.Marker) is { IsPath: false });
+
         public Waypoint Find(int id)
         {
             foreach (var point in Points)
@@ -73,6 +78,8 @@ namespace Sprint2.Programming.Rules
         public int ObjectId;
         public List<RouteVertex> Vertices;
         public bool IsObject => ObjectId != 0;
+        // Deployment IDs describe reusable slots. Only the bound entity identifies this robot.
+        public bool IsRobot => ObjectId is >= 10000 and < 20000;
         public bool IsPath => Vertices is { Count: > 0 };
         [NonSerialized] internal Unity.Entities.Entity Bound;
     }
@@ -111,16 +118,30 @@ namespace Sprint2.Programming.Rules
     public sealed class RuleLine
     {
         public RuleBlock Test = new();
+        public RuleBlock Second = new();
         public List<RuleBlock> Actions = new();
+
+        public bool Paired => Second != null && Second.Kind != BlockKind.Empty;
+        public RuleBlock SignalTest => Test.Kind == BlockKind.Signal ? Test :
+            Paired && Second.Kind == BlockKind.Signal ? Second : null;
+        public RuleBlock Predicate => Test.Kind == BlockKind.Signal && Paired ? Second : Test;
+
+        public bool Allows(RuleBlock action, RuleTarget target, RuleBook book) =>
+            action.CanTarget(target, Predicate, book, SignalTest?.SignalOff == false);
+
+        public bool ValidAction(RuleBlock action, RuleBook book) =>
+            action.Valid(book, Predicate, SignalTest?.SignalOff == false);
 
         public bool Valid(RuleBook book)
         {
             if (!Test.Valid(book, null)) return false;
+            if (Paired && ((Test.Kind == BlockKind.Signal) == (Second.Kind == BlockKind.Signal) ||
+                !Second.Valid(book, null))) return false;
             foreach (var block in Actions)
-                if (!block.Valid(book, Test)) return false;
+                if (!ValidAction(block, book)) return false;
             return true;
         }
 
-        public bool Uses(int id) => Test.Uses(id) || Actions.Exists(a => a.Uses(id));
+        public bool Uses(int id) => Test.Uses(id) || Paired && Second.Uses(id) || Actions.Exists(a => a.Uses(id));
     }
 }

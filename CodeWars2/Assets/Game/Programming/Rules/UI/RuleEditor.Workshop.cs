@@ -132,10 +132,9 @@ namespace Sprint2.Programming.Rules
                 Marker when step.Value == 2 => "Позиция Укрытие",
                 Marker when InCourse && CourseTaskNow == CourseTask.Waypoint => "+ Позиция на карте",
                 Marker => step.Value == 1 ? "Позиция Б" : "Позиция А",
-                Priority => "Переместить выше",
                 Target => (RuleTarget)step.Value switch
                 {
-                    RuleTarget.Forward => "Вперёд", RuleTarget.Condition => "Объект условия",
+                    RuleTarget.Forward => "Вперёд", RuleTarget.Condition => "Увиденный",
                     RuleTarget.Ally => step.Column < 0 ? "Свой робот" : "Ближайший союзник",
                     RuleTarget.Enemy => step.Column < 0 ? "Чужой робот" : "Ближайший враг", _ => null
                 },
@@ -161,7 +160,6 @@ namespace Sprint2.Programming.Rules
                 if (InCourse && CourseTaskNow == CourseTask.Guard && !priorityReview && CoursePriorityLab.IsOriginal(Current, book))
                     return "Сначала испытай готовый маршрут.";
                 if (step.Part == Challenge) return step.Instruction;
-                if (step.Part == Priority && Popup.gameObject.activeSelf) return "Выбери «Переместить выше».";
                 var block = step.Block(Current);
                 if (step.Part is not (Row or Kind or Priority) && parameterBlock != block && block != null)
                     return $"Открой «{Label(block.Kind)}» в строке {step.Row + 1}.";
