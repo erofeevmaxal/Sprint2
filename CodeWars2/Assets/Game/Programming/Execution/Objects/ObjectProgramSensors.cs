@@ -1,12 +1,8 @@
-using Sprint2.Affiliation;
-using Sprint2.Arena.Spawning;
-using Sprint2.Arena.Zones;
 using Sprint2.Equipment;
 using Sprint2.Programming.Model;
 using Sprint2.Programming.Model.Expressions;
 using Sprint2.Robots;
 using Sprint2.WorldObjects;
-using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 
@@ -25,9 +21,8 @@ namespace Sprint2.Programming.Execution
                 WorldValue.BuildingOwner => (TeamColor)ColorOf(RequireBuilding(target, expression)),
                 WorldValue.BuildingKind => manager.HasComponent<WorldObject>(target)
                     ? manager.GetComponentData<WorldObject>(target).Building : BuildingKind.None,
-                WorldValue.BuildingArea => target == Entity.Null
-                    ? default(MapReference) : new MapReference(MapReferenceKind.Zone, Token(target).Id),
-                WorldValue.BuildingPercent => BuildingPercent(target, expression.Share, expression),
+                WorldValue.BuildingArea => default(MapReference),
+                WorldValue.BuildingPercent => BuildingPercent(target, expression),
                 WorldValue.NearbyObjects => ListObjects(null, math.max(0, ProgramExpressionEvaluator.Number(expression.Radius, this))),
                 WorldValue.MatchingObjects => ListObjects(expression.Predicate, float.PositiveInfinity),
                 WorldValue.HasPaint => manager.GetComponentData<RobotPaint>(robot).Amount > 0,
@@ -43,12 +38,7 @@ namespace Sprint2.Programming.Execution
         {
             min = new float2(area.Minimum.X, area.Minimum.Y);
             max = new float2(area.Maximum.X, area.Maximum.Y);
-            if (area.Kind == MapReferenceKind.Rectangle) return true;
-            if (area.Kind != MapReferenceKind.Zone || !TryBuildingZone(area.Id, out var zone)) return false;
-
-            min = zone.Minimum;
-            max = min + zone.SideCells;
-            return true;
+            return area.Kind == MapReferenceKind.Rectangle;
         }
 
         private Entity RequireObject(Entity target, ProgramNode source) => target != Entity.Null ? target
@@ -73,32 +63,10 @@ namespace Sprint2.Programming.Execution
             };
         }
 
-        private int BuildingPercent(Entity target, TerritoryShare share, ProgramNode source)
+        private int BuildingPercent(Entity target, ProgramNode source)
         {
-            if (!TryBuildingZone(Token(RequireBuilding(target, source)).Id, out var zone) || zone.TotalCells == 0) return 0;
-
-            int own = ColorOf(robot) == AffiliationColor.Blue ? zone.BlueCells : zone.RedCells;
-            int count = share switch
-            {
-                TerritoryShare.Own => own,
-                TerritoryShare.Enemy => zone.BlueCells + zone.RedCells - own,
-                _ => zone.NeutralCells
-            };
-            return (int)math.round(100f * count / zone.TotalCells);
-        }
-
-        private bool TryBuildingZone(int id, out BuildingZone result)
-        {
-            using var query = manager.CreateEntityQuery(typeof(SpawnPoint), typeof(BuildingZone));
-            using var entities = query.ToEntityArray(Allocator.Temp);
-            foreach (var entity in entities)
-            {
-                if (manager.GetComponentData<SpawnPoint>(entity).ObjectId != id) continue;
-                result = manager.GetComponentData<BuildingZone>(entity);
-                return true;
-            }
-            result = default;
-            return false;
+            RequireBuilding(target, source);
+            return 0;
         }
 
         private ObjectToken[] ListObjects(Expression<bool> predicate, float maxDistance)

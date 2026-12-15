@@ -1504,34 +1504,6 @@
     "nextStatement": null
   },
   {
-    "type": "unit_launch_cannon",
-    "message0": "Запустить пушку %1 %2",
-    "args0": [
-      {
-        "type": "input_value",
-        "name": "ENTITY",
-        "check": "Entity"
-      },
-      {
-        "type": "field_dropdown",
-        "name": "ENABLED",
-        "options": [
-          [
-            "включить",
-            "TRUE"
-          ],
-          [
-            "выключить",
-            "FALSE"
-          ]
-        ]
-      }
-    ],
-    "colour": 10,
-    "previousStatement": null,
-    "nextStatement": null
-  },
-  {
     "type": "unit_building_available",
     "message0": "Постройка %1 доступна по расстоянию?",
     "args0": [

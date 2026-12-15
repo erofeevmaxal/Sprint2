@@ -1,6 +1,4 @@
 using Sprint2.Equipment;
-using Sprint2.WorldObjects.LaserCannon;
-using Sprint2.WorldObjects.Mortar;
 using Sprint2.WorldObjects.Paint;
 using Sprint2.WorldObjects.Walls;
 using Unity.Collections;
@@ -26,8 +24,6 @@ namespace Sprint2.Match
             var snapshot = EntityManager.GetComponentObject<SessionWorldSnapshot>(SystemAPI.GetSingletonEntity<MatchState>());
             DestroyEffects<PaintProjectile>();
             DestroyEffects<PaintSplash>();
-            DestroyEffects<LaserBeam>();
-            DestroyEffects<MortarShell>();
             using (var walls = EntityManager.CreateEntityQuery(typeof(Wall)))
             using (var entities = walls.ToEntityArray(Allocator.Temp))
                 foreach (var entity in entities)

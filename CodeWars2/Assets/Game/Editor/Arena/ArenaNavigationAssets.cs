@@ -1,8 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using Sprint2.Arena;
-using Sprint2.Arena.Cells;
-using Sprint2.Arena.Spawning;
 using Sprint2.Robots.Navigation;
 using Sprint2.WorldObjects.Walls;
 using UnityEditor;
@@ -31,8 +29,7 @@ namespace Sprint2.Editor
                 var floor = arena.transform.Find("Floor").GetComponent<MeshFilter>();
                 var walls = roots.SelectMany(root => root.GetComponentsInChildren<MeshFilter>())
                     .Where(filter => filter.GetComponent<ArenaCollisionAuthoring>() != null || filter.GetComponent<WallAuthoring>() != null).ToArray();
-                var points = roots.SelectMany(root => root.GetComponentsInChildren<SpawnPointAuthoring>());
-                Rebuild(floor, walls, points);
+                Rebuild(floor, walls);
             }
             finally
             {
@@ -40,7 +37,7 @@ namespace Sprint2.Editor
             }
         }
 
-        private static void Rebuild(MeshFilter floor, MeshFilter[] walls, IEnumerable<SpawnPointAuthoring> points)
+        private static void Rebuild(MeshFilter floor, MeshFilter[] walls)
         {
             var sources = new List<NavMeshBuildSource>();
             var temporaryMeshes = new List<Mesh>();
@@ -50,20 +47,6 @@ namespace Sprint2.Editor
                 SaveFloor(temporaryMeshes[0]);
                 foreach (var wall in walls)
                     AddMesh(wall, 0.2f, 1, sources, temporaryMeshes);
-
-                foreach (var point in points)
-                {
-                    if (!ArenaPlacement.IsBuilding(point.Type)) continue;
-                    int side = ArenaPlacement.Side(point.Type);
-                    var position = ArenaPlacement.Snap(point.transform.position, side);
-                    sources.Add(new NavMeshBuildSource
-                    {
-                        shape = NavMeshBuildSourceShape.ModifierBox,
-                        transform = Matrix4x4.Translate(SmoothNavigationPath.ToNav(position)),
-                        size = new Vector3(side, 4, side),
-                        area = 1
-                    });
-                }
 
                 var settings = ArenaNavigationSettings.Create();
 

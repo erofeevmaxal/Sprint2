@@ -62,7 +62,7 @@ namespace Sprint2.Editor
             if (subScene == null)
             {
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
-                    "Assets/Game/Arena/Spawning/Prefabs/WorldObjectsSubScene.prefab");
+                    "Assets/Game/Arena/Assets/WorldObjectsSubScene.prefab");
                 var root = (GameObject)PrefabUtility.InstantiatePrefab(prefab, main);
                 subScene = root.GetComponent<SubScene>();
                 subScene.SceneAsset = AssetDatabase.LoadAssetAtPath<SceneAsset>(ArenaScenePath);

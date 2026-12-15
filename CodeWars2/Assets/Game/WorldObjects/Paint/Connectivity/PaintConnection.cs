@@ -1,8 +1,6 @@
 using System.Collections.Generic;
 using Sprint2.Affiliation;
 using Sprint2.Arena.Cells;
-using Sprint2.Arena.Spawning;
-using Sprint2.Arena.Zones;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -41,7 +39,6 @@ namespace Sprint2.WorldObjects.Paint
         {
             using var query = manager.CreateEntityQuery(typeof(PaintSource), typeof(ColorAffiliation), typeof(LocalTransform));
             using var entities = query.ToEntityArray(Allocator.Temp);
-            var sourceZones = SourceZones(manager);
             var sources = new Dictionary<int2, List<Entity>>();
 
             foreach (var entity in entities)
@@ -50,17 +47,8 @@ namespace Sprint2.WorldObjects.Paint
                 var source = manager.GetComponentData<PaintSource>(entity);
                 if (source.Amount < minimumPaint) continue;
 
-                if (sourceZones.TryGetValue(entity, out var zone))
-                {
-                    for (int y = 0; y < zone.SideCells; y++)
-                    for (int x = 0; x < zone.SideCells; x++)
-                        AddSource(zone.Minimum + new int2(x, y), entity);
-                }
-                else
-                {
-                    var origin = CellCoordinates.FromPosition(manager.GetComponentData<LocalTransform>(entity).Position.xy);
-                    AddSource(origin, entity);
-                }
+                var origin = CellCoordinates.FromPosition(manager.GetComponentData<LocalTransform>(entity).Position.xy);
+                AddSource(origin, entity);
             }
 
             return sources;
@@ -72,23 +60,6 @@ namespace Sprint2.WorldObjects.Paint
                     sources.Add(cell, candidates = new List<Entity>());
                 candidates.Add(entity);
             }
-        }
-
-        private static Dictionary<Entity, BuildingZone> SourceZones(EntityManager manager)
-        {
-            using var query = manager.CreateEntityQuery(typeof(SpawnPoint), typeof(BuildingZone));
-            using var points = query.ToComponentDataArray<SpawnPoint>(Allocator.Temp);
-            using var zones = query.ToComponentDataArray<BuildingZone>(Allocator.Temp);
-            var sourceZones = new Dictionary<Entity, BuildingZone>();
-
-            for (int i = 0; i < points.Length; i++)
-            {
-                var point = points[i];
-                if (point.SpawnedEntity != Entity.Null && manager.HasComponent<PaintSource>(point.SpawnedEntity))
-                    sourceZones[point.SpawnedEntity] = zones[i];
-            }
-
-            return sourceZones;
         }
 
         // Start at the target footprint, then enter only cells already painted in this color.

@@ -6,6 +6,5 @@ namespace Sprint2.WorldObjects
     {
         public WorldObjectType Type;
         public BuildingKind Building;
-        public bool HasDirection;
     }
 }

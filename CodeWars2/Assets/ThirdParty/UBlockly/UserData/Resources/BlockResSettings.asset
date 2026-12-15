@@ -275,9 +275,6 @@ MonoBehaviour:
   - IndexName: unit_stop_shooting
     ResName: Block_unit_stop_shooting
     Prefab: {fileID: 6949848637041980527, guid: 0fa5becf198c7324083f71dcb2bebad8, type: 3}
-  - IndexName: unit_launch_cannon
-    ResName: Block_unit_launch_cannon
-    Prefab: {fileID: 344849564754452809, guid: 7a1bda8561466ce4d8afa7044653115c, type: 3}
   - IndexName: unit_building_available
     ResName: Block_unit_building_available
     Prefab: {fileID: 7450986540798979686, guid: 81b7c7aacdc258746a2f116615758b97, type: 3}

@@ -1,15 +1,10 @@
 using System.Collections.Generic;
 using Sprint2.Affiliation;
 using Sprint2.Arena.Cells;
-using Sprint2.Arena.Zones;
 using Sprint2.Equipment;
 using Sprint2.Robots;
 using Sprint2.Robots.Shooting;
-using Sprint2.WorldObjects.Cannon;
 using Sprint2.WorldObjects.Combat;
-using Sprint2.WorldObjects.Discs;
-using Sprint2.WorldObjects.LaserCannon;
-using Sprint2.WorldObjects.Mortar;
 using Sprint2.WorldObjects.Paint;
 using Sprint2.WorldObjects.Selection;
 using Sprint2.WorldObjects.Walls;
@@ -32,13 +27,8 @@ namespace Sprint2.Match
             new ComponentSnapshot<ColorAffiliation>(),
             new ComponentSnapshot<ObjectReferenceId>(),
             new ComponentSnapshot<CellOwner>(),
-            new ComponentSnapshot<BuildingZone>(),
             new ComponentSnapshot<WallPaint>(),
             new ComponentSnapshot<ModulePickup>(),
-            new ComponentSnapshot<CannonLauncher>(),
-            new ComponentSnapshot<LaserLauncher>(),
-            new ComponentSnapshot<DiscLauncher>(),
-            new ComponentSnapshot<MortarLauncher>(),
             new ComponentSnapshot<RobotEquipment>(),
             new ComponentSnapshot<RobotPaint>(),
             new ComponentSnapshot<CombatHealth>(),

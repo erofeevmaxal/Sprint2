@@ -95,8 +95,6 @@ namespace Sprint2.Programming.Execution
                 case BreakCommand:
                     BreakLoop(execution, entity, robot);
                     return Dispatch.Continue;
-                case CannonCommand cannon:
-                    return ControlCannon(cannon, execution, context, robot);
                 case ShootingCommand shooting:
                     if (shooting.Action == ShootingAction.Shoot && shooting.Target == null &&
                         EntityManager.HasComponent<Sprint2.Robots.Shooting.RobotAttack>(robot))

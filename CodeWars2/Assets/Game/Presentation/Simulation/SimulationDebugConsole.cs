@@ -50,7 +50,7 @@ namespace Sprint2.Presentation.Simulation
             switch (input)
             {
                 case "finish": return Finish(manager);
-                case "restart": return Restart(manager);
+                case "restart": return Restart();
             }
 
             return "Команды: finish, restart.";

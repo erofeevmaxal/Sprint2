@@ -1,7 +1,5 @@
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-using Sprint2.Arena.Spawning;
 using Sprint2.Match;
-using Unity.Collections;
 using Unity.Entities;
 using UnityEngine.SceneManagement;
 
@@ -22,13 +20,8 @@ namespace Sprint2.Presentation.Simulation
             return "Раунд завершается.";
         }
 
-        private string Restart(EntityManager manager)
+        private string Restart()
         {
-            using var points = manager.CreateEntityQuery(typeof(SpawnPoint));
-            using var spawns = points.ToComponentDataArray<SpawnPoint>(Allocator.Temp);
-            foreach (var point in spawns)
-                if (manager.Exists(point.SpawnedEntity)) manager.DestroyEntity(point.SpawnedEntity);
-
             SceneManager.LoadScene(gameObject.scene.buildIndex);
             return "Арена перезагружается.";
         }

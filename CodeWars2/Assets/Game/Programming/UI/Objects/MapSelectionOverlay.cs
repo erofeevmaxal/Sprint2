@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using Sprint2.Arena.Zones;
 using Sprint2.Programming.Model;
 using Sprint2.Programming.Model.Expressions;
 using UnityEngine;
@@ -24,7 +23,7 @@ namespace Sprint2.Programming
 
         internal bool Visible => ShowSelections.isOn;
 
-        internal void Refresh(Camera camera, MapObjectTargets objects, MapAreaTargets areas,
+        internal void Refresh(Camera camera, MapObjectTargets objects,
             IReadOnlyCollection<MapReference> references, MapReference selectedReference, Vector2? firstCorner)
         {
             var viewport = rectTransform.rect;
@@ -33,7 +32,7 @@ namespace Sprint2.Programming
             if (Visible)
             {
                 foreach (var reference in references)
-                    if (TryProject(camera, viewport, reference, objects, areas, out var bounds) && viewport.Overlaps(bounds))
+                    if (TryProject(camera, viewport, reference, objects, out var bounds) && viewport.Overlaps(bounds))
                         markers.Add(new Marker(reference, bounds));
             }
 
@@ -105,8 +104,7 @@ namespace Sprint2.Programming
             }
         }
 
-        private static bool TryProject(Camera camera, Rect viewport, MapReference reference, MapObjectTargets objects,
-            MapAreaTargets areas, out Rect bounds)
+        private static bool TryProject(Camera camera, Rect viewport, MapReference reference, MapObjectTargets objects, out Rect bounds)
         {
             bounds = default;
             switch (reference.Kind)
@@ -119,12 +117,6 @@ namespace Sprint2.Programming
                 case MapReferenceKind.Point:
                     bounds = new Rect(Project(camera, viewport, Point(reference.Minimum)), FlagSize);
                     return true;
-                case MapReferenceKind.Zone:
-                    if (!areas.TryGetZone(reference.Id, out var zone)) return false;
-                    float outset = ZoneBounds.BorderOutset;
-                    var visualZone = Rect.MinMaxRect(zone.xMin - outset, zone.yMin - outset, zone.xMax + outset, zone.yMax + outset);
-                    bounds = AreaOutline(Project(camera, viewport, visualZone));
-                    return true;
                 case MapReferenceKind.Rectangle:
                     var minimum = Point(reference.Minimum);
                     bounds = AreaOutline(Project(camera, viewport, new Rect(minimum, Point(reference.Maximum) - minimum)));
@@ -134,7 +126,7 @@ namespace Sprint2.Programming
             }
         }
 
-        private static bool IsArea(MapReferenceKind kind) => kind == MapReferenceKind.Zone || kind == MapReferenceKind.Rectangle;
+        private static bool IsArea(MapReferenceKind kind) => kind == MapReferenceKind.Rectangle;
 
         private static Rect AreaOutline(Rect bounds)
         {

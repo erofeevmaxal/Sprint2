@@ -51,7 +51,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.WorldObjects.WorldObjectAuthoring
   Type: 1
   Building: 1
-  HasDirection: 0
   Color: -1
   BaseConfig: {fileID: 4900000, guid: ca1f7c8538cd4697a1c5652f6d34ddc5, type: 3}
 --- !u!65 &8633646330594230085

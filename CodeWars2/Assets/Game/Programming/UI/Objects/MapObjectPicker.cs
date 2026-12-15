@@ -15,13 +15,11 @@ namespace Sprint2.Programming
         public Camera ArenaCamera;
 
         private readonly MapObjectTargets objects = new MapObjectTargets();
-        private readonly MapAreaTargets areas = new MapAreaTargets();
         private MapSelectionOverlay overlay;
         private MapObjectFieldView pending;
         private Field pendingField;
         private Vector2? firstCorner;
         private MapReference selected;
-        private float nextZoneRefresh;
 
         private void Awake() => overlay = GetComponentInChildren<MapSelectionOverlay>(true);
 
@@ -81,17 +79,8 @@ namespace Sprint2.Programming
         {
             if (overlay == null || !Editor.IsInitialized) return;
             if (!overlay.Visible) selected = default;
-            if (overlay.Visible)
-            {
-                objects.Refresh();
-                var world = World.DefaultGameObjectInjectionWorld;
-                if (world != null && world.IsCreated && Time.unscaledTime >= nextZoneRefresh)
-                {
-                    areas.Refresh(world.EntityManager);
-                    nextZoneRefresh = Time.unscaledTime + 0.25f;
-                }
-            }
-            overlay.Refresh(ArenaCamera, objects, areas, Editor.MapSelections, selected, firstCorner);
+            if (overlay.Visible) objects.Refresh();
+            overlay.Refresh(ArenaCamera, objects, Editor.MapSelections, selected, firstCorner);
             if (selected.Kind != MapReferenceKind.None && !overlay.HasMarker(selected)) selected = default;
         }
 
@@ -160,21 +149,10 @@ namespace Sprint2.Programming
             if (!firstCorner.HasValue)
             {
                 bool forceRectangle = Keyboard.current != null && Keyboard.current.shiftKey.isPressed;
-                if (!forceRectangle)
+                if (!forceRectangle && hit.Kind == MapReferenceKind.Rectangle)
                 {
-                    if (hit.Kind == MapReferenceKind.Rectangle)
-                    {
-                        Bind(hit, "Прямоугольник");
-                        return;
-                    }
-
-                    areas.Refresh(manager);
-                    var zone = areas.FindZone(location);
-                    if (zone.Kind != MapReferenceKind.None)
-                    {
-                        Bind(zone, $"Зона №{zone.Id}");
-                        return;
-                    }
+                    Bind(hit, "Прямоугольник");
+                    return;
                 }
 
                 if (MapAreaTargets.OnField(manager, location))

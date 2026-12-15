@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 using Sprint2.Arena;
-using Sprint2.Arena.Cells;
-using Sprint2.Arena.Spawning;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -52,21 +50,6 @@ namespace Sprint2.Robots.Navigation
                 transform = Matrix4x4.identity, area = 1
             });
 
-            using var points = manager.CreateEntityQuery(typeof(SpawnPoint), typeof(Unity.Transforms.LocalTransform));
-            using var pointEntities = points.ToEntityArray(Allocator.Temp);
-            foreach (var entity in pointEntities)
-            {
-                var point = manager.GetComponentData<SpawnPoint>(entity);
-                if (!ArenaPlacement.IsBuilding(point.Type)) continue;
-                Vector3 position = manager.GetComponentData<Unity.Transforms.LocalTransform>(entity).Position;
-                int side = ArenaPlacement.Side(point.Type);
-                sources.Add(new NavMeshBuildSource
-                {
-                    shape = NavMeshBuildSourceShape.ModifierBox,
-                    transform = Matrix4x4.Translate(SmoothNavigationPath.ToNav(ArenaPlacement.Snap(position, side))),
-                    size = new Vector3(side, 4, side), area = 1
-                });
-            }
             var bounds = floor.bounds;
             bounds.Expand(new Vector3(2, 8, 2));
             NavMeshBuilder.UpdateNavMeshData(data, ArenaNavigationSettings.Create(), sources, bounds);

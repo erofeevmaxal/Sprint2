@@ -14,7 +14,6 @@ namespace Sprint2.WorldObjects
     {
         public WorldObjectType Type = WorldObjectType.Building;
         public BuildingKind Building;
-        public bool HasDirection;
         public TextAsset BaseConfig;
         [FormerlySerializedAs("Owner")] public AffiliationColor Color = AffiliationColor.Neutral;
         private void Update() => ArenaPlacement.SnapInScene(transform, ArenaPlacement.Side(Type));
@@ -27,8 +26,7 @@ namespace Sprint2.WorldObjects
                 AddComponent(entity, new WorldObject
                 {
                     Type = authoring.Type,
-                    Building = authoring.Building,
-                    HasDirection = authoring.HasDirection
+                    Building = authoring.Building
                 });
                 AddComponent(entity, new ColorAffiliation { Color = authoring.Color });
                 if (authoring.Building == BuildingKind.Base)

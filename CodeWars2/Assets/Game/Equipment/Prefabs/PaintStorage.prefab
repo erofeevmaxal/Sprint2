@@ -129,7 +129,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.WorldObjects.WorldObjectAuthoring
   Type: 3
   Building: 0
-  HasDirection: 0
   Color: -1
 --- !u!114 &1870881452601357665
 MonoBehaviour:
