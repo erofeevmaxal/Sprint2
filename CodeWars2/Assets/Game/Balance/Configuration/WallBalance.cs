@@ -7,6 +7,5 @@ namespace Sprint2.Balance
     {
         public float Mass = 50f;
         public int PaintCapacity = 10;
-        public int CellsPerPaint = 2;
     }
 }

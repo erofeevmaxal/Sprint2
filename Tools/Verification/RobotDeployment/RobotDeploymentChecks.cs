@@ -129,8 +129,6 @@ public static class RobotDeploymentChecks
             "Paint must refill in the new color and respect capacity.");
         paint.Add(AffiliationColor.Blue, 11);
         Check(paint.Blue == 1 && paint.Red == 0, "Paint strength remaining after neutralization was lost.");
-        paint.SpendCell();
-        Check(paint.Color == AffiliationColor.Neutral, "Painting a cell must consume one paint charge.");
         Check(new RoundResult { BlueCells = 50, BlueBaseDestroyed = true }.Winner < 0,
             "Base destruction must override territory score.");
     }

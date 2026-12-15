@@ -149,15 +149,6 @@ namespace Sprint2.Match
             return robot;
         }
 
-        internal const float ClearanceSquared = 2.2f * 2.2f;
-
-        internal bool IsCellClear(float2 center)
-        {
-            foreach (var pose in SystemAPI.Query<RefRO<LocalTransform>>().WithAll<RobotIdentity>())
-                if (math.distancesq(center, pose.ValueRO.Position.xy) < ClearanceSquared) return false;
-            return true;
-        }
-
         private void Attach(Entity match, int player, Entity robot, int program, RobotProgram snapshot, bool courseQualified)
         {
             if (!EntityManager.Exists(robot) || !EntityManager.HasComponent<ProgramExecutor>(robot)) return;

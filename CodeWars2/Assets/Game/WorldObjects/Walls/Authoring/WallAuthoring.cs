@@ -3,7 +3,6 @@ using Sprint2.Affiliation;
 using Sprint2.Arena;
 using Sprint2.Presentation.Affiliation;
 using Sprint2.WorldObjects.Selection;
-using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Physics;
@@ -15,6 +14,7 @@ namespace Sprint2.WorldObjects.Walls
     public sealed class WallAuthoring : MonoBehaviour
     {
         public TextAsset Config;
+        public bool Convex;
         [Min(1)] public int ObjectId = 20000;
         public AffiliationColor Color = AffiliationColor.Neutral;
 
@@ -31,7 +31,6 @@ namespace Sprint2.WorldObjects.Walls
                 AddComponent(entity, new WallPaint
                 {
                     Capacity = capacity,
-                    CellsPerPaint = math.max(1, balance.CellsPerPaint),
                     Blue = authoring.Color == AffiliationColor.Blue ? capacity : 0,
                     Red = authoring.Color == AffiliationColor.Red ? capacity : 0
                 });
@@ -40,43 +39,7 @@ namespace Sprint2.WorldObjects.Walls
                 AddComponent(entity, new ObjectReferenceId { Value = authoring.ObjectId });
                 var shape = AddBuffer<WallShapeTriangle>(entity);
                 var footprint = AddBuffer<ArenaWallTriangle>(entity);
-                var vertices = mesh.vertices;
-                var indices = mesh.triangles;
-                using var children = new NativeList<CompoundCollider.ColliderBlobInstance>(Allocator.Temp);
-                var material = Unity.Physics.Material.Default;
-                material.Friction = 0.5f;
-                material.Restitution = 0;
-                var parameters = ConvexHullGenerationParameters.Default;
-                parameters.BevelRadius = 0;
-
-                for (int i = 0; i < indices.Length; i += 3)
-                {
-                    float2 a = ((float3)vertices[indices[i]]).xy;
-                    float2 b = ((float3)vertices[indices[i + 1]]).xy;
-                    float2 c = ((float3)vertices[indices[i + 2]]).xy;
-                    if (math.abs(math.determinant(new float2x2(b - a, c - a))) <= 1e-6f) continue;
-                    shape.Add(new WallShapeTriangle { A = a, B = b, C = c });
-                    footprint.Add(new ArenaWallTriangle
-                    {
-                        A = ((float3)authoring.transform.TransformPoint(new Vector3(a.x, a.y, 0))).xy,
-                        B = ((float3)authoring.transform.TransformPoint(new Vector3(b.x, b.y, 0))).xy,
-                        C = ((float3)authoring.transform.TransformPoint(new Vector3(c.x, c.y, 0))).xy
-                    });
-
-                    using var prism = new NativeArray<float3>(new[]
-                    {
-                        new float3(a, -0.5f), new float3(b, -0.5f), new float3(c, -0.5f),
-                        new float3(a, 0.5f), new float3(b, 0.5f), new float3(c, 0.5f)
-                    }, Allocator.Temp);
-                    children.Add(new CompoundCollider.ColliderBlobInstance
-                    {
-                        Collider = ConvexCollider.Create(prism, parameters, CollisionFilter.Default, material),
-                        CompoundFromChild = RigidTransform.identity
-                    });
-                }
-
-                var collider = CompoundCollider.Create(children.AsArray());
-                foreach (var child in children) child.Collider.Dispose();
+                var collider = WallShapeBaking.Bake(mesh, authoring.transform, authoring.Convex, shape, footprint);
                 AddBlobAsset(ref collider, out _);
                 AddComponent(entity, new PhysicsCollider { Value = collider });
                 var mass = PhysicsMass.CreateDynamic(collider.Value.MassProperties, balance.Mass);

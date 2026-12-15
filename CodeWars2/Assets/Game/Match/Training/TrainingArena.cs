@@ -11,7 +11,7 @@ namespace Sprint2.Match
         public static readonly int2 ShooterCell = new(-6, 0);
         public static readonly int2 PusherCell = new(-2, 0);
         public static readonly int2 SafeCell = new(-2, 0);
-        internal static readonly float2 WallStart = new(1.25f, 0.5f);
+        internal static readonly float2 WallStart = new(1.5f, 0.5f);
         internal const int FirstRedColumn = 3;
 
         public static readonly float2 WaypointA = new(-0.5f, 0.5f);

@@ -66,8 +66,8 @@ namespace Sprint2.Presentation.Paint
             {
                 removed.Remove(entity);
                 var paint = manager.GetComponentData<WallPaint>(entity);
-                float blue = paint.BlueAmount;
-                float red = paint.RedAmount;
+                float blue = paint.Blue;
+                float red = paint.Red;
                 if (!bars.TryGetValue(entity, out var bar))
                 {
                     bar = new WallPaintBarState { Blue = blue, Red = red, Capacity = paint.Capacity };

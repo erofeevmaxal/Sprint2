@@ -2,6 +2,7 @@ using Sprint2.Programming.Model.Commands;
 using Sprint2.Programming.Model.Expressions;
 using Sprint2.Robots;
 using Sprint2.Robots.Navigation;
+using Sprint2.Robots.Shooting;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Physics;
@@ -47,29 +48,32 @@ namespace Sprint2.Programming.Execution
         private Dispatch Push(TargetMovementCommand command, ProgramExecution execution,
             ObjectProgramContext context, Entity robot, double now)
         {
-            var motion = EntityManager.GetComponentData<RobotMotion>(robot);
+            bool pusher = EntityManager.HasComponent<RobotAttack>(robot) &&
+                EntityManager.GetComponentData<RobotAttack>(robot).Kind == RobotKind.Push;
             if (double.IsNaN(execution.PushStarted))
             {
                 var pose = EntityManager.GetComponentData<LocalTransform>(robot);
                 execution.PushDirection = math.normalizesafe(context.TargetPosition(command.Target) - pose.Position.xy,
                     math.rotate(pose.Rotation, new float3(0, -1, 0)).xy);
-                execution.PushStarted = now;
+                if (!pusher) execution.PushStarted = now;
             }
 
-            return PushForward(execution, robot, motion, now);
+            if (pusher) return Attack(execution, robot, now, execution.PushDirection);
+            return PushForward(execution, robot, EntityManager.GetComponentData<RobotMotion>(robot), now);
         }
 
-        private Dispatch PushForward(ProgramExecution execution, Entity robot, RobotMotion motion, double now)
+        private Dispatch PushForward(ProgramExecution execution, Entity robot, RobotMotion motion, double now,
+            RobotKind kind = RobotKind.Common)
         {
             double elapsed = now - execution.PushStarted;
+            if (kind == RobotKind.Push)
+                return DrivePush(execution, robot, motion, (float)elapsed);
+
             float forwardTime = motion.PushDistance / motion.PushSpeed;
             float backTime = motion.PushRecoil / motion.Speed;
             if (elapsed >= forwardTime + backTime)
             {
-                EntityManager.SetComponentData(robot, new PhysicsVelocity());
-                execution.PushStarted = double.NaN;
-                Result(execution, true, "Толчок выполнен");
-                return Dispatch.Yield;
+                return FinishPush(execution, robot);
             }
 
             float speed = elapsed < forwardTime ? motion.PushSpeed : -motion.Speed;

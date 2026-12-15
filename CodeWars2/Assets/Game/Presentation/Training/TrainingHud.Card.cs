@@ -106,7 +106,7 @@ namespace Sprint2.Training
                 TrainingStage.PushWall when arena.Pusher == Entity.Null && !Controls.TrainingHoldingRobot =>
                     "Перетащи карточку Толкателя к стене.",
                 TrainingStage.PushWall when arena.Pusher == Entity.Null => "Поверни вправо и отпусти Толкателя на отметке.",
-                TrainingStage.PushWall when Controls.LastTrainingAssigned != arena.Pusher => "Передай Толкателю программу «1». Для него «Стрелять» означает рывок.",
+                TrainingStage.PushWall when Controls.LastTrainingAssigned != arena.Pusher => "Передай Толкателю программу «1». Для него «Стрелять» означает толчок.",
                 TrainingStage.PushWall => "Следи за клетками позади стены.",
                 TrainingStage.Rescue when !RescueEditorReady => "Посмотри на здоровье робота.",
                 TrainingStage.Rescue when !editor.HasTrainingRescue || editor.LessonFormOpen => editor.LessonInstruction,

@@ -38,7 +38,7 @@ namespace Sprint2.Robots.Navigation
             nextUpdate = SystemAPI.Time.ElapsedTime + 0.25;
             bool changed = false;
             int count = 0;
-            foreach (var (pose, entity) in SystemAPI.Query<RefRO<LocalTransform>>().WithAll<Wall>().WithEntityAccess())
+            foreach (var (pose, entity) in SystemAPI.Query<RefRO<LocalTransform>>().WithAll<WallShapeTriangle>().WithEntityAccess())
             {
                 count++;
                 if (!previous.TryGetValue(entity, out var old) || math.distancesq(old.Position, pose.ValueRO.Position) > 0.01f
@@ -47,7 +47,7 @@ namespace Sprint2.Robots.Navigation
             }
             if (!changed && count == previous.Count) return;
             previous.Clear();
-            foreach (var (pose, entity) in SystemAPI.Query<RefRO<LocalTransform>>().WithAll<Wall>().WithEntityAccess())
+            foreach (var (pose, entity) in SystemAPI.Query<RefRO<LocalTransform>>().WithAll<WallShapeTriangle>().WithEntityAccess())
                 previous[entity] = pose.ValueRO;
             sources ??= new ArenaNavigationSources();
             sources.Rebuild(EntityManager, current, navigation.Floor.Value);

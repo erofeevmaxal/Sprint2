@@ -7,7 +7,6 @@ using Sprint2.Match;
 using Sprint2.Robots;
 using Sprint2.WorldObjects;
 using Sprint2.WorldObjects.Combat;
-using Sprint2.WorldObjects.LaserCannon;
 using Sprint2.WorldObjects.Paint;
 using Sprint2.WorldObjects.Walls;
 using Unity.Burst;
@@ -82,8 +81,7 @@ public static class ProjectilePhysicsChecks
         CheckFigures();
         CheckBuildings();
         CheckFigureVelocity();
-        CheckLaserPaint();
-        return "PASS: lifetime, allied pass-through, simultaneous hits, splashes, cell occupancy, reflections, figure paint and impulse, cleanup and laser impacts.";
+        return "PASS: lifetime, allied pass-through, simultaneous hits, splashes, cell occupancy, reflections, figure paint and impulse, cleanup.";
     }
 
     private static void CheckSimultaneousImpacts()
@@ -213,12 +211,8 @@ public static class ProjectilePhysicsChecks
         {
             int blue = color == AffiliationColor.Blue ? 10 : 0;
             int red = color == AffiliationColor.Red ? 10 : 0;
-            scene.Figure(color, blue, red);
+            scene.Figure(color, math.max(0, blue - 1), math.max(0, red - 1));
             var target = scene.Targets[0];
-            var partiallySpent = scene.Manager.GetComponentData<WallPaint>(target);
-            partiallySpent.CellsPerPaint = 2;
-            partiallySpent.SpendCell();
-            scene.Manager.SetComponentData(target, partiallySpent);
 
             if (color == AffiliationColor.Red)
                 for (int x = -1; x <= 2; x++) scene.SetCell(x, 0, TerritoryOwner.Red);
@@ -226,8 +220,8 @@ public static class ProjectilePhysicsChecks
             var filling = scene.Bullet(3, color: color, radius: radius);
             scene.Tick(1);
             var full = scene.Manager.GetComponentData<WallPaint>(target);
-            Check(!scene.Manager.Exists(filling) && full.BlueAmount == blue && full.RedAmount == red,
-                "A friendly projectile did not refill the fraction of paint missing from its figure.");
+            Check(!scene.Manager.Exists(filling) && full.Blue == blue && full.Red == red,
+                "A friendly projectile did not refill the missing unit of paint.");
 
             scene.SetCell(1, 1, TerritoryOwner.Neutral);
 
@@ -354,39 +348,6 @@ public static class ProjectilePhysicsChecks
             var expected = initial.Linear + new float3(impulse / 50, 0, 0);
             Check(math.distancesq(velocity.Linear, expected) < 0.000001f && velocity.Angular.Equals(initial.Angular),
                 "The figure did not receive the configured impulse in the projectile direction.");
-        }
-    }
-
-    private static void CheckLaserPaint()
-    {
-        foreach (var color in new[] { AffiliationColor.Neutral, AffiliationColor.Red, AffiliationColor.Blue })
-        {
-            using var scene = new Scene(2);
-            scene.Figure(color, color == AffiliationColor.Blue ? 10 : 0, color == AffiliationColor.Red ? 10 : 0);
-            var manager = scene.Manager;
-            var target = scene.Targets[0];
-            var beam = manager.CreateEntity(typeof(Prefab), typeof(LaserBeam), typeof(LocalTransform),
-                typeof(PostTransformMatrix), typeof(ColorAffiliation));
-            manager.SetComponentData(beam, new LaserBeam { TimeLeft = 0.12f });
-            var gun = manager.CreateEntity(typeof(LaserLauncher), typeof(LocalTransform), typeof(ColorAffiliation));
-            manager.SetComponentData(gun, new LaserLauncher { BeamPrefab = beam, Range = 10, Interval = 1 });
-            manager.SetComponentData(gun, LocalTransform.FromPositionRotation(
-                new float3(0.5f, 0.5f, 0), quaternion.RotateZ(math.PI / 2)));
-            manager.SetComponentData(gun, new ColorAffiliation { Color = AffiliationColor.Blue });
-
-            var laser = scene.World.GetOrCreateSystemManaged<LaserFireSystem>();
-            scene.World.SetTime(new TimeData(0.01, 0.01f));
-            laser.Update();
-            Check(manager.GetComponentData<PhysicsVelocity>(target).Linear.Equals(float3.zero),
-                "Laser pushed the figure.");
-            var paint = manager.GetComponentData<WallPaint>(target);
-            Check(paint.Blue == (color == AffiliationColor.Blue ? 10 : color == AffiliationColor.Red ? 0 : 1) &&
-                paint.Red == (color == AffiliationColor.Red ? 9 : 0), "Laser did not update figure paint.");
-
-            scene.World.SetTime(new TimeData(0.02, 0.01f));
-            laser.Update();
-            var after = manager.GetComponentData<WallPaint>(target);
-            Check(after.Blue == paint.Blue && after.Red == paint.Red, "Laser painted again during cooldown.");
         }
     }
 

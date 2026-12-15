@@ -12,6 +12,19 @@ namespace Sprint2.Robots.Navigation
         {
             point = default;
             gap = 0;
+            if (!TryGetHit(manager, robot, target, float.MaxValue, out var hit)) return false;
+
+            var origin = manager.GetComponentData<LocalTransform>(robot).Position;
+            gap = hit.Distance;
+            point = origin - hit.SurfaceNormal * gap;
+            point.z = origin.z;
+            return true;
+        }
+
+        internal static bool TryGetHit(EntityManager manager, Entity robot, Entity target,
+            float maxDistance, out DistanceHit hit)
+        {
+            hit = default;
             if (!manager.HasComponent<PhysicsCollider>(robot) || !manager.HasComponent<PhysicsCollider>(target))
                 return false;
 
@@ -27,15 +40,10 @@ namespace Sprint2.Robots.Navigation
                 WorldFromBody = new RigidTransform(targetPose.Rotation, targetPose.Position),
                 Scale = targetPose.Scale
             };
-            var input = new ColliderDistanceInput(robotCollider, float.MaxValue,
+            var input = new ColliderDistanceInput(robotCollider, maxDistance,
                 new RigidTransform(robotPose.Rotation, robotPose.Position), robotPose.Scale);
 
-            if (!body.CalculateDistance(input, out DistanceHit hit)) return false;
-
-            gap = hit.Distance;
-            point = robotPose.Position - hit.SurfaceNormal * gap;
-            point.z = robotPose.Position.z;
-            return true;
+            return body.CalculateDistance(input, out hit);
         }
     }
 }

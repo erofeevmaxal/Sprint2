@@ -105,6 +105,7 @@ namespace Sprint2.Match
 
         private bool TryFindDeploymentCell(DeploymentSystem deployment, float2 enemy, out int2 coordinate)
         {
+            var clearance = deployment.ReadClearance();
             coordinate = default;
             float bestDistance = float.PositiveInfinity;
             foreach (var (cell, owner) in SystemAPI.Query<RefRO<ArenaCell>, RefRO<CellOwner>>())
@@ -112,7 +113,7 @@ namespace Sprint2.Match
                 if (cell.ValueRO.Blocked || owner.ValueRO.Value != TerritoryOwner.Red) continue;
                 var candidate = CellCoordinates.Center(cell.ValueRO.Coordinate);
                 float distance = math.distancesq(candidate, enemy);
-                if (distance >= bestDistance || !deployment.IsCellClear(candidate)) continue;
+                if (distance >= bestDistance || clearance.Check(candidate) != PlacementCellStatus.Open) continue;
                 coordinate = cell.ValueRO.Coordinate;
                 bestDistance = distance;
             }

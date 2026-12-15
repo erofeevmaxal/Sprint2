@@ -1,4 +1,5 @@
 using Sprint2.Affiliation;
+using Sprint2.Arena;
 using Sprint2.Arena.Cells;
 using Sprint2.Robots.Shooting;
 using Sprint2.Training;
@@ -88,8 +89,12 @@ namespace Sprint2.Match
             using var figures = walls.ToEntityArray(Allocator.Temp);
             foreach (var entity in figures)
                 if (EntityManager.GetComponentData<ObjectReferenceId>(entity).Value == 20010)
-                    arena.Wall = entity; // EastCircle in the authored arena.
+                    arena.Wall = entity;
             if (arena.Base == Entity.Null || arena.Wall == Entity.Null) return;
+
+            // Guided exercises use a clear firing lane across the centre of the field.
+            foreach (var pose in SystemAPI.Query<RefRW<LocalTransform>>().WithAll<ArenaDivider>())
+                pose.ValueRW.Position.y += 64;
 
             foreach (var entity in figures)
             {

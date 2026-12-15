@@ -1,28 +1,78 @@
 using System;
 using Sprint2.Affiliation;
+using Sprint2.Arena;
+using Sprint2.Arena.Cells;
 using Sprint2.WorldObjects.Walls;
+using Unity.Entities;
+using Unity.Mathematics;
+using Unity.Physics;
+using Unity.Transforms;
+using UnityEditor;
 
 public static class WallPaintEfficiencyChecks
 {
     public static string Run()
     {
-        var paint = new WallPaint { Capacity = 10, CellsPerPaint = 2 };
-        paint.Add(AffiliationColor.Blue, 10);
+        if (EditorApplication.isPlayingOrWillChangePlaymode) throw new Exception("Edit Mode only.");
+        using var world = new World("Block paint trail");
+        var manager = world.EntityManager;
+        var block = manager.CreateEntity(typeof(Wall), typeof(WallPaint), typeof(ColorAffiliation),
+            typeof(LocalTransform), typeof(PhysicsVelocity));
+        manager.SetComponentData(block, new WallPaint { Capacity = 10, Blue = 1 });
+        manager.SetComponentData(block, new ColorAffiliation { Color = AffiliationColor.Blue });
+        manager.AddBuffer<WallShapeTriangle>(block).Add(new WallShapeTriangle
+        {
+            A = new float2(-0.4f), B = new float2(0.4f, -0.4f), C = new float2(0.4f)
+        });
+        manager.AddBuffer<ArenaWallTriangle>(block).ResizeUninitialized(1);
 
-        for (int i = 0; i < 19; i++) paint.SpendCell();
-        Check(paint.Color == AffiliationColor.Blue && paint.BlueAmount == 0.5f,
-            "The last half unit should still be available after 19 cells.");
-        paint.SpendCell();
-        Check(paint.Color == AffiliationColor.Neutral, "The 20th cell should exhaust the charge.");
+        var cells = new Entity[65];
+        for (int i = 0; i < cells.Length; i++)
+        {
+            cells[i] = manager.CreateEntity(typeof(ArenaCell), typeof(CellOwner));
+            manager.SetComponentData(cells[i], new ArenaCell { Coordinate = new int2(i, 0) });
+            manager.SetComponentData(cells[i], new CellOwner { Value = TerritoryOwner.Red });
+        }
 
-        paint.Add(AffiliationColor.Blue);
-        paint.SpendCell();
-        paint.Add(AffiliationColor.Red);
-        Check(paint.RedAmount == 0.5f, "Enemy paint should cancel the remaining half unit.");
-        paint.SpendCell();
-        Check(paint.Color == AffiliationColor.Neutral, "The red half unit should paint one cell.");
+        var geometry = world.GetOrCreateSystemManaged<WallGeometrySystem>();
+        var trail = world.GetOrCreateSystemManaged<WallPaintSystem>();
+        void Move(int x)
+        {
+            manager.SetComponentData(block, LocalTransform.FromPosition(new float3(x + 0.5f, 0.5f, 0)));
+            geometry.Update();
+            trail.Update();
+        }
+        TerritoryOwner Owner(int i) => manager.GetComponentData<CellOwner>(cells[i]).Value;
+        WallPaint Charge() => manager.GetComponentData<WallPaint>(block);
+        void Paint(AffiliationColor color)
+        {
+            var paint = Charge();
+            var owner = paint.Add(color);
+            manager.SetComponentData(block, new ColorAffiliation { Color = owner });
+            manager.SetComponentData(block, paint);
+        }
 
-        return "PASS: 10 paint covers 20 cells, and repainting preserves the fractional balance.";
+        Move(0);
+        Move(0);
+        Check(Owner(0) == TerritoryOwner.Red, "Stationary block painted its starting cell.");
+        for (int i = 1; i < cells.Length; i++)
+        {
+            Move(i);
+            Check(Owner(i) == TerritoryOwner.Blue && Charge().Blue == 1, "Blue trail lost charge.");
+        }
+
+        Paint(AffiliationColor.Red);
+        Move(63);
+        Check(Charge().Color == AffiliationColor.Neutral && Owner(63) == TerritoryOwner.Blue, "Neutral block painted.");
+        Paint(AffiliationColor.Red);
+        Move(63);
+        Check(Owner(63) == TerritoryOwner.Blue, "Capture repainted stationary ground.");
+        for (int i = 62; i >= 1; i--)
+        {
+            Move(i);
+            Check(Owner(i) == TerritoryOwner.Red && Charge().Red == 1, "Red trail lost charge.");
+        }
+        return "PASS: one unit per team survives 126 repainted cells, neutralization, capture and stationary checks.";
     }
 
     private static void Check(bool condition, string message)

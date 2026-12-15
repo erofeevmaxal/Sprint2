@@ -131,10 +131,10 @@ namespace Sprint2.Training
 
         private static readonly WorkshopStep[] RamEnemy =
         {
-            Line(0, "Добавь строку для рывка."),
-            When(0, Enemy, "Для рывка нужна прямая видимость. Выбери «Вижу врага»."),
+            Line(0, "Добавь строку для толчка."),
+            When(0, Enemy, "Для толчка нужна прямая видимость. Выбери «Вижу врага»."),
             Do(0, 0, Shoot, "Вызови способность Толкателя действием «Стрелять»."),
-            Aim(0, 0, RuleTarget.Condition, "Направь рывок в «Цель условия».")
+            Aim(0, 0, RuleTarget.Condition, "Направь толчок в «Цель условия».")
         };
 
         private static WorkshopStep[] Search(ExploreArea area, string text) => new[]

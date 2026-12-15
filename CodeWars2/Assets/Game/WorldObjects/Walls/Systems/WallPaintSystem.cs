@@ -16,7 +16,6 @@ namespace Sprint2.WorldObjects.Walls
         private readonly Dictionary<Entity, LocalTransform> previousPoses = new();
         private readonly HashSet<int2> previousCells = new();
         private readonly HashSet<int2> covered = new();
-        private readonly List<int2> entered = new();
         private int round;
 
         protected override void OnUpdate()
@@ -32,8 +31,8 @@ namespace Sprint2.WorldObjects.Walls
                 EntityManager.Exists(arena.Pusher) &&
                 EntityManager.GetComponentData<Programming.Execution.ProgramExecutor>(arena.Pusher).ProgramSlot >= 0;
             PaintTerritory field = null;
-            foreach (var (affiliation, paint, shape, triangles, transform, entity) in SystemAPI.Query<
-                         RefRW<ColorAffiliation>, RefRW<WallPaint>, DynamicBuffer<WallShapeTriangle>,
+            foreach (var (paint, shape, triangles, transform, entity) in SystemAPI.Query<
+                         RefRO<WallPaint>, DynamicBuffer<WallShapeTriangle>,
                          DynamicBuffer<ArenaWallTriangle>, RefRO<LocalTransform>>().WithAll<Wall>().WithEntityAccess())
             {
                 var pose = transform.ValueRO;
@@ -65,27 +64,18 @@ namespace Sprint2.WorldObjects.Walls
                 foreach (var triangle in triangles)
                     CollectCells(covered, triangle);
 
-                entered.Clear();
-                foreach (var coordinate in covered)
-                    if (!previousCells.Contains(coordinate)) entered.Add(coordinate);
-                entered.Sort(CompareCells);
+                covered.ExceptWith(previousCells);
+                if (covered.Count == 0) continue;
 
                 field ??= new PaintTerritory(EntityManager);
                 var color = charge.Color == AffiliationColor.Blue ? TerritoryOwner.Blue : TerritoryOwner.Red;
-                var enemy = color == TerritoryOwner.Blue ? TerritoryOwner.Red : TerritoryOwner.Blue;
-                foreach (var coordinate in entered)
+                foreach (var coordinate in covered)
                 {
-                    if (!field.Colors.TryGetValue(coordinate, out var owner) || owner != enemy ||
-                        !field.CanPaint(coordinate, color)) continue;
+                    if (!field.CanPaint(coordinate, color)) continue;
 
                     field.Apply(coordinate, color);
                     if (countTrainingCells && entity == arena.Wall && color == TerritoryOwner.Blue) arena.PaintedCells++;
-                    charge.SpendCell();
-                    if (charge.Color == AffiliationColor.Neutral) break;
                 }
-
-                paint.ValueRW = charge;
-                affiliation.ValueRW.Color = charge.Color;
             }
             if (countTrainingCells) SystemAPI.SetSingleton(arena);
         }
@@ -101,8 +91,5 @@ namespace Sprint2.WorldObjects.Walls
                 if (ArenaFieldGeometry.OverlapsCell(triangle, coordinate)) cells.Add(coordinate);
             }
         }
-
-        private static int CompareCells(int2 first, int2 second) =>
-            first.y == second.y ? first.x.CompareTo(second.x) : first.y.CompareTo(second.y);
     }
 }

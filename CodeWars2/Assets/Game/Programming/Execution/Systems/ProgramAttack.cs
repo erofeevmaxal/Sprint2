@@ -10,13 +10,13 @@ namespace Sprint2.Programming.Execution
 {
     public partial class ProgramExecutorSystem
     {
-        private Dispatch Attack(ProgramExecution execution, Entity robot, double now)
+        private Dispatch Attack(ProgramExecution execution, Entity robot, double now, float2? direction = null)
         {
             var attack = EntityManager.GetComponentData<RobotAttack>(robot);
             bool dash = attack.Kind is RobotKind.Tank or RobotKind.Push;
             var motion = EntityManager.GetComponentData<RobotMotion>(robot);
             if (dash && !double.IsNaN(execution.PushStarted))
-                return PushForward(execution, robot, motion, now);
+                return PushForward(execution, robot, motion, now, attack.Kind);
 
             if (!dash && EntityManager.GetComponentData<CombatHealth>(robot).OnEnemyTerritory)
             {
@@ -34,9 +34,9 @@ namespace Sprint2.Programming.Execution
             if (dash)
             {
                 var pose = EntityManager.GetComponentData<LocalTransform>(robot);
-                execution.PushDirection = math.rotate(pose.Rotation, new float3(0, -1, 0)).xy;
+                execution.PushDirection = direction ?? math.rotate(pose.Rotation, new float3(0, -1, 0)).xy;
                 execution.PushStarted = now;
-                return PushForward(execution, robot, motion, now);
+                return PushForward(execution, robot, motion, now, attack.Kind);
             }
 
             Result(execution, true, "Атака выполнена");

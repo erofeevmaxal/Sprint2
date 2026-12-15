@@ -76,6 +76,7 @@ namespace Sprint2.Composition
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<NavigateToObjectSystem>());
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<RobotShootingSystem>());
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<ArenaSurfaceDampingSystem>());
+            actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<PivotGateSystem>());
             actions.AddSystemToUpdateList(physics);
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<WallGeometrySystem>());
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<WallPaintSystem>());

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Sprint2.Affiliation;
+using Sprint2.Arena;
 using Sprint2.Arena.Cells;
 using Sprint2.Equipment;
 using Sprint2.Robots;
@@ -28,6 +29,7 @@ namespace Sprint2.Match
             new ComponentSnapshot<ObjectReferenceId>(),
             new ComponentSnapshot<CellOwner>(),
             new ComponentSnapshot<WallPaint>(),
+            new ComponentSnapshot<PivotGate>(),
             new ComponentSnapshot<ModulePickup>(),
             new ComponentSnapshot<RobotEquipment>(),
             new ComponentSnapshot<RobotPaint>(),

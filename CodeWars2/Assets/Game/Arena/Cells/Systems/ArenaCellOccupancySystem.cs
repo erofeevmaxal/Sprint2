@@ -33,7 +33,7 @@ namespace Sprint2.Arena.Cells
             previousOrder = order;
 
             using var wallTriangles = new NativeParallelMultiHashMap<int2, ArenaWallTriangle>(128, Allocator.Temp);
-            foreach (var triangles in SystemAPI.Query<DynamicBuffer<ArenaWallTriangle>>().WithNone<Wall>())
+            foreach (var triangles in SystemAPI.Query<DynamicBuffer<ArenaWallTriangle>>().WithNone<Wall, PivotGate>())
             foreach (var triangle in triangles)
             {
                 var minimum = CellCoordinates.FromPosition(math.min(triangle.A, math.min(triangle.B, triangle.C)));
