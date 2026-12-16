@@ -19,7 +19,7 @@ namespace Sprint2.Presentation.Simulation
             foreach (var robot in robots)
             {
                 if (!robotHud.TryGetValue(robot, out var hud) ||
-                    manager.GetComponentData<ProgramExecutor>(robot).Player != player) continue;
+                    !CanControl(player, manager.GetComponentData<ProgramExecutor>(robot).Player)) continue;
                 var execution = manager.GetComponentObject<ProgramExecution>(robot);
                 var center = RobotCenter(robot, arena, camera);
                 if (!arena.Contains(center))

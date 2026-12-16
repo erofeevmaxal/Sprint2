@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Sprint2.Arena.Cells;
 using Unity.Mathematics;
 using Unity.Physics;
 using Unity.Transforms;
@@ -8,16 +9,62 @@ namespace Sprint2.Match
     internal sealed class DeploymentClearance
     {
         internal const float DefaultRadius = 1.1f;
+        private readonly Dictionary<int2, (TerritoryOwner Owner, bool Blocked)> cells = new();
         private readonly List<(float2 Center, float Radius)> robots = new();
         private readonly List<(Aabb Bounds, RigidBody Body)> obstacles = new();
 
         internal void Clear()
         {
+            cells.Clear();
             robots.Clear();
             obstacles.Clear();
         }
 
         internal void AddRobot(float2 center, float radius) => robots.Add((center, radius));
+
+        internal void AddCell(ArenaCell cell, TerritoryOwner owner) =>
+            cells.Add(cell.Coordinate, (owner, cell.Blocked));
+
+        internal TerritoryOwner OwnerAt(int2 coordinate) =>
+            cells.TryGetValue(coordinate, out var cell) && !cell.Blocked ? cell.Owner : TerritoryOwner.Neutral;
+
+        internal PlacementCellStatus CheckPaint(int2 coordinate, TerritoryOwner owner)
+        {
+            if (!cells.TryGetValue(coordinate, out var cell)) return PlacementCellStatus.Outside;
+            if (cell.Blocked) return PlacementCellStatus.Blocked;
+            return owner != TerritoryOwner.Neutral && cell.Owner == owner
+                ? PlacementCellStatus.Open : PlacementCellStatus.WrongOwner;
+        }
+
+        internal static int PaintExtent(float radius) => (int)math.ceil(radius - 0.5f);
+
+        internal static bool RequiresPaint(int2 offset, float radius)
+        {
+            var nearest = math.max(math.abs((float2)offset) - 0.5f, 0);
+            return math.lengthsq(nearest) < radius * radius;
+        }
+
+        internal PlacementCellStatus CheckPlacement(TerritoryOwner owner, int2 coordinate, float radius,
+            bool requirePaintAround = true)
+        {
+            var status = CheckPaint(coordinate, owner);
+            if (status != PlacementCellStatus.Open) return status;
+
+            status = Check(CellCoordinates.Center(coordinate), radius);
+            if (status != PlacementCellStatus.Open || !requirePaintAround) return status;
+
+            int extent = PaintExtent(radius);
+            for (int y = -extent; y <= extent; y++)
+            for (int x = -extent; x <= extent; x++)
+            {
+                var offset = new int2(x, y);
+                if (!RequiresPaint(offset, radius)) continue;
+                var surrounding = CheckPaint(coordinate + offset, owner);
+                if (surrounding == PlacementCellStatus.Outside || surrounding == PlacementCellStatus.WrongOwner)
+                    return PlacementCellStatus.WrongOwner;
+            }
+            return PlacementCellStatus.Open;
+        }
 
         internal void AddObstacle(LocalTransform pose, PhysicsCollider collider)
         {

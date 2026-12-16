@@ -24,13 +24,15 @@ namespace Sprint2.Programming.Execution
             return channel;
         }
 
-        internal void ToggleSignal(int player, SignalColor color)
+        internal void ToggleSignal(int player, SignalColor color) => SetSignal(player, color, !SignalOn(player, color));
+
+        internal void SetSignal(int player, SignalColor color, bool on)
         {
             var key = (player, color);
             var channel = Channel(key);
             double now = World.Time.ElapsedTime;
             UpdateChannel(key, channel, now);
-            channel.ManualOn = !channel.On;
+            channel.ManualOn = on;
             channel.ManualUntil = now + 0.35;
             channel.Level = channel.ManualOn ? new RuleSignal { Until = double.PositiveInfinity } : default;
             UpdateChannel(key, channel, now);

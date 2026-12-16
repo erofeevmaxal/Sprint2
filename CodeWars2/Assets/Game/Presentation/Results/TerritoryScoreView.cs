@@ -11,8 +11,6 @@ namespace Sprint2.Presentation.Results
         public RectTransform RedFill;
         public RectTransform BlueChange;
         public RectTransform RedChange;
-        public Text BlueLabel;
-        public Text RedLabel;
         public Text Timer;
 
         private RoundResult last;
@@ -25,7 +23,7 @@ namespace Sprint2.Presentation.Results
         private void LateUpdate()
         {
             var rect = (RectTransform)transform;
-            rect.sizeDelta = new Vector2(Mathf.Min(600, ((RectTransform)rect.parent).rect.width - 24), 92);
+            rect.sizeDelta = new Vector2(Mathf.Min(600, ((RectTransform)rect.parent).rect.width - 24), 56);
 
             var current = World.DefaultGameObjectInjectionWorld;
             if (current == null || !current.IsCreated) return;
@@ -58,10 +56,6 @@ namespace Sprint2.Presentation.Results
                 changedAt = Time.unscaledTime;
                 BlueFill.anchorMax = new Vector2(blue, 1);
                 RedFill.anchorMin = new Vector2(1 - red, 0);
-
-                int lead = score.BlueScore - score.RedScore;
-                BlueLabel.text = $"СИНИЕ  {blue * 100:0.#}%" + (lead > 0 ? $"  +{lead}" : "");
-                RedLabel.text = (lead < 0 ? $"+{-lead}  " : "") + $"{red * 100:0.#}%  КРАСНЫЕ";
             }
             last = score;
             float age = Time.unscaledTime - changedAt;

@@ -1,6 +1,5 @@
 using Sprint2.Arena.Cells;
 using Sprint2.Match;
-using Sprint2.Presentation.Arena;
 using Sprint2.Robots.Shooting;
 using Sprint2.Training;
 using Unity.Entities;
@@ -17,7 +16,6 @@ namespace Sprint2.Presentation.Simulation
         private Texture2D[] Portraits => TrainingSession.Active ? TutorialPortraits : RobotPortraits;
         private RectTransform arenaViewport;
         private Canvas matchCanvas;
-        private ArenaCellsView territory;
         private int draggingProgram = -1;
         private int draggingRobot = -1;
         private float robotDragClockwiseDegrees;
@@ -91,7 +89,10 @@ namespace Sprint2.Presentation.Simulation
             }
             var settings = world.EntityManager.GetComponentData<RoundRoster>(match);
             int player = matchQuery.GetSingleton<LocalMatchSettings>().Player;
-            var deployment = world.EntityManager.GetBuffer<PlayerDeployment>(match, true)[player];
+            var players = world.EntityManager.GetBuffer<PlayerDeployment>(match, true);
+            var deployment = players[player];
+            bool sandbox = SoloSession.ControlsBothTeams;
+            float otherElixir = sandbox ? players[1 - player].Elixir : 0;
             var roster = world.EntityManager.GetBuffer<RobotRosterEntry>(match, true);
             var hand = HandBounds(arena, roster.Length);
             var tray = SignalTray(hand);
@@ -108,11 +109,12 @@ namespace Sprint2.Presentation.Simulation
                 }
             }
 
-            if (draw) DrawHandTray(hand, deployment.Elixir / settings.MaxElixir, settings.MaxElixir);
+            if (draw) DrawHandTray(hand, deployment.Elixir / settings.MaxElixir, settings.MaxElixir,
+                sandbox ? otherElixir / settings.MaxElixir : -1);
             for (int i = 0; i < roster.Length; i++)
             {
                 var card = HandCard(hand, i, roster.Length);
-                bool available = deployment.Elixir >= roster[i].Cost && roster[i].Prefab != Entity.Null;
+                bool available = Mathf.Max(deployment.Elixir, otherElixir) >= roster[i].Cost && roster[i].Prefab != Entity.Null;
                 if (training && available)
                     available = TrainingCardAllowed(world.EntityManager.GetComponentData<RobotAttack>(roster[i].Prefab).Kind);
                 if (draw)
@@ -161,13 +163,15 @@ namespace Sprint2.Presentation.Simulation
             }
             if (moved && draggingRobot >= 0)
             {
-                if (draw) DrawDraggedRobot(arena, camera, roster[draggingRobot].Prefab);
-                else
+                if (draw)
                 {
-                    if (territory == null) territory = FindFirstObjectByType<ArenaCellsView>();
-                    if (territory != null) territory.Deploying = player == 0 ? TerritoryOwner.Blue : TerritoryOwner.Red;
-                    UpdateDragRotation(settings.DeploymentRotationDegreesPerSecond);
+                    var entry = roster[draggingRobot];
+                    float angle = robotDragClockwiseDegrees;
+                    if (arena.Contains(pointer) && !controls.Contains(pointer))
+                        angle = DrawPlacementPreview(arena, camera, player, entry, players[0].Elixir, players[1].Elixir);
+                    DrawDraggedRobot(arena, camera, entry.Prefab, angle);
                 }
+                else UpdateDragRotation(settings.DeploymentRotationDegreesPerSecond);
             }
 
             if (!up) return;
@@ -185,11 +189,10 @@ namespace Sprint2.Presentation.Simulation
                 DropProgram(player);
             else if (draggingRobot >= 0 && moved && arena.Contains(pointer) && !controls.Contains(pointer))
             {
-                var uv = new Vector3((pointer.x - arena.xMin) / arena.width,
-                    (arena.yMax - pointer.y) / arena.height, -camera.transform.position.z);
-                var position = camera.ViewportToWorldPoint(uv);
                 var system = world.GetExistingSystemManaged<DeploymentSystem>();
-                var cell = CellCoordinates.FromPosition(new float2(position.x, position.y));
+                var cell = PointerCell(arena, camera);
+                int team = sandbox ? PlacementPlayer(player, system.ReadClearance(), cell) : player;
+                if (team < 0) { EndDrag(); return; }
                 if (TrainingSession.Practice)
                 {
                     string feedback = PlacementFeedback(system.CheckPlacementCell(player, cell, roster[draggingRobot].Prefab));
@@ -197,7 +200,7 @@ namespace Sprint2.Presentation.Simulation
                     if (feedback != null) { EndDrag(); return; }
                 }
                 if (!training || TryTrainingPlacement(ref cell, ref robotDragClockwiseDegrees))
-                    system.Deploy(player, draggingRobot, cell, robotDragClockwiseDegrees);
+                    system.Deploy(team, draggingRobot, cell, PlacementAngle(player, team));
             }
             else if (TrainingSession.Practice && draggingRobot >= 0)
                 TrainingHud.ReportPracticeInput("Удерживай карточку и перетащи её на свободную синюю клетку.");
@@ -210,14 +213,13 @@ namespace Sprint2.Presentation.Simulation
         {
             PlacementCellStatus.Outside => "Выбери клетку внутри поля.",
             PlacementCellStatus.Blocked => "Здесь препятствие. Выбери свободную синюю клетку.",
-            PlacementCellStatus.WrongOwner => "Робот появляется на своей краске. Выбери синюю клетку.",
+            PlacementCellStatus.WrongOwner => "Роботу нужна синяя зона вокруг точки постановки.",
             PlacementCellStatus.Occupied => "Другой робот слишком близко. Оставь между ними место.",
             _ => null
         };
 
         private void EndDrag()
         {
-            if (territory != null) territory.Deploying = TerritoryOwner.Neutral;
             programTarget = Entity.Null;
             carrying = false;
             Editor.ReleaseTab();

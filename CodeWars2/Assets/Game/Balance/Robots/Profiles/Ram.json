@@ -11,7 +11,7 @@
   "AttackCooldown": 3,
   "MaxStamina": 3,
   "AttackRecharge": 0.3,
-  "AttackDamage": 11,
+  "AttackDamage": 16,
   "AttackSpreadDegrees": 12,
   "AttackSpreadPairs": 2,
   "PushDistance": 6.6,

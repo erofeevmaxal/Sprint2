@@ -12,6 +12,7 @@ namespace Sprint2.Programming.Rules
         {
             Enemy or Nearby => "Вижу", Signal => "Сигнал", SendSignal => "Дать сигнал",
             Damaged => "Получил урон", Died => "Робот умер",
+            Stamina => "Заряд атаки",
             AtPoint => "У метки", Always => "Всегда", Move => "Ехать", Retreat => "Отступать от",
             Patrol => "Перемещение по пути", Explore => "Исследовать", Stop => "Стоп",
             Turn => "Повернуться в сторону",
@@ -48,6 +49,13 @@ namespace Sprint2.Programming.Rules
             Damaged or Died => TargetLabel(line, block, true),
             Enemy or Nearby => TargetLabel(line, block, true) + (block.Amount > 0 ? (block.MinimumDistance ? " ≥" : " ≤") + block.Amount : ""),
             Signal => block.SignalSwitched ? "Перекл." : block.SignalOff ? "Выкл" : "Горит",
+            Stamina => block.Stamina switch
+            {
+                StaminaTest.Full => "100%",
+                StaminaTest.BelowHalf => "< 50%",
+                StaminaTest.AboveHalf => "> 50%",
+                _ => "0%"
+            },
             SendSignal => block.Mode == SignalMode.Pulse ? "Имп." : block.Mode == SignalMode.Timed ? block.Amount + " с" : block.Mode == SignalMode.On ? "Вкл" : "Выкл",
             AtPoint => Mark(block.Point), Always => "Всегда", Patrol => block.End == 0 ? Mark(block.Point) : Mark(block.Point) + "–" + Mark(block.End),
             Move when block.ForwardMove => "↑ " + block.Amount + " с",

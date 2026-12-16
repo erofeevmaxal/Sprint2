@@ -39,15 +39,12 @@ namespace Sprint2.Editor
                 root.anchorMin = root.anchorMax = new Vector2(0.5f, 1);
                 root.pivot = new Vector2(0.5f, 1);
                 root.anchoredPosition = new Vector2(0, -10);
-                root.sizeDelta = new Vector2(600, 92);
+                root.sizeDelta = new Vector2(600, 56);
                 var view = root.gameObject.AddComponent<TerritoryScoreView>();
                 Color blue = Hex("3db5ff");
                 Color red = Hex("ff596b");
-                var back = RoundedBox("Backdrop", root, Hex("0b1021"));
-                Stretch(back.rectTransform, 0, 0, 0, -66);
-
                 var border = RoundedBox("BarFrame", root, Hex("c8d4e6"));
-                Stretch(border.rectTransform, 57, -31, -57, -55);
+                Stretch(border.rectTransform, 57, 0, -57, -24);
                 var track = Box("Track", border.transform, Hex("343a4b"));
                 Inset(track.rectTransform, 3);
                 track.raycastTarget = false;
@@ -69,19 +66,8 @@ namespace Sprint2.Editor
                 view.BlueChange = ChangeBand(track.transform, "BlueChange");
                 view.RedChange = ChangeBand(track.transform, "RedChange");
 
-                view.BlueLabel = Label("BlueLabel", root, "СИНИЕ  50%", 14, TextAnchor.MiddleLeft);
-                Stretch(view.BlueLabel.rectTransform, 70, -6, -70, -29);
-                view.RedLabel = Label("RedLabel", root, "50%  КРАСНЫЕ", 14, TextAnchor.MiddleRight);
-                Stretch(view.RedLabel.rectTransform, 70, -6, -70, -29);
-                var timer = RoundedBox("Clock", root, Hex("080c18"));
-                timer.rectTransform.anchorMin = timer.rectTransform.anchorMax = new Vector2(0.5f, 1);
-                timer.rectTransform.sizeDelta = new Vector2(78, 27);
-                timer.rectTransform.anchoredPosition = new Vector2(0, -77);
-                view.Timer = Label("Time", timer.transform, "2:00", 20, TextAnchor.MiddleCenter);
-                Fill(view.Timer.rectTransform);
-
-                Portrait(root, false, blue);
-                Portrait(root, true, red);
+                view.Timer = Label("Time", root, "2:00", 20, TextAnchor.MiddleCenter);
+                Stretch(view.Timer.rectTransform, 0, -25, 0, -52);
                 return PrefabUtility.SaveAsPrefabAsset(root.gameObject, PrefabPath);
             }
             finally { Object.DestroyImmediate(root.gameObject); }
@@ -95,25 +81,6 @@ namespace Sprint2.Editor
             band.rectTransform.anchorMin = new Vector2(0.5f, 0);
             band.rectTransform.anchorMax = new Vector2(0.5f, 1);
             return band.rectTransform;
-        }
-
-        private static void Portrait(Transform parent, bool red, Color color)
-        {
-            var frame = RoundedBox(red ? "RedPortrait" : "BluePortrait", parent, color);
-            frame.gameObject.SetActive(false);
-            var rect = frame.rectTransform;
-            rect.anchorMin = rect.anchorMax = new Vector2(red ? 1 : 0, 1);
-            rect.pivot = new Vector2(red ? 1 : 0, 1);
-            rect.anchoredPosition = new Vector2(red ? -4 : 4, -4);
-            rect.sizeDelta = new Vector2(60, 60);
-            var face = RoundedBox("Face", frame.transform, Hex("152339"));
-            Inset(face.rectTransform, 3);
-            var icon = Box("Robot", face.transform, Color.white);
-            Inset(icon.rectTransform, 3);
-            icon.sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Art/RobotBodies/Common.png");
-            if (red) icon.color = new Color(1, 0.52f, 0.54f);
-            icon.preserveAspect = true;
-            icon.raycastTarget = false;
         }
 
         private static Image RoundedBox(string name, Transform parent, Color color)

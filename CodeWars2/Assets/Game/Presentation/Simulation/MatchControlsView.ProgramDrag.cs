@@ -46,7 +46,7 @@ namespace Sprint2.Presentation.Simulation
                 using var robots = programTargets.ToEntityArray(Allocator.Temp);
                 foreach (var robot in robots)
                 {
-                    if (world.EntityManager.GetComponentData<ProgramExecutor>(robot).Player != player) continue;
+                    if (!CanControl(player, world.EntityManager.GetComponentData<ProgramExecutor>(robot).Player)) continue;
                     if (TrainingSession.Guided && !TrainingAssignmentTarget(robot)) continue;
                     var center = RobotCenter(robot, arena, camera);
                     float bodyRadius = world.EntityManager.GetComponentData<Sprint2.Robots.RobotMotion>(robot).Radius;
@@ -123,6 +123,8 @@ namespace Sprint2.Presentation.Simulation
             if (TrainingSession.Practice) TrainingHud.ReportPracticeInput(null);
             if (TrainingSession.Advanced && TrainingCourse.Get(TrainingSession.Chapter, TrainingSession.Exercise).Task == CourseTask.Retreat)
                 TrainingSession.RememberRetreat(courseQualified ? Editor.PortableTactic(draggingProgram) : null);
+            if (SoloSession.ControlsBothTeams)
+                player = world.EntityManager.GetComponentData<ProgramExecutor>(programTarget).Player;
             world.GetExistingSystemManaged<DeploymentSystem>().Assign(player, programTarget, draggingProgram, snapshot, courseQualified);
             if (TrainingSession.Practice) Editor.ClosePracticePlan();
             if (TrainingSession.Advanced) Editor.FollowCourseAssignment(draggingProgram);

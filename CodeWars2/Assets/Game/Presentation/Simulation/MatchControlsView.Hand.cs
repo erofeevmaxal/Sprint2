@@ -50,10 +50,10 @@ namespace Sprint2.Presentation.Simulation
             padding = new RectOffset()
         };
 
-        private void DrawDraggedRobot(Rect arena, Camera camera, Unity.Entities.Entity prefab)
+        private void DrawDraggedRobot(Rect arena, Camera camera, Unity.Entities.Entity prefab, float angle)
         {
             var matrix = GUI.matrix;
-            GUIUtility.RotateAroundPivot(robotDragClockwiseDegrees, pointer);
+            GUIUtility.RotateAroundPivot(angle, pointer);
             var portrait = Portraits[draggingRobot];
             float diameter = world.EntityManager.GetComponentData<Sprint2.Robots.RobotMotion>(prefab).Radius * 2;
             float pixels = Training.TrainingSession.Active ? 60 : diameter * arena.height / (2 * camera.orthographicSize);
@@ -70,19 +70,32 @@ namespace Sprint2.Presentation.Simulation
             DrawRotationHint();
         }
 
-        private static void DrawHandTray(Rect hand, float fraction, float capacity)
+        private static void DrawHandTray(Rect hand, float fraction, float capacity, float otherFraction)
         {
             Plate(hand, new Color(0.05f, 0.07f, 0.13f, 0.94f), hand.width * 0.025f);
             var track = new Rect(hand.x + hand.width * 0.035f, hand.yMax - hand.width * 0.055f,
                 hand.width * 0.93f, hand.width * 0.032f);
+            if (otherFraction >= 0)
+            {
+                track.height = (track.height - 1) / 2;
+                DrawElixir(track, fraction, capacity, new Color(0.24f, 0.71f, 1));
+                track.y += track.height + 1;
+                DrawElixir(track, otherFraction, capacity, new Color(1, 0.35f, 0.42f));
+                return;
+            }
+            DrawElixir(track, fraction, capacity, new Color(0.74f, 0.35f, 0.97f));
+        }
+
+        private static void DrawElixir(Rect track, float fraction, float capacity, Color color)
+        {
             Plate(track, new Color(0.22f, 0.14f, 0.34f), track.height / 2);
             var fill = track;
             fill.width *= Mathf.Clamp01(fraction);
             if (fill.width > 0)
             {
-                Plate(fill, new Color(0.74f, 0.35f, 0.97f), track.height / 2);
+                Plate(fill, color, track.height / 2);
                 fill.height *= 0.35f;
-                Plate(fill, new Color(0.94f, 0.69f, 1f), fill.height / 2);
+                Plate(fill, Color.Lerp(color, Color.white, 0.5f), fill.height / 2);
             }
 
             for (int i = 1; i < capacity; i++)

@@ -1,5 +1,5 @@
 {
-  "Speed": 1.6,
+  "Speed": 0.8,
   "AccelerationTime": 0.2,
   "BrakingTime": 0.2,
   "TurnSpeed": 80,
@@ -15,5 +15,5 @@
   "AttackSpreadDegrees": 13,
   "AttackSpreadPairs": 1,
   "ShieldRadius": 3.6,
-  "ShieldSeconds": 3
+  "ShieldSeconds": 7
 }

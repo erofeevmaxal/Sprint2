@@ -7,7 +7,7 @@ namespace Sprint2.Programming.Rules
     {
         Empty = 0, Enemy = 1, Nearby = 2, AtPoint = 4, Always = 5,
         Move = 6, Retreat = 7, Patrol = 8, Explore = 9, Stop = 10, Shoot = 11, Wait = 13,
-        Turn = 14, SendSignal = 15, Signal = 16, Damaged = 17, Died = 18
+        Turn = 14, SendSignal = 15, Signal = 16, Damaged = 17, Died = 18, Stamina = 19
     }
 
     public enum RuleTarget
@@ -16,11 +16,16 @@ namespace Sprint2.Programming.Rules
         SignalPosition = 8, SignalObject = 9, Signal = 10, ConditionPosition = 11, SelfPosition = 12
     }
     public enum ExploreArea { All, Own, Enemy }
+    public enum StaminaTest { Empty, Full, BelowHalf, AboveHalf }
 
     [Serializable]
     public sealed class RuleBlock
     {
-        internal static readonly BlockKind[] Tests = { BlockKind.Enemy, BlockKind.Signal, BlockKind.Damaged, BlockKind.Died, BlockKind.AtPoint, BlockKind.Always };
+        internal static readonly BlockKind[] Tests =
+        {
+            BlockKind.Enemy, BlockKind.Signal, BlockKind.Damaged, BlockKind.Died, BlockKind.AtPoint,
+            BlockKind.Stamina, BlockKind.Always
+        };
         internal static readonly BlockKind[] Actions =
         {
             BlockKind.Move, BlockKind.Shoot, BlockKind.Wait, BlockKind.Retreat,
@@ -35,6 +40,7 @@ namespace Sprint2.Programming.Rules
         public bool MinimumDistance;
         public ExploreArea Area;
         public bool WholePath;
+        public StaminaTest Stamina;
         public SignalColor Signal;
         public SignalMode Mode;
 

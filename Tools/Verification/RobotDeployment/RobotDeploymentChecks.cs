@@ -45,6 +45,9 @@ public static class RobotDeploymentChecks
             Check(robot.Kind == kind && AssetDatabase.GetAssetPath(robot.Config) == expectedProfile,
                 $"Invalid prefab or balance profile for {kind}.");
         }
+        float shooterRadius = prefabs[0].GetComponent<UnityEngine.SphereCollider>().radius;
+        Check(Mathf.Approximately(prefabs[1].GetComponent<UnityEngine.SphereCollider>().radius, shooterRadius * 1.5f),
+            "The Turtle should be 1.5 times the size of the Shooter.");
         var view = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Match/Prefabs/RoundRobotView.prefab")
             .GetComponent<RobotEntityView>();
         Check(view.Gear != null && view.GearByKind.Skip(1).Count(sprite => sprite != null) == 4,
@@ -111,13 +114,29 @@ public static class RobotDeploymentChecks
         deployment.Add(new PlayerDeployment { Elixir = 5 });
         deployment.Add(new PlayerDeployment { Elixir = 5 });
 
-        var cell = manager.CreateEntity(typeof(ArenaCell), typeof(CellOwner));
-        manager.SetComponentData(cell, new CellOwner { Value = TerritoryOwner.Blue });
+        Entity PaintCell(int x, int y)
+        {
+            var cell = manager.CreateEntity(typeof(ArenaCell), typeof(CellOwner));
+            manager.SetComponentData(cell, new ArenaCell { Coordinate = new int2(x, y) });
+            manager.SetComponentData(cell, new CellOwner { Value = TerritoryOwner.Blue });
+            return cell;
+        }
+
+        PaintCell(0, 0);
         using var robots = manager.CreateEntityQuery(typeof(RobotIdentity));
         system.Deploy(1, 0, int2.zero);
         system.Update();
         Check(robots.IsEmpty && manager.GetBuffer<PlayerDeployment>(match)[1].Elixir == 5,
             "Enemy placement must leave the field and elixir untouched.");
+
+        system.Deploy(0, 0, int2.zero);
+        system.Update();
+        Check(robots.IsEmpty && manager.GetBuffer<PlayerDeployment>(match)[0].Elixir == 5,
+            "Painting only the center must not allow placement.");
+
+        for (int y = -2; y <= 2; y++)
+        for (int x = -1; x <= 4; x++)
+            if (x != 0 || y != 0) PaintCell(x, y);
 
         system.Deploy(0, 0, int2.zero, clockwiseDegrees: 30f);
         system.Update();
@@ -133,14 +152,11 @@ public static class RobotDeploymentChecks
             math.distancesq(math.rotate(home.Rotation, forward), expected) < 0.000001f,
             "Deployment must preserve the selected clockwise angle in both the robot pose and its home pose.");
 
-        var adjacent = manager.CreateEntity(typeof(ArenaCell), typeof(CellOwner));
-        manager.SetComponentData(adjacent, new ArenaCell { Coordinate = new int2(3, 0) });
-        manager.SetComponentData(adjacent, new CellOwner { Value = TerritoryOwner.Blue });
         var large = manager.Instantiate(prefab);
         manager.AddComponent<Prefab>(large);
-        manager.AddComponentData(large, new RobotMotion { Radius = 2.2f });
+        manager.AddComponentData(large, new RobotMotion { Radius = 1.65f });
         manager.GetBuffer<RobotRosterEntry>(match).Add(new RobotRosterEntry { Prefab = large, Cost = 1 });
-        system.Deploy(0, 1, new int2(3, 0));
+        system.Deploy(0, 1, new int2(2, 0));
         system.Update();
         Check(robots.CalculateEntityCount() == 1 && manager.GetBuffer<PlayerDeployment>(match)[0].Elixir == 2,
             "Turtle overlaps a smaller robot or spends elixir on a failed placement");

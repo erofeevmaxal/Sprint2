@@ -2,6 +2,7 @@ using Sprint2.Arena;
 using Sprint2.Programming.Rules;
 using Sprint2.Robots;
 using Sprint2.Robots.Navigation;
+using Sprint2.Robots.Shooting;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -72,6 +73,9 @@ namespace Sprint2.Programming.Execution
             {
                 case BlockKind.Always:
                     return true;
+                case BlockKind.Stamina:
+                    return EntityManager.HasComponent<RobotAttack>(robot) &&
+                        MatchesStamina(test.Stamina, EntityManager.GetComponentData<RobotAttack>(robot));
                 case BlockKind.AtPoint:
                     var marker = book.Find(test.Point);
                     if (!marker.IsObject)
@@ -101,6 +105,15 @@ namespace Sprint2.Programming.Execution
                     return false;
             }
         }
+
+        internal static bool MatchesStamina(StaminaTest test, RobotAttack attack) => test switch
+        {
+            StaminaTest.Empty => attack.Stamina <= 0,
+            StaminaTest.Full => attack.MaxStamina > 0 && attack.Stamina >= attack.MaxStamina,
+            StaminaTest.BelowHalf => attack.Stamina < attack.MaxStamina * 0.5f,
+            StaminaTest.AboveHalf => attack.Stamina > attack.MaxStamina * 0.5f,
+            _ => false
+        };
 
         private float2 Position(Entity entity) => EntityManager.GetComponentData<LocalTransform>(entity).Position.xy;
 

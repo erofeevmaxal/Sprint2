@@ -31,7 +31,8 @@ namespace Sprint2.Match
         protected override void OnUpdate()
         {
             var match = SystemAPI.GetSingleton<MatchState>();
-            if (Training.TrainingSession.Guided || !match.Running || match.Finished || SystemAPI.GetSingleton<LocalMatchSettings>().Player == Player)
+            if (SoloSession.ControlsBothTeams || Training.TrainingSession.Guided || !match.Running ||
+                match.Finished || SystemAPI.GetSingleton<LocalMatchSettings>().Player == Player)
                 return;
 
             bool practice = SystemAPI.TryGetSingleton<PracticeRound>(out var lesson);
@@ -76,7 +77,7 @@ namespace Sprint2.Match
                 return;
 
             var rally = practice ? math.lerp(home, enemy, funds.NextSlot == 0 ? 0.2f : 0.4f) : enemy;
-            if (TryFindDeploymentCell(deployment, rally, out var cell))
+            if (TryFindDeploymentCell(deployment, roster[kind].Prefab, rally, out var cell))
                 deployment.Deploy(Player, kind, cell);
         }
 
@@ -103,9 +104,10 @@ namespace Sprint2.Match
             return foundHome && foundEnemy;
         }
 
-        private bool TryFindDeploymentCell(DeploymentSystem deployment, float2 enemy, out int2 coordinate)
+        private bool TryFindDeploymentCell(DeploymentSystem deployment, Entity prefab, float2 enemy, out int2 coordinate)
         {
             var clearance = deployment.ReadClearance();
+            float radius = deployment.Radius(prefab);
             coordinate = default;
             float bestDistance = float.PositiveInfinity;
             foreach (var (cell, owner) in SystemAPI.Query<RefRO<ArenaCell>, RefRO<CellOwner>>())
@@ -113,7 +115,9 @@ namespace Sprint2.Match
                 if (cell.ValueRO.Blocked || owner.ValueRO.Value != TerritoryOwner.Red) continue;
                 var candidate = CellCoordinates.Center(cell.ValueRO.Coordinate);
                 float distance = math.distancesq(candidate, enemy);
-                if (distance >= bestDistance || clearance.Check(candidate) != PlacementCellStatus.Open) continue;
+                if (distance >= bestDistance ||
+                    clearance.CheckPlacement(TerritoryOwner.Red, cell.ValueRO.Coordinate, radius) != PlacementCellStatus.Open)
+                    continue;
                 coordinate = cell.ValueRO.Coordinate;
                 bestDistance = distance;
             }

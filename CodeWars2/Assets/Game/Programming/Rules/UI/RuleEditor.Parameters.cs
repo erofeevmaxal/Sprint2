@@ -45,6 +45,12 @@ namespace Sprint2.Programming.Rules
             }
 
             FieldRow(test ? "Условие" : "Действие", Label(kind), Kinds(line, block, test));
+            if (kind == Stamina)
+                FieldRow("Заряд", StaminaStates[(int)block.Stamina], Choices(StaminaStates, i =>
+                {
+                    block.Stamina = (StaminaTest)i;
+                    RefreshParameters();
+                }));
             if (block.HasTarget || block.Sight && !Foundation || block.CombatEvent)
             {
                 string value = line.Allows(block, block.Target, book) ? TargetLabel(line, block) : "Выберите объект или позицию";
@@ -160,6 +166,9 @@ namespace Sprint2.Programming.Rules
             if (workshopPlan != null && OtherForm) MarkTrainingChoice(ok);
             PlaceBelow(Form, source, 258, y + 43, 4);
         }
+
+        private static readonly string[] StaminaStates =
+            { "Закончился", "Полностью заряжен", "Ниже половины", "Больше половины" };
 
         private static string ParameterHelp(RuleBlock block) => block.Kind switch
         {

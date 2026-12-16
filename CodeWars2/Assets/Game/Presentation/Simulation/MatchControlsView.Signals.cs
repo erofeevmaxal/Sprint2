@@ -1,5 +1,6 @@
 using Sprint2.Programming.Execution;
 using Sprint2.Programming.Rules;
+using Sprint2.Match;
 using UnityEngine;
 
 namespace Sprint2.Presentation.Simulation
@@ -34,8 +35,10 @@ namespace Sprint2.Presentation.Simulation
                 bool hover = rect.Contains(pointer) && !Editor.Busy && !Editor.Covers(new Vector2(pointer.x, Screen.height - pointer.y));
                 if (down && hover)
                 {
-                    runner.ToggleSignal(player, color);
-                    if (runner.SignalOn(player, color)) sounds.GiveSignal(manual: true);
+                    bool enabled = !runner.SignalOn(player, color);
+                    runner.SetSignal(player, color, enabled);
+                    if (SoloSession.ControlsBothTeams) runner.SetSignal(1 - player, color, enabled);
+                    if (enabled) sounds.GiveSignal(manual: true);
                     else sounds.ClickButton();
                 }
                 if (!draw) continue;

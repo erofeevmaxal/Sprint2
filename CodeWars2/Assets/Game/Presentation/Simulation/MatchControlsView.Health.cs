@@ -80,7 +80,7 @@ namespace Sprint2.Presentation.Simulation
                 var center = RobotCenter(entity, arena, camera);
                 bool hover = arena.Contains(pointer) && !Editor.Covers(new Vector2(pointer.x, Screen.height - pointer.y)) &&
                     (Vector2.Distance(center, pointer) <= radius || ProgramBadge(point).Contains(pointer));
-                if (robot && manager.GetComponentData<RobotIdentity>(entity).Player == player &&
+                if (robot && CanControl(player, manager.GetComponentData<RobotIdentity>(entity).Player) &&
                     manager.HasComponent<ProgramExecutor>(entity))
                 {
                     int slot = manager.GetComponentData<ProgramExecutor>(entity).ProgramSlot;

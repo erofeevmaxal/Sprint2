@@ -41,7 +41,7 @@ namespace Sprint2.Presentation.Menu
             foreach (var button in GetComponentsInChildren<Button>(true))
                 button.onClick.AddListener(click.Play);
 
-            SoloButton.onClick.AddListener(SelectSolo);
+            SoloButton.onClick.AddListener(ShowSoloModes);
             MultiplayerButton.onClick.AddListener(SelectMultiplayer);
             PlayButton.onClick.AddListener(Play);
             TutorialButton.onClick.AddListener(() => StartSolo(false, true));
@@ -67,11 +67,18 @@ namespace Sprint2.Presentation.Menu
             ApplySelection();
         }
 
+        private void ShowSoloModes()
+        {
+            SelectSolo();
+            MainPanel.SetActive(false);
+            SoloModePanel.SetActive(true);
+        }
+
         public void Play()
         {
             if (!multiplayer)
             {
-                StartSolo(false);
+                StartSolo(false, sandbox: true);
                 return;
             }
 
@@ -119,10 +126,11 @@ namespace Sprint2.Presentation.Menu
             ApplySelection();
         }
 
-        private void StartSolo(bool accumulation, bool training = false)
+        private void StartSolo(bool accumulation, bool training = false, bool sandbox = false)
         {
             TrainingSession.Begin(training);
             SoloSession.Accumulation = accumulation;
+            SoloSession.Sandbox = sandbox;
             SceneManager.LoadScene(GameplayScene);
         }
 
@@ -138,6 +146,7 @@ namespace Sprint2.Presentation.Menu
 
         private void ApplySelection()
         {
+            PlayButton.GetComponentInChildren<Text>().text = multiplayer ? "Начать играть" : "Играть в песочнице";
             SoloButton.image.color = multiplayer ? IdleColor : SelectedColor;
             MultiplayerButton.image.color = multiplayer ? SelectedColor : IdleColor;
             SoloBorder.color = multiplayer ? IdleBorderColor : SelectedBorderColor;

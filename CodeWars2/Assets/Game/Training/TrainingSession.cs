@@ -186,6 +186,7 @@ namespace Sprint2.Training
             retryDraft = pendingDraft;
             pendingDraft = null;
             SoloSession.Accumulation = false;
+            SoloSession.Sandbox = !pendingTraining;
             ProgrammingPreviewBootstrap.ResetLocalSession();
             leaving = false;
             string nextScene = pendingScene;

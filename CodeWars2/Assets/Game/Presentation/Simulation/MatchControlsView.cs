@@ -17,6 +17,9 @@ namespace Sprint2.Presentation.Simulation
 
         private MatchSounds sounds;
 
+        private static bool CanControl(int localPlayer, int player) =>
+            localPlayer == player || SoloSession.ControlsBothTeams;
+
         private void Awake()
         {
             sounds = GetComponent<MatchSounds>();
@@ -29,9 +32,11 @@ namespace Sprint2.Presentation.Simulation
         private void RemoveProgram(int slot)
         {
             draggingProgram = -1;
-            if (Connect())
-                world.GetExistingSystemManaged<DeploymentSystem>().RemoveProgram(
-                    matchQuery.GetSingleton<LocalMatchSettings>().Player, slot);
+            if (!Connect()) return;
+            var deployment = world.GetExistingSystemManaged<DeploymentSystem>();
+            int player = matchQuery.GetSingleton<LocalMatchSettings>().Player;
+            deployment.RemoveProgram(player, slot);
+            if (SoloSession.ControlsBothTeams) deployment.RemoveProgram(1 - player, slot);
         }
 
         private bool Connect()
