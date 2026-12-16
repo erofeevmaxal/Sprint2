@@ -5,12 +5,11 @@ namespace Sprint2.Balance
     [Serializable]
     public sealed class RobotBalance
     {
+        public int Cost = 3;
         public float Speed = 4f;
         public float AccelerationTime = 0.2f;
         public float BrakingTime = 0.2f;
         public float TurnSpeed = 180f;
-        public float PaintCapacity = 20f;
-        public float PaintRefillPerSecond = 5f;
         public float Health = 100f;
         public float Mass = 1f;
         public float AttackRecharge = 20f;

@@ -29,7 +29,7 @@ namespace Sprint2.Training
             bool Route(RuleLine row, out int next)
             {
                 var start = row.Actions[0];
-                if (start.Kind == Patrol && Near(start.Point, a) && Near(start.End, b))
+                if (start.PathMove && Near(start.Point, a) && Near(start.End, b))
                 {
                     next = 1;
                     return true;
@@ -54,7 +54,7 @@ namespace Sprint2.Training
                     if (!fallback || first.Test.Kind != AtPoint || !Near(first.Test.Point, a) ||
                         first.Test.Amount != 1 || action.Kind != Stop) return false;
                     var route = second.Actions[0];
-                    return MoveTo(route, a) || (route.Kind == Patrol && Near(route.Point, b) && Near(route.End, a));
+                    return MoveTo(route, a) || (route.PathMove && Near(route.Point, b) && Near(route.End, a));
                 case CourseTask.Escort:
                     return nearby && first.Test.Target == RuleTarget.Ally && first.Test.Amount == 5 &&
                         action.Kind == Move && action.Target is (RuleTarget.Ally or RuleTarget.Condition) &&

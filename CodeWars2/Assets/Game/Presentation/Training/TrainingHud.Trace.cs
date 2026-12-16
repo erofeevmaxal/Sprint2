@@ -48,11 +48,14 @@ namespace Sprint2.Training
                 if (!body.Commands.Contains(step)) continue;
                 string action;
                 if (step is WaitCommand wait) action = $"Ждать {wait.Seconds:0.#} с";
-                else if (step is MoveCommand move) action = $"Ехать вперёд {move.Amount:0.#} с";
                 else if (step is RuleAction rule)
                 {
                     action = RuleEditor.Label(rule.SourceKind);
-                    if (rule.Block.Target == RuleTarget.Point && rule.Book.Find(rule.Block.Point) is Waypoint point)
+                    if (rule.Block.ForwardMove)
+                        action += rule.Block.WholePath ? $" вперёд {rule.Block.Amount} с" : " вперёд";
+                    else if (rule.Block.PathMove)
+                        action += " по пути";
+                    else if (rule.Block.Target == RuleTarget.Point && rule.Book.Find(rule.Block.Point) is Waypoint point)
                         action += " · " + point.Name;
                 }
                 else return "";

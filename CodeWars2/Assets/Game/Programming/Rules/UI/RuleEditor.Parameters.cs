@@ -54,22 +54,37 @@ namespace Sprint2.Programming.Rules
             if (block.HasTarget || block.Sight && !Foundation || block.CombatEvent)
             {
                 string value = line.Allows(block, block.Target, book) ? TargetLabel(line, block) : "Выберите объект или позицию";
-                FieldRow(block.CombatEvent ? "Кто" : block.Sight ? "Кого" : "Куда", value,
-                    TargetOptions(line, block, RefreshParameters), block.NeedsPoint && book.Find(block.Point) == null);
+                string field = block.CombatEvent ? "Кто" : block.Sight ? "Кого" : kind == Move ? "Направление" : "Куда";
+                FieldRow(field, value, TargetOptions(line, block, RefreshParameters),
+                    !block.PathMove && block.NeedsPoint && book.Find(block.Point) == null);
             }
-            if (kind == AtPoint || kind == Patrol && InCourse)
-                FieldRow(kind == Patrol ? "От" : "Метка", PointName(block.Point), PointOptions(block, false, RefreshParameters));
-            if (kind == Patrol)
+            if (kind == AtPoint)
+                FieldRow("Метка", PointName(block.Point), PointOptions(block, false, RefreshParameters));
+            if (block.PathMove)
             {
-                if (InCourse) FieldRow("До", PointName(block.End), PointOptions(block, true, RefreshParameters));
-                else FieldRow("Путь", block.End != 0 ? Caption(line, block) : block.Point == 0 ? "Задайте путь" : PointName(block.Point),
-                    PathOptions(block, RefreshParameters));
-                FieldRow("Режим", block.WholePath ? "Весь сразу" : "Пока условие", new (string, Action)[]
+                if (InCourse)
+                {
+                    FieldRow("От", PointName(block.Point), PointOptions(block, false, RefreshParameters), book.Find(block.Point) == null);
+                    FieldRow("До", PointName(block.End), PointOptions(block, true, RefreshParameters), book.Find(block.End) == null);
+                }
+                else
+                {
+                    string path = block.End != 0 ? Caption(line, block) : block.Point == 0 ? "Задайте путь" : PointName(block.Point);
+                    FieldRow("Путь", path, PathOptions(block, RefreshParameters), !line.ValidAction(block, book));
+                }
+            }
+            if (!Foundation && kind == Move && !block.ForwardMove)
+                FieldRow("Способ", block.Direct ? "Напролом" : "Искать путь", new (string, Action)[]
+                {
+                    ("Искать путь", () => { block.Direct = false; RefreshParameters(); }),
+                    ("Напролом", () => { block.Direct = true; RefreshParameters(); })
+                });
+            if (!Foundation && kind is (Move or Retreat or Explore))
+                FieldRow("Режим", block.WholePath ? "Весь путь сразу" : "Пока условие", new (string, Action)[]
                 {
                     ("Пока условие", () => { block.WholePath = false; RefreshParameters(); }),
-                    ("Весь сразу", () => { block.WholePath = true; RefreshParameters(); })
+                    ("Весь путь сразу", () => { block.WholePath = true; RefreshParameters(); })
                 });
-            }
             if (kind is Signal or SendSignal)
             {
                 SignalRow(block, y, RefreshParameters);
@@ -106,7 +121,8 @@ namespace Sprint2.Programming.Rules
                 });
             }
 
-            if (!Foundation && (block.Sight || block.CombatEvent || kind is Move or Retreat or AtPoint or Wait ||
+            bool moveAmount = kind == Move && !block.PathMove && (!block.ForwardMove || block.WholePath);
+            if (!Foundation && (block.Sight || block.CombatEvent || moveAmount || kind is Retreat or AtPoint or Wait ||
                 kind == SendSignal && block.Mode == SignalMode.Timed))
             {
                 if (block.Sight)
@@ -176,13 +192,16 @@ namespace Sprint2.Programming.Rules
             Enemy or Nearby when block.Amount == 0 => "В прямой видимости на любом\nрасстоянии.",
             Enemy or Nearby => block.MinimumDistance ? "В прямой видимости не ближе\nуказанного расстояния."
                 : "В прямой видимости не дальше\nуказанного расстояния.",
-            Patrol => block.WholePath ? "Сначала доедет до конца пути,\nпотом проверит условия."
+            Shoot when block.Target == RuleTarget.Enemy => "Стреляет по ближайшему врагу\nв прямой видимости.",
+            Move when block.Direct && !block.ForwardMove => "Едет прямо к цели, даже если\nдорогу перекрывает стена.",
+            Move when block.PathMove => block.WholePath ? "Сначала доедет до конца пути,\nпотом проверит условия."
                 : "При смене строки запомнит,\nк какой вершине ехал.",
             Stop => "Остановится до назначения\nновой программы.",
             Signal when block.SignalSwitched => "При включении, выключении\nили на каждый импульс.",
             Signal when block.SignalOff => "Сработает, если сигнал выключен\nи нет нового импульса.",
             Signal => "Сработает при включённом сигнале\nили один раз на каждый импульс.",
             SendSignal when block.Mode == SignalMode.Pulse => "Каждый робот получит импульс\nодин раз при проверке условия.",
+            Move when block.ForwardMove && !block.WholePath => "Едет вперёд, пока эта строка\nсрабатывает первой.",
             Move when block.ForwardMove => "Поедет прямо в направлении,\nкуда повёрнут робот.",
             Move when block.Amount == 0 => "Подъедет к позиции или\nвплотную к объекту.",
             Move => $"Остановится за {block.Amount} кл. до объекта\nили позиции.",
@@ -206,6 +225,16 @@ namespace Sprint2.Programming.Rules
             Choice("Позиция условия", RuleTarget.ConditionPosition);
             Choice("Цель из сигнала", RuleTarget.Signal);
             Choice("Вперёд", RuleTarget.Forward);
+            if (block.Kind == Move && !Foundation && (!InCourse || CourseChoice(Patrol)))
+                options.Add(("По пути", () =>
+                {
+                    if (!block.PathMove)
+                    {
+                        var first = InCourse ? book.DefaultMarker : book.Points.Find(book.ValidPath);
+                        block.SetTarget(RuleTarget.Path, first?.Id ?? 0);
+                    }
+                    done();
+                }));
             Choice(block.CombatEvent ? "Любой" : "Любой робот", RuleTarget.Any);
             Choice(block.CombatEvent ? "Чужой" : block.Sight ? "Чужой робот" : "Ближайший враг", RuleTarget.Enemy);
             Choice(block.CombatEvent ? "Свой" : block.Sight ? "Свой робот" : "Ближайший союзник", RuleTarget.Ally);

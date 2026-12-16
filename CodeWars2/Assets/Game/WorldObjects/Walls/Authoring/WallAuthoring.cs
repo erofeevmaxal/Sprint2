@@ -51,7 +51,7 @@ namespace Sprint2.WorldObjects.Walls
                 AddComponent<PhysicsVelocity>(entity);
                 AddSharedComponent(entity, new PhysicsWorldIndex());
                 AddComponent(entity, new PhysicsGravityFactor { Value = 0 });
-                AddComponent(entity, new PhysicsDamping { Linear = 1, Angular = 1 });
+                AddComponent(entity, new PhysicsDamping { Linear = 1, Angular = math.max(0, balance.AngularDamping) });
             }
         }
     }

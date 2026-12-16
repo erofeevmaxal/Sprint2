@@ -53,7 +53,26 @@ MonoBehaviour:
   Legacy: 1
   ShootingConfig: {fileID: 4900000, guid: a46cbf08606305b4c9c3e052a2bd5475, type: 3}
   BulletPrefab: {fileID: 1000, guid: fb26398e4a270fa459128a05a06fbb25, type: 3}
-  Config: {fileID: 4900000, guid: 0bcb08ab6b4b404688463d6672149cea, type: 3}
+  Config: {fileID: 0}
+  tutorialProfile:
+    Speed: 4
+    AccelerationTime: 0.2
+    BrakingTime: 0.2
+    TurnSpeed: 180
+    Health: 95
+    Mass: 1
+    AttackRecharge: 30
+    AttackCost: 30
+    AttackCooldown: 1
+    AttackDamage: 10
+    PushDistance: 2
+    PushSpeed: 12
+    PushRecoil: 0.35
+    MaxStamina: 100
+    AttackSpreadPairs: 2
+    AttackProjectileScale: 0.32
+    AttackDamageMultiplier: 1
+    AttackPaintRadius: 0
 --- !u!135 &6819751187187247845
 SphereCollider:
   m_ObjectHideFlags: 0

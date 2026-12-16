@@ -1,12 +1,10 @@
 using Sprint2.Affiliation;
-using Unity.Entities;
 using Unity.Mathematics;
 
 namespace Sprint2.WorldObjects.Paint
 {
     internal struct ProjectileShield
     {
-        public Entity Robot;
         public AffiliationColor Color;
         public float2 Center;
         public float Radius;

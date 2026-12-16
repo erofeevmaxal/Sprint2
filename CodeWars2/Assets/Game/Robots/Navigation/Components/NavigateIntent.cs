@@ -11,6 +11,7 @@ namespace Sprint2.Robots.Navigation
         public float StopDistance;
         public bool TouchTarget;
         public bool AvoidObstacles;
+        public bool KeepPushing;
         public bool FixedPoint;
         public bool Away;
         public bool Chase;

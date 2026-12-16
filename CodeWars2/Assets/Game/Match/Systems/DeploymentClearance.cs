@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Sprint2.Arena;
 using Sprint2.Arena.Cells;
 using Unity.Mathematics;
 using Unity.Physics;
@@ -12,13 +13,17 @@ namespace Sprint2.Match
         private readonly Dictionary<int2, (TerritoryOwner Owner, bool Blocked)> cells = new();
         private readonly List<(float2 Center, float Radius)> robots = new();
         private readonly List<(Aabb Bounds, RigidBody Body)> obstacles = new();
+        private readonly List<ArenaWallTriangle> perimeter = new();
 
         internal void Clear()
         {
             cells.Clear();
             robots.Clear();
             obstacles.Clear();
+            perimeter.Clear();
         }
+
+        internal void AddEdge(ArenaWallTriangle triangle) => perimeter.Add(triangle);
 
         internal void AddRobot(float2 center, float radius) => robots.Add((center, radius));
 
@@ -51,7 +56,7 @@ namespace Sprint2.Match
             if (status != PlacementCellStatus.Open) return status;
 
             status = Check(CellCoordinates.Center(coordinate), radius);
-            if (status != PlacementCellStatus.Open || !requirePaintAround) return status;
+            if (status != PlacementCellStatus.Open) return status;
 
             int extent = PaintExtent(radius);
             for (int y = -extent; y <= extent; y++)
@@ -60,8 +65,8 @@ namespace Sprint2.Match
                 var offset = new int2(x, y);
                 if (!RequiresPaint(offset, radius)) continue;
                 var surrounding = CheckPaint(coordinate + offset, owner);
-                if (surrounding == PlacementCellStatus.Outside || surrounding == PlacementCellStatus.WrongOwner)
-                    return PlacementCellStatus.WrongOwner;
+                if (surrounding is PlacementCellStatus.Outside or PlacementCellStatus.Blocked) return surrounding;
+                if (requirePaintAround && surrounding == PlacementCellStatus.WrongOwner) return surrounding;
             }
             return PlacementCellStatus.Open;
         }
@@ -80,6 +85,10 @@ namespace Sprint2.Match
 
         internal PlacementCellStatus Check(float2 center, float radius = DefaultRadius)
         {
+            // The border cuts through partially painted cells, especially in the rounded corners.
+            foreach (var triangle in perimeter)
+                if (ArenaFieldGeometry.OverlapsCircle(triangle, center, radius)) return PlacementCellStatus.Outside;
+
             var input = new PointDistanceInput
             {
                 Position = new float3(center, 0), MaxDistance = radius, Filter = CollisionFilter.Default

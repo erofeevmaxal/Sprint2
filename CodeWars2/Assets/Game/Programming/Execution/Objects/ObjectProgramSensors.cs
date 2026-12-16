@@ -25,7 +25,7 @@ namespace Sprint2.Programming.Execution
                 WorldValue.BuildingPercent => BuildingPercent(target, expression),
                 WorldValue.NearbyObjects => ListObjects(null, math.max(0, ProgramExpressionEvaluator.Number(expression.Radius, this))),
                 WorldValue.MatchingObjects => ListObjects(expression.Predicate, float.PositiveInfinity),
-                WorldValue.HasPaint => manager.GetComponentData<RobotPaint>(robot).Amount > 0,
+                WorldValue.HasPaint => RobotPaint.TryRead(manager, robot, out var paint) && paint.Amount > 0,
                 WorldValue.AbilityKind => (AbilityKind)ModuleOf(RequireObject(target, expression)),
                 WorldValue.AbilityCost => 0,
                 WorldValue.AbilityReady => false,

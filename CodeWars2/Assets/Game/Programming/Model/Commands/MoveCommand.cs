@@ -5,7 +5,8 @@ namespace Sprint2.Programming.Model.Commands
         Seconds,
         DistanceOrCollision,
         Distance,
-        UntilCollision
+        UntilCollision,
+        WhileCondition
     }
 
     public sealed class MoveCommand : Command

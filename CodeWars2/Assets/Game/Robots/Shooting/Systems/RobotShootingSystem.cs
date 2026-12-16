@@ -42,28 +42,28 @@ namespace Sprint2.Robots.Shooting
                 state.NextBulletAt += state.BurstInterval;
             }
 
-            foreach (var (weaponRef, paint, poseRef, affiliation, entity) in
-                     SystemAPI.Query<RefRW<RobotWeapon>, RefRW<RobotPaint>, RefRW<LocalTransform>,
+            foreach (var (weaponRef, poseRef, affiliation, entity) in
+                     SystemAPI.Query<RefRW<RobotWeapon>, RefRW<LocalTransform>,
                          RefRO<ColorAffiliation>>().WithEntityAccess())
             {
                 if (RobotAttack.IsStunned(EntityManager, entity, now)) continue;
                 var weapon = weaponRef.ValueRO;
+                if (weapon.SalvosLeft == 0 && !weapon.Continuous && !weapon.SingleRequested) continue;
+                if (!RobotPaint.TryRead(EntityManager, entity, out var reserve)) continue;
                 var effects = UpgradeEffects.Read(EntityManager, entity);
                 if (weapon.SalvosLeft > 0)
                 {
-                    if (now >= weapon.NextSalvoAt && paint.ValueRO.Amount + 0.00001f >= effects.ShotCost)
+                    if (now >= weapon.NextSalvoAt && reserve.Amount + 0.00001f >= effects.ShotCost)
                     {
-                        var reserve = paint.ValueRO;
                         RobotShotPattern.Fire(commands, EntityManager, entity, poseRef.ValueRO.Position.xy,
                             affiliation.ValueRO.Color, weapon, effects, ref reserve);
-                        paint.ValueRW = reserve;
+                        reserve.Store(EntityManager, entity);
                         weapon.SalvosLeft--;
                         weapon.NextSalvoAt = now + RobotShotPattern.SalvoInterval;
                     }
                     weaponRef.ValueRW = weapon;
                     continue;
                 }
-                if (!weapon.Continuous && !weapon.SingleRequested) continue;
                 if (affiliation.ValueRO.Color == AffiliationColor.Neutral)
                 {
                     weapon.Continuous = false;
@@ -110,13 +110,12 @@ namespace Sprint2.Robots.Shooting
                     }
                 }
 
-                if (aligned && now >= weapon.ReadyAt && paint.ValueRO.Amount + 0.00001f >= effects.ShotCost)
+                if (aligned && now >= weapon.ReadyAt && reserve.Amount + 0.00001f >= effects.ShotCost)
                 {
                     weapon.BurstDirection = math.rotate(pose.Rotation, new float3(0, -1, 0)).xy;
-                    var reserve = paint.ValueRO;
                     RobotShotPattern.Fire(commands, EntityManager, entity, pose.Position.xy,
                         affiliation.ValueRO.Color, weapon, effects, ref reserve);
-                    paint.ValueRW = reserve;
+                    reserve.Store(EntityManager, entity);
                     weapon.SalvosLeft = effects.ExtraBullets;
                     weapon.NextSalvoAt = now + RobotShotPattern.SalvoInterval;
                     weapon.ReadyAt = now + weapon.Cooldown;

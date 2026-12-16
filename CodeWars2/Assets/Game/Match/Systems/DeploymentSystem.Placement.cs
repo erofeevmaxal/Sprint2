@@ -23,8 +23,13 @@ namespace Sprint2.Match
             foreach (var (pose, entity) in SystemAPI.Query<RefRO<LocalTransform>>().WithAll<RobotIdentity>().WithEntityAccess())
                 clearance.AddRobot(pose.ValueRO.Position.xy, Radius(entity));
 
+            // A static perimeter may have no LocalTransform after baking.
+            foreach (var triangles in SystemAPI.Query<DynamicBuffer<ArenaWallTriangle>>().WithAll<ArenaSurface>())
+                foreach (var triangle in triangles)
+                    clearance.AddEdge(triangle);
+
             foreach (var (pose, collider) in SystemAPI.Query<RefRO<LocalTransform>, RefRO<PhysicsCollider>>()
-                         .WithAny<ArenaWallTriangle, StartingTerritory>())
+                         .WithAny<ArenaWallTriangle, StartingTerritory>().WithNone<ArenaSurface>())
                 clearance.AddObstacle(pose.ValueRO, collider.ValueRO);
             return clearance;
         }

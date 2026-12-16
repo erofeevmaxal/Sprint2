@@ -133,7 +133,7 @@ namespace Sprint2.Robots.Navigation
                 float travelled = Vector3.Distance(position, route.PreviousPosition);
                 route.StuckFor = route.Speed > 0.2f && travelled < 0.002f ? route.StuckFor + dt : 0;
                 route.PreviousPosition = position;
-                if (route.StuckFor > 1)
+                if (!request.KeepPushing && route.StuckFor > 1)
                     Finish(robot, progress, execution, "Движение заблокировано");
             }
         }

@@ -44,12 +44,12 @@ namespace Sprint2.WorldObjects.Paint
             };
 
             using var shields = new NativeList<ProjectileShield>(Allocator.Temp);
-            foreach (var (attack, team, body, robot) in SystemAPI.Query<RefRO<RobotAttack>, RefRO<ColorAffiliation>,
-                         RefRO<LocalTransform>>().WithEntityAccess())
+            foreach (var (attack, team, body) in SystemAPI.Query<RefRO<RobotAttack>, RefRO<ColorAffiliation>,
+                         RefRO<LocalTransform>>())
                 if (attack.ValueRO.ShieldUntil > SystemAPI.Time.ElapsedTime)
                     shields.Add(new ProjectileShield
                     {
-                        Robot = robot, Color = team.ValueRO.Color, Center = body.ValueRO.Position.xy,
+                        Color = team.ValueRO.Color, Center = body.ValueRO.Position.xy,
                         Radius = attack.ValueRO.ShieldRadius
                     });
 
@@ -59,7 +59,7 @@ namespace Sprint2.WorldObjects.Paint
             bool trackEvents = SystemAPI.TryGetSingletonRW<ArenaEvents>(out var events);
 
             foreach (var (projectile, transform, affiliation, entity) in
-                     SystemAPI.Query<RefRW<PaintProjectile>, RefRW<LocalTransform>, RefRW<ColorAffiliation>>().WithEntityAccess())
+                     SystemAPI.Query<RefRW<PaintProjectile>, RefRW<LocalTransform>, RefRO<ColorAffiliation>>().WithEntityAccess())
             {
                 if (match.Finished)
                 {
@@ -127,14 +127,8 @@ namespace Sprint2.WorldObjects.Paint
                     var impact = math.lerp(start, end, travel);
                     pose.Position.xy = impact;
 
-                    if (shield >= 0 && !ground)
-                    {
-                        var dome = shields[shield];
-                        bullet.Source = dome.Robot;
-                        bullet.MuzzleDistance = dome.Radius;
-                        affiliation.ValueRW.Color = shotColor = dome.Color;
-                        solid = false;
-                    }
+                    // The shield only redirects the shot. It still belongs to the original robot.
+                    if (shield >= 0 && !ground) solid = false;
                     if (solid && !ground)
                         PaintProjectileImpact.PushFigure(EntityManager, hit.Target, bullet.Direction, match.ProjectileFigureImpulse);
 

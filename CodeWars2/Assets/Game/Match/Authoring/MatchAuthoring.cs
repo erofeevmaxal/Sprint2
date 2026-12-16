@@ -1,4 +1,5 @@
 using Sprint2.Balance;
+using Sprint2.Robots;
 using Unity.Entities;
 using UnityEngine;
 
@@ -41,11 +42,11 @@ namespace Sprint2.Match
                     DeploymentRotationDegreesPerSecond = Mathf.Max(0, balance.DeploymentRotationDegreesPerSecond)
                 });
                 var roster = AddBuffer<RobotRosterEntry>(entity);
-                AddRobot(authoring.RoundRobotPrefab, balance.ShooterCost);
-                AddRobot(authoring.Turtle, balance.TurtleCost);
-                AddRobot(authoring.Healer, balance.HealerCost);
-                AddRobot(authoring.Ram, balance.RamCost);
-                AddRobot(authoring.Push, balance.PushCost);
+                AddRobot(authoring.RoundRobotPrefab);
+                AddRobot(authoring.Turtle);
+                AddRobot(authoring.Healer);
+                AddRobot(authoring.Ram);
+                AddRobot(authoring.Push);
                 var deployment = AddBuffer<PlayerDeployment>(entity);
                 for (int player = 0; player < 2; player++)
                     deployment.Add(new PlayerDeployment { Elixir = Mathf.Min(balance.InitialElixir, balance.MaxElixir) });
@@ -58,14 +59,16 @@ namespace Sprint2.Match
                 AddComponent<RoundResult>(entity);
                 AddBuffer<ScoredCell>(entity);
 
-                void AddRobot(GameObject prefab, int cost)
+                void AddRobot(GameObject prefab)
                 {
+                    var robot = GetComponent<RobotBodyAuthoring>(prefab);
+                    var profile = BalanceConfig.Read<RobotBalance>(this, robot.Config);
                     var tutorial = authoring.TutorialRobots[roster.Length];
                     roster.Add(new RobotRosterEntry
                     {
                         Prefab = GetEntity(prefab, TransformUsageFlags.Dynamic),
                         TutorialPrefab = GetEntity(tutorial, TransformUsageFlags.Dynamic),
-                        Cost = cost
+                        Cost = Mathf.Max(0, profile.Cost)
                     });
                 }
             }

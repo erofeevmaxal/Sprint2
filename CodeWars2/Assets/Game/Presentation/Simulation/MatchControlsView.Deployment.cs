@@ -32,6 +32,11 @@ namespace Sprint2.Presentation.Simulation
             DrawRobotTooltip();
         }
 
+        private void OnApplicationFocus(bool focused)
+        {
+            if (!focused && (draggingRobot >= 0 || draggingProgram >= 0)) EndDrag();
+        }
+
         private void UpdateDeployment()
         {
             var mouse = Mouse.current;
@@ -40,8 +45,12 @@ namespace Sprint2.Presentation.Simulation
             pointer = new Vector2(screen.x, Screen.height - screen.y);
             pointerDown = mouse.leftButton.wasPressedThisFrame;
             pointerUp = mouse.leftButton.wasReleasedThisFrame;
+            // The input system can consume the release between two rendered frames.
             if (!mouse.leftButton.isPressed && !pointerUp && (draggingProgram >= 0 || draggingRobot >= 0))
-                EndDrag();
+            {
+                if (draggingRobot >= 0 && Application.isFocused) pointerUp = true;
+                else EndDrag();
+            }
             ProcessDeployment(false);
         }
 
@@ -163,15 +172,15 @@ namespace Sprint2.Presentation.Simulation
             }
             if (moved && draggingRobot >= 0)
             {
-                if (draw)
+                if (!draw) UpdateDragRotation(settings.DeploymentRotationDegreesPerSecond);
+                if (!overLesson && arena.Contains(pointer) && !controls.Contains(pointer) &&
+                    !Editor.Covers(new Vector2(pointer.x, Screen.height - pointer.y)))
                 {
-                    var entry = roster[draggingRobot];
-                    float angle = robotDragClockwiseDegrees;
-                    if (arena.Contains(pointer) && !controls.Contains(pointer))
-                        angle = DrawPlacementPreview(arena, camera, player, entry, players[0].Elixir, players[1].Elixir);
-                    DrawDraggedRobot(arena, camera, entry.Prefab, angle);
+                    if (draw || up)
+                        PlaceDraggedRobot(arena, camera, player, roster[draggingRobot], players[0].Elixir, players[1].Elixir, draw);
+                    if (up) { EndDrag(); return; }
                 }
-                else UpdateDragRotation(settings.DeploymentRotationDegreesPerSecond);
+                else if (draw) DrawDraggedRobot(arena, camera, roster[draggingRobot].Prefab, robotDragClockwiseDegrees, pointer);
             }
 
             if (!up) return;
@@ -187,21 +196,6 @@ namespace Sprint2.Presentation.Simulation
             }
             if (draggingProgram >= 0 && moved)
                 DropProgram(player);
-            else if (draggingRobot >= 0 && moved && arena.Contains(pointer) && !controls.Contains(pointer))
-            {
-                var system = world.GetExistingSystemManaged<DeploymentSystem>();
-                var cell = PointerCell(arena, camera);
-                int team = sandbox ? PlacementPlayer(player, system.ReadClearance(), cell) : player;
-                if (team < 0) { EndDrag(); return; }
-                if (TrainingSession.Practice)
-                {
-                    string feedback = PlacementFeedback(system.CheckPlacementCell(player, cell, roster[draggingRobot].Prefab));
-                    TrainingHud.ReportPracticeInput(feedback);
-                    if (feedback != null) { EndDrag(); return; }
-                }
-                if (!training || TryTrainingPlacement(ref cell, ref robotDragClockwiseDegrees))
-                    system.Deploy(team, draggingRobot, cell, PlacementAngle(player, team));
-            }
             else if (TrainingSession.Practice && draggingRobot >= 0)
                 TrainingHud.ReportPracticeInput("Удерживай карточку и перетащи её на свободную синюю клетку.");
             else if (training && draggingRobot >= 0)
@@ -211,9 +205,9 @@ namespace Sprint2.Presentation.Simulation
 
         private static string PlacementFeedback(PlacementCellStatus status) => status switch
         {
-            PlacementCellStatus.Outside => "Выбери клетку внутри поля.",
-            PlacementCellStatus.Blocked => "Здесь препятствие. Выбери свободную синюю клетку.",
-            PlacementCellStatus.WrongOwner => "Роботу нужна синяя зона вокруг точки постановки.",
+            PlacementCellStatus.Outside => "Робот должен целиком помещаться на поле.",
+            PlacementCellStatus.Blocked => "Здесь препятствие. Выбери свободное место.",
+            PlacementCellStatus.WrongOwner => "Вся зона под роботом должна быть своего цвета.",
             PlacementCellStatus.Occupied => "Другой робот слишком близко. Оставь между ними место.",
             _ => null
         };

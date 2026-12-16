@@ -92,10 +92,35 @@ namespace Sprint2.Programming.Rules
     }
 
     [Serializable]
-    public sealed class RuleProgram
+    public sealed class RuleProgram : ISerializationCallbackReceiver
     {
         public string Name;
         public List<RuleLine> Lines = new();
+
+        [SerializeField] private bool hasMovementModes;
+
+        public void OnBeforeSerialize() => hasMovementModes = true;
+
+        // Original drafts stored a separate patrol action and always used timed forward moves.
+        public void OnAfterDeserialize()
+        {
+            if (hasMovementModes || Lines == null) return;
+            foreach (var line in Lines)
+            {
+                if (line?.Actions == null) continue;
+                foreach (var block in line.Actions)
+                {
+                    if (block?.Kind == BlockKind.Patrol)
+                    {
+                        block.Kind = BlockKind.Move;
+                        block.Target = RuleTarget.Path;
+                    }
+                    else if (block?.Kind is BlockKind.Move or BlockKind.Retreat or BlockKind.Explore)
+                        block.WholePath = true;
+                }
+            }
+            hasMovementModes = true;
+        }
 
         public RuleProgram Copy() => JsonUtility.FromJson<RuleProgram>(JsonUtility.ToJson(this));
 

@@ -50,21 +50,21 @@ namespace Sprint2.Presentation.Simulation
             padding = new RectOffset()
         };
 
-        private void DrawDraggedRobot(Rect arena, Camera camera, Unity.Entities.Entity prefab, float angle)
+        private void DrawDraggedRobot(Rect arena, Camera camera, Unity.Entities.Entity prefab, float angle, Vector2 center)
         {
             var matrix = GUI.matrix;
-            GUIUtility.RotateAroundPivot(angle, pointer);
+            GUIUtility.RotateAroundPivot(angle, center);
             var portrait = Portraits[draggingRobot];
             float diameter = world.EntityManager.GetComponentData<Sprint2.Robots.RobotMotion>(prefab).Radius * 2;
-            float pixels = Training.TrainingSession.Active ? 60 : diameter * arena.height / (2 * camera.orthographicSize);
+            float pixels = diameter * arena.height / (2 * camera.orthographicSize);
             float half = pixels / 2;
-            GUI.DrawTexture(new Rect(pointer.x - half, pointer.y - half, pixels, pixels), portrait, ScaleMode.ScaleToFit);
+            GUI.DrawTexture(new Rect(center.x - half, center.y - half, pixels, pixels), portrait, ScaleMode.ScaleToFit);
             // The body sprite faces local -Y. This marker points along the same axis as the projectile.
-            Plate(new Rect(pointer.x - 2, pointer.y + half, 4, 13), Held, 2);
+            Plate(new Rect(center.x - 2, center.y + half, 4, 13), Held, 2);
             for (int row = 0; row < 7; row++)
             {
                 float halfWidth = 7 - row;
-                Plate(new Rect(pointer.x - halfWidth, pointer.y + half + 12 + row, halfWidth * 2, 1), Held, 0);
+                Plate(new Rect(center.x - halfWidth, center.y + half + 12 + row, halfWidth * 2, 1), Held, 0);
             }
             GUI.matrix = matrix;
             DrawRotationHint();

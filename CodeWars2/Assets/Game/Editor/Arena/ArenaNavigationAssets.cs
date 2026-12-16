@@ -28,7 +28,8 @@ namespace Sprint2.Editor
                 var arena = roots.Single(root => root.name == "Arena");
                 var floor = arena.transform.Find("Floor").GetComponent<MeshFilter>();
                 var walls = roots.SelectMany(root => root.GetComponentsInChildren<MeshFilter>())
-                    .Where(filter => filter.GetComponent<ArenaCollisionAuthoring>() != null || filter.GetComponent<WallAuthoring>() != null).ToArray();
+                    .Where(filter => filter.GetComponent<ArenaCollisionAuthoring>() != null ||
+                        filter.GetComponent<ArenaDividerAuthoring>() != null || filter.GetComponent<WallAuthoring>() != null).ToArray();
                 Rebuild(floor, walls);
             }
             finally

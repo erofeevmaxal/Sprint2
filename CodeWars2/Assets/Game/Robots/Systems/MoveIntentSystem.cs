@@ -24,8 +24,10 @@ namespace Sprint2.Robots
                 {
                     progress.Status = ActionStatus.Running;
                     progress.LastPosition = pose.Position;
+                    bool continuous = request.ValueRO.Limit == MoveLimit.WhileCondition;
                     SpeedProfile.Configure(ref progress, EntityManager.GetComponentData<RobotMotion>(robot),
-                        request.ValueRO.Amount, request.ValueRO.Limit == MoveLimit.Seconds);
+                        continuous ? float.PositiveInfinity : request.ValueRO.Amount,
+                        continuous || request.ValueRO.Limit == MoveLimit.Seconds);
                 }
 
                 float distance = request.ValueRO.Limit == MoveLimit.UntilCollision

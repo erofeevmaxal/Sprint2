@@ -1,4 +1,5 @@
 {
   "Mass": 50,
+  "AngularDamping": 6,
   "PaintCapacity": 10
 }

@@ -37,7 +37,7 @@ namespace Sprint2.Programming.Execution
             {
                 Point = (float2)(mark?.Position ?? vertex.Position),
                 FixedPoint = target == Entity.Null, Target = target, TouchTarget = target != Entity.Null,
-                StopDistance = CellNavigationTarget.StopDistance, AvoidObstacles = true
+                StopDistance = CellNavigationTarget.StopDistance, AvoidObstacles = !block.Direct, KeepPushing = block.Direct
             });
             EntityManager.SetComponentEnabled<NavigateIntent>(entity, true);
             Request(execution, entity);
@@ -51,8 +51,7 @@ namespace Sprint2.Programming.Execution
             execution.NextVertex.TryGetValue(action, out int index);
             int count = !valid ? 0 : action.Block.End == 0 ? action.Book.Find(action.Block.Point).Vertices.Count : 2;
             bool finished = !execution.Waiting && execution.LastActionSucceeded && index + 1 == count;
-            if (valid && (action.Block.WholePath && !finished ||
-                FirstMatch(execution.RulesProgram, execution, robot, false, out _, out _, out _) == execution.ActiveLine))
+            if (valid && KeepMoving(execution, robot, action.Block, finished))
             {
                 if (!execution.Waiting) return;
                 var block = action.Block;

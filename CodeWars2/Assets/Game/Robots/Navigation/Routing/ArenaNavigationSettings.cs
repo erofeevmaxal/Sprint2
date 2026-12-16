@@ -4,7 +4,8 @@ namespace Sprint2.Robots.Navigation
 {
     public static class ArenaNavigationSettings
     {
-        internal const float AgentRadius = 1.3f;
+        // Keep normal robots (radius 1.1) clear of the wall without closing narrow lanes.
+        internal const float AgentRadius = 1.12f;
         internal const float VoxelSize = 0.08f;
 
         public static NavMeshBuildSettings Create()

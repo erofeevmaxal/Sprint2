@@ -30,6 +30,7 @@ namespace Sprint2.Programming.Rules
             void Assign(Waypoint marker)
             {
                 if (end) block.End = marker.Id;
+                else if (block.PathMove) block.Point = marker.Id;
                 else if (block.HasTarget || block.Sight || block.CombatEvent || block.Kind == BlockKind.SendSignal)
                     block.SetTarget(RuleTarget.Point, marker.Id);
                 else block.Point = marker.Id;

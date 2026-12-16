@@ -35,46 +35,18 @@ namespace Sprint2.Presentation.Simulation
 
         private static bool FacesRight(float heading) => Mathf.Abs(Mathf.DeltaAngle(heading, -90)) <= 23;
 
-        private bool TryTrainingPlacement(ref int2 cell, ref float heading)
+        private string TrainingPlacementError(ref int2 cell, ref float heading)
         {
-            if (TrainingSession.Advanced)
-            {
-                if (math.cmax(math.abs(cell - TrainingArena.ShooterCell)) > 1)
-                {
-                    Editor.Notify("Поставь робота на подсвеченную синюю клетку.");
-                    return false;
-                }
-                if (CourseNeedsRightFacing)
-                {
-                    if (!FacesRight(heading))
-                    {
-                        Editor.Notify("Для этого упражнения робот должен смотреть вправо. Поверни его клавишей R или Q.");
-                        return false;
-                    }
-                    heading = -90;
-                }
-                cell = TrainingArena.ShooterCell;
-                return true;
-            }
-
-            bool first = TrainingSession.Stage == TrainingStage.PlaceRobot;
-            var target = first ? TrainingArena.ShooterCell : TrainingArena.PusherCell;
-            if (!(first || TrainingSession.Stage == TrainingStage.PushWall)) return false;
-            if (math.cmax(math.abs(cell - target)) > 1)
-            {
-                Editor.Notify("Отпусти робота в отмеченной клетке.");
-                return false;
-            }
-            if ((first && trainingTurnTravel < 5) || !FacesRight(heading))
-            {
-                Editor.Notify("Поверни стрелку вправо, к стене. Удерживай R или Q.");
-                return false;
-            }
+            bool first = !TrainingSession.Advanced && TrainingSession.Stage == TrainingStage.PlaceRobot;
+            var target = TrainingSession.Advanced || first ? TrainingArena.ShooterCell : TrainingArena.PusherCell;
+            if (math.cmax(math.abs(cell - target)) > 1) return "Отпусти робота в отмеченной клетке.";
 
             cell = target;
-            heading = -90;
-            if (first) TrainingRotated = true;
-            return true;
+            bool needsHeading = !TrainingSession.Advanced || CourseNeedsRightFacing;
+            if ((first && trainingTurnTravel < 5) || (needsHeading && !FacesRight(heading)))
+                return "Поверни стрелку вправо. Удерживай R или Q.";
+            if (needsHeading) heading = -90;
+            return null;
         }
 
         private bool TrainingAssignmentTarget(Entity robot) => TrainingSession.Advanced ? robot == lessonArena.Shooter :

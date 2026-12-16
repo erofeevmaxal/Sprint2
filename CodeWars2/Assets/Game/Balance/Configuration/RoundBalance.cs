@@ -15,10 +15,5 @@ namespace Sprint2.Balance
         public float ProjectileLifetimeSeconds = 20f;
         public int ProjectileMaxBounces = 5;
         public float ProjectileFigureImpulse = 1f;
-        public int ShooterCost = 3;
-        public int TurtleCost = 6;
-        public int HealerCost = 8;
-        public int RamCost = 4;
-        public int PushCost = 3;
     }
 }

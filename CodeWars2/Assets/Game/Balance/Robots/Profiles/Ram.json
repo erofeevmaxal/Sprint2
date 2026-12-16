@@ -1,10 +1,9 @@
 {
+  "Cost": 4,
   "Speed": 4,
   "AccelerationTime": 0.2,
   "BrakingTime": 0.2,
   "TurnSpeed": 180,
-  "PaintCapacity": 20,
-  "PaintRefillPerSecond": 5,
   "Health": 115,
   "Mass": 2,
   "AttackCost": 1,

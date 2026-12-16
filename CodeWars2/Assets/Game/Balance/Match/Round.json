@@ -8,10 +8,5 @@
   "EnemyTerritoryDamagePerSecond": 20,
   "ProjectileLifetimeSeconds": 10,
   "ProjectileMaxBounces": 5,
-  "ProjectileFigureImpulse": 1,
-  "ShooterCost": 3,
-  "TurtleCost": 6,
-  "HealerCost": 8,
-  "RamCost": 4,
-  "PushCost": 3
+  "ProjectileFigureImpulse": 1
 }

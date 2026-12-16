@@ -159,9 +159,9 @@ namespace Sprint2.Match
             int difference = math.abs(lead);
             foreach (var (cell, owner) in SystemAPI.Query<RefRO<ArenaCell>, RefRW<CellOwner>>())
             {
-                if (difference == 0) break;
+                if (difference < 2) break;
                 if (cell.ValueRO.Blocked || math.abs(cell.ValueRO.Coordinate.y) < 5 || owner.ValueRO.Value != larger) continue;
-                owner.ValueRW.Value = difference == 1 ? TerritoryOwner.Neutral : smaller;
+                owner.ValueRW.Value = smaller;
                 difference = math.max(0, difference - 2);
             }
         }

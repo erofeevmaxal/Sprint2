@@ -30,14 +30,15 @@ namespace Sprint2.Arena.Cells
                 {
                     if (cell.ValueRO.Blocked) continue;
                     int2 coordinate = cell.ValueRO.Coordinate;
+                    if (side == 0)
+                    {
+                        owner.ValueRW.Value = TrainingSession.Active
+                            ? (coordinate.x < 0 ? TerritoryOwner.Blue : TerritoryOwner.Red)
+                            : ArenaOwner(coordinate);
+                        continue;
+                    }
                     int2 offset = coordinate - min;
-                    bool owned = side == 0
-                        ? (TrainingSession.Active
-                            ? (coordinate.x < 0) == (color == TerritoryOwner.Blue)
-                            : ArenaOwner(coordinate) == color)
-                        : math.all(offset >= 0) && math.all(offset < side);
-                    if (owned) owner.ValueRW.Value = color;
-                    else if (side == 0 && owner.ValueRO.Value == color) owner.ValueRW.Value = TerritoryOwner.Neutral;
+                    if (math.all(offset >= 0) && math.all(offset < side)) owner.ValueRW.Value = color;
                 }
                 territory.ValueRW.Seeded = true;
             }
@@ -46,13 +47,9 @@ namespace Sprint2.Arena.Cells
         // The blue territory reaches across the lower lane, the red territory across the upper lane.
         private static TerritoryOwner ArenaOwner(int2 coordinate)
         {
-            float y = coordinate.y + 0.5f;
-            float blueEdge = y >= 7 ? -12 : y >= 0 ? -9 : y >= -8 ? 2 : 9;
-            float redEdge = y >= 10 ? -10 : y >= 6 ? -5 : y >= 0 ? 1 : y >= -8 ? 6 : 10;
-            float x = coordinate.x + 0.5f;
-            if (x < blueEdge) return TerritoryOwner.Blue;
-            if (x > redEdge) return TerritoryOwner.Red;
-            return TerritoryOwner.Neutral;
+            // Reflect the lower lane around the arena centre, keeping the boundary between cells.
+            int edge = coordinate.y >= 8 ? -10 : coordinate.y >= 0 ? -4 : coordinate.y >= -8 ? 4 : 10;
+            return coordinate.x < edge ? TerritoryOwner.Blue : TerritoryOwner.Red;
         }
     }
 }

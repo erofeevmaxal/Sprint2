@@ -20,7 +20,6 @@ namespace Sprint2.Programming.Execution
         internal double ResumeAt = double.NaN;
         internal ProgramMovement Movement;
         internal readonly Dictionary<string, ProgramMovement> Explorations = new();
-        internal Entity PushedBlock;
         internal double PushStarted = double.NaN;
         internal Unity.Mathematics.float2 PushDirection;
         public bool Stopped;
@@ -68,7 +67,6 @@ namespace Sprint2.Programming.Execution
             ResumeAt = double.NaN;
             Movement = null;
             Explorations.Clear();
-            PushedBlock = Entity.Null;
             PushStarted = double.NaN;
             ConditionTarget = Entity.Null;
             ConditionPosition = default;

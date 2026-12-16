@@ -33,8 +33,9 @@ namespace Sprint2.Programming.Execution
             if (!SystemAPI.TryGetSingleton<PhysicsWorldSingleton>(out var physics) ||
                 !EntityManager.HasComponent<WallSpring>(block)) return false;
 
+            if (EntityManager.GetComponentData<WallSpring>(block).Pusher != Entity.Null) return true;
             var collider = EntityManager.GetComponentData<PhysicsCollider>(block);
-            var input = new ColliderDistanceInput(collider.Value, 0.35f,
+            var input = new ColliderDistanceInput(collider.Value, 0.025f,
                 new RigidTransform(pose.Rotation, pose.Position), pose.Scale);
 
             foreach (var wall in physics.CollisionWorld.StaticBodies)
@@ -48,8 +49,12 @@ namespace Sprint2.Programming.Execution
                 EntityManager.SetComponentData(robot, attack);
                 EntityManager.SetComponentData(block, new WallSpring
                 {
-                    Pusher = robot, Direction = direction, Distance = attack.SpringDistance,
-                    Started = SystemAPI.Time.ElapsedTime
+                    Pusher = robot,
+                    Direction = -math.normalize(hit.SurfaceNormal.xy),
+                    Distance = attack.SpringDistance,
+                    Started = SystemAPI.Time.ElapsedTime,
+                    LocalContact = pose.InverseTransformPoint(hit.Position + hit.SurfaceNormal * hit.Distance).xy,
+                    RestShape = EntityManager.GetComponentData<PostTransformMatrix>(block).Value
                 });
                 return true;
             }

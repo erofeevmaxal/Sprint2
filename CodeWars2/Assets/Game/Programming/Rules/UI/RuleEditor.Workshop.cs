@@ -52,8 +52,9 @@ namespace Sprint2.Programming.Rules
             if (InCourse)
             {
                 workshopPlan = WorkshopPlans.For(CourseTaskNow);
-                if (CourseTaskNow == CourseTask.Patrol && Current.Lines.Count > 0 && Current.Lines[0].Actions.Count > 0 &&
-                    Current.Lines[0].Actions[0].Kind == BlockKind.Move)
+                if (CourseTaskNow == CourseTask.Patrol && Current.Lines.Count > 0 && Current.Lines[0].Actions.Count > 1 &&
+                    Current.Lines[0].Actions[0].Kind == BlockKind.Move && !Current.Lines[0].Actions[0].PathMove &&
+                    Current.Lines[0].Actions[1].Kind == BlockKind.Move)
                     workshopPlan = WorkshopPlans.PatrolViaTwoMoves;
                 if (CourseTaskNow is (CourseTask.Escort or CourseTask.Retreat or CourseTask.RangeGate) && Current.Lines.Count >= 2 &&
                     Current.Lines[0].Test.Kind == BlockKind.Always && Current.Lines[1].Test.Sight)
@@ -111,8 +112,10 @@ namespace Sprint2.Programming.Rules
             return step.Part switch
             {
                 Kind => step.Column < 0 ? "Условие" : "Действие",
-                Target => block?.Sight == true ? "Кого" : "Куда",
-                Marker => block?.Kind == BlockKind.Patrol ? "От" : block?.Kind == BlockKind.AtPoint ? "Метка" : "Куда",
+                Target when block?.Sight == true => "Кого",
+                Marker when block?.PathMove == true => "От",
+                Marker when block?.Kind == BlockKind.AtPoint => "Метка",
+                Target or Marker => block?.Kind == BlockKind.Move ? "Направление" : "Куда",
                 End => "До",
                 Area => "Область",
                 Amount => block?.Kind == BlockKind.Wait ? "Секунды" : step.Column < 0 ? "Радиус" : "Дистанция",
@@ -134,7 +137,7 @@ namespace Sprint2.Programming.Rules
                 Marker => step.Value == 1 ? "Позиция Б" : "Позиция А",
                 Target => (RuleTarget)step.Value switch
                 {
-                    RuleTarget.Forward => "Вперёд", RuleTarget.Condition => "Увиденный",
+                    RuleTarget.Path => "По пути", RuleTarget.Forward => "Вперёд", RuleTarget.Condition => "Увиденный",
                     RuleTarget.Ally => step.Column < 0 ? "Свой робот" : "Ближайший союзник",
                     RuleTarget.Enemy => step.Column < 0 ? "Чужой робот" : "Ближайший враг", _ => null
                 },

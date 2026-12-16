@@ -37,6 +37,26 @@ namespace Sprint2.Arena.Cells
         internal static bool ContainsPoint(ArenaWallTriangle triangle, float2 point)
             => Overlaps(triangle, point, float2.zero);
 
+        internal static bool OverlapsCircle(ArenaWallTriangle triangle, float2 center, float radius)
+        {
+            var a = triangle.A - center;
+            var b = triangle.B - center;
+            var c = triangle.C - center;
+            if (math.any(math.max(a, math.max(b, c)) <= -radius) ||
+                math.any(math.min(a, math.min(b, c)) >= radius)) return false;
+
+            float squared = radius * radius;
+            return ContainsPoint(triangle, center) || EdgeDistanceSq(a, b) < squared ||
+                EdgeDistanceSq(b, c) < squared || EdgeDistanceSq(c, a) < squared;
+        }
+
+        private static float EdgeDistanceSq(float2 start, float2 end)
+        {
+            var edge = end - start;
+            float fraction = math.saturate(-math.dot(start, edge) / math.max(math.lengthsq(edge), 1e-12f));
+            return math.lengthsq(start + edge * fraction);
+        }
+
         private static bool Overlaps(ArenaWallTriangle triangle, float2 center, float2 extent)
             => Overlaps(triangle.A - center, triangle.B - center, triangle.C - center, extent);
 

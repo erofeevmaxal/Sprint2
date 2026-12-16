@@ -30,8 +30,8 @@ namespace Sprint2.Presentation.Simulation
         private float PlacementAngle(int localPlayer, int player) => robotDragClockwiseDegrees +
             DeploymentSystem.DefaultClockwiseDegrees(player) - DeploymentSystem.DefaultClockwiseDegrees(localPlayer);
 
-        private float DrawPlacementPreview(Rect arena, Camera camera, int localPlayer, RobotRosterEntry entry,
-            float blueElixir, float redElixir)
+        private void PlaceDraggedRobot(Rect arena, Camera camera, int localPlayer, RobotRosterEntry entry,
+            float blueElixir, float redElixir, bool preview)
         {
             var system = world.GetExistingSystemManaged<DeploymentSystem>();
             var clearance = system.ReadClearance();
@@ -39,11 +39,33 @@ namespace Sprint2.Presentation.Simulation
             int player = PlacementPlayer(localPlayer, clearance, coordinate);
             var owner = player == 0 ? TerritoryOwner.Blue : player == 1 ? TerritoryOwner.Red : TerritoryOwner.Neutral;
             float radius = system.Radius(entry.Prefab);
-            bool guided = TrainingSession.Guided;
-            bool valid = clearance.CheckPlacement(owner, coordinate, radius, !guided) == PlacementCellStatus.Open
-                && (player == 0 ? blueElixir : redElixir) >= entry.Cost;
+            float angle = player < 0 ? robotDragClockwiseDegrees : PlacementAngle(localPlayer, player);
+            string error = TrainingSession.Guided ? TrainingPlacementError(ref coordinate, ref angle) : null;
+            error ??= PlacementFeedback(clearance.CheckPlacement(owner, coordinate, radius, !TrainingSession.Guided));
+            if (error == null && (player == 0 ? blueElixir : redElixir) < entry.Cost)
+                error = $"Для постановки нужно {entry.Cost} эликсира.";
+
+            if (preview)
+            {
+                DrawPlacementPreview(arena, camera, coordinate, radius, error == null);
+                var uv = camera.WorldToViewportPoint((Vector2)CellCoordinates.Center(coordinate));
+                var center = new Vector2(arena.xMin + uv.x * arena.width, arena.yMax - uv.y * arena.height);
+                DrawDraggedRobot(arena, camera, entry.Prefab, angle, center);
+                return;
+            }
+
+            if (TrainingSession.Practice) TrainingHud.ReportPracticeInput(error);
+            else if (error != null) Editor.Notify(error);
+            if (error != null) return;
+            if (TrainingSession.Guided && !TrainingSession.Advanced && TrainingSession.Stage == TrainingStage.PlaceRobot)
+                TrainingRotated = true;
+            system.Deploy(player, draggingRobot, coordinate, angle);
+        }
+
+        private static void DrawPlacementPreview(Rect arena, Camera camera, int2 coordinate, float radius, bool valid)
+        {
             var rejected = new Color(1, 0.39f, 0.32f);
-            int extent = guided ? 0 : DeploymentClearance.PaintExtent(radius);
+            int extent = DeploymentClearance.PaintExtent(radius);
 
             GUI.BeginGroup(arena);
             for (int y = -extent; y <= extent; y++)
@@ -52,11 +74,8 @@ namespace Sprint2.Presentation.Simulation
                 var offset = new int2(x, y);
                 if (!DeploymentClearance.RequiresPaint(offset, radius)) continue;
                 var cell = coordinate + offset;
-                var status = clearance.CheckPaint(cell, owner);
                 bool center = x == 0 && y == 0;
-                if (!center && status == PlacementCellStatus.Blocked) continue;
-                var color = status == PlacementCellStatus.Open ? Accepted : rejected;
-                if (center) color = valid ? Accepted : rejected;
+                var color = valid ? Accepted : rejected;
                 var lower = camera.WorldToViewportPoint(new Vector3(cell.x, cell.y));
                 var upper = camera.WorldToViewportPoint(new Vector3(cell.x + 1, cell.y + 1));
                 var tile = Rect.MinMaxRect(lower.x * arena.width, (1 - upper.y) * arena.height,
@@ -66,7 +85,6 @@ namespace Sprint2.Presentation.Simulation
                 GUI.DrawTexture(tile, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0, color, 2, 1);
             }
             GUI.EndGroup();
-            return player < 0 ? robotDragClockwiseDegrees : PlacementAngle(localPlayer, player);
         }
     }
 }

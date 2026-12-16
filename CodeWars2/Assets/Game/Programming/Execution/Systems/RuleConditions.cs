@@ -1,4 +1,5 @@
 using Sprint2.Arena;
+using Sprint2.WorldObjects;
 using Sprint2.Programming.Rules;
 using Sprint2.Robots;
 using Sprint2.Robots.Navigation;
@@ -6,6 +7,7 @@ using Sprint2.Robots.Shooting;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
+using Unity.Physics;
 using Unity.Transforms;
 
 namespace Sprint2.Programming.Execution
@@ -154,6 +156,26 @@ namespace Sprint2.Programming.Execution
                 CheckEdge(triangle.A, triangle.B, obstacle);
                 CheckEdge(triangle.B, triangle.C, obstacle);
                 CheckEdge(triangle.C, triangle.A, obstacle);
+            }
+
+            // Bases have physics colliders but no wall triangles.
+            var raycast = new RaycastInput
+            {
+                Start = new float3(from, 0), End = new float3(to, 0), Filter = CollisionFilter.Default
+            };
+            foreach (var (item, pose, collider, entity) in SystemAPI.Query<RefRO<WorldObject>,
+                         RefRO<LocalTransform>, RefRO<PhysicsCollider>>().WithEntityAccess())
+            {
+                if (item.ValueRO.Type != WorldObjectType.Building || !collider.ValueRO.Value.IsCreated) continue;
+                var body = new RigidBody
+                {
+                    Collider = collider.ValueRO.Value,
+                    WorldFromBody = new RigidTransform(pose.ValueRO.Rotation, pose.ValueRO.Position),
+                    Scale = pose.ValueRO.Scale
+                };
+                if (!body.CastRay(raycast, out var contact) || contact.Fraction >= first) continue;
+                first = contact.Fraction;
+                hit = entity;
             }
             return hit == Entity.Null || hit == target;
 

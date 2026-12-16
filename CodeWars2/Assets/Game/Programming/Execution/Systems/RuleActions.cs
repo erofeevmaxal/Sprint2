@@ -1,5 +1,6 @@
 using Sprint2.Arena.Cells;
 using Sprint2.Programming.Rules;
+using Sprint2.Programming.Model.Commands;
 using Sprint2.Robots;
 using Sprint2.Robots.Navigation;
 using Unity.Collections;
@@ -19,13 +20,24 @@ namespace Sprint2.Programming.Execution
                 case BlockKind.Stop:
                     Halt(execution, entity, robot);
                     return Dispatch.Yield;
-                case BlockKind.Patrol:
+                case BlockKind.Move when block.ForwardMove:
+                    execution.Destination = action;
+                    EntityManager.SetComponentData(entity, new MoveIntent
+                    {
+                        Limit = block.WholePath ? MoveLimit.Seconds : MoveLimit.WhileCondition,
+                        Amount = block.WholePath ? block.Amount : 0
+                    });
+                    EntityManager.SetComponentEnabled<MoveIntent>(entity, true);
+                    Request(execution, entity);
+                    return Dispatch.Yield;
+                case BlockKind.Move when block.PathMove:
                     return FollowPath(action, execution, entity);
                 case BlockKind.SendSignal:
                     Send(action, execution, robot, now);
                     return Dispatch.Yield;
                 case BlockKind.Explore:
                     ExploreNext(block.Area, execution, entity, robot);
+                    if (execution.Waiting) execution.Destination = action;
                     return Dispatch.Yield;
                 case BlockKind.Shoot when block.Target == RuleTarget.Forward || !double.IsNaN(execution.PushStarted):
                     return Attack(execution, robot, now);
@@ -56,7 +68,9 @@ namespace Sprint2.Programming.Execution
             }
             else
             {
-                target = block.Target == RuleTarget.Condition ? execution.ConditionTarget : Nearest(robot, block.Target);
+                bool visibleEnemy = block.Kind == BlockKind.Shoot && block.Target == RuleTarget.Enemy;
+                target = block.Target == RuleTarget.Condition ? execution.ConditionTarget :
+                    Nearest(robot, block.Target, visible: visibleEnemy);
                 if (!EntityManager.HasComponent<LocalTransform>(target)) return Dispatch.Yield;
                 point = Position(target);
             }
@@ -85,15 +99,13 @@ namespace Sprint2.Programming.Execution
                 distance = 0;
                 target = Entity.Null;
             }
-            else if (block.Target == RuleTarget.Point && target == Entity.Null)
-            {
-                execution.Destination = action;
-            }
 
+            execution.Destination = action;
             EntityManager.SetComponentData(entity, new NavigateIntent
             {
                 FixedPoint = target == Entity.Null, Target = target, Point = point,
-                AvoidObstacles = true, StopDistance = math.max(distance, CellNavigationTarget.StopDistance),
+                AvoidObstacles = !block.Direct, KeepPushing = block.Direct,
+                StopDistance = math.max(distance, CellNavigationTarget.StopDistance),
                 TouchTarget = target != Entity.Null && distance == 0
             });
             EntityManager.SetComponentEnabled<NavigateIntent>(entity, true);
@@ -101,17 +113,29 @@ namespace Sprint2.Programming.Execution
             return Dispatch.Yield;
         }
 
-        private void TrackWaypoint(ProgramExecution execution, Entity entity, Entity robot)
+        private bool KeepMoving(ProgramExecution execution, Entity robot, RuleBlock block, bool finished) =>
+            block.WholePath && !finished ||
+            FirstMatch(execution.RulesProgram, execution, robot, false, out _, out _, out _) == execution.ActiveLine;
+
+        private void TrackDrive(ProgramExecution execution, Entity entity, Entity robot)
         {
             var destination = execution.Destination;
             if (destination == null) return;
+            var block = destination.Block;
+            if (!KeepMoving(execution, robot, block, !execution.Waiting))
+            {
+                CancelIntent(execution, entity, robot);
+                execution.EnterState(execution.Program.DefaultState);
+                return;
+            }
             if (!execution.Waiting)
             {
                 execution.Destination = null;
                 return;
             }
 
-            var marker = destination.Book.Find(destination.Block.Point);
+            if (block.Kind != BlockKind.Move || block.Target != RuleTarget.Point) return;
+            var marker = destination.Book.Find(block.Point);
             if (marker == null)
             {
                 StopMovement(execution, entity, robot);
@@ -119,7 +143,7 @@ namespace Sprint2.Programming.Execution
                 return;
             }
 
-            UpdateDestination(execution, entity, marker);
+            if (!marker.IsObject) UpdateDestination(execution, entity, marker);
         }
 
         private void UpdateDestination(ProgramExecution execution, Entity entity, Waypoint marker)

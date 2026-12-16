@@ -48,8 +48,6 @@ namespace Sprint2.Programming.Rules
                     string id = $"{row}-{commands.Count}";
                     if (block.Kind == BlockKind.Wait)
                         commands.Add(new WaitCommand(id, block.Amount));
-                    else if (block.ForwardMove)
-                        commands.Add(new MoveCommand(id, MoveLimit.Seconds, block.Amount));
                     else commands.Add(new RuleAction(id, block, book));
                 }
                 choose.Lines.Add((line, new SequenceCommand(row, commands)));
@@ -58,7 +56,7 @@ namespace Sprint2.Programming.Rules
             foreach (var point in book.Points)
             {
                 bool Used(RuleBlock block) => block.Uses(point.Id) ||
-                    block.Kind == BlockKind.Patrol && book.Find(block.Point)?.Vertices?.Exists(v => v.Marker == point.Id) == true;
+                    block.PathMove && book.Find(block.Point)?.Vertices?.Exists(v => v.Marker == point.Id) == true;
                 bool required = false;
                 foreach (var (line, _) in choose.Lines)
                 {

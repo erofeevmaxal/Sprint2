@@ -15,8 +15,7 @@ namespace Sprint2.WorldObjects.Paint
     {
         public static bool Take(EntityManager manager, Entity robot, float requested = float.PositiveInfinity)
         {
-            if (requested <= 0 || !manager.HasComponent<RobotPaint>(robot)) return false;
-            var paint = manager.GetComponentData<RobotPaint>(robot);
+            if (requested <= 0 || !RobotPaint.TryRead(manager, robot, out var paint)) return false;
             if (paint.Amount >= paint.Capacity) return false;
 
             var entity = FindSource(manager, robot, float.Epsilon);
@@ -27,7 +26,7 @@ namespace Sprint2.WorldObjects.Paint
             source.Amount -= amount;
             paint.Amount += amount;
             manager.SetComponentData(entity, source);
-            manager.SetComponentData(robot, paint);
+            paint.Store(manager, robot);
             return true;
         }
 

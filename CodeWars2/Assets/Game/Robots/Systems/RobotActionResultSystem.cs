@@ -33,6 +33,7 @@ namespace Sprint2.Robots
                     progress.LastPosition = pose.Position;
                     completed = move.Limit switch
                     {
+                        MoveLimit.WhileCondition => false,
                         MoveLimit.Seconds => progress.Elapsed + 0.00001f >= progress.Duration,
                         MoveLimit.UntilCollision => progress.Collided,
                         MoveLimit.Distance => progress.Travelled + 0.001f >= move.Amount,

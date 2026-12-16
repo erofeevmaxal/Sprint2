@@ -49,7 +49,7 @@ namespace Sprint2.Training
                         program.Lines[Row].Test.Target == (RuleTarget)Value);
                 case WorkshopPart.Marker:
                 case WorkshopPart.End:
-                    if (block.HasTarget && block.Target != RuleTarget.Point) return false;
+                    if (block.HasTarget && block.Target != RuleTarget.Point && !block.PathMove) return false;
                     var marker = book.Find(Part == WorkshopPart.End ? block.End : block.Point);
                     if (marker == null) return false;
                     if (Value == 2) return marker == shelter;

@@ -32,12 +32,12 @@ namespace Sprint2.Equipment
             manager.SetComponentData(target, pickup);
             manager.SetComponentData(target, new ObjectReferenceId());
             manager.GetBuffer<CollectedUpgrade>(robot).Add(new CollectedUpgrade { Kind = pickup.Kind });
-            if (pickup.Kind == ModuleKind.PaintStorage && manager.HasComponent<RobotPaint>(robot))
+            if (pickup.Kind == ModuleKind.PaintStorage && RobotPaint.TryRead(manager, robot, out var paint))
             {
-                var paint = manager.GetComponentData<RobotPaint>(robot);
-                if (paint.BaseCapacity <= 0) paint.BaseCapacity = paint.Capacity;
-                paint.Capacity = paint.BaseCapacity * (1 + 0.3f * UpgradeEffects.Read(manager, robot).Storage);
-                manager.SetComponentData(robot, paint);
+                int count = UpgradeEffects.Read(manager, robot).Storage;
+                if (paint.BaseCapacity <= 0) paint.BaseCapacity = paint.Capacity / (1 + 0.3f * (count - 1));
+                paint.Capacity = paint.BaseCapacity * (1 + 0.3f * count);
+                paint.Store(manager, robot);
             }
             return true;
         }

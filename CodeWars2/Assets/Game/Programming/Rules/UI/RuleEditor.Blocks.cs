@@ -14,7 +14,7 @@ namespace Sprint2.Programming.Rules
             Damaged => "Получил урон", Died => "Робот умер",
             Stamina => "Заряд атаки",
             AtPoint => "У метки", Always => "Всегда", Move => "Ехать", Retreat => "Отступать от",
-            Patrol => "Перемещение по пути", Explore => "Исследовать", Stop => "Стоп",
+            Explore => "Исследовать", Stop => "Стоп",
             Turn => "Повернуться в сторону",
             Shoot => "Стрелять", Wait => "Ждать", _ => "Заменить блок"
         };
@@ -32,6 +32,7 @@ namespace Sprint2.Programming.Rules
         {
             RuleTarget.SelfPosition => "Моя позиция",
             RuleTarget.Forward => "Вперёд",
+            RuleTarget.Path => "По пути",
             RuleTarget.Point => compact ? Mark(block.Point) : PointName(block.Point),
             RuleTarget.Enemy => block.CombatEvent ? "Чужой" : compact ? "Враг" : block.Sight ? "Чужой робот" : "Ближайший враг",
             RuleTarget.Ally => compact || block.CombatEvent ? "Свой" : block.Sight ? "Свой робот" : "Ближайший союзник",
@@ -57,8 +58,9 @@ namespace Sprint2.Programming.Rules
                 _ => "0%"
             },
             SendSignal => block.Mode == SignalMode.Pulse ? "Имп." : block.Mode == SignalMode.Timed ? block.Amount + " с" : block.Mode == SignalMode.On ? "Вкл" : "Выкл",
-            AtPoint => Mark(block.Point), Always => "Всегда", Patrol => block.End == 0 ? Mark(block.Point) : Mark(block.Point) + "–" + Mark(block.End),
-            Move when block.ForwardMove => "↑ " + block.Amount + " с",
+            AtPoint => Mark(block.Point), Always => "Всегда",
+            Move when block.PathMove => block.End == 0 ? Mark(block.Point) : Mark(block.Point) + "–" + Mark(block.End),
+            Move when block.ForwardMove => block.WholePath ? "↑ " + block.Amount + " с" : "Вперёд",
             Wait => block.Amount + " с", Stop => "Стоп",
             Explore => block.Area == ExploreArea.All ? "Карта" : block.Area == ExploreArea.Own ? "Своя" : "Чужая",
             _ => TargetLabel(line, block, true)
@@ -76,7 +78,7 @@ namespace Sprint2.Programming.Rules
             {
                 if (empty) Choose(tile.Rect, line, block, test);
                 else Parameters(tile.Rect, line, block, test);
-            }, empty ? "Add" : supported ? block.Kind.ToString() : null);
+            }, empty ? "Add" : block.PathMove ? "Patrol" : supported ? block.Kind.ToString() : null);
             if (supported)
             {
                 if (block.Kind is Signal or SendSignal) tile.Icon.color = SignalColors[(int)block.Signal];

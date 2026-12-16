@@ -43,11 +43,9 @@ namespace Sprint2.Programming.Execution
                     return FinishPush(execution, robot);
                 }
 
-                if (!legacy && execution.PushedBlock == Entity.Null)
-                {
-                    execution.PushedBlock = target;
-                    if (StartRebound(robot, target, pose.ValueRO, direction)) return FinishPush(execution, robot);
-                }
+                // A push can start in open space and reach the perimeter several frames later.
+                if (!legacy && StartRebound(robot, target, pose.ValueRO, direction))
+                    return FinishPush(execution, robot);
                 EntityManager.SetComponentData(target, velocity);
             }
 
@@ -61,7 +59,6 @@ namespace Sprint2.Programming.Execution
         {
             EntityManager.SetComponentData(robot, new PhysicsVelocity());
             execution.PushStarted = double.NaN;
-            execution.PushedBlock = Entity.Null;
             Result(execution, true, "Толчок выполнен");
             return Dispatch.Yield;
         }

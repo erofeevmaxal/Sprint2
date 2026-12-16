@@ -54,7 +54,7 @@ namespace Sprint2.Programming.Execution
                     if (hasReports && reports.Length > 0) ObserveCombat(execution, robot, reports);
                     if (execution.Path != null) TrackPath(execution, entity, robot);
                 }
-                TrackWaypoint(execution, entity, robot);
+                TrackDrive(execution, entity, robot);
                 if (execution.Waiting && execution.Movement == null) continue;
 
                 try { Advance(execution, entity, robot, now); }

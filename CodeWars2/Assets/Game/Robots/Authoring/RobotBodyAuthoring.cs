@@ -25,6 +25,7 @@ namespace Sprint2.Robots
         public GameObject BulletPrefab;
         public RobotKind Kind;
         public bool Legacy;
+        [SerializeField, HideInInspector] private RobotBalance tutorialProfile;
 
         private void Update() => ArenaPlacement.SnapInScene(transform, 1);
 
@@ -32,7 +33,8 @@ namespace Sprint2.Robots
         {
             public override void Bake(RobotBodyAuthoring authoring)
             {
-                var balance = BalanceConfig.Read<RobotBalance>(this, authoring.Config);
+                var balance = authoring.Legacy ? authoring.tutorialProfile :
+                    BalanceConfig.Read<RobotBalance>(this, authoring.Config);
                 var entity = GetEntity(TransformUsageFlags.Dynamic);
                 var mass = PhysicsMass.CreateDynamic(MassProperties.UnitSphere, balance.Mass);
                 mass.InverseInertia = float3.zero;
@@ -71,13 +73,6 @@ namespace Sprint2.Robots
                 });
                 AddComponent(entity, new ObjectReferenceId { Value = 10000 + authoring.Player * 100 + authoring.Slot });
                 AddComponent(entity, new ColorAffiliation { Color = authoring.Color });
-                AddComponent(entity, new RobotPaint
-                {
-                    Amount = balance.PaintCapacity,
-                    Capacity = balance.PaintCapacity,
-                    BaseCapacity = balance.PaintCapacity,
-                    RefillPerSecond = balance.PaintRefillPerSecond
-                });
                 AddComponent<RobotEquipment>(entity);
                 AddBuffer<CollectedUpgrade>(entity);
                 if (authoring.ShootingConfig != null)
