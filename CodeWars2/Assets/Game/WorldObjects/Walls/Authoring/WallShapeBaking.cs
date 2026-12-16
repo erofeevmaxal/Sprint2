@@ -14,6 +14,11 @@ namespace Sprint2.WorldObjects.Walls
             DynamicBuffer<WallShapeTriangle> shape, DynamicBuffer<ArenaWallTriangle> footprint)
         {
             var vertices = mesh.vertices;
+            // NonUniformScale stores scale in the render matrix, outside the physics pose.
+            for (int i = 0; i < vertices.Length; i++)
+                vertices[i] = Vector3.Scale(vertices[i], transform.lossyScale);
+
+            var pose = Matrix4x4.TRS(transform.position, transform.rotation, Vector3.one);
             var indices = mesh.triangles;
             var material = Unity.Physics.Material.Default;
             material.Friction = 0.5f;
@@ -31,9 +36,9 @@ namespace Sprint2.WorldObjects.Walls
                 shape.Add(new WallShapeTriangle { A = a, B = b, C = c });
                 footprint.Add(new ArenaWallTriangle
                 {
-                    A = ((float3)transform.TransformPoint(new Vector3(a.x, a.y, 0))).xy,
-                    B = ((float3)transform.TransformPoint(new Vector3(b.x, b.y, 0))).xy,
-                    C = ((float3)transform.TransformPoint(new Vector3(c.x, c.y, 0))).xy
+                    A = ((float3)pose.MultiplyPoint3x4(new Vector3(a.x, a.y, 0))).xy,
+                    B = ((float3)pose.MultiplyPoint3x4(new Vector3(b.x, b.y, 0))).xy,
+                    C = ((float3)pose.MultiplyPoint3x4(new Vector3(c.x, c.y, 0))).xy
                 });
 
                 if (convex) continue;

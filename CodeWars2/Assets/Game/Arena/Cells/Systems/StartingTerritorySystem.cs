@@ -27,9 +27,13 @@ namespace Sprint2.Arena.Cells
                 var min = CellCoordinates.FromPosition(pose.ValueRO.Position.xy) - side / 2;
                 foreach (var (cell, owner) in SystemAPI.Query<RefRO<ArenaCell>, RefRW<CellOwner>>())
                 {
-                    int2 offset = cell.ValueRO.Coordinate - min;
-                    if (!cell.ValueRO.Blocked && math.all(offset >= 0) && math.all(offset < side))
-                        owner.ValueRW.Value = color;
+                    if (cell.ValueRO.Blocked) continue;
+                    int2 coordinate = cell.ValueRO.Coordinate;
+                    int2 offset = coordinate - min;
+                    bool owned = side == 0
+                        ? (coordinate.x < 0) == (color == TerritoryOwner.Blue)
+                        : math.all(offset >= 0) && math.all(offset < side);
+                    if (owned) owner.ValueRW.Value = color;
                 }
                 territory.ValueRW.Seeded = true;
             }

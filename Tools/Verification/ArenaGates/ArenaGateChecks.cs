@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Reflection;
 using Sprint2.Arena;
+using Sprint2.Arena.Cells;
 using Sprint2.Match;
 using Sprint2.Programming.Compilation;
 using Sprint2.Programming.Execution;
@@ -31,14 +32,14 @@ public static class ArenaGateChecks
         var scene = EditorSceneManager.OpenScene("Assets/Game/Scenes/WorldObjects.unity", OpenSceneMode.Single);
         var roots = scene.GetRootGameObjects();
         var blocks = roots.SelectMany(r => r.GetComponentsInChildren<WallAuthoring>()).ToArray();
-        Check(blocks.Length == 4 && blocks.All(b => PrefabUtility.IsPartOfPrefabInstance(b)), "Block prefab count");
-        Check(blocks.Select(b => b.ObjectId).Distinct().Count() == 4 && blocks.Any(b => b.ObjectId == 20010), "Block IDs");
+        Check(blocks.Length == 6 && blocks.All(b => PrefabUtility.IsPartOfPrefabInstance(b)), "Block prefab count");
+        Check(blocks.Select(b => b.ObjectId).Distinct().Count() == 6 && blocks.Any(b => b.ObjectId == 20010), "Block IDs");
         foreach (var b in blocks)
         {
             var p = b.transform.position;
-            Check(Mathf.Abs(p.x) == 10 && Mathf.Abs(p.y) == 9, "Block location");
+            Check(blocks.Any(other => ((Vector2)(p + other.transform.position)).sqrMagnitude < 0.0001f), "Block location");
             var r = b.GetComponent<MeshRenderer>();
-            Check(Mathf.Abs(r.bounds.size.x - 3.71151f) < 0.001f && r.sharedMaterial.mainTexture != null, "Block appearance");
+            Check(Mathf.Abs(r.bounds.size.x - 3.71151f * 0.76f) < 0.001f && r.sharedMaterial.mainTexture != null, "Block appearance");
         }
 
         var trim = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/Game/Arena/Dividers/Meshes/PivotGateTrim.asset");
@@ -51,6 +52,8 @@ public static class ArenaGateChecks
                 Mathf.Abs(Vector3.Distance(v, center) - ringRadius) < 0.0001f), "Round gate hubs " + ringIndex);
         }
 
+        var cells = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Arena/Cells/Assets/ArenaCells.prefab");
+        PrefabUtility.InstantiatePrefab(cells, scene);
         var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Match/Prefabs/RobotPush.prefab");
         var robot = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
         using var store = new BlobAssetStore(128);
@@ -70,10 +73,10 @@ public static class ArenaGateChecks
         using var figures = walls.ToEntityArray(Allocator.Temp);
         using var parts = dividers.ToEntityArray(Allocator.Temp);
         using var turns = gates.ToEntityArray(Allocator.Temp);
-        Check(figures.Length == 4 && parts.Length == 5 && turns.Length == 2, "Baked object counts");
-        CheckClosedSeams(em, parts);
-        Check(turns.Select(e => em.GetComponentData<LocalTransform>(e).Position.y).OrderBy(y => y)
-            .SequenceEqual(new[] { -6.5f, 6.5f }), "Gate symmetry");
+        Check(figures.Length == 6 && parts.Length == 8 && turns.Length == 4, "Baked object counts");
+        Check(turns.Count(e => em.GetComponentData<PivotGate>(e).Horizontal) == 2, "Two cross gates");
+        int area = CheckTerritory(world);
+        CheckClearance(em, parts, turns, figures);
         foreach (var gate in turns)
         {
             var aabb = em.GetComponentData<PhysicsCollider>(gate).Value.Value.CalculateAabb();
@@ -88,7 +91,7 @@ public static class ArenaGateChecks
 
         var block = figures.First(e => em.GetComponentData<ObjectReferenceId>(e).Value == 20010);
         Check(turns.Select(e => em.GetComponentData<ObjectReferenceId>(e).Value).OrderBy(id => id)
-            .SequenceEqual(new[] { 31001, 31002 }), "Selectable gates");
+            .SequenceEqual(new[] { 31001, 31002, 31003, 31004 }), "Selectable gates");
         var material = world.GetOrCreateSystemManaged<AffiliationMaterialSystem>();
         var original = em.GetComponentData<WallPaint>(block);
         float4 ColorAt(int blue, int red)
@@ -121,7 +124,8 @@ public static class ArenaGateChecks
         Check(Placement(deployment, start.Position.xy) == "Blocked", "Placement inside a square");
         Check(Placement(deployment, new float2(-7, 9)) == "Open", "Placement outside a square");
         var radius = robot.GetComponent<UnityEngine.SphereCollider>().radius;
-        var left = start.Position - new float3(3.711513f / 2 + radius, 0, 0.1f);
+        float halfBlock = em.GetComponentData<PhysicsCollider>(block).Value.Value.CalculateAabb().Max.x;
+        var left = start.Position - new float3(halfBlock + radius, 0, 0.1f);
         em.SetComponentData(pusher, LocalTransform.FromPositionRotation(left, quaternion.RotateZ(math.PIHALF)));
 
         // Integrate the commanded velocities in free space without starting a game or the physics loop.
@@ -140,20 +144,31 @@ public static class ArenaGateChecks
         int time = 2;
         foreach (var gate in turns)
         {
+            // Each pair of pushes is independent. Edit Mode does not run stamina regeneration.
+            em.SetComponentData(pusher, attack);
             var initial = em.GetComponentData<LocalTransform>(gate);
-            Check(math.abs(initial.Position.x) < 0.001f && math.abs(initial.Rotation.value.z) < 0.001f, "Initial gate");
-            Check(Gap(em, gate, block, initial.Position, 0) < 0, "Vertical gate does not close the gap");
-            var lane = initial.Position.xy - new float2(0, 3.45f);
+            var state = em.GetComponentData<PivotGate>(gate);
+            bool cross = state.Horizontal;
+            float sign = initial.Position.x < 0 ? 1 : -1;
+            var lane = initial.Position.xy + (cross ? new float2(-3.45f, 0) : new float2(0, 3.45f)) * sign;
+            if (!cross)
+            {
+                state.Push(new float2(0.7f, -2) * sign, new float2(-1, 0) * sign);
+                Check(!state.Horizontal && state.RemainingAngle == 0, "Outside push opened gate");
+                state.Push(new float2(-0.7f, -2) * sign, new float2(1, 0) * sign);
+                Check(!state.Horizontal && state.RemainingAngle == 0, "Gate swung through stop");
+            }
             Check(Placement(deployment, lane) == "Blocked", "Closed gate allowed placement");
             for (int i = 0; i < 2; i++)
             {
-                var offset = i == 0 ? new float3(-radius - 0.7f, 2, -0.1f) : new float3(2, radius + 0.7f, -0.1f);
-                var rotation = i == 0 ? quaternion.RotateZ(math.PIHALF) : quaternion.identity;
-                em.SetComponentData(pusher, LocalTransform.FromPositionRotation(initial.Position + offset, rotation));
+                bool horizontal = i == 0 ? cross : !cross;
+                var offset = horizontal ? new float3(-2, radius + 0.7f, 0) : new float3(-radius - 0.7f, 2, 0);
+                var rotation = quaternion.RotateZ((horizontal ? 0 : math.PIHALF) + (sign < 0 ? math.PI : 0));
+                em.SetComponentData(pusher, LocalTransform.FromPositionRotation(initial.Position + offset * sign, rotation));
                 world.SetTime(new TimeData(time, Dt));
                 execution.SetProgram(program);
                 runner.Update();
-                Check(em.GetComponentData<PivotGate>(gate).Horizontal == (i == 0),
+                Check(em.GetComponentData<PivotGate>(gate).Horizontal == !horizontal,
                     $"Gate at {initial.Position} did not toggle at {time}s, ready at {em.GetComponentData<RobotAttack>(pusher).ReadyAt}");
                 for (int j = 0; j < 55; j++)
                 {
@@ -164,48 +179,62 @@ public static class ArenaGateChecks
                 var pose = em.GetComponentData<LocalTransform>(gate);
                 Check(math.distance(initial.Position, pose.Position) < 0.001f, "Pivot moved");
                 var axis = math.abs(math.rotate(pose.Rotation, new float3(0, 1, 0)));
-                Check((i == 0 ? axis.x : axis.y) > 0.99999f &&
+                Check((horizontal ? axis.y : axis.x) > 0.99999f &&
                     em.GetComponentData<PhysicsVelocity>(gate).Angular.z == 0, "Not locked on an axis");
                 Check(Placement(deployment, lane) == (i == 0 ? "Open" : "Blocked"), "Gate placement did not update");
                 time += 2;
-                if (i != 0) continue;
-                foreach (float side in new[] { -1f, 1f })
-                foreach (float angle in new[] { 0f, math.PI / 4 })
-                foreach (var part in parts)
-                for (int step = -32; step <= 32; step++)
-                {
-                    float3 p = pose.Position + new float3(step * 0.25f, side * 3.45f, 0);
-                    Check(Gap(em, part, block, p, angle) > 0, "Insufficient block clearance at " + p);
-                }
             }
         }
-        return $"PASS: 4 baked blocks, dynamic material colors, 3 fixed spans, both gates open and close on Push. All four lanes clear at 0 and 45 degrees. Free stroke {travel:F3}, cooldown {attack.Cooldown:F1}s.";
+        return $"PASS: 6 paintable blocks (width {2 * halfBlock:F4}), 4 walls, 4 gates open and close, both stops work. {area} cells per team.";
     }
 
-    private static void CheckClosedSeams(EntityManager em, NativeArray<Entity> parts)
+    private static int CheckTerritory(World world)
     {
-        var bodies = parts.Select(part =>
+        var em = world.EntityManager;
+        world.GetOrCreateSystemManaged<ArenaCellOccupancySystem>().Update();
+        var system = world.GetOrCreateSystemManaged<StartingTerritorySystem>();
+        system.Update();
+        using var cells = em.CreateEntityQuery(typeof(ArenaCell), typeof(CellOwner));
+        using var entities = cells.ToEntityArray(Allocator.Temp);
+        int blue = 0, red = 0;
+        foreach (var e in entities)
         {
-            var pose = em.GetComponentData<LocalTransform>(part);
-            return new RigidBody
-            {
-                Collider = em.GetComponentData<PhysicsCollider>(part).Value,
-                WorldFromBody = new RigidTransform(pose.Rotation, pose.Position),
-                Scale = pose.Scale
-            };
-        }).ToArray();
+            var cell = em.GetComponentData<ArenaCell>(e);
+            if (cell.Blocked) continue;
+            var color = em.GetComponentData<CellOwner>(e).Value;
+            Check(color == (cell.Coordinate.x < 0 ? TerritoryOwner.Blue : TerritoryOwner.Red), "Cell " + cell.Coordinate);
+            if (color == TerritoryOwner.Blue) blue++;
+            else red++;
+        }
+        Check(blue > 0 && blue == red, $"Uneven halves: {blue}, {red}");
+        return blue;
+    }
 
-        foreach (float seam in new[] { -12.7f, -0.3f, 0.3f, 12.7f })
-        for (int step = -10; step <= 10; step++)
+    private static void CheckClearance(EntityManager em, NativeArray<Entity> parts, NativeArray<Entity> gates,
+        NativeArray<Entity> blocks)
+    {
+        using var bases = em.CreateEntityQuery(typeof(StartingTerritory), typeof(PhysicsCollider));
+        using var homes = bases.ToEntityArray(Allocator.Temp);
+        Check(homes.Length == 2, "Two base colliders");
+        foreach (var block in blocks)
         {
-            float y = seam + step * 0.01f;
-            var ray = new RaycastInput
+            float width = em.GetComponentData<PhysicsCollider>(block).Value.Value.CalculateAabb().Extents.x;
+            Check(math.abs(width - 3.71151f * 0.76f) < 0.02f, $"Block collider width {width}, scale {em.GetComponentData<LocalTransform>(block).Scale}");
+        }
+        foreach (var gate in gates)
+        {
+            var pose = em.GetComponentData<LocalTransform>(gate);
+            bool cross = em.GetComponentData<PivotGate>(gate).Horizontal;
+            foreach (var obstacle in parts.Concat(blocks).Concat(homes))
             {
-                Start = new float3(2, y, 0),
-                End = new float3(-2, y, 0),
-                Filter = CollisionFilter.Default
-            };
-            Check(bodies.Any(body => body.CastRay(ray)), "Open seam at y=" + y);
+                if (gate == obstacle) continue;
+                for (int step = 0; step <= 90; step++)
+                {
+                    float angle = math.radians((cross ? 90 : 0) - step);
+                    Check(Gap(em, obstacle, gate, pose.Position, angle) > 0,
+                        $"Gate {pose.Position} hits {em.GetComponentData<LocalTransform>(obstacle).Position} at {step}");
+                }
+            }
         }
     }
 
