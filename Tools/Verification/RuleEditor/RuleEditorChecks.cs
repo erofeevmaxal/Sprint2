@@ -114,7 +114,7 @@ public static class RuleEditorChecks
         row.Actions[0] = Read(11, 4);
         Check(draft.Error(book) == null, "Allow the object of any robot sight condition");
         row.Actions[0] = Read(11, 1);
-        Check(draft.Error(book) != null, "Do not shoot at an ally");
+        Check(draft.Error(book) == null, "Healer can aim at an ally");
     }
 
     static void CheckScene(RuleBook book)
@@ -153,19 +153,21 @@ public static class RuleEditorChecks
         var tab = editor.Rail.GetChild(0).GetComponent<RuleButton>();
         Check(tab.Icon.transform.GetSiblingIndex() == 0 && tab.Icon.rectTransform.rect.size == new Vector2(50, 42)
             && tab.Caption.text == "1" && tab.targetGraphic == tab.Icon, "Numbered program tab");
+        Check(editor.Rows.anchoredPosition.x == 0, "No reserved gutter");
         Check(editor.Rows.childCount == 17 && editor.Title.text == book.Programs[0].Name, "Row layout");
         var tile = (RectTransform)editor.Rows.GetChild(2);
         Check(tile.rect.width == 46 && tile.rect.height == 46 && tile.GetComponent<RuleButton>().Icon.gameObject.activeSelf, "Square block");
         CheckForm(editor, 12, "Действие|Ждать|Секунды|1|Удалить|Готово", 3, "20");
         const string move = "Действие|Ехать|Куда|Позиция А|Дистанция|0 кл.|Подъедет к позиции или\nвплотную к объекту.|Удалить|Готово";
-        const string nearby = "Условие|Вижу|Кого|Чужой робот|Радиус|5 кл.|В прямой видимости в пределах\nуказанного радиуса.|Удалить строку|Готово";
+        const string nearby = "Условие|Вижу|Кого|Чужой робот|Дистанция|Не более чем|Радиус|5 кл.|В прямой видимости не дальше\nуказанного расстояния.|Удалить строку|Готово";
         CheckForm(editor, 13, move, 1, "Ехать|Стрелять|Ждать|Отступать от|Перемещение по пути|Повернуться в сторону|Исследовать|Дать сигнал|Стоп");
         CheckForm(editor, 13, move, 3, "Вперёд|Ближайший враг|Ближайший союзник|Позиция А|Позиция Б|+ Позиция на карте|+ Объект на карте");
         CheckForm(editor, 14, "Действие|Стрелять|Куда|Вперёд|Удалить|Готово", 3,
-            "Вперёд|Ближайший враг|Позиция А|Позиция Б|+ Позиция на карте|+ Объект на карте");
+            "Вперёд|Ближайший враг|Ближайший союзник|Позиция А|Позиция Б|+ Позиция на карте|+ Объект на карте");
         CheckForm(editor, 2, nearby, 1, "Вижу|Сигнал|Получил урон|Робот умер|У метки|Всегда");
         CheckForm(editor, 2, nearby, 3, "Любой робот|Чужой робот|Свой робот|Позиция А|Позиция Б|+ Позиция на карте|+ Объект на карте");
-        CheckForm(editor, 2, nearby, 5, "20 кл.");
+        CheckForm(editor, 2, nearby, 5, "Не более чем|Не меньше чем");
+        CheckForm(editor, 2, nearby, 7, "20 кл.");
         actions[1].SetTarget(RuleTarget.Forward);
         type.GetMethod("Refresh", flags).Invoke(editor, null);
         CheckForm(editor, 13, "Действие|Ехать|Куда|Вперёд|Секунды|1|Поедет прямо в направлении,\nкуда повёрнут робот.|Удалить|Готово", 5, "20");
@@ -209,13 +211,13 @@ public static class RuleEditorChecks
         PointAt(10, 0.06f);
         Check(trash.gameObject.activeSelf && trash.transform.localScale.x > 0 && trash.transform.localScale.x < 1,
             "Animated delete button");
-        PointAt(-6, 0.2f);
+        PointAt(30, 0.2f);
         var rectTrash = trash.image.rectTransform;
         Check(trash.gameObject.activeSelf && trash.image.color.r > trash.image.color.g * 2 &&
             rectTrash.rect.width == rectTrash.rect.height && trash.Icon.gameObject.activeSelf &&
-            rectTrash.TransformPoint(rectTrash.rect.max).x <= number.TransformPoint(number.rect.min).x + 0.01f,
-            "Red square on the left remains visible over trash");
-        PointAt(35, 0.2f);
+            rectTrash.TransformPoint(rectTrash.rect.min).x >= number.TransformPoint(number.rect.max).x - 0.01f,
+            "Red square on the right remains visible over trash");
+        PointAt(54, 0.2f);
         Check(!trash.gameObject.activeSelf, "Hide trash immediately on leave");
         PointAt(10, 0.2f);
         var lines = book.Programs[0].Lines;
@@ -567,6 +569,7 @@ public static class RuleEditorChecks
             typeof(MoveIntent), typeof(TurnIntent), typeof(NavigateIntent), typeof(ActionProgress));
         em.SetComponentData(robot, new ProgramExecutor { Robot = robot });
         em.SetComponentData(robot, LocalTransform.FromPosition(new float3((float2)book.Points[0].Position, 0)));
+        em.AddComponentData(robot, new RobotMotion { Radius = 1.1f });
         var route = new RobotRoute();
         em.AddComponentObject(robot, route);
         var execution = new ProgramExecution();
@@ -700,6 +703,16 @@ public static class RuleEditorChecks
         system.Update();
         Check(em.GetComponentData<RobotAttack>(robot).FireRequested, "Attack the target from the condition");
 
+        react.Test.MinimumDistance = true;
+        react.Test.Amount = 4;
+        execution.SetProgram(RuleCompiler.Compile(plan, book));
+        system.Update();
+        Check(!execution.Waiting, "Minimum range excludes nearer robots");
+        react.Test.Amount = 3;
+        execution.SetProgram(RuleCompiler.Compile(plan, book));
+        system.Update();
+        Check(execution.Waiting, "Minimum includes boundary");
+        react.Test.MinimumDistance = false;
         em.DestroyEntity(enemy);
         react.Test.Target = RuleTarget.Ally;
         react.Actions.RemoveAt(1);
@@ -1058,10 +1071,10 @@ public static class RuleEditorChecks
         Tick(2);
         Green();
         Tick(3);
-        Check(Count(robot) == initial, "Startup and switching on are not falling edges");
+        Check(Count(robot) == initial + 1, "Manual switch on once");
         Green();
         Tick(5);
-        Check(Count(robot) == initial + 1, "Manual switch off once");
+        Check(Count(robot) == initial + 2, "Manual switch off once");
         world.SetTime(new TimeData(11, 0.016f));
         Publish(SignalMode.On);
         Tick(3);
@@ -1069,21 +1082,21 @@ public static class RuleEditorChecks
         Tick(4);
         Publish(SignalMode.Off);
         Tick(4);
-        Check(Count(robot) == initial + 2, "Robot switch off once even after repeated off");
+        Check(Count(robot) == initial + 4, "Robot on and off once despite repeated off");
         Publish(SignalMode.Timed);
         Tick(3);
         world.SetTime(new TimeData(12, 0.016f));
         Tick(4);
-        Check(Count(robot) == initial + 3, "Timer expiry once");
+        Check(Count(robot) == initial + 6, "Timer activation and expiry once");
         state.Waiting = true;
         Publish(SignalMode.Pulse);
         Tick(3);
         Publish(SignalMode.Pulse);
         Tick(3);
-        Check(Count(robot) == initial + 3, "Switch events wait for condition checks");
+        Check(Count(robot) == initial + 6, "Switch events wait for condition checks");
         state.Waiting = false;
         Tick(8);
-        Check(Count(robot) == initial + 5 && Count(other) == opponent, "Each pulse once, own team only");
+        Check(Count(robot) == initial + 8 && Count(other) == opponent, "Each pulse once, own team only");
         Set(other);
         Set(robot);
         world.SetTime(new TimeData(8, 0.016f));

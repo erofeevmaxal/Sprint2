@@ -39,7 +39,7 @@ namespace Sprint2.WorldObjects.Combat
             foreach (var (attack, affiliation, pose) in SystemAPI.Query<
                          RefRO<RobotAttack>, RefRO<ColorAffiliation>, RefRO<LocalTransform>>())
             {
-                if (attack.ValueRO.Kind != RobotKind.Tank) continue;
+                if (!attack.ValueRO.Legacy || attack.ValueRO.Kind != RobotKind.Tank) continue;
                 var owner = affiliation.ValueRO.Color == AffiliationColor.Blue ? TerritoryOwner.Blue : TerritoryOwner.Red;
                 var cell = CellCoordinates.FromPosition(pose.ValueRO.Position.xy);
                 if (territory.CanPaint(cell, owner)) territory.Apply(cell, owner);
@@ -57,7 +57,9 @@ namespace Sprint2.WorldObjects.Combat
                     stats.OnEnemyTerritory = territory.Colors.TryGetValue(CellCoordinates.FromPosition(pose.ValueRO.Position.xy),
                         out var owner) && owner == enemy;
                     bool practiceHazard = rescue && entity == arena.Shooter;
-                    if (stats.OnEnemyTerritory && territoryDamage > 0 && (!training || practiceHazard))
+                    bool insulated = EntityManager.HasComponent<RobotAttack>(entity) &&
+                        EntityManager.GetComponentData<RobotAttack>(entity) is { Legacy: false, Kind: RobotRoles.Turtle };
+                    if (!insulated && stats.OnEnemyTerritory && territoryDamage > 0 && (!training || practiceHazard))
                     {
                         stats.TerritoryTimer += SystemAPI.Time.DeltaTime;
                         while (stats.TerritoryTimer >= 1 && stats.Current > 0)

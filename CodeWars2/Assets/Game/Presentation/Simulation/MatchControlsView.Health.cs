@@ -38,8 +38,8 @@ namespace Sprint2.Presentation.Simulation
         private static Rect ProgramBadge(Vector2 healthPoint) =>
             new Rect(healthPoint.x - 10, healthPoint.y - 27, 21, 18);
 
-        private static Vector2 HealthPoint(Vector2 center, Rect arena, Camera camera) =>
-            center + Vector2.down * (1.3f * arena.height / (2 * camera.orthographicSize));
+        private static Vector2 HealthPoint(Vector2 center, Rect arena, Camera camera, float radius) =>
+            center + Vector2.down * ((radius + 0.2f) * arena.height / (2 * camera.orthographicSize));
 
         private void DrawCombatHealth(Rect arena, Camera camera, Vector2 pointer)
         {
@@ -71,11 +71,12 @@ namespace Sprint2.Presentation.Simulation
                 }
 
                 var uv = camera.WorldToViewportPoint(position);
-                var point = HealthPoint(new Vector2(arena.xMin + uv.x * arena.width, arena.yMax - uv.y * arena.height), arena, camera);
+                float bodyRadius = robot ? manager.GetComponentData<RobotMotion>(entity).Radius : 1.1f;
+                var point = HealthPoint(new Vector2(arena.xMin + uv.x * arena.width, arena.yMax - uv.y * arena.height), arena, camera, bodyRadius);
                 if (uv.z <= 0 || !arena.Contains(point)) continue;
 
                 if (Editor.Covers(new Vector2(point.x, Screen.height - point.y))) continue;
-                float radius = Mathf.Max(14, arena.height * 0.55f / camera.orthographicSize);
+                float radius = Mathf.Max(14, arena.height * bodyRadius * 0.5f / camera.orthographicSize);
                 var center = RobotCenter(entity, arena, camera);
                 bool hover = arena.Contains(pointer) && !Editor.Covers(new Vector2(pointer.x, Screen.height - pointer.y)) &&
                     (Vector2.Distance(center, pointer) <= radius || ProgramBadge(point).Contains(pointer));
@@ -101,7 +102,7 @@ namespace Sprint2.Presentation.Simulation
                     }
                 }
                 bool rescuing = TrainingSession.Active && TrainingSession.Stage == TrainingStage.Rescue && entity == lessonArena.Shooter;
-                bool show = rescuing || !robot || hover || now - health.HitAt < 2 || now - hud.ChangedAt < 2;
+                bool show = rescuing || !robot || hover || now - health.HitAt < 2 || now - health.HealedAt < 2 || now - hud.ChangedAt < 2;
                 if (show)
                 {
                     float width = robot ? 45 : 70;
@@ -116,7 +117,7 @@ namespace Sprint2.Presentation.Simulation
                         DrawBar(new Rect(point.x - 22.5f, point.y + 1, 45, 5),
                             attack.Stamina / attack.MaxStamina, Held);
 
-                    if (now - attack.BlockedAt < 1.2)
+                    if (attack.Legacy && now - attack.BlockedAt < 1.2)
                         GUI.Box(new Rect(point.x - 123, point.y - 34, 246, 24),
                             "Нельзя стрелять на чужой территории");
                 }

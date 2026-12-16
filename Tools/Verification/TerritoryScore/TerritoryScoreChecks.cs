@@ -24,6 +24,8 @@ public static class TerritoryScoreChecks
         var em = world.EntityManager;
         var match = em.CreateEntity(typeof(MatchState), typeof(RoundResult));
         em.AddBuffer<ScoredCell>(match);
+        em.SetComponentData(match, new MatchState { Running = true, ScoreIntervalSeconds = 8 });
+        world.SetTime(new Unity.Core.TimeData(0, 0.016f));
         var cell = Cell(em, TerritoryOwner.Blue);
         Cell(em, TerritoryOwner.Red);
         Cell(em, TerritoryOwner.Neutral);
@@ -43,6 +45,14 @@ public static class TerritoryScoreChecks
         system.Update();
         score = em.GetComponentData<RoundResult>(match);
         Check(score.BlueScore == 1 && score.RedScore == 1, "Figure ownership changed the territory score.");
+        em.SetComponentData(cell, new CellOwner { Value = TerritoryOwner.Red });
+        world.SetTime(new Unity.Core.TimeData(7.99, 0.016f));
+        system.Update();
+        Check(em.GetComponentData<RoundResult>(match).BlueScore == 1, "Bar changed too early");
+        world.SetTime(new Unity.Core.TimeData(8, 0.016f));
+        system.Update();
+        Check(em.GetComponentData<RoundResult>(match).RedScore == 2, "8 second sample");
+        em.SetComponentData(cell, new CellOwner { Value = TerritoryOwner.Blue });
         em.SetComponentData(match, new MatchState { Finished = true });
         system.Update();
         score = em.GetComponentData<RoundResult>(match);
@@ -61,6 +71,10 @@ public static class TerritoryScoreChecks
             Check(Mathf.Abs(view.BlueFill.anchorMax.x - 1f / 3) < 0.0001f &&
                 Mathf.Abs(view.RedFill.anchorMin.x - 2f / 3) < 0.0001f && view.Timer.text == "0:21",
                 "Bar fill, neutral gap or clock is wrong.");
+            view.Display(new RoundResult { BlueCells = 1, TotalPoints = 3 }, 20);
+            view.Display(new RoundResult { BlueCells = 2, TotalPoints = 3 }, 19);
+            Check(!view.BlueFill.parent.Find("Midpoint") && view.BlueChange.anchorMax.x > view.BlueChange.anchorMin.x,
+                "Expected a temporary white band without a midpoint");
             view.Display(new RoundResult(), -1);
             Check(view.BlueFill.anchorMax.x == 0 && view.RedFill.anchorMin.x == 1 && view.Timer.text == "0:00",
                 "Empty score generated invalid fills.");

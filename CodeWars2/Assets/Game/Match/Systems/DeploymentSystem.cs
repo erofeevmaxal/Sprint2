@@ -112,7 +112,7 @@ namespace Sprint2.Match
             var deployment = players[player];
             if (entry.Prefab == Entity.Null || deployment.Elixir < entry.Cost) return;
 
-            if (CheckPlacementCell(player, coordinate) != PlacementCellStatus.Open) return;
+            if (CheckPlacementCell(player, coordinate, entry.Prefab) != PlacementCellStatus.Open) return;
             var center = CellCoordinates.Center(coordinate);
 
             int slot = deployment.NextSlot++;

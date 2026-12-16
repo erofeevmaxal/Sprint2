@@ -66,11 +66,8 @@ namespace Sprint2.Editor
                 Fill(shine.rectTransform);
                 shine.rectTransform.anchorMin = new Vector2(0, 0.58f);
                 shine.raycastTarget = false;
-                var middle = Box("Midpoint", track.transform, new Color(1, 1, 1, 0.6f));
-                middle.rectTransform.anchorMin = new Vector2(0.5f, 0);
-                middle.rectTransform.anchorMax = new Vector2(0.5f, 1);
-                middle.rectTransform.sizeDelta = new Vector2(1, 0);
-                middle.raycastTarget = false;
+                view.BlueChange = ChangeBand(track.transform, "BlueChange");
+                view.RedChange = ChangeBand(track.transform, "RedChange");
 
                 view.BlueLabel = Label("BlueLabel", root, "СИНИЕ  50%", 14, TextAnchor.MiddleLeft);
                 Stretch(view.BlueLabel.rectTransform, 70, -6, -70, -29);
@@ -88,6 +85,16 @@ namespace Sprint2.Editor
                 return PrefabUtility.SaveAsPrefabAsset(root.gameObject, PrefabPath);
             }
             finally { Object.DestroyImmediate(root.gameObject); }
+        }
+
+        private static RectTransform ChangeBand(Transform parent, string name)
+        {
+            var band = Box(name, parent, Color.white);
+            band.raycastTarget = false;
+            Fill(band.rectTransform);
+            band.rectTransform.anchorMin = new Vector2(0.5f, 0);
+            band.rectTransform.anchorMax = new Vector2(0.5f, 1);
+            return band.rectTransform;
         }
 
         private static void Portrait(Transform parent, bool red, Color color)

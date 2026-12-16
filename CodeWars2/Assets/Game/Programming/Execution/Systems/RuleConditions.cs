@@ -83,16 +83,18 @@ namespace Sprint2.Programming.Execution
                     return distance <= test.Amount + NavigateIntent.ArrivalTolerance;
                 case BlockKind.Enemy:
                 case BlockKind.Nearby:
-                    float range = test.Amount > 0 ? test.Amount : float.PositiveInfinity;
+                    float minimum = test.MinimumDistance ? test.Amount : 0;
+                    float maximum = !test.MinimumDistance && test.Amount > 0 ? test.Amount : float.PositiveInfinity;
                     if (test.Target != RuleTarget.Point)
-                        target = Nearest(robot, test.Target, range, visible: true);
+                        target = Nearest(robot, test.Target, maximum, visible: true, minimum: minimum);
                     else
                     {
                         var point = book.Find(test.Point);
                         target = point.Bound;
                         var from = Position(robot);
                         var to = point.IsObject ? Position(target) : (float2)point.Position;
-                        return math.distance(from, to) <= range && VisibleObject(from, to, target);
+                        float separation = math.distance(from, to);
+                        return separation >= minimum && separation <= maximum && VisibleObject(from, to, target);
                     }
                     return target != Entity.Null;
                 default:
@@ -102,7 +104,8 @@ namespace Sprint2.Programming.Execution
 
         private float2 Position(Entity entity) => EntityManager.GetComponentData<LocalTransform>(entity).Position.xy;
 
-        private Entity Nearest(Entity robot, RuleTarget kind, float radius = float.PositiveInfinity, bool visible = false)
+        private Entity Nearest(Entity robot, RuleTarget kind, float radius = float.PositiveInfinity, bool visible = false,
+            float minimum = 0)
         {
             var origin = Position(robot);
             int player = EntityManager.GetComponentData<RobotIdentity>(robot).Player;
@@ -118,7 +121,7 @@ namespace Sprint2.Programming.Execution
 
                 var point = Position(item);
                 float distance = math.distancesq(origin, point);
-                if (distance > best || visible && !VisibleObject(origin, point, item)) continue;
+                if (distance < minimum * minimum || distance > best || visible && !VisibleObject(origin, point, item)) continue;
                 best = distance;
                 result = item;
             }

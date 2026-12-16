@@ -15,6 +15,8 @@ namespace Sprint2.Match
         protected override void OnUpdate()
         {
             var match = SystemAPI.GetSingleton<MatchState>();
+            if (!match.Running && !match.Finished) return;
+
             bool finished = match.Finished;
             var matchEntity = SystemAPI.GetSingletonEntity<MatchState>();
             bool clearField = finished && !EntityManager.HasComponent<TrainingArena>(matchEntity)
@@ -22,11 +24,15 @@ namespace Sprint2.Match
             var result = SystemAPI.GetSingletonRW<RoundResult>();
             if (result.ValueRO.Counted) return;
 
+            double now = SystemAPI.Time.ElapsedTime;
+            if (!finished && result.ValueRO.TotalPoints > 0 && now < result.ValueRO.NextSampleAt) return;
+
             var snapshot = SystemAPI.GetSingletonBuffer<ScoredCell>();
             if (finished) snapshot.Clear();
             var score = new RoundResult
             {
                 Counted = finished,
+                NextSampleAt = now + match.ScoreIntervalSeconds,
                 BlueBaseDestroyed = match.BlueBaseDestroyed,
                 RedBaseDestroyed = match.RedBaseDestroyed
             };

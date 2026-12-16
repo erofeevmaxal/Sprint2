@@ -24,6 +24,7 @@ namespace Sprint2.Robots
         public TextAsset ShootingConfig;
         public GameObject BulletPrefab;
         public RobotKind Kind;
+        public bool Legacy;
 
         private void Update() => ArenaPlacement.SnapInScene(transform, 1);
 
@@ -47,6 +48,8 @@ namespace Sprint2.Robots
                 AddComponent(entity, new RobotAttack
                 {
                     Kind = authoring.Kind,
+                    Legacy = authoring.Legacy,
+                    BlockedAt = double.NegativeInfinity,
                     Stamina = balance.MaxStamina,
                     MaxStamina = balance.MaxStamina,
                     Recharge = balance.AttackRecharge,
@@ -57,7 +60,14 @@ namespace Sprint2.Robots
                     SpreadPairs = balance.AttackSpreadPairs,
                     ProjectileScale = balance.AttackProjectileScale,
                     PaintRadius = balance.AttackPaintRadius,
-                    BlockedAt = double.NegativeInfinity
+                    SpreadDegrees = balance.AttackSpreadDegrees,
+                    BurstCount = balance.BurstCount,
+                    BurstInterval = balance.BurstInterval,
+                    Healing = balance.Healing,
+                    StunSeconds = balance.StunSeconds,
+                    SpringDistance = balance.SpringDistance,
+                    ShieldSeconds = balance.ShieldSeconds,
+                    ShieldRadius = balance.ShieldRadius
                 });
                 AddComponent(entity, new ObjectReferenceId { Value = 10000 + authoring.Player * 100 + authoring.Slot });
                 AddComponent(entity, new ColorAffiliation { Color = authoring.Color });
@@ -77,12 +87,13 @@ namespace Sprint2.Robots
                     {
                         BulletPrefab = GetEntity(authoring.BulletPrefab, TransformUsageFlags.Dynamic),
                         Cooldown = config.Cooldown,
-                        BulletSpeed = config.BulletSpeed,
+                        BulletSpeed = config.BulletSpeed * balance.ProjectileSpeedMultiplier,
                         SpreadDegrees = config.SpreadDegrees
                     });
                 }
                 AddComponent(entity, new RobotMotion
                 {
+                    Radius = GetComponent<UnityEngine.SphereCollider>().radius,
                     Speed = balance.Speed,
                     AccelerationTime = balance.AccelerationTime,
                     BrakingTime = balance.BrakingTime,

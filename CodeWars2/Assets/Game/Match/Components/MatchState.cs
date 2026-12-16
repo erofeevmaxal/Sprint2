@@ -6,6 +6,7 @@ namespace Sprint2.Match
     {
         public bool Accumulation;
         public bool Running;
+        public float ScoreIntervalSeconds;
         public float EnemyTerritoryDamagePerSecond;
         public float ProjectileLifetimeSeconds;
         public int ProjectileMaxBounces;

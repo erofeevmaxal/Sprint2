@@ -10,7 +10,7 @@ namespace Sprint2.Programming.Execution
     {
         private readonly Dictionary<(int Player, SignalColor Color), SignalChannel> signals = new();
         private readonly Dictionary<(int Player, SignalColor Color), double> pulseTimes = new();
-        private readonly List<(int Player, SignalColor Color, RuleSignal Signal, bool Fell)> outgoing = new();
+        private readonly List<(int Player, SignalColor Color, RuleSignal Signal, bool Switched)> outgoing = new();
         private int signalRound;
 
         internal double PulseTime(int player, SignalColor color) =>
@@ -45,7 +45,11 @@ namespace Sprint2.Programming.Execution
         private void UpdateChannel((int Player, SignalColor Color) key, SignalChannel channel, double now)
         {
             bool on = channel.Read(now, out var message);
-            if (channel.On && !on) outgoing.Add((key.Player, key.Color, channel.LastMessage, true));
+            if (channel.On != on)
+            {
+                pulseTimes[key] = now;
+                outgoing.Add((key.Player, key.Color, on ? message : channel.LastMessage, true));
+            }
             channel.On = on;
             channel.LastMessage = message;
         }
@@ -103,17 +107,17 @@ namespace Sprint2.Programming.Execution
             foreach (var (execution, executor) in SystemAPI.Query<ProgramExecution, RefRO<ProgramExecutor>>())
             {
                 if (execution.Stopped || execution.RulesProgram == null) continue;
-                foreach (var (player, color, message, fell) in outgoing)
+                foreach (var (player, color, message, switched) in outgoing)
                 {
                     if (executor.ValueRO.Player != player) continue;
                     foreach (var (line, _) in execution.RulesProgram.Lines)
                     {
                         var test = line.SignalTest;
-                        if (test?.Signal != color || fell && !test.SignalSwitched) continue;
+                        if (test?.Signal != color || switched && !test.SignalSwitched) continue;
                         if (message.Data == default && line.Actions.Exists(action => action.UsesSignal)) continue;
                         if (!execution.SignalEvents.TryGetValue(color, out var queue))
                             execution.SignalEvents.Add(color, queue = new Queue<(RuleSignal, bool)>());
-                        queue.Enqueue((message, fell));
+                        queue.Enqueue((message, switched));
                         break;
                     }
                 }
@@ -128,7 +132,7 @@ namespace Sprint2.Programming.Execution
             signal = default;
             triggered = false;
             if (execution.SignalEvents.TryGetValue(test.Signal, out var queue) && queue.TryPeek(out var pending)
-                && (!pending.Fell || test.SignalSwitched))
+                && (!pending.Switched || test.SignalSwitched))
             {
                 triggered = true;
                 signal = pending.Message;

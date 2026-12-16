@@ -1,5 +1,7 @@
 fileFormatVersion: 2
 guid: 0bcb08ab6b4b404688463d6672149cea
+labels:
+- Deprecated
 TextScriptImporter:
   externalObjects: {}
   userData:

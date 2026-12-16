@@ -1,7 +1,6 @@
-using Sprint2.Programming.Model.Commands;
 using Sprint2.Robots;
-using Sprint2.Robots.Shooting;
 using Sprint2.WorldObjects.Combat;
+using Sprint2.Robots.Shooting;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
@@ -13,12 +12,13 @@ namespace Sprint2.Programming.Execution
         private Dispatch Attack(ProgramExecution execution, Entity robot, double now, float2? direction = null)
         {
             var attack = EntityManager.GetComponentData<RobotAttack>(robot);
-            bool dash = attack.Kind is RobotKind.Tank or RobotKind.Push;
+            bool dash = attack.Kind == RobotKind.Push ||
+                attack.Kind == (attack.Legacy ? RobotKind.Tank : RobotRoles.Ram);
             var motion = EntityManager.GetComponentData<RobotMotion>(robot);
             if (dash && !double.IsNaN(execution.PushStarted))
                 return PushForward(execution, robot, motion, now, attack.Kind);
 
-            if (!dash && EntityManager.GetComponentData<CombatHealth>(robot).OnEnemyTerritory)
+            if (attack.Legacy && !dash && EntityManager.GetComponentData<CombatHealth>(robot).OnEnemyTerritory)
             {
                 attack.BlockedAt = now;
                 EntityManager.SetComponentData(robot, attack);
@@ -29,6 +29,9 @@ namespace Sprint2.Programming.Execution
 
             attack.Stamina = math.max(0, attack.Stamina - attack.Cost);
             attack.ReadyAt = now + attack.Cooldown;
+            // A full magazine gives a fixed number of consecutive attacks. Empty starts refilling immediately.
+            attack.RechargeAt = attack.Legacy || attack.Stamina < attack.Cost ? now : attack.ReadyAt;
+            if (attack.ShieldSeconds > 0) attack.ShieldUntil = now + attack.ShieldSeconds;
             attack.FireRequested = !dash;
             EntityManager.SetComponentData(robot, attack);
             if (dash)

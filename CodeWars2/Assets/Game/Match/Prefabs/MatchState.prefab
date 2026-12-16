@@ -44,10 +44,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0e93ba96477417f4ab6d141b9405ac9b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Match.MatchAuthoring
-  RoundRobotPrefab: {fileID: 3309773386364783166, guid: 6f462ad531d88a74cba37114c055aec4, type: 3}
-  Tank: {fileID: 3309773386364783166, guid: bd126bb43e7640ad850d5919a8b9b170, type: 3}
-  Big: {fileID: 3309773386364783166, guid: 9afb85e29f204fdeb0722e80da71db17, type: 3}
-  Spray: {fileID: 3309773386364783166, guid: a5228f86e5254c43b74c1efa18dfa4c0, type: 3}
-  Push: {fileID: 3309773386364783166, guid: 5888d48d506d42e5ae25a66cfbfaf063, type: 3}
+  RoundRobotPrefab: {fileID: 3309773386364783166, guid: ae63a0c660e14ee38a9dd5402ba8ea3a, type: 3}
+  Turtle: {fileID: 3309773386364783166, guid: 5e9f154f5c094fd8978d67ebc0b332ac, type: 3}
+  Healer: {fileID: 3309773386364783166, guid: 4311db89257b4bb099d4c19c50691567, type: 3}
+  Ram: {fileID: 3309773386364783166, guid: be4a505f2d3d41238e76a8b1c0765db0, type: 3}
+  Push: {fileID: 3309773386364783166, guid: 887e72f230e64cb7aa69766ecb0c53bc, type: 3}
+  TutorialRobots:
+  - {fileID: 3309773386364783166, guid: 6f462ad531d88a74cba37114c055aec4, type: 3}
+  - {fileID: 3309773386364783166, guid: bd126bb43e7640ad850d5919a8b9b170, type: 3}
+  - {fileID: 3309773386364783166, guid: 9afb85e29f204fdeb0722e80da71db17, type: 3}
+  - {fileID: 3309773386364783166, guid: a5228f86e5254c43b74c1efa18dfa4c0, type: 3}
+  - {fileID: 3309773386364783166, guid: 5888d48d506d42e5ae25a66cfbfaf063, type: 3}
   LocalPlayer: 0
   Config: {fileID: 4900000, guid: 6e63808c46154545989f42a5cb2ebc4d, type: 3}

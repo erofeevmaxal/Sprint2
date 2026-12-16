@@ -12,13 +12,14 @@ namespace Sprint2.Presentation.Robots
 {
     [RequireComponent(typeof(RobotIdleView))]
     [ExecuteAlways]
-    public sealed class RobotEntityView : MonoBehaviour
+    public sealed partial class RobotEntityView : MonoBehaviour
     {
         private static readonly int RedTeam = Shader.PropertyToID("_RedTeam");
 
         [Range(0, 1)] public int Player;
         [Min(0)] public int Slot;
         public Sprite[] Bodies;
+        public Sprite[] TutorialBodies;
         public SpriteRenderer Gear;
         public Sprite[] GearByKind;
 
@@ -71,14 +72,20 @@ namespace Sprint2.Presentation.Robots
             if (entity == Entity.Null) return;
             var pose = world.EntityManager.GetComponentData<LocalTransform>(entity);
             var team = world.EntityManager.GetComponentData<ColorAffiliation>(entity).Color;
+            float diameter = 0;
+            CombatHealth health = default;
+            RobotAttack attack = default;
             if (world.EntityManager.HasComponent<CombatHealth>(entity))
             {
-                var health = world.EntityManager.GetComponentData<CombatHealth>(entity);
-                var attack = world.EntityManager.GetComponentData<RobotAttack>(entity);
-                double effectAt = System.Math.Max(health.HitAt, attack.BlockedAt);
-                float pulse = Mathf.Clamp01(1 - (float)(world.Time.ElapsedTime - effectAt) / 0.45f);
+                health = world.EntityManager.GetComponentData<CombatHealth>(entity);
+                attack = world.EntityManager.GetComponentData<RobotAttack>(entity);
+                float pulse = Mathf.Clamp01(1 - (float)(world.Time.ElapsedTime - System.Math.Max(health.HitAt, attack.BlockedAt)) / 0.45f);
                 appearance.enabled = false;
-                appearance.Renderer.sprite = Bodies[(int)attack.Kind];
+                appearance.Renderer.sprite = (attack.Legacy ? TutorialBodies : Bodies)[(int)attack.Kind];
+                diameter = 2 * world.EntityManager.GetComponentData<RobotMotion>(entity).Radius;
+                var sprite = appearance.Renderer.sprite;
+                float scale = attack.Legacy ? 1.2f : diameter * sprite.pixelsPerUnit / Mathf.Max(sprite.rect.width, sprite.rect.height);
+                transform.localScale = new Vector3(scale, scale, 1);
                 ApplyBodyColor(team);
                 appearance.Renderer.color = Color.Lerp(Color.white, new Color(1, 0.2f, 0.2f), pulse);
                 if (Gear != null) Gear.enabled = false;
@@ -99,6 +106,7 @@ namespace Sprint2.Presentation.Robots
                 }
             }
             transform.SetPositionAndRotation(position, rotation);
+            if (diameter > 0) UpdateEffects(attack, health, team, diameter);
         }
 
         private void ApplyBodyColor(AffiliationColor team)

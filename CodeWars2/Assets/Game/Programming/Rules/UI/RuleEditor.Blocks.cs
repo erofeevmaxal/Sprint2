@@ -46,7 +46,7 @@ namespace Sprint2.Programming.Rules
         private string Caption(RuleLine line, RuleBlock block) => block.Kind switch
         {
             Damaged or Died => TargetLabel(line, block, true),
-            Enemy or Nearby => TargetLabel(line, block, true) + (block.Amount > 0 ? " " + block.Amount : ""),
+            Enemy or Nearby => TargetLabel(line, block, true) + (block.Amount > 0 ? (block.MinimumDistance ? " ≥" : " ≤") + block.Amount : ""),
             Signal => block.SignalSwitched ? "Перекл." : block.SignalOff ? "Выкл" : "Горит",
             SendSignal => block.Mode == SignalMode.Pulse ? "Имп." : block.Mode == SignalMode.Timed ? block.Amount + " с" : block.Mode == SignalMode.On ? "Вкл" : "Выкл",
             AtPoint => Mark(block.Point), Always => "Всегда", Patrol => block.End == 0 ? Mark(block.Point) : Mark(block.Point) + "–" + Mark(block.End),

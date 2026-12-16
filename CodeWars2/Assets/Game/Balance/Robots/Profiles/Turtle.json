@@ -1,0 +1,19 @@
+{
+  "Speed": 1.6,
+  "AccelerationTime": 0.2,
+  "BrakingTime": 0.2,
+  "TurnSpeed": 80,
+  "PaintCapacity": 20,
+  "PaintRefillPerSecond": 5,
+  "Health": 190,
+  "Mass": 10,
+  "AttackCost": 1,
+  "AttackCooldown": 7,
+  "MaxStamina": 2,
+  "AttackRecharge": 0.1,
+  "AttackDamage": 8,
+  "AttackSpreadDegrees": 13,
+  "AttackSpreadPairs": 1,
+  "ShieldRadius": 3.6,
+  "ShieldSeconds": 3
+}

@@ -13,6 +13,8 @@ namespace Sprint2.Presentation.Simulation
     public sealed partial class MatchControlsView
     {
         public Texture2D[] RobotPortraits;
+        public Texture2D[] TutorialPortraits;
+        private Texture2D[] Portraits => TrainingSession.Active ? TutorialPortraits : RobotPortraits;
         private RectTransform arenaViewport;
         private Canvas matchCanvas;
         private ArenaCellsView territory;
@@ -115,7 +117,7 @@ namespace Sprint2.Presentation.Simulation
                     available = TrainingCardAllowed(world.EntityManager.GetComponentData<RobotAttack>(roster[i].Prefab).Kind);
                 if (draw)
                 {
-                    DrawHandCard(card, RobotPortraits[i], roster[i].Cost, available,
+                    DrawHandCard(card, Portraits[i], roster[i].Cost, available,
                         draggingRobot == i || training && available && draggingRobot < 0 && !TrainingHud.InputHeld);
                     if (training && available && camera != null && TrainingSession.Stage == TrainingStage.PlaceRobot &&
                         !TrainingSession.Advanced && lessonArena.Shooter == Entity.Null)
@@ -159,7 +161,7 @@ namespace Sprint2.Presentation.Simulation
             }
             if (moved && draggingRobot >= 0)
             {
-                if (draw) DrawDraggedRobot();
+                if (draw) DrawDraggedRobot(arena, camera, roster[draggingRobot].Prefab);
                 else
                 {
                     if (territory == null) territory = FindFirstObjectByType<ArenaCellsView>();
@@ -190,7 +192,7 @@ namespace Sprint2.Presentation.Simulation
                 var cell = CellCoordinates.FromPosition(new float2(position.x, position.y));
                 if (TrainingSession.Practice)
                 {
-                    string feedback = PlacementFeedback(system.CheckPlacementCell(player, cell));
+                    string feedback = PlacementFeedback(system.CheckPlacementCell(player, cell, roster[draggingRobot].Prefab));
                     TrainingHud.ReportPracticeInput(feedback);
                     if (feedback != null) { EndDrag(); return; }
                 }

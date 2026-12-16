@@ -1,3 +1,4 @@
+using Sprint2.Robots.Shooting;
 using Sprint2.Programming.Execution;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -15,6 +16,7 @@ namespace Sprint2.Robots
             foreach (var (request, executor, state) in SystemAPI.Query<RefRO<TurnIntent>, RefRO<ProgramExecutor>, RefRW<ActionProgress>>())
             {
                 Entity robot = executor.ValueRO.Robot;
+                if (RobotAttack.IsStunned(EntityManager, robot, SystemAPI.Time.ElapsedTime)) continue;
                 var pose = EntityManager.GetComponentData<LocalTransform>(robot);
                 var progress = state.ValueRO;
                 if (progress.Status == ActionStatus.Requested)

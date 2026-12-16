@@ -8,10 +8,11 @@ namespace Sprint2.Match
     {
         public TextAsset Config;
         public GameObject RoundRobotPrefab;
-        public GameObject Tank;
-        public GameObject Big;
-        public GameObject Spray;
+        public GameObject Turtle;
+        public GameObject Healer;
+        public GameObject Ram;
         public GameObject Push;
+        public GameObject[] TutorialRobots;
         [Range(0, 1)] public int LocalPlayer;
 
         private sealed class MatchBaker : Baker<MatchAuthoring>
@@ -23,6 +24,7 @@ namespace Sprint2.Match
                 AddComponent(entity, new MatchState
                 {
                     RoundNumber = 1,
+                    ScoreIntervalSeconds = balance.ScoreIntervalSeconds,
                     EnemyTerritoryDamagePerSecond = balance.EnemyTerritoryDamagePerSecond,
                     ProjectileLifetimeSeconds = Mathf.Max(0, balance.ProjectileLifetimeSeconds),
                     ProjectileMaxBounces = Mathf.Max(0, balance.ProjectileMaxBounces),
@@ -39,11 +41,11 @@ namespace Sprint2.Match
                     DeploymentRotationDegreesPerSecond = Mathf.Max(0, balance.DeploymentRotationDegreesPerSecond)
                 });
                 var roster = AddBuffer<RobotRosterEntry>(entity);
-                AddRobot(roster, authoring.RoundRobotPrefab, balance.CommonCost);
-                AddRobot(roster, authoring.Tank, balance.TankCost);
-                AddRobot(roster, authoring.Big, balance.BigCost);
-                AddRobot(roster, authoring.Spray, balance.SprayCost);
-                AddRobot(roster, authoring.Push, balance.PushCost);
+                AddRobot(authoring.RoundRobotPrefab, balance.ShooterCost);
+                AddRobot(authoring.Turtle, balance.TurtleCost);
+                AddRobot(authoring.Healer, balance.HealerCost);
+                AddRobot(authoring.Ram, balance.RamCost);
+                AddRobot(authoring.Push, balance.PushCost);
                 var deployment = AddBuffer<PlayerDeployment>(entity);
                 for (int player = 0; player < 2; player++)
                     deployment.Add(new PlayerDeployment { Elixir = Mathf.Min(balance.InitialElixir, balance.MaxElixir) });
@@ -55,15 +57,17 @@ namespace Sprint2.Match
                 });
                 AddComponent<RoundResult>(entity);
                 AddBuffer<ScoredCell>(entity);
-            }
 
-            private void AddRobot(DynamicBuffer<RobotRosterEntry> roster, GameObject prefab, int cost)
-            {
-                roster.Add(new RobotRosterEntry
+                void AddRobot(GameObject prefab, int cost)
                 {
-                    Prefab = prefab == null ? Entity.Null : GetEntity(prefab, TransformUsageFlags.Dynamic),
-                    Cost = cost
-                });
+                    var tutorial = authoring.TutorialRobots[roster.Length];
+                    roster.Add(new RobotRosterEntry
+                    {
+                        Prefab = GetEntity(prefab, TransformUsageFlags.Dynamic),
+                        TutorialPrefab = GetEntity(tutorial, TransformUsageFlags.Dynamic),
+                        Cost = cost
+                    });
+                }
             }
         }
     }

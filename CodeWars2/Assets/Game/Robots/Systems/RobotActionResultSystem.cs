@@ -1,3 +1,4 @@
+using Sprint2.Robots.Shooting;
 using Sprint2.Programming.Execution;
 using Sprint2.Robots.Navigation;
 using Sprint2.Programming.Model.Commands;
@@ -21,6 +22,7 @@ namespace Sprint2.Robots
                 if (EntityManager.IsComponentEnabled<NavigateIntent>(entity)) continue;
 
                 Entity robot = executor.ValueRO.Robot;
+                if (RobotAttack.IsStunned(EntityManager, robot, SystemAPI.Time.ElapsedTime)) continue;
                 var pose = EntityManager.GetComponentData<LocalTransform>(robot);
                 progress.Elapsed += dt;
                 bool completed;

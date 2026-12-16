@@ -14,6 +14,7 @@ namespace Sprint2.Match
     public struct RobotRosterEntry : IBufferElementData
     {
         public Entity Prefab;
+        public Entity TutorialPrefab;
         public int Cost;
     }
 

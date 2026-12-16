@@ -13,7 +13,9 @@ namespace Sprint2.Editor
         {
             var view = root.GetComponent<MatchControlsView>();
             if (view == null) view = root.AddComponent<MatchControlsView>();
-            view.RobotPortraits = System.Array.ConvertAll(System.Enum.GetNames(typeof(Sprint2.Robots.Shooting.RobotKind)),
+            view.RobotPortraits = System.Array.ConvertAll(new[] { "Common", "Tank", "Healer", "Ram", "Push" },
+                name => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Art/RobotBodies/{name}.png"));
+            view.TutorialPortraits = System.Array.ConvertAll(System.Enum.GetNames(typeof(Sprint2.Robots.Shooting.RobotKind)),
                 name => AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/Art/RobotBodies/{name}.png"));
             var editor = root.GetComponentInChildren<Programming.Rules.RuleEditor>(true);
             if (editor == null)

@@ -63,11 +63,14 @@ namespace Sprint2.Programming.Execution
         }
 
         private Dispatch PushForward(ProgramExecution execution, Entity robot, RobotMotion motion, double now,
-            RobotKind kind = RobotKind.Common)
+            RobotKind kind = RobotRoles.Shooter)
         {
             double elapsed = now - execution.PushStarted;
             if (kind == RobotKind.Push)
                 return DrivePush(execution, robot, motion, (float)elapsed);
+
+            if (kind == RobotRoles.Ram)
+                return DriveRam(execution, robot, motion, (float)elapsed);
 
             float forwardTime = motion.PushDistance / motion.PushSpeed;
             float backTime = motion.PushRecoil / motion.Speed;

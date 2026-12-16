@@ -16,7 +16,20 @@ namespace Sprint2.Match
             int bases = 0;
             foreach (var territory in SystemAPI.Query<RefRO<StartingTerritory>>())
                 if (territory.ValueRO.Seeded) bases++;
-            if (bases == 2) state.ValueRW.Running = true;
+            if (bases != 2) return;
+            if (Training.TrainingSession.Active)
+            {
+                var cards = SystemAPI.GetSingletonBuffer<RobotRosterEntry>();
+                for (int i = 0; i < cards.Length; i++)
+                {
+                    var entry = cards[i];
+                    entry.Prefab = entry.TutorialPrefab;
+                    cards[i] = entry;
+                }
+                SystemAPI.GetSingletonRW<RoundRoster>().ValueRW.RobotPrefab = cards[0].Prefab;
+                state.ValueRW.ScoreIntervalSeconds = 0;
+            }
+            state.ValueRW.Running = true;
         }
     }
 }

@@ -32,6 +32,7 @@ namespace Sprint2.Programming.Rules
         public int Point;
         public int End;
         public int Amount;
+        public bool MinimumDistance;
         public ExploreArea Area;
         public bool WholePath;
         public SignalColor Signal;
@@ -113,7 +114,7 @@ namespace Sprint2.Programming.Rules
             return target switch
             {
                 RuleTarget.Enemy or RuleTarget.Point => true,
-                RuleTarget.Ally => Kind != BlockKind.Shoot,
+                RuleTarget.Ally => true,
                 RuleTarget.Forward => Kind is BlockKind.Shoot or BlockKind.Move,
                 _ => false
             };

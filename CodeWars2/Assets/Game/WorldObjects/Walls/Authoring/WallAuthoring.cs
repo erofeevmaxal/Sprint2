@@ -25,8 +25,10 @@ namespace Sprint2.WorldObjects.Walls
                 var balance = BalanceConfig.Read<WallBalance>(this, authoring.Config);
                 var mesh = GetComponent<MeshFilter>().sharedMesh;
                 DependsOn(mesh);
-                var entity = GetEntity(TransformUsageFlags.Dynamic | TransformUsageFlags.WorldSpace);
+                var entity = GetEntity(TransformUsageFlags.Dynamic | TransformUsageFlags.WorldSpace |
+                    TransformUsageFlags.NonUniformScale);
                 AddComponent<Wall>(entity);
+                AddComponent<WallSpring>(entity);
                 int capacity = math.max(1, balance.PaintCapacity);
                 AddComponent(entity, new WallPaint
                 {

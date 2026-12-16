@@ -19,7 +19,16 @@ namespace Sprint2.Balance
         public float AttackDamage = 10f;
         public float PushDistance = 2f;
         public float PushSpeed = 12f;
-        public float PushRecoil = 0.35f;
+        public float PushRecoil;
+        public float AttackSpreadDegrees = 6f;
+        public int BurstCount = 1;
+        public float BurstInterval = 0.1f;
+        public float Healing;
+        public float ProjectileSpeedMultiplier = 1f;
+        public float StunSeconds;
+        public float SpringDistance;
+        public float ShieldRadius;
+        public float ShieldSeconds;
         public float MaxStamina = 100f;
         public int AttackSpreadPairs = 0;
         public float AttackProjectileScale = 0.32f;

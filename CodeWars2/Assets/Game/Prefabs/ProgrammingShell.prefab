@@ -452,11 +452,17 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Presentation.Simulation.MatchControlsView
   Editor: {fileID: 5200107859069203853}
-  RobotPortraits:
+  TutorialPortraits:
   - {fileID: 2800000, guid: 59753d9eaa50482a9a6330081e555588, type: 3}
   - {fileID: 2800000, guid: 2f9a3b31ffc64a36b09ab27536381207, type: 3}
   - {fileID: 2800000, guid: 84b36204e37240a7b90f72b72c70ed74, type: 3}
   - {fileID: 2800000, guid: 6cb95647d91d4abe976cad46b6912778, type: 3}
+  - {fileID: 2800000, guid: 274fea0841a14c7f910be72adb28683e, type: 3}
+  RobotPortraits:
+  - {fileID: 2800000, guid: 59753d9eaa50482a9a6330081e555588, type: 3}
+  - {fileID: 2800000, guid: 2f9a3b31ffc64a36b09ab27536381207, type: 3}
+  - {fileID: 2800000, guid: 13a22e8de5854f4585f55616d1b9f65e, type: 3}
+  - {fileID: 2800000, guid: a2b796337dc9449e8a29f98e6673350f, type: 3}
   - {fileID: 2800000, guid: 274fea0841a14c7f910be72adb28683e, type: 3}
 --- !u!82 &4118391278004096173
 AudioSource:

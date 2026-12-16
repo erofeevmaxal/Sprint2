@@ -1,3 +1,4 @@
+using Sprint2.Robots.Shooting;
 using Sprint2.Programming.Execution;
 using Sprint2.WorldObjects.Selection;
 using Unity.Entities;
@@ -21,6 +22,7 @@ namespace Sprint2.Robots.Navigation
                      SystemAPI.Query<RefRO<NavigateIntent>, RefRO<ProgramExecutor>, RefRW<ActionProgress>, RobotRoute, ProgramExecution>())
             {
                 var robot = executor.ValueRO.Robot;
+                if (RobotAttack.IsStunned(EntityManager, robot, SystemAPI.Time.ElapsedTime)) continue;
                 var request = intent.ValueRO;
                 if (!request.FixedPoint && (!EntityManager.Exists(request.Target) ||
                     !EntityManager.HasComponent<LocalTransform>(request.Target) || (request.Chase &&

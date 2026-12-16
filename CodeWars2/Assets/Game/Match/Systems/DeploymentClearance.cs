@@ -7,8 +7,8 @@ namespace Sprint2.Match
 {
     internal sealed class DeploymentClearance
     {
-        private const float RobotRadius = 1.1f;
-        private readonly List<float2> robots = new();
+        internal const float DefaultRadius = 1.1f;
+        private readonly List<(float2 Center, float Radius)> robots = new();
         private readonly List<(Aabb Bounds, RigidBody Body)> obstacles = new();
 
         internal void Clear()
@@ -17,7 +17,7 @@ namespace Sprint2.Match
             obstacles.Clear();
         }
 
-        internal void AddRobot(float2 center) => robots.Add(center);
+        internal void AddRobot(float2 center, float radius) => robots.Add((center, radius));
 
         internal void AddObstacle(LocalTransform pose, PhysicsCollider collider)
         {
@@ -28,22 +28,25 @@ namespace Sprint2.Match
                 Scale = pose.Scale
             };
             var bounds = body.CalculateAabb();
-            bounds.Expand(RobotRadius);
             obstacles.Add((bounds, body));
         }
 
-        internal PlacementCellStatus Check(float2 center)
+        internal PlacementCellStatus Check(float2 center, float radius = DefaultRadius)
         {
             var input = new PointDistanceInput
             {
-                Position = new float3(center, 0), MaxDistance = RobotRadius, Filter = CollisionFilter.Default
+                Position = new float3(center, 0), MaxDistance = radius, Filter = CollisionFilter.Default
             };
             foreach (var obstacle in obstacles)
-                if (obstacle.Bounds.Contains(input.Position) && obstacle.Body.CalculateDistance(input))
+            {
+                var bounds = obstacle.Bounds;
+                bounds.Expand(radius);
+                if (bounds.Contains(input.Position) && obstacle.Body.CalculateDistance(input))
                     return PlacementCellStatus.Blocked;
+            }
 
             foreach (var robot in robots)
-                if (math.distancesq(robot, center) < 4 * RobotRadius * RobotRadius)
+                if (math.distancesq(robot.Center, center) < (radius + robot.Radius) * (radius + robot.Radius))
                     return PlacementCellStatus.Occupied;
 
             return PlacementCellStatus.Open;

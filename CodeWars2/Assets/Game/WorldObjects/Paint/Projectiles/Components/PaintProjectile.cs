@@ -13,6 +13,8 @@ namespace Sprint2.WorldObjects.Paint
         public int Bounces;
         public int WallStrength;
         public float Damage;
+        public float Healing;
+        public float MuzzleDistance;
         public int PaintRadius;
     }
 }

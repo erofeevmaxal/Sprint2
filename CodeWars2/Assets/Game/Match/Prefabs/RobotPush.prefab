@@ -50,6 +50,7 @@ MonoBehaviour:
   Slot: 0
   Color: 0
   Kind: 4
+  Legacy: 1
   ShootingConfig: {fileID: 4900000, guid: a46cbf08606305b4c9c3e052a2bd5475, type: 3}
   BulletPrefab: {fileID: 1000, guid: fb26398e4a270fa459128a05a06fbb25, type: 3}
   Config: {fileID: 4900000, guid: 78f2dee1228344e5a2cfdaba20d4b82b, type: 3}

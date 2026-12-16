@@ -45,7 +45,8 @@ namespace Sprint2.Presentation.Simulation
                 robotTooltipText.normal.textColor = new Color(0.91f, 0.94f, 0.98f);
             }
 
-            var (title, description) = RobotSummary(hoveredRobotKind.Value);
+            var (title, description) = Training.TrainingSession.Active
+                ? TutorialSummary(hoveredRobotKind.Value) : RobotSummary(hoveredRobotKind.Value);
             float width = Mathf.Min(264, robotTooltipArena.width - 16);
             float contentWidth = width - 24;
             float titleHeight = robotTooltipTitle.CalcHeight(new GUIContent(title), contentWidth);
@@ -70,13 +71,23 @@ namespace Sprint2.Presentation.Simulation
             return new Rect(x, y, width, height);
         }
 
-        private static (string title, string description) RobotSummary(RobotKind kind) => kind switch
+        private static (string title, string description) TutorialSummary(RobotKind kind) => kind switch
         {
             RobotKind.Common => ("Обычный · универсал", "Частые одиночные атаки.\nПодвижный и недорогой."),
             RobotKind.Tank => ("Танк · защита", "Защищён спереди, красит под собой.\nМедленно движется и поворачивается."),
             RobotKind.Big => ("Тяжёлый · мощь", "Мощный снаряд красит область.\nМедленный, с паузами между атаками."),
             RobotKind.Spray => ("Распылитель · покрытие", "Атакует веером снарядов.\nПодвижный, но с малым запасом здоровья."),
             RobotKind.Push => ("Толкатель · толчок", "Сдвигает блок на две длины корпуса.\nПоворачивает вертушку на 90°."),
+            _ => ("Робот", "")
+        };
+
+        private static (string title, string description) RobotSummary(RobotKind kind) => kind switch
+        {
+            RobotRoles.Shooter => ("Стрелок", "Стреляет сериями по три пули\nс небольшим разбросом. Запас — 6 серий."),
+            RobotRoles.Turtle => ("Черепаха", "Тяжёлая и медленная. Неуязвима для чужой краски.\nЗалп включает отражающий щит и красит круг."),
+            RobotRoles.Healer => ("Целитель", "Сердца лечат союзников и наносят урон врагам.\nСтреляет прямо, по одной пуле."),
+            RobotRoles.Ram => ("Таран", "Рывок на три корпуса, затем залп из пяти пуль.\nЛучше всего бьёт в упор."),
+            RobotKind.Push => ("Толкатель", "Толкает блоки, поворачивает вертушки.\nПри толчке оглушает врага."),
             _ => ("Робот", "")
         };
     }

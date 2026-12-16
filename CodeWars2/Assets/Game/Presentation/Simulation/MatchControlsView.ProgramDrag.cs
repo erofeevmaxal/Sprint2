@@ -42,7 +42,6 @@ namespace Sprint2.Presentation.Simulation
                     (TrainingSession.Stage != TrainingStage.Rescue || lessonArena.HazardHit)));
             if (canAssign && arena.Contains(pointer) && !hand.Contains(pointer) && !Editor.Covers(screen))
             {
-                float radius = Mathf.Max(26, arena.height * 0.55f / camera.orthographicSize);
                 float closest = float.PositiveInfinity;
                 using var robots = programTargets.ToEntityArray(Allocator.Temp);
                 foreach (var robot in robots)
@@ -50,7 +49,9 @@ namespace Sprint2.Presentation.Simulation
                     if (world.EntityManager.GetComponentData<ProgramExecutor>(robot).Player != player) continue;
                     if (TrainingSession.Guided && !TrainingAssignmentTarget(robot)) continue;
                     var center = RobotCenter(robot, arena, camera);
-                    if (ProgramBadge(HealthPoint(center, arena, camera)).Contains(pointer))
+                    float bodyRadius = world.EntityManager.GetComponentData<Sprint2.Robots.RobotMotion>(robot).Radius;
+                    float radius = Mathf.Max(26, arena.height * bodyRadius * 0.5f / camera.orthographicSize);
+                    if (ProgramBadge(HealthPoint(center, arena, camera, bodyRadius)).Contains(pointer))
                     {
                         programTarget = robot;
                         break;

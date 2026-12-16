@@ -29,6 +29,8 @@ namespace Sprint2.Match
             new ComponentSnapshot<ObjectReferenceId>(),
             new ComponentSnapshot<CellOwner>(),
             new ComponentSnapshot<WallPaint>(),
+            new ComponentSnapshot<WallSpring>(),
+            new ComponentSnapshot<PostTransformMatrix>(),
             new ComponentSnapshot<PivotGate>(),
             new ComponentSnapshot<ModulePickup>(),
             new ComponentSnapshot<RobotEquipment>(),

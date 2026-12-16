@@ -1,3 +1,4 @@
+using Sprint2.Robots.Shooting;
 using Sprint2.Equipment;
 using Sprint2.Programming.Model.Commands;
 using Sprint2.Programming.Model.Expressions;
@@ -36,6 +37,11 @@ namespace Sprint2.Programming.Execution
                 if (execution.Program == null || execution.Warning != null) continue;
 
                 var robot = EntityManager.GetComponentData<ProgramExecutor>(entity).Robot;
+                if (EntityManager.HasComponent<RobotAttack>(robot))
+                {
+                    var attack = EntityManager.GetComponentData<RobotAttack>(robot);
+                    if (attack.StunnedUntil > now || attack.ReboundUntil > now) continue;
+                }
                 if (!double.IsNegativeInfinity(execution.LostAt) || execution.RulesProgram?.Lines.Count == 0) continue;
                 if (execution.RulesProgram != null)
                 {

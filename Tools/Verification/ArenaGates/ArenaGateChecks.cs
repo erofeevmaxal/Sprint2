@@ -71,6 +71,7 @@ public static class ArenaGateChecks
         using var parts = dividers.ToEntityArray(Allocator.Temp);
         using var turns = gates.ToEntityArray(Allocator.Temp);
         Check(figures.Length == 4 && parts.Length == 5 && turns.Length == 2, "Baked object counts");
+        CheckClosedSeams(em, parts);
         Check(turns.Select(e => em.GetComponentData<LocalTransform>(e).Position.y).OrderBy(y => y)
             .SequenceEqual(new[] { -6.5f, 6.5f }), "Gate symmetry");
         foreach (var gate in turns)
@@ -181,11 +182,38 @@ public static class ArenaGateChecks
         return $"PASS: 4 baked blocks, dynamic material colors, 3 fixed spans, both gates open and close on Push. All four lanes clear at 0 and 45 degrees. Free stroke {travel:F3}, cooldown {attack.Cooldown:F1}s.";
     }
 
+    private static void CheckClosedSeams(EntityManager em, NativeArray<Entity> parts)
+    {
+        var bodies = parts.Select(part =>
+        {
+            var pose = em.GetComponentData<LocalTransform>(part);
+            return new RigidBody
+            {
+                Collider = em.GetComponentData<PhysicsCollider>(part).Value,
+                WorldFromBody = new RigidTransform(pose.Rotation, pose.Position),
+                Scale = pose.Scale
+            };
+        }).ToArray();
+
+        foreach (float seam in new[] { -12.7f, -0.3f, 0.3f, 12.7f })
+        for (int step = -10; step <= 10; step++)
+        {
+            float y = seam + step * 0.01f;
+            var ray = new RaycastInput
+            {
+                Start = new float3(2, y, 0),
+                End = new float3(-2, y, 0),
+                Filter = CollisionFilter.Default
+            };
+            Check(bodies.Any(body => body.CastRay(ray)), "Open seam at y=" + y);
+        }
+    }
+
     private static string Placement(DeploymentSystem deployment, float2 point)
     {
         const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
         var clearance = typeof(DeploymentSystem).GetMethod("ReadClearance", flags).Invoke(deployment, null);
-        return clearance.GetType().GetMethod("Check", flags).Invoke(clearance, new object[] { point }).ToString();
+        return clearance.GetType().GetMethod("Check", flags).Invoke(clearance, new object[] { point, Type.Missing }).ToString();
     }
 
     private static float Gap(EntityManager em, Entity part, Entity block, float3 position, float angle)

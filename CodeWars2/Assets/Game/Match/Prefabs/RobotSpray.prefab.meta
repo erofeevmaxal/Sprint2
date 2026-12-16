@@ -1,5 +1,7 @@
 fileFormatVersion: 2
 guid: a5228f86e5254c43b74c1efa18dfa4c0
+labels:
+- Deprecated
 PrefabImporter:
   externalObjects: {}
   userData:

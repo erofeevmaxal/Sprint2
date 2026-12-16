@@ -5,6 +5,7 @@ using Sprint2.Arena;
 using Sprint2.Arena.Cells;
 using Sprint2.Match;
 using Sprint2.Robots;
+using Sprint2.Robots.Shooting;
 using Sprint2.WorldObjects;
 using Sprint2.WorldObjects.Combat;
 using Sprint2.WorldObjects.Paint;
@@ -78,6 +79,8 @@ public static class ProjectilePhysicsChecks
         CheckLifetime();
         CheckReflections();
         CheckRobotHits();
+        CheckHealing();
+        CheckShield();
         CheckFigures();
         CheckBuildings();
         CheckFigureVelocity();
@@ -298,6 +301,56 @@ public static class ProjectilePhysicsChecks
                 scene.Manager.GetComponentData<CombatHealth>(enemy).Current == 40,
                 "The projectile should pass through its allied robot and damage the enemy behind it.");
         }
+    }
+
+    private static void CheckHealing()
+    {
+        using var scene = new Scene(3);
+        var target = scene.Targets[0];
+        var em = scene.Manager;
+        em.AddComponent<RobotIdentity>(target);
+        em.AddComponentData(target, new ColorAffiliation { Color = AffiliationColor.Blue });
+        em.AddComponentData(target, new CombatHealth { Current = 5, Maximum = 100 });
+        for (int i = 0; i < 6; i++)
+        {
+            if (i == 5) em.SetComponentData(target, new ColorAffiliation { Color = AffiliationColor.Red });
+            var bullet = scene.Bullet(7.8f);
+            var shot = scene.Projectile(bullet);
+            shot.Healing = 20;
+            em.SetComponentData(bullet, shot);
+            scene.Tick(0.1f);
+            Check(em.GetComponentData<LocalTransform>(bullet).Rotation.value.z > 0, "Heart rotation");
+            scene.Tick(0.3f);
+            var hp = em.GetComponentData<CombatHealth>(target);
+            Check(!em.Exists(bullet) && hp.Current == (i == 5 ? 90 : math.min(100, 25 + i * 20)), "Heal or damage");
+        }
+    }
+
+    private static void CheckShield()
+    {
+        using var scene = new Scene();
+        var em = scene.Manager;
+        var tank = em.CreateEntity(typeof(RobotIdentity), typeof(RobotAttack), typeof(LocalTransform),
+            typeof(ColorAffiliation), typeof(CombatHealth));
+        em.SetComponentData(tank, new ColorAffiliation { Color = AffiliationColor.Red });
+        em.SetComponentData(tank, LocalTransform.FromPosition(new float3(6.5f, 0.5f, 0)));
+        em.SetComponentData(tank, CombatHealth.Full(190));
+        em.SetComponentData(tank, new RobotAttack { Kind = RobotRoles.Turtle, ShieldUntil = 3, ShieldRadius = 3.6f });
+        em.SetComponentData(scene.Match, new MatchState { Running = true, EnemyTerritoryDamagePerSecond = 20,
+            ProjectileMaxBounces = 5 });
+        scene.World.SetTime(new TimeData(1, 1));
+        scene.World.GetOrCreateSystemManaged<CombatHealthSystem>().Update();
+        Check(em.GetComponentData<CombatHealth>(tank).Current == 190, "Territory immunity");
+        scene.World.GetOrCreateSystemManaged<TurtleShieldSystem>().Update();
+        Check(scene.Owner(3, 0) == TerritoryOwner.Red && scene.Owner(2, 0) == TerritoryOwner.Blue, "Shield paint");
+        var bullet = scene.Bullet(6);
+        scene.Tick(0.41f);
+        Check(em.Exists(bullet) && scene.Projectile(bullet).Direction.x < 0 &&
+            scene.Projectile(bullet).Source == tank && scene.Projectile(bullet).Bounces == 1, "Shield reflection");
+        em.SetComponentData(scene.Match, new MatchState { Finished = true });
+        scene.SetCell(3, 0, TerritoryOwner.Neutral);
+        scene.World.GetOrCreateSystemManaged<TurtleShieldSystem>().Update();
+        Check(scene.Owner(3, 0) == TerritoryOwner.Neutral, "Shield repainted a finished round");
     }
 
     private static void CheckBuildings()

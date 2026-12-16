@@ -111,8 +111,7 @@ namespace Sprint2.Programming.Rules
             conditionButtons.Clear();
             rowDeletes.Clear();
             ResetChildren(Rows);
-            float gutter = Foundation || Current.Lines.Count == 0 ? 0 : DeleteSize;
-            float maxWidth = Mathf.Min(630, Root.rect.width - 92 - gutter);
+            float maxWidth = Mathf.Min(630, Root.rect.width - 92);
             float width = 270, y = 0;
             bool afterAlways = false;
             for (int i = 0; i < Current.Lines.Count; i++)
@@ -121,7 +120,6 @@ namespace Sprint2.Programming.Rules
                 var line = Current.Lines[index];
                 var number = ButtonAt(Rows, 0, y, 25, Tile, (index + 1).ToString(), Ink, null);
                 number.image.raycastTarget = true;
-                if (!Foundation) AddRowDelete(number.Rect, line);
                 if (afterAlways) number.Caption.color = Gold;
                 afterAlways |= line.Test.Kind == BlockKind.Always && !line.Paired;
                 if (FocusRowButton(index, -1, WorkshopPart.Priority)) MarkWorkshopButton(number);
@@ -129,7 +127,8 @@ namespace Sprint2.Programming.Rules
                     number.interactable = false;
                 else number.Press = screen => BeginReorder(number, line, null, screen);
 
-                Tag(28, y, "если", Blue);
+                var when = Tag(28, y, "если", Blue);
+                if (!Foundation) AddRowDelete(number.Rect, when, line);
                 DrawTile(line, line.Test, true, 50, y);
                 RuleButton addCondition = null;
                 float start = 121;
@@ -176,18 +175,18 @@ namespace Sprint2.Programming.Rules
             if (FocusRowButton(Current.Lines.Count, -1, WorkshopPart.Row)) MarkWorkshopButton(add);
             Rows.sizeDelta = new Vector2(width, y + (add.gameObject.activeSelf ? Tile : 0));
             float height = Mathf.Min(Rows.rect.height, Mathf.Max(110, Root.rect.height - 305));
-            // The delete buttons extend left from the numbers, inside the scroll mask.
-            Rows.anchoredPosition = new Vector2(gutter, Rows.anchoredPosition.y);
-            Panel.sizeDelta = new Vector2(width + 24 + gutter, height + (Foundation ? 65 : 106));
+            Rows.anchoredPosition = new Vector2(0, Rows.anchoredPosition.y);
+            Panel.sizeDelta = new Vector2(width + 24, height + (Foundation ? 65 : 106));
             Clear.interactable = Current.Lines.Count > 0;
         }
 
-        private void Tag(float x, float y, string caption, Color color)
+        private RuleButton Tag(float x, float y, string caption, Color color)
         {
             var tag = ButtonAt(Rows, x, y, 19, Tile, caption, color, null);
             tag.Caption.fontSize = 11;
             tag.Caption.rectTransform.sizeDelta = new Vector2(44, 18);
             tag.Caption.rectTransform.localRotation = Quaternion.Euler(0, 0, 90);
+            return tag;
         }
     }
 }

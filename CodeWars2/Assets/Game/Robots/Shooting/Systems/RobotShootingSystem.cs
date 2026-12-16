@@ -21,18 +21,32 @@ namespace Sprint2.Robots.Shooting
             foreach (var (attack, color, pose, entity) in SystemAPI.Query<RefRW<RobotAttack>,
                          RefRO<ColorAffiliation>, RefRO<LocalTransform>>().WithEntityAccess())
             {
-                attack.ValueRW.Stamina = math.min(attack.ValueRO.MaxStamina, attack.ValueRO.Stamina + dt * attack.ValueRO.Recharge);
-                if (!attack.ValueRO.FireRequested) continue;
-                attack.ValueRW.FireRequested = false;
+                ref var state = ref attack.ValueRW;
+                if (now >= state.RechargeAt)
+                    state.Stamina = math.min(state.MaxStamina, state.Stamina + dt * state.Recharge);
+                if (now < state.StunnedUntil) continue;
+
+                if (state.FireRequested)
+                {
+                    state.FireRequested = false;
+                    state.Aim = math.rotate(pose.ValueRO.Rotation, new float3(0, -1, 0)).xy;
+                    state.BurstLeft = math.max(1, state.BurstCount);
+                    state.NextBulletAt = now;
+                }
+                if (state.BurstLeft == 0 || now < state.NextBulletAt) continue;
+
                 var weapon = EntityManager.GetComponentData<RobotWeapon>(entity);
-                RobotAttackProjectiles.Fire(commands, EntityManager, entity, weapon, attack.ValueRO,
+                RobotAttackProjectiles.Fire(commands, EntityManager, entity, weapon, state,
                     color.ValueRO.Color, pose.ValueRO);
+                state.BurstLeft--;
+                state.NextBulletAt += state.BurstInterval;
             }
 
             foreach (var (weaponRef, paint, poseRef, affiliation, entity) in
                      SystemAPI.Query<RefRW<RobotWeapon>, RefRW<RobotPaint>, RefRW<LocalTransform>,
                          RefRO<ColorAffiliation>>().WithEntityAccess())
             {
+                if (RobotAttack.IsStunned(EntityManager, entity, now)) continue;
                 var weapon = weaponRef.ValueRO;
                 var effects = UpgradeEffects.Read(EntityManager, entity);
                 if (weapon.SalvosLeft > 0)

@@ -11,7 +11,8 @@ namespace Sprint2.Robots.Shooting
         internal static void Fire(EntityCommandBuffer commands, EntityManager manager, Entity robot,
             RobotWeapon weapon, RobotAttack attack, AffiliationColor color, LocalTransform pose)
         {
-            var forward = math.rotate(pose.Rotation, new float3(0, -1, 0)).xy;
+            int burstLine = attack.BurstLeft - 1 - attack.BurstCount / 2;
+            float radius = manager.GetComponentData<RobotMotion>(robot).Radius;
             int spread = attack.SpreadPairs;
             var splash = manager.GetComponentData<PaintProjectile>(weapon.BulletPrefab).SplashPrefab;
             for (int line = -spread; line <= spread; line++)
@@ -23,9 +24,11 @@ namespace Sprint2.Robots.Shooting
                 {
                     Source = robot,
                     SplashPrefab = splash,
-                    Direction = RobotShotPattern.Direction(forward, line, weapon.SpreadDegrees),
+                    Direction = RobotShotPattern.Direction(attack.Aim, line + burstLine, attack.SpreadDegrees),
                     Speed = weapon.BulletSpeed,
                     WallStrength = 1,
+                    Healing = attack.Healing,
+                    MuzzleDistance = attack.Legacy ? 0 : radius,
                     Damage = attack.Damage * attack.DamageMultiplier,
                     PaintRadius = attack.PaintRadius
                 });

@@ -3,6 +3,7 @@ using Sprint2.Arena;
 using Sprint2.Arena.Cells;
 using Sprint2.Match;
 using Sprint2.Robots;
+using Sprint2.Robots.Shooting;
 using Sprint2.WorldObjects.Combat;
 using Unity.Collections;
 using Unity.Entities;
@@ -42,13 +43,23 @@ namespace Sprint2.WorldObjects.Paint
                 Affiliations = SystemAPI.GetComponentLookup<ColorAffiliation>(true)
             };
 
+            using var shields = new NativeList<ProjectileShield>(Allocator.Temp);
+            foreach (var (attack, team, body, robot) in SystemAPI.Query<RefRO<RobotAttack>, RefRO<ColorAffiliation>,
+                         RefRO<LocalTransform>>().WithEntityAccess())
+                if (attack.ValueRO.ShieldUntil > SystemAPI.Time.ElapsedTime)
+                    shields.Add(new ProjectileShield
+                    {
+                        Robot = robot, Color = team.ValueRO.Color, Center = body.ValueRO.Position.xy,
+                        Radius = attack.ValueRO.ShieldRadius
+                    });
+
             if (!match.Finished) territory.Refresh(cells);
             using var commands = new EntityCommandBuffer(Allocator.Temp);
             float deltaTime = SystemAPI.Time.DeltaTime;
             bool trackEvents = SystemAPI.TryGetSingletonRW<ArenaEvents>(out var events);
 
             foreach (var (projectile, transform, affiliation, entity) in
-                     SystemAPI.Query<RefRW<PaintProjectile>, RefRW<LocalTransform>, RefRO<ColorAffiliation>>().WithEntityAccess())
+                     SystemAPI.Query<RefRW<PaintProjectile>, RefRW<LocalTransform>, RefRW<ColorAffiliation>>().WithEntityAccess())
             {
                 if (match.Finished)
                 {
@@ -61,28 +72,69 @@ namespace Sprint2.WorldObjects.Paint
 
                 ref var pose = ref transform.ValueRW;
                 var shotColor = affiliation.ValueRO.Color;
-                hit.Source = bullet.Source;
-                hit.IgnoredRobotColor = shotColor;
-                var color = shotColor == AffiliationColor.Blue ? TerritoryOwner.Blue : TerritoryOwner.Red;
                 float remaining = match.ProjectileLifetimeSeconds > 0
                     ? math.max(0, match.ProjectileLifetimeSeconds - bullet.AgeSeconds)
                     : float.PositiveInfinity;
                 float flightTime = math.min(deltaTime, remaining);
                 bullet.AgeSeconds += flightTime;
+                if (bullet.Healing > 0) pose.Rotation = quaternion.RotateZ(bullet.AgeSeconds * 6);
                 bool destroy = remaining <= deltaTime;
                 float distance = bullet.Speed * flightTime;
                 while (distance > 0)
                 {
                     var start = pose.Position.xy;
                     var end = start + bullet.Direction * distance;
+                    hit.Source = bullet.Source;
+                    hit.IgnoredRobotColor = bullet.Healing > 0 ? AffiliationColor.Neutral : shotColor;
+                    var color = shotColor == AffiliationColor.Blue ? TerritoryOwner.Blue : TerritoryOwner.Red;
                     bool solid = hit.Cast(ref physics, start, end);
 
-                    bool ground = PaintProjectileTrace.HitEnemy(territory.Colors, color, start, end,
-                        out var cell, out float fraction, true) && (!solid || fraction < hit.MaxFraction);
-                    float travel = ground ? fraction : solid ? hit.MaxFraction : 1;
+                    int shield = -1;
+                    float travel = solid ? hit.MaxFraction : 1;
+                    for (int i = 0; i < shields.Length; i++)
+                    {
+                        var dome = shields[i];
+                        if (dome.Color == shotColor || !dome.Intersect(start, bullet.Direction, distance,
+                            out float at, out var normal) || at > travel) continue;
+                        shield = i;
+                        hit.Normal = normal;
+                        travel = at;
+                    }
+
+                    // Trace bodies from the centre, but let a shot clear its own footprint on hostile paint.
+                    float skip = math.min(distance, bullet.MuzzleDistance);
+                    bullet.MuzzleDistance -= skip;
+                    int2 cell = default;
+                    bool ground = false;
+                    if (skip < distance && PaintProjectileTrace.HitEnemy(territory.Colors, color,
+                        start + bullet.Direction * skip, end, out cell, out float fraction, true))
+                    {
+                        float at = (skip + (distance - skip) * fraction) / distance;
+                        ground = at < travel || at == travel && !solid && shield < 0;
+                        // A painted edge cell can protrude past the circular shield by half a diagonal.
+                        if (ground)
+                        {
+                            foreach (var dome in shields)
+                            {
+                                if (dome.Color == shotColor || math.distancesq(dome.Center, CellCoordinates.Center(cell)) >
+                                    dome.Radius * dome.Radius) continue;
+                                ground = false;
+                                break;
+                            }
+                        }
+                        if (ground) travel = at;
+                    }
                     var impact = math.lerp(start, end, travel);
                     pose.Position.xy = impact;
 
+                    if (shield >= 0 && !ground)
+                    {
+                        var dome = shields[shield];
+                        bullet.Source = dome.Robot;
+                        bullet.MuzzleDistance = dome.Radius;
+                        affiliation.ValueRW.Color = shotColor = dome.Color;
+                        solid = false;
+                    }
                     if (solid && !ground)
                         PaintProjectileImpact.PushFigure(EntityManager, hit.Target, bullet.Direction, match.ProjectileFigureImpulse);
 
@@ -99,12 +151,12 @@ namespace Sprint2.WorldObjects.Paint
                     }
                     else if (solid && CombatHealth.Hit(EntityManager, hit.Target, shotColor,
                                  bullet.Direction, bullet.Damage > 0 ? bullet.Damage : 10,
-                                 SystemAPI.Time.ElapsedTime))
+                                 SystemAPI.Time.ElapsedTime, bullet.Healing))
                     {
                         PaintProjectileSplash.Spawn(commands, bullet.SplashPrefab, impact,
                             shotColor, ref random);
                     }
-                    else if (solid && math.lengthsq(hit.Normal) > 0 &&
+                    else if (shield >= 0 || solid && math.lengthsq(hit.Normal) > 0 &&
                              PaintProjectileImpact.Reflects(EntityManager, hit.Target, shotColor,
                                  hit.Walls.HasBuffer(hit.Target), bullet.PaintRadius))
                     {

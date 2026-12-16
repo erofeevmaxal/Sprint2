@@ -13,6 +13,7 @@ namespace Sprint2.Programming.Execution
     {
         private Dispatch DrivePush(ProgramExecution execution, Entity robot, RobotMotion motion, float elapsed)
         {
+            bool legacy = EntityManager.GetComponentData<Robots.Shooting.RobotAttack>(robot).Legacy;
             motion.Speed = motion.PushSpeed;
             var profile = new ActionProgress();
             SpeedProfile.Configure(ref profile, motion, motion.PushDistance, false);
@@ -23,10 +24,16 @@ namespace Sprint2.Programming.Execution
 
             // Drive the touching faces together. The physics solver still limits both bodies at obstacles.
             foreach (var (pose, target) in SystemAPI.Query<RefRO<LocalTransform>>()
-                         .WithAny<Wall, PivotGate>().WithEntityAccess())
+                         .WithAny<Wall, PivotGate, RobotIdentity>().WithEntityAccess())
             {
-                if (!TargetContactDistance.TryGetHit(EntityManager, robot, target, 0.01f, out var hit) ||
+                if (robot == target || !TargetContactDistance.TryGetHit(EntityManager, robot, target, 0.01f, out var hit) ||
                     math.dot(direction, hit.SurfaceNormal.xy) >= -0.2f) continue;
+
+                if (EntityManager.HasComponent<RobotIdentity>(target))
+                {
+                    if (!legacy && step > 0) PushRobot(robot, target, velocity);
+                    continue;
+                }
 
                 if (EntityManager.HasComponent<PivotGate>(target))
                 {
@@ -36,6 +43,11 @@ namespace Sprint2.Programming.Execution
                     return FinishPush(execution, robot);
                 }
 
+                if (!legacy && execution.PushedBlock == Entity.Null)
+                {
+                    execution.PushedBlock = target;
+                    if (StartRebound(robot, target, pose.ValueRO, direction)) return FinishPush(execution, robot);
+                }
                 EntityManager.SetComponentData(target, velocity);
             }
 
@@ -49,6 +61,7 @@ namespace Sprint2.Programming.Execution
         {
             EntityManager.SetComponentData(robot, new PhysicsVelocity());
             execution.PushStarted = double.NaN;
+            execution.PushedBlock = Entity.Null;
             Result(execution, true, "Толчок выполнен");
             return Dispatch.Yield;
         }

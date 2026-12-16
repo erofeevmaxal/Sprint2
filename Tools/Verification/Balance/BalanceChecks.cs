@@ -23,7 +23,7 @@ public static class BalanceChecks
     public static string Run()
     {
         Require(!EditorApplication.isPlayingOrWillChangePlaymode, "Edit Mode only.");
-        WithBakedScene("Simulation", CheckMatch);
+        WithBakedScene("Simulation", (manager, _) => CheckMatch(manager));
         WithBakedScene("WorldObjects", CheckArena);
         return "PASS: robot profiles, shooting, round settings, bases and scene wall variants bake from JSON.";
     }
@@ -43,38 +43,49 @@ public static class BalanceChecks
         try
         {
             Require(entries.Select(item => item.Cost).SequenceEqual(new[] { 3, 6, 8, 4, 3 }), "Robot costs changed.");
-            float[] speeds = { 4, 1.6f, 2.6f, 4, 5.4f };
-            float[] masses = { 1, 8, 2, 1, 1.3f };
-            float[] attackCosts = { 4, 100, 30, 30, 20 };
+            float[] speeds = { 4, 1.6f, 4, 4, 5.4f };
+            float[] masses = { 1, 10, 1, 2, 1.3f };
+            float[] charges = { 6, 2, 10, 3, 4 };
+            float[] reload = { 10, 20, 10, 10, 5 };
+            float[] cooldown = { 1, 7, 0.16f, 3, 2 };
             for (int i = 0; i < entries.Length; i++)
             {
                 var prefab = entries[i].Prefab;
                 var attack = manager.GetComponentData<RobotAttack>(prefab);
                 var gun = manager.GetComponentData<RobotWeapon>(prefab);
-                Require(attack.Kind == (RobotKind)i && attack.Stamina == 100 && attack.Cost == attackCosts[i] &&
+                var tutorial = manager.GetComponentData<RobotAttack>(entries[i].TutorialPrefab);
+                Require(tutorial.Legacy && tutorial.Kind == (RobotKind)i && !attack.Legacy, "Tutorial roster");
+                Require(attack.Kind == (RobotKind)i && attack.Stamina == charges[i] && attack.Cost == 1 &&
+                    Near(attack.Stamina / attack.Recharge, reload[i]) && Near(attack.Cooldown, cooldown[i]) &&
+                    Near(manager.GetComponentData<RobotMotion>(prefab).Radius, i == 1 ? 2.2f : 1.1f) &&
                     Near(manager.GetComponentData<RobotMotion>(prefab).Speed, speeds[i]) &&
                     Near(manager.GetComponentData<PhysicsMass>(prefab).InverseMass, 1 / masses[i]),
                     "Robot profile changed: " + attack.Kind);
-                Require(gun.BulletPrefab != Entity.Null && gun.Cooldown == 0.5f && gun.BulletSpeed == 12 &&
+                Require(gun.BulletPrefab != Entity.Null && gun.Cooldown == 0.5f && Near(gun.BulletSpeed, i == 2 ? 7.8f : 12) &&
                     gun.SpreadDegrees == 6, "Robot shooting balance changed.");
             }
-            var big = manager.GetComponentData<RobotAttack>(entries[2].Prefab);
-            var spray = manager.GetComponentData<RobotAttack>(entries[3].Prefab);
-            Require(big.DamageMultiplier == 3 && big.PaintRadius == 1 && spray.SpreadPairs == 2,
-                "Special attack balance changed.");
+            RobotAttack Role(int i) => manager.GetComponentData<RobotAttack>(entries[i].Prefab);
+            Require(Role(0).BurstCount == 3 && Role(1).ShieldRadius > 2.2f && Role(2).Healing == 20 &&
+                Role(3).SpreadPairs == 2 && Role(4).StunSeconds == 3, "Special attack profiles.");
+            Require(manager.GetComponentData<MatchState>(entity).ScoreIntervalSeconds == 8, "HUD sample rate");
         }
         finally { entries.Dispose(); }
     }
 
-    private static void CheckArena(EntityManager manager)
+    private static void CheckArena(EntityManager manager, GameObject[] roots)
     {
         using var wallQuery = manager.CreateEntityQuery(typeof(WallPaint), typeof(PhysicsMass));
         using var wallPaint = wallQuery.ToComponentDataArray<WallPaint>(Allocator.Temp);
         using var wallMass = wallQuery.ToComponentDataArray<PhysicsMass>(Allocator.Temp);
-        Require(wallPaint.Length > 4 && wallPaint.All(paint => paint.Capacity == 10) &&
-            wallMass.Count(mass => Near(mass.InverseMass, 1f / 25)) == 2 &&
-            wallMass.Count(mass => Near(mass.InverseMass, 1f / 7)) == 2, "Wall balance or scene overrides changed.");
+        var expected = roots.SelectMany(root => root.GetComponentsInChildren<WallAuthoring>())
+            .Select(wall => BalanceConfig.Read<WallBalance>(wall.Config)).ToArray();
+        Require(expected.Length > 0 && wallPaint.Length == expected.Length &&
+            wallPaint.Select(p => p.Capacity).OrderBy(n => n).SequenceEqual(expected.Select(w => w.PaintCapacity).OrderBy(n => n)) &&
+            wallMass.Select(m => m.InverseMass).OrderBy(n => n).Zip(expected.Select(w => 1f / w.Mass).OrderBy(n => n), Near).All(x => x),
+            "Baked walls differ from active scene instances and their overrides.");
 
+        using var springs = manager.CreateEntityQuery(typeof(WallSpring), typeof(Unity.Transforms.PostTransformMatrix));
+        Require(springs.CalculateEntityCount() == wallPaint.Length, "Missing spring deformation on wall");
         using var bases = manager.CreateEntityQuery(typeof(StartingTerritory), typeof(CombatHealth));
         using var territory = bases.ToComponentDataArray<StartingTerritory>(Allocator.Temp);
         using var health = bases.ToComponentDataArray<CombatHealth>(Allocator.Temp);
@@ -83,7 +94,7 @@ public static class BalanceChecks
             health.All(item => item.Maximum == config.BaseHealth), "Base JSON values were not baked.");
     }
 
-    private static void WithBakedScene(string name, Action<EntityManager> check)
+    private static void WithBakedScene(string name, Action<EntityManager, GameObject[]> check)
     {
         var scene = EditorSceneManager.OpenPreviewScene($"Assets/Game/Scenes/{name}.unity");
         try
@@ -96,7 +107,7 @@ public static class BalanceChecks
             assembly.GetType("Unity.Entities.BakingUtility", true)
                 .GetMethod("BakeGameObjects", BindingFlags.Static | BindingFlags.NonPublic)
                 .Invoke(null, new object[] { world, scene.GetRootGameObjects(), settings });
-            check(world.EntityManager);
+            check(world.EntityManager, scene.GetRootGameObjects());
         }
         finally { EditorSceneManager.ClosePreviewScene(scene); }
     }

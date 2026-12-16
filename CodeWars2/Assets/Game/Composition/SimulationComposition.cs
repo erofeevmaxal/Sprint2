@@ -60,6 +60,7 @@ namespace Sprint2.Composition
             }
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<DeploymentSystem>());
             simulation.AddSystemToUpdateList(actions);
+            simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<TurtleShieldSystem>());
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<PaintProjectileSystem>());
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<CombatHealthSystem>());
             simulation.AddSystemToUpdateList(world.GetOrCreateSystemManaged<PaintSplashSystem>());
@@ -77,6 +78,7 @@ namespace Sprint2.Composition
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<RobotShootingSystem>());
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<ArenaSurfaceDampingSystem>());
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<PivotGateSystem>());
+            actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<WallSpringSystem>());
             actions.AddSystemToUpdateList(physics);
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<WallGeometrySystem>());
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<WallPaintSystem>());

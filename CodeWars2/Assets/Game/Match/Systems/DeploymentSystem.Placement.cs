@@ -1,6 +1,6 @@
+using Sprint2.Arena;
 using Sprint2.Arena.Cells;
 using Sprint2.Robots;
-using Sprint2.WorldObjects.Walls;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Physics;
@@ -17,16 +17,19 @@ namespace Sprint2.Match
         internal DeploymentClearance ReadClearance()
         {
             clearance.Clear();
-            foreach (var pose in SystemAPI.Query<RefRO<LocalTransform>>().WithAll<RobotIdentity>())
-                clearance.AddRobot(pose.ValueRO.Position.xy);
+            foreach (var (pose, entity) in SystemAPI.Query<RefRO<LocalTransform>>().WithAll<RobotIdentity>().WithEntityAccess())
+                clearance.AddRobot(pose.ValueRO.Position.xy, Radius(entity));
 
             foreach (var (pose, collider) in SystemAPI.Query<RefRO<LocalTransform>, RefRO<PhysicsCollider>>()
-                         .WithAll<WallShapeTriangle>())
+                         .WithAny<ArenaWallTriangle, StartingTerritory>())
                 clearance.AddObstacle(pose.ValueRO, collider.ValueRO);
             return clearance;
         }
 
-        internal PlacementCellStatus CheckPlacementCell(int player, int2 coordinate)
+        private float Radius(Entity body) => EntityManager.HasComponent<RobotMotion>(body)
+            ? EntityManager.GetComponentData<RobotMotion>(body).Radius : DeploymentClearance.DefaultRadius;
+
+        internal PlacementCellStatus CheckPlacementCell(int player, int2 coordinate, Entity prefab = default)
         {
             var color = player == 0 ? TerritoryOwner.Blue : TerritoryOwner.Red;
             foreach (var (cell, owner) in SystemAPI.Query<RefRO<ArenaCell>, RefRO<CellOwner>>())
@@ -34,7 +37,7 @@ namespace Sprint2.Match
                 if (!cell.ValueRO.Coordinate.Equals(coordinate)) continue;
                 if (cell.ValueRO.Blocked) return PlacementCellStatus.Blocked;
                 if (owner.ValueRO.Value != color) return PlacementCellStatus.WrongOwner;
-                return ReadClearance().Check(CellCoordinates.Center(coordinate));
+                return ReadClearance().Check(CellCoordinates.Center(coordinate), Radius(prefab));
             }
             return PlacementCellStatus.Outside;
         }

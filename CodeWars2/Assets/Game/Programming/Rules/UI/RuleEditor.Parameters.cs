@@ -103,6 +103,13 @@ namespace Sprint2.Programming.Rules
             if (!Foundation && (block.Sight || block.CombatEvent || kind is Move or Retreat or AtPoint or Wait ||
                 kind == SendSignal && block.Mode == SignalMode.Timed))
             {
+                if (block.Sight)
+                    FieldRow("Дистанция", block.MinimumDistance ? "Не меньше чем" : "Не более чем", new (string, Action)[]
+                    {
+                        ("Не более чем", () => { block.MinimumDistance = false; RefreshParameters(); }),
+                        ("Не меньше чем", () => { block.MinimumDistance = true; RefreshParameters(); })
+                    });
+
                 string label = kind switch
                 {
                     Move when block.ForwardMove => "Секунды",
@@ -157,11 +164,13 @@ namespace Sprint2.Programming.Rules
         private static string ParameterHelp(RuleBlock block) => block.Kind switch
         {
             AtPoint => $"Сработает, если до объекта или\nпозиции не больше {block.Amount} кл.",
-            Enemy or Nearby => "В прямой видимости в пределах\nуказанного радиуса.",
+            Enemy or Nearby when block.Amount == 0 => "В прямой видимости на любом\nрасстоянии.",
+            Enemy or Nearby => block.MinimumDistance ? "В прямой видимости не ближе\nуказанного расстояния."
+                : "В прямой видимости не дальше\nуказанного расстояния.",
             Patrol => block.WholePath ? "Сначала доедет до конца пути,\nпотом проверит условия."
                 : "При смене строки запомнит,\nк какой вершине ехал.",
             Stop => "Остановится до назначения\nновой программы.",
-            Signal when block.SignalSwitched => "Один раз при выключении\nили на каждый импульс.",
+            Signal when block.SignalSwitched => "При включении, выключении\nили на каждый импульс.",
             Signal when block.SignalOff => "Сработает, если сигнал выключен\nи нет нового импульса.",
             Signal => "Сработает при включённом сигнале\nили один раз на каждый импульс.",
             SendSignal when block.Mode == SignalMode.Pulse => "Каждый робот получит импульс\nодин раз при проверке условия.",

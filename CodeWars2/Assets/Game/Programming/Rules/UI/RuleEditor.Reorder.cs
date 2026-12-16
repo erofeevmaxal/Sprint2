@@ -20,7 +20,11 @@ namespace Sprint2.Programming.Rules
         {
             if (Busy || dragging || (action == null ? Current.Lines.Count : line.Actions.Count) < 2) return;
 
-            foreach (var (_, trash) in rowDeletes) trash.gameObject.SetActive(false);
+            foreach (var (_, trash, tag) in rowDeletes)
+            {
+                trash.gameObject.SetActive(false);
+                tag.gameObject.SetActive(true);
+            }
             reorderSource = source;
             reorderLine = line;
             reorderAction = action;
