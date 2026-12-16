@@ -7,12 +7,12 @@
   "Health": 115,
   "Mass": 2,
   "AttackCost": 1,
-  "AttackCooldown": 3,
+  "AttackCooldown": 4,
   "MaxStamina": 3,
   "AttackRecharge": 0.3,
-  "AttackDamage": 16,
-  "AttackSpreadDegrees": 12,
-  "AttackSpreadPairs": 2,
+  "AttackDamage": 20,
+  "AttackSpreadDegrees": 9,
+  "AttackSpreadPairs": 3,
   "PushDistance": 6.6,
   "PushSpeed": 22
 }

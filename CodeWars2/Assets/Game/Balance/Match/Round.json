@@ -1,6 +1,6 @@
 {
   "MaxElixir": 10,
-  "ElixirPerSecond": 0.2,
+  "ElixirPerSecond": 0.1,
   "InitialElixir": 2,
   "DeploymentRotationDegreesPerSecond": 180,
   "ScoreIntervalSeconds": 8,
