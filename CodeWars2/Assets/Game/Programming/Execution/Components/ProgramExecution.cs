@@ -20,6 +20,7 @@ namespace Sprint2.Programming.Execution
         internal double ResumeAt = double.NaN;
         internal ProgramMovement Movement;
         internal readonly Dictionary<string, ProgramMovement> Explorations = new();
+        internal readonly HashSet<Entity> PushedBlocks = new();
         internal double PushStarted = double.NaN;
         internal Unity.Mathematics.float2 PushDirection;
         public bool Stopped;
@@ -27,10 +28,11 @@ namespace Sprint2.Programming.Execution
         internal Rules.ChooseLine RulesProgram;
         internal Rules.RuleLine ActiveLine;
         internal Rules.RuleSignal Received;
-        internal readonly Dictionary<Rules.SignalColor, Queue<(Rules.RuleSignal Message, bool Switched)>> SignalEvents = new();
+        internal readonly Dictionary<Rules.SignalColor, (Rules.RuleSignal Message, bool Switched)> SignalEvents = new();
         internal readonly Dictionary<Rules.RuleBlock, Entity> CombatEvents = new();
         internal bool ActiveSignalEvent;
         internal uint SignalSequence;
+        internal uint AssignmentSequence;
         internal Rules.SignalColor SentColor;
         internal bool SentOff;
         internal readonly Dictionary<Rules.RuleAction, int> NextVertex = new();
@@ -38,6 +40,8 @@ namespace Sprint2.Programming.Execution
         internal Entity ConditionTarget;
         internal Unity.Mathematics.float2 ConditionPosition;
         internal Rules.RuleAction Destination;
+        internal Rules.RuleAction PlaceSearch;
+        internal double NextPlaceSearch;
         internal uint ExploreIndex;
         internal bool ShotQueued;
         internal uint ShotsBefore;
@@ -71,6 +75,7 @@ namespace Sprint2.Programming.Execution
             ConditionTarget = Entity.Null;
             ConditionPosition = default;
             Destination = null;
+            PlaceSearch = null;
             ExploreIndex = 0;
             ShotQueued = false;
 

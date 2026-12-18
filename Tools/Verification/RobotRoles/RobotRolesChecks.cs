@@ -69,8 +69,8 @@ public static class RobotRolesChecks
         em.SetComponentData(robot, new RobotWeapon { BulletPrefab = bullet, BulletSpeed = 12 });
         em.SetComponentData(robot, new RobotAttack
         {
-            Kind = kind, Cost = stats.AttackCost, Cooldown = stats.AttackCooldown, MaxStamina = stats.MaxStamina,
-            Stamina = stats.MaxStamina, Recharge = stats.AttackRecharge, Healing = stats.Healing,
+            Kind = kind, Cost = stats.AttackCost, Cooldown = stats.AttackCooldown, MaxPaint = stats.MaxPaint,
+            Paint = stats.MaxPaint, Recharge = stats.AttackRecharge, Healing = stats.Healing,
             BurstCount = stats.BurstCount, BurstInterval = stats.BurstInterval, SpreadPairs = stats.AttackSpreadPairs,
             SpreadDegrees = stats.AttackSpreadDegrees, StunSeconds = stats.StunSeconds, ShieldSeconds = stats.ShieldSeconds,
             SpringDistance = stats.SpringDistance,
@@ -124,7 +124,7 @@ public static class RobotRolesChecks
             return;
         }
         Tick(1);
-        Check(em.GetComponentData<RobotAttack>(robot).Stamina == stats.MaxStamina - 1, "First shot charge " + kind);
+        Check(em.GetComponentData<RobotAttack>(robot).Paint == stats.MaxPaint - 1, "First shot charge " + kind);
         if (kind == RobotRoles.Ram)
         {
             float travel = 0;

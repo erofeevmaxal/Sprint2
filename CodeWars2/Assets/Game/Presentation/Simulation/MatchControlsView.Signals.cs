@@ -36,7 +36,10 @@ namespace Sprint2.Presentation.Simulation
                 if (down && hover)
                 {
                     bool enabled = !runner.SignalOn(player, color);
-                    runner.SetSignal(player, color, enabled);
+                    if (Multiplayer.LanSession.Client)
+                        Multiplayer.LanSession.Exchange.Submit(new Multiplayer.PlayerOrder
+                            { Action = Multiplayer.ActionType.Signal, Index = i, On = enabled });
+                    else runner.SetSignal(player, color, enabled);
                     if (SoloSession.ControlsBothTeams) runner.SetSignal(1 - player, color, enabled);
                     if (enabled) sounds.GiveSignal(manual: true);
                     else sounds.ClickButton();
@@ -45,7 +48,7 @@ namespace Sprint2.Presentation.Simulation
 
                 bool on = runner.SignalOn(player, color);
                 var tint = RuleEditor.SignalColors[i];
-                float age = (float)(world.Time.ElapsedTime - runner.PulseTime(player, color));
+                float age = (float)(Composition.RobotSimulationGroup.Now(world) - runner.PulseTime(player, color));
                 float glow = 1 - Mathf.SmoothStep(0, 1, (age - 0.16f) / 0.46f);
                 var edge = on ? Color.Lerp(tint, Color.white, 0.55f) : Color.Lerp(Navy, tint, 0.58f);
                 var face = on ? tint : Color.Lerp(Navy, tint, 0.25f);

@@ -78,10 +78,18 @@ namespace Sprint2.Programming.Rules
         {
             ResetChildren(Pins);
             pins.Clear();
+            leaders.Clear();
             BuildPaths();
             foreach (var marker in book.Points)
             {
                 if (marker.IsPath) continue;
+                var line = ButtonAt(Pins, 0, 0, 0, 2, "", marker.IsObject ? Active : Gold, null);
+                line.Rect.pivot = new Vector2(0, .5f);
+                line.image.sprite = null;
+                line.image.raycastTarget = false;
+                line.Rect.SetAsFirstSibling();
+                line.gameObject.SetActive(false);
+                leaders.Add(marker, line.Rect);
                 var pin = ButtonAt(Pins, 0, 0, 31, 31, marker.Name, Ink, null);
                 pin.Caption.color = marker.IsObject ? Active : Gold;
                 pin.Caption.fontSize = 17;
@@ -222,6 +230,9 @@ namespace Sprint2.Programming.Rules
                 pinHeld = false;
             }
 
+            occupiedPins.Clear();
+            foreach (var path in paths)
+                if (path.Nodes.Count > 0) occupiedPins.Add(path.Nodes[0].Rect.anchoredPosition);
             foreach (var pair in pins)
             {
                 var position = pair.Key == moving ? point : pair.Key.Position;
@@ -229,6 +240,7 @@ namespace Sprint2.Programming.Rules
                 var rect = pair.Value.Rect;
                 rect.gameObject.SetActive(projected.x >= 0 && projected.x <= 1 && projected.y >= 0 && projected.y <= 1);
                 var center = new Vector2(projected.x * Pins.rect.width, (projected.y - 1) * Pins.rect.height);
+                center = SeparatePin(pair.Key, center, rect.gameObject.activeSelf);
                 if (pair.Key.IsRobot)
                     LayoutRobotPin(rect, center, Pins.rect.height / (2 * camera.orthographicSize));
                 else

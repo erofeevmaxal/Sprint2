@@ -7,5 +7,6 @@ namespace Sprint2.Match
         public float Duration;
         public float Remaining;
         public double Elapsed;
+        public CodingPhase Coding;
     }
 }

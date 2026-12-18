@@ -18,7 +18,7 @@ namespace Sprint2.Presentation.Robots
         private void UpdateEffects(in RobotAttack attack, in CombatHealth health, AffiliationColor team, float diameter)
         {
             if (Effects == null) return;
-            double now = world.Time.ElapsedTime;
+            double now = Composition.RobotSimulationGroup.Now(world);
             float shield = attack.ShieldUntil > now ? attack.ShieldRadius : 0;
             float heal = Mathf.Clamp01(1 - (float)(now - health.HealedAt) / 0.82f);
             float stun = Mathf.Clamp01((float)(attack.StunnedUntil - now) * 6);

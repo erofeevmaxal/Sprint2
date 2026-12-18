@@ -52,7 +52,7 @@ namespace Sprint2.Presentation.Results
                 shown = true;
             }
 
-            if (Time.unscaledTime < advanceAt) return;
+            if (Multiplayer.LanSession.Client || Time.unscaledTime < advanceAt) return;
             var state = world.EntityManager.GetComponentData<MatchState>(entity);
             if (state.NextRoundRequested) return;
             state.NextRoundRequested = true;

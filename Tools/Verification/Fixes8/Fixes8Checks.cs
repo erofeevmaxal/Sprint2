@@ -26,9 +26,9 @@ public static class Fixes8Checks
         CheckStartingPaint(world);
         CheckBotPlacement(world);
         CheckSignals(world);
-        CheckStamina();
+        CheckPaint();
         CheckScorePrefab();
-        return "PASS: sandbox default, separate signal channels, starting paint, bot footprint, stamina, and saved score HUD.";
+        return "PASS: sandbox default, separate signal channels, starting paint, bot footprint, paint, and saved score HUD.";
     }
 
     private static void CheckStartingPaint(World world)
@@ -95,22 +95,22 @@ public static class Fixes8Checks
         Check(!On(0) && !On(1), "Both manual channels must switch off.");
     }
 
-    private static void CheckStamina()
+    private static void CheckPaint()
     {
-        var method = typeof(ProgramExecutorSystem).GetMethod("MatchesStamina", BindingFlags.Static | BindingFlags.NonPublic);
-        bool Matches(StaminaTest test, float value) => (bool)method.Invoke(null, new object[]
-            { test, new RobotAttack { Stamina = value, MaxStamina = 6 } });
-        var block = new RuleBlock(BlockKind.Stamina);
-        Check(block.Stamina == StaminaTest.Empty && block.Valid(new RuleBook(), null), "Invalid default stamina condition.");
+        var method = typeof(ProgramExecutorSystem).GetMethod("MatchesPaint", BindingFlags.Static | BindingFlags.NonPublic);
+        bool Matches(PaintTest test, float value) => (bool)method.Invoke(null, new object[]
+            { test, new RobotAttack { Paint = value, MaxPaint = 6 } });
+        var block = new RuleBlock(BlockKind.Paint);
+        Check(block.Paint == PaintTest.Empty && block.Valid(new RuleBook(), null), "Invalid default paint condition.");
         var program = new RuleProgram();
         var line = new RuleLine { Test = block };
         line.Actions.Add(new RuleBlock(BlockKind.Wait));
         program.Lines.Add(line);
-        Check(RuleCompiler.Compile(program, new RuleBook()) != null, "Stamina rule must compile.");
-        Check(Matches(StaminaTest.Empty, 0) && !Matches(StaminaTest.Empty, 0.1f) &&
-            Matches(StaminaTest.Full, 6) && !Matches(StaminaTest.Full, 5.9f) &&
-            Matches(StaminaTest.BelowHalf, 2.9f) && !Matches(StaminaTest.BelowHalf, 3) &&
-            Matches(StaminaTest.AboveHalf, 3.1f) && !Matches(StaminaTest.AboveHalf, 3), "Incorrect stamina thresholds.");
+        Check(RuleCompiler.Compile(program, new RuleBook()) != null, "Paint rule must compile.");
+        Check(Matches(PaintTest.Empty, 0) && !Matches(PaintTest.Empty, 0.1f) &&
+            Matches(PaintTest.Full, 6) && !Matches(PaintTest.Full, 5.9f) &&
+            Matches(PaintTest.BelowHalf, 2.9f) && !Matches(PaintTest.BelowHalf, 3) &&
+            Matches(PaintTest.AboveHalf, 3.1f) && !Matches(PaintTest.AboveHalf, 3), "Incorrect paint thresholds.");
     }
 
     private static void CheckScorePrefab()

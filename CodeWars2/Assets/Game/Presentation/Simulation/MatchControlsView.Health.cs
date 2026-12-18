@@ -17,11 +17,13 @@ namespace Sprint2.Presentation.Simulation
     {
         private sealed class RobotHud
         {
-            internal float Stamina;
+            internal float Paint;
             internal double ChangedAt = double.NegativeInfinity;
             internal double Loss = double.NegativeInfinity;
             internal float LostShownAt = float.NegativeInfinity;
             internal uint SignalSequence;
+            internal uint AssignmentSequence;
+            internal float AssignedAt = float.NegativeInfinity;
             internal float PulseAt = float.NegativeInfinity;
             internal SignalColor PulseColor;
             internal bool PulseOff;
@@ -47,7 +49,7 @@ namespace Sprint2.Presentation.Simulation
             var manager = world.EntityManager;
             using var query = manager.CreateEntityQuery(typeof(CombatHealth), typeof(LocalTransform));
             using var entities = query.ToEntityArray(Allocator.Temp);
-            double now = world.Time.ElapsedTime;
+            double now = Composition.RobotSimulationGroup.Now(world);
             int player = matchQuery.GetSingleton<LocalMatchSettings>().Player;
             staleHud.Clear();
             foreach (var item in robotHud.Keys)
@@ -65,9 +67,9 @@ namespace Sprint2.Presentation.Simulation
                 if (robot)
                 {
                     if (!robotHud.TryGetValue(entity, out hud))
-                        robotHud[entity] = hud = new RobotHud { Stamina = attack.Stamina };
-                    if (hud.Stamina != attack.Stamina) hud.ChangedAt = now;
-                    hud.Stamina = attack.Stamina;
+                        robotHud[entity] = hud = new RobotHud { Paint = attack.Paint };
+                    if (hud.Paint != attack.Paint) hud.ChangedAt = now;
+                    hud.Paint = attack.Paint;
                 }
 
                 var uv = camera.WorldToViewportPoint(position);
@@ -113,9 +115,9 @@ namespace Sprint2.Presentation.Simulation
 
                 if (hasAttack)
                 {
-                    if ((hover || now - hud.ChangedAt < 2) && attack.MaxStamina > 0)
+                    if ((hover || now - hud.ChangedAt < 2) && attack.MaxPaint > 0)
                         DrawBar(new Rect(point.x - 22.5f, point.y + 1, 45, 5),
-                            attack.Stamina / attack.MaxStamina, Held);
+                            attack.Paint / attack.MaxPaint, Held);
 
                     if (attack.Legacy && now - attack.BlockedAt < 1.2)
                         GUI.Box(new Rect(point.x - 123, point.y - 34, 246, 24),

@@ -1,0 +1,127 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using Sprint2.Match;
+using Sprint2.Programming.Rules;
+using Unity.Entities;
+using UnityEngine;
+using UnityEditor.SceneManagement;
+using Sprint2.WorldObjects.Walls;
+using Sprint2.Arena;
+
+public static class LanChecks
+{
+    public static string Run()
+    {
+        var assembly = typeof(MatchState).Assembly;
+        var stream = assembly.GetType("Sprint2.Multiplayer.ComponentStream", true);
+        var flags = BindingFlags.Static | BindingFlags.NonPublic;
+        var buffer = new MemoryStream();
+        var writer = new BinaryWriter(buffer);
+        var reader = new BinaryReader(buffer);
+        foreach (var type in new[] { typeof(MatchState), typeof(RoundClock), typeof(RoundResult),
+            typeof(ArenaEvents), typeof(PlayerDeployment), typeof(Sprint2.Robots.Shooting.RobotAttack),
+            typeof(Unity.Transforms.LocalTransform), typeof(Sprint2.WorldObjects.Combat.CombatHealth) })
+        {
+            stream.GetMethod("Put", flags).MakeGenericMethod(type).Invoke(null, new object[] { writer, Activator.CreateInstance(type) });
+            writer.Write(1234);
+            buffer.Position = 0;
+            stream.GetMethod("Take", flags).MakeGenericMethod(type).Invoke(null, new object[] { reader });
+            if (reader.ReadInt32() != 1234) throw new Exception(type.Name);
+            buffer.SetLength(0);
+        }
+
+        var orderType = assembly.GetType("Sprint2.Multiplayer.PlayerOrder", true);
+        var order = Activator.CreateInstance(orderType);
+        orderType.GetField("Slot").SetValue(order, 2);
+        var book = new RuleBook();
+        book.Place(new Vector2(3, 5), 11001);
+        orderType.GetField("Points").SetValue(order, book.Points);
+        var copy = JsonUtility.FromJson(JsonUtility.ToJson(order), orderType);
+        if ((int)orderType.GetField("Slot").GetValue(copy) != 2 ||
+            !JsonUtility.ToJson(copy).Contains("11001")) throw new Exception("Order");
+        if (!assembly.GetTypes().Any(t => t.Name.Contains("LanPacketSerializer"))) throw new Exception("RPC");
+        CheckSnapshots(assembly.GetType("Sprint2.Multiplayer.ArenaReplica", true));
+        typeof(LanChecks).GetMethod(nameof(PacketRoundTrip), BindingFlags.Static | BindingFlags.NonPublic)
+            .MakeGenericMethod(assembly.GetType("Sprint2.Multiplayer.LanPacket", true),
+                assembly.GetType("Sprint2.Multiplayer.Message", true)).Invoke(null, null);
+
+        EditorSceneManager.OpenScene("Assets/Game/Scenes/WorldObjects.unity");
+        var ids = UnityEngine.Object.FindObjectsByType<WallAuthoring>(FindObjectsSortMode.None).Select(x => x.ObjectId)
+            .Concat(UnityEngine.Object.FindObjectsByType<ArenaDividerAuthoring>(FindObjectsSortMode.None)
+                .Where(x => x.Rotates).Select(x => x.ObjectId)).ToArray();
+        if (ids.Length == 0 || ids.Distinct().Count() != ids.Length || ids.Contains(0))
+            throw new Exception("Wall IDs " + string.Join(",", ids));
+        return "RPC, reverse packet delivery, order, component stream, snapshots, coding clock and wall IDs OK: " + ids.Length;
+    }
+
+    private static void CheckSnapshots(Type replica)
+    {
+        using var world = new World("Saved LAN frames", WorldFlags.Editor);
+        var em = world.EntityManager;
+        world.GetOrCreateSystemManaged<Sprint2.Composition.RobotSimulationGroup>();
+        world.GetOrCreateSystemManaged<Sprint2.Programming.Execution.ProgramExecutorSystem>();
+        var match = em.CreateEntity(typeof(MatchState), typeof(RoundClock), typeof(ArenaEvents), typeof(RoundResult));
+        var projectile = em.CreateEntity(typeof(Prefab), typeof(Sprint2.WorldObjects.Paint.PaintProjectile));
+        var robot = em.CreateEntity(typeof(Prefab), typeof(Sprint2.Robots.Shooting.RobotWeapon));
+        em.SetComponentData(robot, new Sprint2.Robots.Shooting.RobotWeapon { BulletPrefab = projectile });
+        em.AddBuffer<RobotRosterEntry>(match).Add(new RobotRosterEntry { Prefab = robot });
+        em.AddBuffer<PlayerDeployment>(match).Add(default);
+        var cell = em.CreateEntity(typeof(Sprint2.Arena.Cells.ArenaCell), typeof(Sprint2.Arena.Cells.CellOwner));
+        var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var arena = Activator.CreateInstance(replica, flags, null, new object[] { world, match }, null);
+        using var buffer = new MemoryStream();
+        using var writer = new BinaryWriter(buffer);
+        using var reader = new BinaryReader(buffer);
+        for (int i = 0; i < 80; i++)
+        {
+            buffer.SetLength(0);
+            var clock = new RoundClock { Elapsed = 120, Coding = new CodingPhase
+                { Age = i * .5, Paused = i * .5, Window = new CodingWindow { Seconds = 60, CountStep = 1 } } };
+            em.SetComponentData(match, clock);
+            em.SetComponentData(cell, new Sprint2.Arena.Cells.CellOwner { Value = Sprint2.Arena.Cells.TerritoryOwner.Red });
+            replica.GetMethod("Write", flags).Invoke(arena, new object[] { writer });
+            buffer.Position = 0;
+            em.SetComponentData(match, default(RoundClock));
+            em.SetComponentData(cell, default(Sprint2.Arena.Cells.CellOwner));
+            replica.GetMethod("Read", flags).Invoke(arena, new object[] { reader });
+            var copy = em.GetComponentData<RoundClock>(match);
+            if (buffer.Position != buffer.Length || copy.Coding.Remaining != clock.Coding.Remaining ||
+                em.GetComponentData<Sprint2.Arena.Cells.CellOwner>(cell).Value != Sprint2.Arena.Cells.TerritoryOwner.Red)
+                throw new Exception("Frame " + i);
+        }
+    }
+
+    private static void PacketRoundTrip<T, TKind>() where T : unmanaged, IComponentData
+    {
+        var type = typeof(T).Assembly.GetType("Sprint2.Multiplayer.LanPackets", true);
+        var session = typeof(T).Assembly.GetType("Sprint2.Multiplayer.LanSession", true);
+        var network = session.GetProperty("Network", BindingFlags.Static | BindingFlags.NonPublic);
+        var methods = BindingFlags.Instance | BindingFlags.NonPublic;
+        using var world = new World("Offline RPC test", WorldFlags.Editor);
+        var data = new byte[16384];
+        new System.Random(11).NextBytes(data);
+        var kind = Enum.Parse(typeof(TKind), "State");
+        int calls = 0;
+        Action<TKind, BinaryReader> consume = (tag, reader) =>
+        {
+            if (!tag.Equals(kind) || !reader.ReadBytes(data.Length).SequenceEqual(data)) throw new Exception("Payload");
+            calls++;
+        };
+        try
+        {
+            network.SetValue(null, world);
+            var packets = Activator.CreateInstance(type);
+            Action<BinaryWriter> write = writer => writer.Write(data);
+            type.GetMethod("Send", methods).Invoke(packets, new object[] { Entity.Null, kind, write });
+            using var query = world.EntityManager.CreateEntityQuery(typeof(T));
+            using var parts = query.ToComponentDataArray<T>(Unity.Collections.Allocator.Temp);
+            if (parts.Length < 2) throw new Exception("Expected fragmentation");
+            for (int i = parts.Length - 1; i >= 0; i--)
+                type.GetMethod("Receive", methods).Invoke(packets, new object[] { parts[i], consume });
+            if (calls != 1) throw new Exception("Missing or repeated frame");
+        }
+        finally { network.SetValue(null, null); }
+    }
+}

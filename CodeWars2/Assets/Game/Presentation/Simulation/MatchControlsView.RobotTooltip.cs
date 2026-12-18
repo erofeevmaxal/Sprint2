@@ -47,6 +47,12 @@ namespace Sprint2.Presentation.Simulation
 
             var (title, description) = Training.TrainingSession.Active
                 ? TutorialSummary(hoveredRobotKind.Value) : RobotSummary(hoveredRobotKind.Value);
+            if (!Training.TrainingSession.Guided)
+            {
+                int slot = Editor.CardProgram((int)hoveredRobotKind.Value);
+                description += slot < 0 ? "\nПеретащи сюда программу для запуска при выпуске."
+                    : $"\nПри выпуске — {slot + 1}. {Editor.ProgramName(slot)}\nПКМ по карточке — снять программу.";
+            }
             float width = Mathf.Min(264, robotTooltipArena.width - 16);
             float contentWidth = width - 24;
             float titleHeight = robotTooltipTitle.CalcHeight(new GUIContent(title), contentWidth);

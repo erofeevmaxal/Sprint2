@@ -11,6 +11,32 @@ namespace Sprint2.Programming.Rules
         public List<Waypoint> Points = new();
         public int NextId = 1;
 
+        [SerializeField] private int[] cardPrograms;
+
+        internal int CardProgram(int kind)
+        {
+            if (kind >= (cardPrograms?.Length ?? 0)) return -1;
+            int slot = cardPrograms[kind] - 1;
+            return slot < Programs.Count ? slot : -1;
+        }
+
+        internal void SetCardProgram(int kind, int slot)
+        {
+            if (kind >= (cardPrograms?.Length ?? 0)) Array.Resize(ref cardPrograms, kind + 1);
+            cardPrograms[kind] = slot + 1;
+        }
+
+        internal void RemoveProgram(int slot)
+        {
+            if (this is PracticeRuleBook squad) squad.ForgetSlot(slot);
+            Programs.RemoveAt(slot);
+            for (int i = 0; i < (cardPrograms?.Length ?? 0); i++)
+            {
+                if (cardPrograms[i] == slot + 1) cardPrograms[i] = 0;
+                else if (cardPrograms[i] > slot + 1) cardPrograms[i]--;
+            }
+        }
+
         public RuleProgram Add()
         {
             var program = new RuleProgram { Name = $"Программа {Programs.Count + 1}" };
@@ -155,6 +181,7 @@ namespace Sprint2.Programming.Rules
             action.CanTarget(target, Predicate, book, SignalTest?.SignalOff == false);
 
         public bool ValidAction(RuleBlock action, RuleBook book) =>
+            (!Predicate.OwnDeath || action.Kind == BlockKind.SendSignal) &&
             action.Valid(book, Predicate, SignalTest?.SignalOff == false);
 
         public bool Valid(RuleBook book)

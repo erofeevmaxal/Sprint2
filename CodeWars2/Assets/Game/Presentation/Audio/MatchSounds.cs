@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Sprint2.Presentation.Audio
 {
     [RequireComponent(typeof(AudioSource))]
-    public sealed class MatchSounds : MonoBehaviour
+    public sealed partial class MatchSounds : MonoBehaviour
     {
         [Header("Controls")]
         public AudioClip Click;

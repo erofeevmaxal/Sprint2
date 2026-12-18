@@ -2,6 +2,7 @@ using Sprint2.Programming.Execution;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Physics;
+using Unity.Transforms;
 
 namespace Sprint2.Robots
 {
@@ -14,6 +15,14 @@ namespace Sprint2.Robots
         {
             // Finish physics before reading this tick's contacts on the main thread.
             EntityManager.CompleteAllTrackedJobs();
+            // Sphere contacts can push a chassis above the wall or another robot.
+            foreach (var (pose, velocity) in SystemAPI.Query<RefRW<LocalTransform>, RefRW<PhysicsVelocity>>()
+                         .WithAll<RobotIdentity>())
+            {
+                pose.ValueRW.Position.z = 0;
+                velocity.ValueRW.Linear.z = 0;
+            }
+
             var simulation = SystemAPI.GetSingleton<SimulationSingleton>().AsSimulation();
             using var contacts = new NativeHashSet<Entity>(128, Allocator.Temp);
             foreach (var collision in simulation.CollisionEvents)

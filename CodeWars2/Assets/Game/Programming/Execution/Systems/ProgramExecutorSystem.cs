@@ -18,6 +18,7 @@ namespace Sprint2.Programming.Execution
         protected override void OnUpdate()
         {
             double now = SystemAPI.Time.ElapsedTime;
+            if (DeathSignals.Count > 0) DeathSignals.RemoveAll(p => now - p.SentAt >= 1);
             bool hasReports = SystemAPI.TryGetSingletonBuffer<WorldObjects.Combat.CombatEvent>(out var reports);
             if (SystemAPI.TryGetSingleton<Match.MatchState>(out var match) && signalRound != match.RoundNumber)
             {
@@ -25,6 +26,7 @@ namespace Sprint2.Programming.Execution
                 signals.Clear();
                 outgoing.Clear();
                 pulseTimes.Clear();
+                DeathSignals.Clear();
                 if (hasReports) reports.Clear();
             }
 
@@ -78,6 +80,7 @@ namespace Sprint2.Programming.Execution
             {
                 if (execution.Frames.Count == 0)
                 {
+                    execution.ActiveSignalEvent = false;
                     execution.EnterState(execution.Program.DefaultState);
                     execution.SourceBlockId = null;
                     return;

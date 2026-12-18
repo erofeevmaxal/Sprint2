@@ -16,7 +16,7 @@ public static class PaintRecoveryChecks
     public static string Run()
     {
         Check(!EditorApplication.isPlaying, "Edit Mode only.");
-        using var world = new World("Paint stamina checks");
+        using var world = new World("Paint recovery checks");
         var manager = world.EntityManager;
         var prefab = manager.CreateEntity(typeof(Prefab), typeof(PaintProjectile), typeof(ColorAffiliation), typeof(LocalTransform));
         var robot = manager.CreateEntity(typeof(RobotWeapon), typeof(RobotPaint), typeof(LocalTransform), typeof(ColorAffiliation));

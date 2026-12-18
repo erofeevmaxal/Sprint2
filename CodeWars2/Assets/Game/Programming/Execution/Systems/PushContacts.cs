@@ -38,9 +38,10 @@ namespace Sprint2.Programming.Execution
             var input = new ColliderDistanceInput(collider.Value, 0.025f,
                 new RigidTransform(pose.Rotation, pose.Position), pose.Scale);
 
-            foreach (var wall in physics.CollisionWorld.StaticBodies)
+            foreach (var wall in physics.CollisionWorld.Bodies)
             {
-                if (!wall.Collider.IsCreated || !EntityManager.HasBuffer<ArenaWallTriangle>(wall.Entity) ||
+                if (!wall.Collider.IsCreated || (!EntityManager.HasComponent<ArenaSurface>(wall.Entity) &&
+                    !EntityManager.HasComponent<ArenaDivider>(wall.Entity)) ||
                     !wall.CalculateDistance(input, out var hit) ||
                     math.dot(hit.SurfaceNormal.xy, direction) > -0.5f) continue;
 

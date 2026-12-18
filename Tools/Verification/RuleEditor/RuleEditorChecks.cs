@@ -132,7 +132,8 @@ public static class RuleEditorChecks
         var panel = shell.GetComponent<MatchViewLayout>().SimulationPanel;
         Check(panel.anchorMin == Vector2.zero && panel.anchorMax == Vector2.one && panel.sizeDelta == Vector2.zero, "Arena bounds");
         var score = shell.GetComponentInChildren<TerritoryScoreView>();
-        Check(score && ((RectTransform)score.transform).sizeDelta.x == 600 && !score.transform.Find("RedPortrait").gameObject.activeSelf, "Score");
+        var portrait = score.transform.Find("RedPortrait");
+        Check(score.Timer && ((RectTransform)score.transform).sizeDelta.x == 600 && (!portrait || !portrait.gameObject.activeSelf), "Score");
         foreach (var t in shell.GetComponentsInChildren<Transform>(true))
             Check(GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(t.gameObject) == 0, "Missing script: " + t.name);
 
@@ -149,7 +150,7 @@ public static class RuleEditorChecks
         Canvas.ForceUpdateCanvases();
         type.GetMethod("RebuildPins", flags).Invoke(editor, null);
         type.GetMethod("Refresh", flags).Invoke(editor, null);
-        Check(editor.Pins.childCount == 3 && editor.Rail.childCount == 2, "Markers and new program");
+        Check(editor.Pins.childCount == 5 && editor.Rail.childCount == 2, "Markers, leaders and new program");
         var tab = editor.Rail.GetChild(0).GetComponent<RuleButton>();
         Check(tab.Icon.transform.GetSiblingIndex() == 0 && tab.Icon.rectTransform.rect.size == new Vector2(50, 42)
             && tab.Caption.text == "1" && tab.targetGraphic == tab.Icon, "Numbered program tab");
@@ -158,19 +159,20 @@ public static class RuleEditorChecks
         var tile = (RectTransform)editor.Rows.GetChild(2);
         Check(tile.rect.width == 46 && tile.rect.height == 46 && tile.GetComponent<RuleButton>().Icon.gameObject.activeSelf, "Square block");
         CheckForm(editor, 12, "Действие|Ждать|Секунды|1|Удалить|Готово", 3, "20");
-        const string move = "Действие|Ехать|Куда|Позиция А|Дистанция|0 кл.|Подъедет к позиции или\nвплотную к объекту.|Удалить|Готово";
+        const string move = "Действие|Ехать|Направление|Позиция А|Способ|Искать путь|Режим|Пока условие|Дистанция|0 кл.|Подъедет к позиции или\nвплотную к объекту.|Удалить|Готово";
         const string nearby = "Условие|Вижу|Кого|Чужой робот|Дистанция|Не более чем|Радиус|5 кл.|В прямой видимости не дальше\nуказанного расстояния.|Удалить строку|Готово";
-        CheckForm(editor, 13, move, 1, "Ехать|Стрелять|Ждать|Отступать от|Перемещение по пути|Повернуться в сторону|Исследовать|Дать сигнал|Стоп");
-        CheckForm(editor, 13, move, 3, "Вперёд|Ближайший враг|Ближайший союзник|Позиция А|Позиция Б|+ Позиция на карте|+ Объект на карте");
-        CheckForm(editor, 14, "Действие|Стрелять|Куда|Вперёд|Удалить|Готово", 3,
+        CheckForm(editor, 13, move, 1, "Ехать|Стрелять|Ждать|Отступать от|Повернуться в сторону|Исследовать|Дать сигнал|Стоп");
+        CheckForm(editor, 13, move, 3, "Вперёд|Свободное место рядом|По пути|Ближайший враг|Ближайший союзник|Позиция А|Позиция Б|+ Позиция на карте|+ Объект на карте");
+        CheckForm(editor, 14, "Действие|Стрелять|Куда|Вперёд|Режим|Дождаться перезарядки|Удалить|Готово", 3,
             "Вперёд|Ближайший враг|Ближайший союзник|Позиция А|Позиция Б|+ Позиция на карте|+ Объект на карте");
-        CheckForm(editor, 2, nearby, 1, "Вижу|Сигнал|Получил урон|Робот умер|У метки|Всегда");
+        CheckForm(editor, 2, nearby, 1, "Вижу|Сигнал|Получил урон|Робот умер|У метки|Запас краски|Всегда");
         CheckForm(editor, 2, nearby, 3, "Любой робот|Чужой робот|Свой робот|Позиция А|Позиция Б|+ Позиция на карте|+ Объект на карте");
         CheckForm(editor, 2, nearby, 5, "Не более чем|Не меньше чем");
         CheckForm(editor, 2, nearby, 7, "20 кл.");
         actions[1].SetTarget(RuleTarget.Forward);
         type.GetMethod("Refresh", flags).Invoke(editor, null);
-        CheckForm(editor, 13, "Действие|Ехать|Куда|Вперёд|Секунды|1|Поедет прямо в направлении,\nкуда повёрнут робот.|Удалить|Готово", 5, "20");
+        actions[1].WholePath = true;
+        CheckForm(editor, 13, "Действие|Ехать|Направление|Вперёд|Режим|Весь путь сразу|Секунды|1|Поедет прямо в направлении,\nкуда повёрнут робот.|Удалить|Готово", 7, "20");
         actions[1].SetTarget(RuleTarget.Point);
         type.GetMethod("Refresh", flags).Invoke(editor, null);
         var missing = editor.Rows.GetChild(13).GetComponent<RuleButton>();
@@ -288,7 +290,7 @@ public static class RuleEditorChecks
         var move = new RuleBlock(BlockKind.Move);
         (string Name, Action Click)[] Options(RuleBlock action) =>
             ((string, Action)[])typeof(RuleEditor).GetMethod("TargetOptions", flags)
-                .Invoke(editor, new object[] { line, action, (Action)(() => {}) });
+                .Invoke(editor, new object[] { line, action, (Action)(() => {}), false });
 
         foreach (var kind in new[] { BlockKind.Move, BlockKind.Retreat, BlockKind.Turn, BlockKind.Shoot, BlockKind.SendSignal })
         {
@@ -321,6 +323,16 @@ public static class RuleEditorChecks
         line.Test = new RuleBlock(BlockKind.Died);
         Check(!Options(send).Any(o => o.Name == "Получивший урон" || o.Name == "Объект условия" ||
             o.Name == "Позиция условия"), "Death offers no subject");
+        line.Actions.Add(move);
+        Options(line.Test).Single(o => o.Name == "Я").Click();
+        Check(line.Predicate.OwnDeath && line.Actions.Count == 0, "Remove non-signal actions on own death");
+        Options(send).Single(o => o.Name == "Где я умер").Click();
+        Check(send.Target == RuleTarget.SelfPosition && send.SendsData, "Death position payload");
+        var choices = ((string, Action)[])typeof(RuleEditor).GetMethod("Kinds", flags)
+            .Invoke(editor, new object[] { line, null, false });
+        Check(choices.Length == 1 && choices[0].Item1 == "Дать сигнал", "Death actions");
+        Options(move).Single(o => o.Name == "Свободное место рядом").Click();
+        Check(move.FreeNearby && move.Amount > 0, "Nearby move selection");
         line.Second = new RuleBlock(BlockKind.Enemy);
         Check(!line.Valid(book), "Two non-signals rejected");
         line.Second = line.Test = new RuleBlock(BlockKind.Signal);
@@ -454,7 +466,12 @@ public static class RuleEditorChecks
         Check(parsed.Points.All(m => !m.IsRobot) && parsed.Points.Any(m => m.ObjectId == 999),
             "Do not bind last round's robot slot on load");
 
-        var pin = (RectTransform)editor.Pins.GetChild(0);
+        var pins = (System.Collections.Generic.Dictionary<Waypoint, RuleButton>)type.GetField("pins", flags).GetValue(editor);
+        var pin = (RectTransform)pins.Values.First().transform;
+        var center = new Vector2(editor.Pins.rect.width * .5f, -editor.Pins.rect.height * .5f);
+        Vector2 Separate(Waypoint marker) => (Vector2)type.GetMethod("SeparatePin", flags)
+            .Invoke(editor, new object[] { marker, center, true });
+        Check(Vector2.Distance(Separate(pins.Keys.First()), Separate(pins.Keys.Last())) >= 33, "Overlapping pins separate");
         foreach (float units in new[] { 10f, 20f, 80f })
         {
             type.GetMethod("LayoutRobotPin", flags).Invoke(editor, new object[] { pin, Vector2.zero, units });
@@ -688,7 +705,7 @@ public static class RuleEditorChecks
         em.SetComponentData(enemy, new ColorAffiliation { Color = AffiliationColor.Red });
         em.AddComponentData(robot, new ColorAffiliation { Color = AffiliationColor.Blue });
         em.AddComponentData(robot, new CombatHealth());
-        em.AddComponentData(robot, new RobotAttack { Stamina = 10, Cost = 1 });
+        em.AddComponentData(robot, new RobotAttack { Paint = 10, Cost = 1 });
         em.SetComponentData(robot, LocalTransform.Identity);
         var react = new RuleLine { Test = new RuleBlock(BlockKind.Nearby) };
         react.Actions.Add(new RuleBlock(BlockKind.Move, react.Test) { Target = RuleTarget.Condition, Amount = 2 });
@@ -720,7 +737,7 @@ public static class RuleEditorChecks
         system.Update();
         Check(execution.Waiting && em.GetComponentData<NavigateIntent>(robot).Target == ally, "Nearest ally, not self or building");
         execution.Waiting = false;
-        em.SetComponentData(robot, new RobotAttack { Stamina = 10, Cost = 1 });
+        em.SetComponentData(robot, new RobotAttack { Paint = 10, Cost = 1 });
         var heading = quaternion.RotateZ(1.2f);
         em.SetComponentData(robot, LocalTransform.FromPositionRotation(float3.zero, heading));
         react.Test = new RuleBlock(BlockKind.Always);
@@ -732,6 +749,7 @@ public static class RuleEditorChecks
             math.all(em.GetComponentData<LocalTransform>(robot).Rotation.value == heading.value), "Shoot forward without target");
         var drive = new RuleBlock(BlockKind.Move);
         drive.SetTarget(RuleTarget.Forward);
+        drive.WholePath = true;
         Check(drive.Amount == 1 && drive.Valid(book, react.Test), "Forward for one second by default");
         drive.Amount = 0;
         Check(!drive.Valid(book, react.Test), "No zero second moves");
@@ -765,6 +783,13 @@ public static class RuleEditorChecks
         Check(math.lengthsq(em.GetComponentData<PhysicsVelocity>(robot).Linear) == 0, "Stop at the end of time");
         system.Update();
         Check(execution.Stopped, "Next command after timed movement");
+    }
+
+    public static string RunCommands()
+    {
+        Check(!EditorApplication.isPlaying, "Edit Mode only");
+        CheckCommands();
+        return "PASS: command execution, coalesced signals, paths, combat and marker lifetime";
     }
 
     static void CheckCommands()
@@ -1021,10 +1046,7 @@ public static class RuleEditorChecks
         Check(Going(2), "First impulse retained during wait");
         Arrive();
         runner.Update();
-        Check(Going(5), "Second impulse has its own payload");
-        Arrive();
-        runner.Update();
-        Check(!state.Waiting, "No repeated impulse");
+        Check(!Going(5), "A busy receiver drops a duplicate impulse");
         Set(friend);
         Set(other);
         Set(robot, listen);
@@ -1096,7 +1118,10 @@ public static class RuleEditorChecks
         Check(Count(robot) == initial + 6, "Switch events wait for condition checks");
         state.Waiting = false;
         Tick(8);
-        Check(Count(robot) == initial + 8 && Count(other) == opponent, "Each pulse once, own team only");
+        Check(Count(robot) == initial + 7 && Count(other) == opponent, "Duplicate coalesced, own team only");
+        Publish(SignalMode.Pulse);
+        Tick(4);
+        Check(Count(robot) == initial + 8, "Fresh pulse accepted after handling");
         Set(other);
         Set(robot);
         world.SetTime(new TimeData(8, 0.016f));

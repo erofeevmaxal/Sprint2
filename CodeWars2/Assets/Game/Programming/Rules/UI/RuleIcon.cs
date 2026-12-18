@@ -41,7 +41,7 @@ namespace Sprint2.Programming.Rules
                     Ring(10, 10, 6);
                     Path(10, 0, 10, 6); Path(10, 14, 10, 20); Path(0, 10, 6, 10); Path(14, 10, 20, 10); break;
                 case "AtPoint": Ring(10, 12, 6); Path(5, 9, 10, 1, 15, 9); Ring(10, 12, 1); break;
-                case "Stamina": Path(4, 5, 15, 5, 15, 15, 4, 15, 4, 5); Path(17, 8, 17, 12); Path(7, 8, 7, 12); break;
+                case "Paint": Path(4, 5, 15, 5, 15, 15, 4, 15, 4, 5); Path(17, 8, 17, 12); Path(7, 8, 7, 12); break;
                 case "Always": Path(2, 9, 8, 3, 18, 17); break;
                 case "Nearby": Ring(10, 10, 8); Ring(10, 10, 3); Path(10, 10, 18, 18); break;
                 case "Wait": Ring(10, 10, 8); Path(10, 16, 10, 10, 14, 8); break;

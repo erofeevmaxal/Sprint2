@@ -3,6 +3,7 @@ using Sprint2.Programming.Rules;
 using Sprint2.Programming.Model.Commands;
 using Sprint2.Robots;
 using Sprint2.Robots.Navigation;
+using Sprint2.Robots.Shooting;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -15,6 +16,13 @@ namespace Sprint2.Programming.Execution
         private Dispatch RunAction(RuleAction action, ProgramExecution execution, Entity entity, Entity robot, double now)
         {
             var block = action.Block;
+            if (block.Kind == BlockKind.Shoot && block.OnlyIfEnoughPaint && double.IsNaN(execution.PushStarted) &&
+                !EntityManager.GetComponentData<RobotAttack>(robot).HasEnoughPaint)
+            {
+                Result(execution, false, "Недостаточно краски для выстрела");
+                return Dispatch.Continue;
+            }
+
             switch (block.Kind)
             {
                 case BlockKind.Stop:
@@ -91,6 +99,24 @@ namespace Sprint2.Programming.Execution
             }
 
             float distance = block.Amount;
+            if (block.FreeNearby)
+            {
+                if (AtDistance(pose.Position.xy, point, distance))
+                {
+                    EntityManager.SetComponentData(robot, new Unity.Physics.PhysicsVelocity());
+                    return Dispatch.Yield;
+                }
+                if (now < execution.NextPlaceSearch && execution.PlaceSearch == action) return Dispatch.Yield;
+                execution.PlaceSearch = action;
+                execution.NextPlaceSearch = now + 0.35;
+                if (ReservePlace(entity, robot, pose.Position.xy, point, distance, target))
+                {
+                    execution.Destination = action;
+                    Request(execution, entity);
+                }
+                return Dispatch.Yield;
+            }
+
             if (block.Kind == BlockKind.Retreat)
             {
                 var away = pose.Position.xy - point;
@@ -134,6 +160,11 @@ namespace Sprint2.Programming.Execution
                 return;
             }
 
+            if (block.FreeNearby)
+            {
+                TrackPlace(execution, entity, robot);
+                return;
+            }
             if (block.Kind != BlockKind.Move || block.Target != RuleTarget.Point) return;
             var marker = destination.Book.Find(block.Point);
             if (marker == null)

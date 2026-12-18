@@ -37,6 +37,7 @@ namespace Sprint2.Match
 
             var clock = SystemAPI.GetSingleton<RoundClock>();
             clock.Elapsed = 0;
+            clock.Coding = new CodingPhase { Paused = clock.Coding.Paused };
             clock.Remaining = clock.Duration;
             SystemAPI.SetSingleton(clock);
             SystemAPI.SetSingleton(new RoundResult());

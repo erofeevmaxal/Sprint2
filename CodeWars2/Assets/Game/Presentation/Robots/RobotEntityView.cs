@@ -79,7 +79,7 @@ namespace Sprint2.Presentation.Robots
             {
                 health = world.EntityManager.GetComponentData<CombatHealth>(entity);
                 attack = world.EntityManager.GetComponentData<RobotAttack>(entity);
-                float pulse = Mathf.Clamp01(1 - (float)(world.Time.ElapsedTime - System.Math.Max(health.HitAt, attack.BlockedAt)) / 0.45f);
+                float pulse = Mathf.Clamp01(1 - (float)(Composition.RobotSimulationGroup.Now(world) - System.Math.Max(health.HitAt, attack.BlockedAt)) / 0.45f);
                 appearance.enabled = false;
                 appearance.Renderer.sprite = (attack.Legacy ? TutorialBodies : Bodies)[(int)attack.Kind];
                 diameter = 2 * world.EntityManager.GetComponentData<RobotMotion>(entity).Radius;
@@ -97,7 +97,7 @@ namespace Sprint2.Presentation.Robots
             if (world.EntityManager.HasComponent<ProgramExecution>(entity))
             {
                 var execution = world.EntityManager.GetComponentObject<ProgramExecution>(entity);
-                float age = (float)(world.Time.ElapsedTime - execution.LostAt);
+                float age = (float)(Composition.RobotSimulationGroup.Now(world) - execution.LostAt);
                 if (age < 1.2f)
                 {
                     float fade = 1 - age / 1.2f;

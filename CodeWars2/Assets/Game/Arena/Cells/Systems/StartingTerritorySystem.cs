@@ -48,7 +48,7 @@ namespace Sprint2.Arena.Cells
         private static TerritoryOwner ArenaOwner(int2 coordinate)
         {
             // Reflect the lower lane around the arena centre, keeping the boundary between cells.
-            int edge = coordinate.y >= 8 ? -10 : coordinate.y >= 0 ? -4 : coordinate.y >= -8 ? 4 : 10;
+            int edge = coordinate.y >= 0 ? -4 : 4;
             return coordinate.x < edge ? TerritoryOwner.Blue : TerritoryOwner.Red;
         }
     }

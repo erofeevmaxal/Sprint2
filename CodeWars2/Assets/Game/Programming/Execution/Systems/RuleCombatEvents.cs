@@ -9,6 +9,48 @@ namespace Sprint2.Programming.Execution
 {
     public partial class ProgramExecutorSystem
     {
+        internal struct DeathSignal
+        {
+            internal uint Id;
+            internal double SentAt;
+            internal float2 Position;
+            internal SignalColor Color;
+            internal bool Off;
+        }
+
+        internal readonly System.Collections.Generic.List<DeathSignal> DeathSignals = new();
+        private uint deathSequence;
+
+        internal void OnRobotDeath(Entity robot, double now)
+        {
+            if (!EntityManager.HasComponent<ProgramExecution>(robot)) return;
+            var execution = EntityManager.GetComponentObject<ProgramExecution>(robot);
+            if (execution.RulesProgram == null) return;
+
+            foreach (var (line, body) in execution.RulesProgram.Lines)
+            {
+                if (!line.Predicate.OwnDeath) continue;
+                if (line.SignalTest != null)
+                {
+                    if (!Receive(line, robot, execution, out var signal, out _)) continue;
+                    execution.Received = signal;
+                }
+
+                foreach (var command in body.Commands)
+                    if (command is RuleAction action && action.Block.Kind == BlockKind.SendSignal)
+                    {
+                        uint before = execution.SignalSequence;
+                        Send(action, execution, robot, now);
+                        if (before == execution.SignalSequence) continue;
+                        DeathSignals.Add(new DeathSignal
+                        {
+                            Id = ++deathSequence, SentAt = now, Position = Position(robot),
+                            Color = execution.SentColor, Off = execution.SentOff
+                        });
+                    }
+            }
+        }
+
         private void ObserveCombat(ProgramExecution execution, Entity robot, DynamicBuffer<CombatEvent> reports)
         {
             var program = execution.RulesProgram;
@@ -16,7 +58,7 @@ namespace Sprint2.Programming.Execution
             foreach (var (line, _) in program.Lines)
             {
                 var test = line.Predicate;
-                if (!test.CombatEvent) continue;
+                if (!test.CombatEvent || test.OwnDeath) continue;
                 foreach (var hit in reports)
                 {
                     if (hit.Died != (test.Kind == BlockKind.Died)) continue;

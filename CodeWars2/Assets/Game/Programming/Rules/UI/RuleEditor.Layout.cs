@@ -41,8 +41,7 @@ namespace Sprint2.Programming.Rules
                     ("Переименовать", () => { Select(slot); FocusTitle(); }),
                     ("Удалить программу", () =>
                     {
-                        if (book is PracticeRuleBook squad) squad.ForgetSlot(slot);
-                        book.Programs.RemoveAt(slot);
+                        book.RemoveProgram(slot);
                         ProgramDeleted?.Invoke(slot);
                         if (ProgramCount == 0) book.Add();
                         selected = Mathf.Clamp(selected > slot ? selected - 1 : selected, 0, ProgramCount - 1);

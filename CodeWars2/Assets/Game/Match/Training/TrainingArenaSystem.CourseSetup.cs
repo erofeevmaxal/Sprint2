@@ -72,7 +72,7 @@ namespace Sprint2.Match
             health.OnEnemyTerritory = task == CourseTask.FiringPosition;
             EntityManager.SetComponentData(arena.Shooter, health);
             var attack = EntityManager.GetComponentData<RobotAttack>(arena.Shooter);
-            attack.Stamina = task == CourseTask.ReserveShot ? 0 : attack.MaxStamina;
+            attack.Paint = task == CourseTask.ReserveShot ? 0 : attack.MaxPaint;
             attack.BlockedAt = double.NegativeInfinity;
             attack.ReadyAt = 0;
             attack.FireRequested = false;

@@ -12,10 +12,13 @@ namespace Sprint2.Presentation.Simulation
     public sealed partial class MatchControlsView : MonoBehaviour
     {
         public RuleEditor Editor;
+        public Material HudMaterial;
+        private CodingPhase coding;
         private World world;
         private EntityQuery matchQuery;
 
         private MatchSounds sounds;
+        private int assignedSlot;
 
         private static bool CanControl(int localPlayer, int player) =>
             localPlayer == player || SoloSession.ControlsBothTeams;
@@ -35,6 +38,12 @@ namespace Sprint2.Presentation.Simulation
             if (!Connect()) return;
             var deployment = world.GetExistingSystemManaged<DeploymentSystem>();
             int player = matchQuery.GetSingleton<LocalMatchSettings>().Player;
+            if (Multiplayer.LanSession.Client)
+            {
+                Multiplayer.LanSession.Exchange.Submit(new Multiplayer.PlayerOrder
+                    { Action = Multiplayer.ActionType.Remove, Slot = slot });
+                return;
+            }
             deployment.RemoveProgram(player, slot);
             if (SoloSession.ControlsBothTeams) deployment.RemoveProgram(1 - player, slot);
         }
@@ -50,7 +59,7 @@ namespace Sprint2.Presentation.Simulation
                 programTargets = world.EntityManager.CreateEntityQuery(typeof(ProgramExecutor),
                     typeof(RobotIdentity), typeof(LocalTransform));
                 matchQuery = world.EntityManager.CreateEntityQuery(typeof(MatchState), typeof(LocalMatchSettings),
-                    typeof(ArenaEvents));
+                    typeof(ArenaEvents), typeof(RoundClock));
             }
             return !matchQuery.IsEmptyIgnoreFilter;
         }
@@ -58,7 +67,13 @@ namespace Sprint2.Presentation.Simulation
         private void LateUpdate()
         {
             bool connected = Connect();
-            if (connected) sounds.PlayArena(matchQuery.GetSingleton<ArenaEvents>());
+            if (connected && connectionError == null && Multiplayer.LanSession.Error == null)
+            {
+                sounds.PlayArena(matchQuery.GetSingleton<ArenaEvents>());
+                coding = matchQuery.GetSingleton<RoundClock>().Coding;
+                sounds.Score(!Training.TrainingSession.Active && matchQuery.GetSingleton<MatchState>().Running, coding);
+            }
+            if (UpdateMatchMenu(connected)) return;
             bool finished = connected && matchQuery.GetSingleton<MatchState>().Finished;
             if (Editor.gameObject.activeSelf == finished)
             {
@@ -66,6 +81,12 @@ namespace Sprint2.Presentation.Simulation
                 Editor.gameObject.SetActive(!finished);
             }
             if (!finished) UpdateDeployment();
+        }
+
+        private static void ResetWorld(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode)
+        {
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded -= ResetWorld;
+            Composition.ProgrammingPreviewBootstrap.ResetLocalSession();
         }
 
         private void OnDestroy()

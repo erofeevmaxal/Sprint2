@@ -16,7 +16,7 @@ namespace Sprint2.Robots
             if (manager.HasComponent<RobotAttack>(robot))
             {
                 var attack = manager.GetComponentData<RobotAttack>(robot);
-                paint = new RobotPaint { Amount = attack.Stamina, Capacity = attack.MaxStamina };
+                paint = new RobotPaint { Amount = attack.Paint, Capacity = attack.MaxPaint };
                 return true;
             }
             paint = default;
@@ -33,8 +33,8 @@ namespace Sprint2.Robots
                 return;
             }
             var attack = manager.GetComponentData<RobotAttack>(robot);
-            attack.Stamina = Amount;
-            attack.MaxStamina = Capacity;
+            attack.Paint = Amount;
+            attack.MaxPaint = Capacity;
             manager.SetComponentData(robot, attack);
         }
     }

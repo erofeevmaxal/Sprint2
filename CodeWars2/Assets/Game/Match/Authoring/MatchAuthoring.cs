@@ -32,6 +32,12 @@ namespace Sprint2.Match
                     ProjectileFigureImpulse = Mathf.Max(0, balance.ProjectileFigureImpulse)
                 });
                 AddComponent(entity, new ArenaEvents());
+                var windows = AddBuffer<CodingWindow>(entity);
+                if (balance.CodingTimes != null)
+                    foreach (var window in balance.CodingTimes)
+                        if (window.At >= 0 && window.Seconds > 0 && window.CountStep > 0 &&
+                            window.FightSeconds > 0 && window.LetterStep > 0)
+                            windows.Add(window);
                 AddBuffer<WorldObjects.Combat.CombatEvent>(entity);
                 AddComponent(entity, new RoundRoster
                 {

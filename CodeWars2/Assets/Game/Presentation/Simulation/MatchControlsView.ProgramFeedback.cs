@@ -11,12 +11,12 @@ namespace Sprint2.Presentation.Simulation
         private GUIStyle cardTitle;
         private GUIStyle cardNumber;
 
-        private void DrawProgramFeedback(Rect arena, Camera camera)
+        private void DrawProgramFeedback(Rect arena, Camera camera, Rect hand, int count)
         {
             if (!carrying && (assignedProgram == null || appliedAt < 0)) return;
 
             EnsureCardStyles();
-            PaintFeedback(arena, camera);
+            PaintFeedback(arena, camera, hand, count);
         }
 
         private void EnsureCardStyles()
@@ -30,24 +30,26 @@ namespace Sprint2.Presentation.Simulation
             }
         }
 
-        private void PaintFeedback(Rect arena, Camera camera)
+        private void PaintFeedback(Rect arena, Camera camera, Rect hand, int count)
         {
             var matrix = GUI.matrix;
             var tint = GUI.color;
             if (carrying)
             {
                 float age = Time.unscaledTime - pickupTime;
-                bool locked = programTarget != Entity.Null;
-                var center = locked ? RobotCenter(programTarget, arena, camera) : pointer;
+                bool locked = targetCard >= 0 || programTarget != Entity.Null;
+                var center = targetCard >= 0 ? HandCard(hand, targetCard, count).center :
+                    locked ? RobotCenter(programTarget, arena, camera) : pointer;
                 if (locked) TargetCorners(center, 31 + 2 * Mathf.Sin(age * 9), Accepted);
                 float lift = 1 - Mathf.Exp(-age * 16) * Mathf.Cos(age * 24);
                 DrawProgramCard(arena, center, Editor.ProgramName(draggingProgram), (draggingProgram + 1).ToString(),
-                    locked ? Accepted : Held, locked ? 84 : 48, 0.78f + lift * 0.22f, tilt);
+                    locked ? Accepted : TeamColor, locked ? 84 : 48, 0.78f + lift * 0.22f, tilt);
             }
-            else if (world.EntityManager.Exists(assignedRobot))
+            else if (assignedCard >= 0 || world.EntityManager.Exists(assignedRobot))
             {
                 float age = Time.unscaledTime - appliedAt;
-                var center = RobotCenter(assignedRobot, arena, camera);
+                var center = assignedCard >= 0 ? HandCard(hand, assignedCard, count).center :
+                    RobotCenter(assignedRobot, arena, camera);
                 if (age < 0.46f)
                 {
                     float t = age / 0.46f;

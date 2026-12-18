@@ -333,6 +333,7 @@ GameObject:
   - component: {fileID: 4712649421634077925}
   - component: {fileID: 8055443550765629085}
   - component: {fileID: 4118391278004096173}
+  - component: {fileID: 4118391278004096174}
   - component: {fileID: 3906203801659743428}
   m_Layer: 0
   m_Name: ProgrammingShell
@@ -451,6 +452,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 24526822fdcf7a1499d87fbabc6a3f5d, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Presentation.Simulation.MatchControlsView
+  HudMaterial: {fileID: 2100000, guid: 64b9845a74fcfae8a9e92a65aebcf33f, type: 2}
   Editor: {fileID: 5200107859069203853}
   TutorialPortraits:
   - {fileID: 2800000, guid: 59753d9eaa50482a9a6330081e555588, type: 3}
@@ -561,6 +563,103 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+--- !u!82 &4118391278004096174
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7069212103436050088}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 1
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!114 &3906203801659743428
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -573,6 +672,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 227e7daf9a0fa36c8ffcdd808ce78510, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Sprint2.Presentation.Audio.MatchSounds
+  Music: {fileID: 4118391278004096174}
+  BattleLoop: {fileID: 8300000, guid: 199d51e52fc428c757be6e4c9dbe133d, type: 3}
+  CodingLoop: {fileID: 8300000, guid: 6cd17602211b4085dba25aa03b55c760, type: 3}
+  Codingtime: {fileID: 8300000, guid: 53841d0b24d2ff4a1dad8df851aed804, type: 3}
+  LetterImpact: {fileID: 8300000, guid: 8d0d1e0dc5e02a49ca7c5adfba818a8d, type: 3}
+  Three: {fileID: 8300000, guid: 361f8021b9cb9f0c681ae97a6db3aa71, type: 3}
+  Two: {fileID: 8300000, guid: 1904a3112db08982e91932ad7aaa131c, type: 3}
+  One: {fileID: 8300000, guid: eea611ea2564b8eef098c6e9d0ef6022, type: 3}
+  Fight: {fileID: 8300000, guid: aa431e6d12ea7eba7e9c44c2d35f2678, type: 3}
   Click: {fileID: 8300000, guid: 93adff18e69f4fbabe8464d0c5ca875c, type: 3}
   Card: {fileID: 8300000, guid: a3d9ca4f7c36f8d0e349f07d52a542b5, type: 3}
   Block: {fileID: 8300000, guid: e6f279f60d51da87c9efaf57d6ee1755, type: 3}

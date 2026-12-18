@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace Sprint2.Presentation.Menu
 {
-    public sealed class StartMenuView : MonoBehaviour
+    public sealed partial class StartMenuView : MonoBehaviour
     {
         public GameObject MainPanel;
         public GameObject ConnectionPanel;
@@ -44,12 +44,12 @@ namespace Sprint2.Presentation.Menu
             SoloButton.onClick.AddListener(ShowSoloModes);
             MultiplayerButton.onClick.AddListener(SelectMultiplayer);
             PlayButton.onClick.AddListener(Play);
-            TutorialButton.onClick.AddListener(() => StartSolo(false, true));
+            TutorialButton.onClick.AddListener(() => StartMatch(false, true));
             HostButton.onClick.AddListener(Host);
             JoinButton.onClick.AddListener(Join);
             BackButton.onClick.AddListener(Back);
-            StandardModeButton.onClick.AddListener(() => StartSolo(false));
-            AccumulationModeButton.onClick.AddListener(() => StartSolo(true));
+            StandardModeButton.onClick.AddListener(() => StartMatch(false));
+            AccumulationModeButton.onClick.AddListener(() => StartMatch(true));
             SoloBackButton.onClick.AddListener(ShowMain);
 
             ShowMain();
@@ -78,7 +78,7 @@ namespace Sprint2.Presentation.Menu
         {
             if (!multiplayer)
             {
-                StartSolo(false, sandbox: true);
+                StartMatch(false, sandbox: true);
                 return;
             }
 
@@ -89,24 +89,18 @@ namespace Sprint2.Presentation.Menu
 
         public void Host()
         {
-            waiting = true;
-            HostButton.interactable = false;
-            JoinButton.interactable = false;
-            ConnectionStatus.text = "Ожидается другой игрок";
-            StatusDot.SetActive(true);
-            BackLabel.text = "Отмена";
-            BackButton.Select();
+            Connect(true);
         }
 
         public void Join()
         {
-            ConnectionStatus.text = "Подключение ещё не настроено";
-            StatusDot.SetActive(false);
+            if (entering) Connect(false);
+            else BeginAddress();
         }
 
         public void Back()
         {
-            if (waiting)
+            if (waiting || entering)
             {
                 ResetConnection();
                 HostButton.Select();
@@ -126,7 +120,7 @@ namespace Sprint2.Presentation.Menu
             ApplySelection();
         }
 
-        private void StartSolo(bool accumulation, bool training = false, bool sandbox = false)
+        private void StartMatch(bool accumulation, bool training = false, bool sandbox = false)
         {
             TrainingSession.Begin(training);
             SoloSession.Accumulation = accumulation;
@@ -136,6 +130,8 @@ namespace Sprint2.Presentation.Menu
 
         private void ResetConnection()
         {
+            EndAddress();
+            Multiplayer.LanSession.Close();
             waiting = false;
             HostButton.interactable = true;
             JoinButton.interactable = true;

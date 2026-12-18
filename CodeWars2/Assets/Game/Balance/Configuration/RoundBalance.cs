@@ -11,6 +11,7 @@ namespace Sprint2.Balance
         public float DeploymentRotationDegreesPerSecond = 180f;
         public float ScoreIntervalSeconds = 8f;
         public float RoundDurationSeconds = 120f;
+        public Match.CodingWindow[] CodingTimes;
         public float EnemyTerritoryDamagePerSecond = 5f;
         public float ProjectileLifetimeSeconds = 20f;
         public int ProjectileMaxBounces = 5;

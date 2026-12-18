@@ -7,16 +7,17 @@ namespace Sprint2.Programming.Rules
     {
         Empty = 0, Enemy = 1, Nearby = 2, AtPoint = 4, Always = 5,
         Move = 6, Retreat = 7, Patrol = 8, Explore = 9, Stop = 10, Shoot = 11, Wait = 13,
-        Turn = 14, SendSignal = 15, Signal = 16, Damaged = 17, Died = 18, Stamina = 19
+        Turn = 14, SendSignal = 15, Signal = 16, Damaged = 17, Died = 18, Paint = 19
     }
 
     public enum RuleTarget
     {
         Enemy = 0, Ally = 1, Condition = 4, Point = 5, Forward = 6, Any = 7,
-        SignalPosition = 8, SignalObject = 9, Signal = 10, ConditionPosition = 11, SelfPosition = 12, Path = 13
+        SignalPosition = 8, SignalObject = 9, Signal = 10, ConditionPosition = 11, SelfPosition = 12, Path = 13,
+        Self = 14
     }
     public enum ExploreArea { All, Own, Enemy }
-    public enum StaminaTest { Empty, Full, BelowHalf, AboveHalf }
+    public enum PaintTest { Empty, Full, BelowHalf, AboveHalf }
 
     [Serializable]
     public sealed class RuleBlock
@@ -24,7 +25,7 @@ namespace Sprint2.Programming.Rules
         internal static readonly BlockKind[] Tests =
         {
             BlockKind.Enemy, BlockKind.Signal, BlockKind.Damaged, BlockKind.Died, BlockKind.AtPoint,
-            BlockKind.Stamina, BlockKind.Always
+            BlockKind.Paint, BlockKind.Always
         };
         internal static readonly BlockKind[] Actions =
         {
@@ -41,7 +42,9 @@ namespace Sprint2.Programming.Rules
         public ExploreArea Area;
         public bool WholePath;
         public bool Direct;
-        public StaminaTest Stamina;
+        public bool FreeNearby;
+        public bool OnlyIfEnoughPaint;
+        public PaintTest Paint;
         public SignalColor Signal;
         public SignalMode Mode;
 
@@ -94,6 +97,7 @@ namespace Sprint2.Programming.Rules
         }
 
         public bool CombatEvent => Kind is BlockKind.Damaged or BlockKind.Died;
+        public bool OwnDeath => Kind == BlockKind.Died && Target == RuleTarget.Self;
         public bool Sight => Kind is BlockKind.Enemy or BlockKind.Nearby;
         public bool HasTarget => Kind is BlockKind.Move or BlockKind.Retreat or BlockKind.Shoot or BlockKind.Turn;
         public bool SendsData => Kind == BlockKind.SendSignal && Mode != SignalMode.Off &&
@@ -107,6 +111,7 @@ namespace Sprint2.Programming.Rules
 
         public bool CanTarget(RuleTarget target, RuleBlock condition, RuleBook book, bool hasSignal = false)
         {
+            if (Kind == BlockKind.Died && target == RuleTarget.Self) return true;
             if (Sight || CombatEvent) return target is RuleTarget.Enemy or RuleTarget.Ally or RuleTarget.Any or RuleTarget.Point;
             if (!HasTarget && Kind != BlockKind.SendSignal) return false;
 
@@ -135,6 +140,7 @@ namespace Sprint2.Programming.Rules
         public bool Valid(RuleBook book, RuleBlock condition, bool hasSignal = false)
         {
             if (!Supported(condition == null)) return false;
+            if (FreeNearby && (Kind != BlockKind.Move || ForwardMove || PathMove || Amount is < 1 or > 20)) return false;
             if ((HasTarget || Sight || CombatEvent || SendsData && Point == 0) &&
                 !CanTarget(Target, condition, book, hasSignal)) return false;
             if ((ForwardMove && WholePath || Kind == BlockKind.SendSignal && Mode == SignalMode.Timed) && Amount <= 0) return false;

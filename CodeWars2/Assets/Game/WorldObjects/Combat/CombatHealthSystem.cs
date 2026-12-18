@@ -90,6 +90,8 @@ namespace Sprint2.WorldObjects.Combat
                     if (stats.Current <= 0)
                     {
                         if (trackEvents) events.ValueRW.RobotLosses++;
+                        World.GetExistingSystemManaged<Programming.Execution.ProgramExecutorSystem>()
+                            ?.OnRobotDeath(entity, SystemAPI.Time.ElapsedTime);
                         commands.DestroyEntity(entity);
                     }
                     else if (trackEvents && stats.HitAt == SystemAPI.Time.ElapsedTime)

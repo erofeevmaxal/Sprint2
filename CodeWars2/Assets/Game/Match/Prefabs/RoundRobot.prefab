@@ -67,7 +67,7 @@ MonoBehaviour:
     PushDistance: 2
     PushSpeed: 12
     PushRecoil: 0.35
-    MaxStamina: 100
+    MaxPaint: 100
     AttackSpreadPairs: 0
     AttackProjectileScale: 0.32
     AttackDamageMultiplier: 1

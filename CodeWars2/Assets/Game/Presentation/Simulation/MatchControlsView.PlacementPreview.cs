@@ -59,7 +59,20 @@ namespace Sprint2.Presentation.Simulation
             if (error != null) return;
             if (TrainingSession.Guided && !TrainingSession.Advanced && TrainingSession.Stage == TrainingStage.PlaceRobot)
                 TrainingRotated = true;
-            system.Deploy(player, draggingRobot, coordinate, angle);
+            int slot = TrainingSession.Guided ? -1 : Editor.CardProgram(draggingRobot);
+            var snapshot = slot >= 0 ? Editor.Snapshot(slot) : null;
+            if (slot >= 0 && snapshot == null)
+            {
+                sounds?.RejectProgram();
+                return;
+            }
+            if (Multiplayer.LanSession.Client)
+                Editor.SendOrder(new Multiplayer.PlayerOrder
+                {
+                    Action = Multiplayer.ActionType.Place, Index = draggingRobot,
+                    Cell = coordinate, Angle = angle, Slot = slot
+                });
+            else system.Deploy(player, draggingRobot, coordinate, angle, slot, snapshot);
         }
 
         private static void DrawPlacementPreview(Rect arena, Camera camera, int2 coordinate, float radius, bool valid)

@@ -45,19 +45,29 @@ namespace Sprint2.Programming.Rules
             }
 
             FieldRow(test ? "Условие" : "Действие", Label(kind), Kinds(line, block, test));
-            if (kind == Stamina)
-                FieldRow("Заряд", StaminaStates[(int)block.Stamina], Choices(StaminaStates, i =>
+            if (kind == Paint)
+                FieldRow("Краска", PaintStates[(int)block.Paint], Choices(PaintStates, i =>
                 {
-                    block.Stamina = (StaminaTest)i;
+                    block.Paint = (PaintTest)i;
                     RefreshParameters();
                 }));
             if (block.HasTarget || block.Sight && !Foundation || block.CombatEvent)
             {
                 string value = line.Allows(block, block.Target, book) ? TargetLabel(line, block) : "Выберите объект или позицию";
                 string field = block.CombatEvent ? "Кто" : block.Sight ? "Кого" : kind == Move ? "Направление" : "Куда";
-                FieldRow(field, value, TargetOptions(line, block, RefreshParameters),
-                    !block.PathMove && block.NeedsPoint && book.Find(block.Point) == null);
+                FieldRow(field, block.FreeNearby ? "Свободное место рядом" : value,
+                    TargetOptions(line, block, RefreshParameters),
+                    !block.FreeNearby && !block.PathMove && block.NeedsPoint && book.Find(block.Point) == null);
+                if (block.FreeNearby)
+                    FieldRow("Вокруг", value, TargetOptions(line, block, RefreshParameters, true),
+                        block.NeedsPoint && book.Find(block.Point) == null);
             }
+            if (kind == Shoot && !Foundation)
+                FieldRow("Режим", ShootModes[block.OnlyIfEnoughPaint ? 1 : 0], Choices(ShootModes, i =>
+                {
+                    block.OnlyIfEnoughPaint = i == 1;
+                    RefreshParameters();
+                }));
             if (kind == AtPoint)
                 FieldRow("Метка", PointName(block.Point), PointOptions(block, false, RefreshParameters));
             if (block.PathMove)
@@ -73,7 +83,7 @@ namespace Sprint2.Programming.Rules
                     FieldRow("Путь", path, PathOptions(block, RefreshParameters), !line.ValidAction(block, book));
                 }
             }
-            if (!Foundation && kind == Move && !block.ForwardMove)
+            if (!Foundation && kind == Move && !block.ForwardMove && !block.FreeNearby)
                 FieldRow("Способ", block.Direct ? "Напролом" : "Искать путь", new (string, Action)[]
                 {
                     ("Искать путь", () => { block.Direct = false; RefreshParameters(); }),
@@ -122,7 +132,7 @@ namespace Sprint2.Programming.Rules
             }
 
             bool moveAmount = kind == Move && !block.PathMove && (!block.ForwardMove || block.WholePath);
-            if (!Foundation && (block.Sight || block.CombatEvent || moveAmount || kind is Retreat or AtPoint or Wait ||
+            if (!Foundation && !block.OwnDeath && (block.Sight || block.CombatEvent || moveAmount || kind is Retreat or AtPoint or Wait ||
                 kind == SendSignal && block.Mode == SignalMode.Timed))
             {
                 if (block.Sight)
@@ -144,7 +154,7 @@ namespace Sprint2.Programming.Rules
                     : block.CombatEvent ? amount == 0 ? "Где угодно" : $"В радиусе {amount} кл."
                     : block.Sight && amount == 0 ? "Без ограничения" : $"{amount} кл.";
                 var values = new List<(string, Action)>();
-                int minimum = kind == Move && !block.ForwardMove || block.Sight || block.CombatEvent ? 0 : 1;
+                int minimum = kind == Move && !block.ForwardMove && !block.FreeNearby || block.Sight || block.CombatEvent ? 0 : 1;
                 for (int i = minimum; i <= 20; i++)
                 {
                     int value = i;
@@ -183,8 +193,11 @@ namespace Sprint2.Programming.Rules
             PlaceBelow(Form, source, 258, y + 43, 4);
         }
 
-        private static readonly string[] StaminaStates =
-            { "Закончился", "Полностью заряжен", "Ниже половины", "Больше половины" };
+        private static readonly string[] ShootModes =
+            { "Дождаться перезарядки", "Если достаточно краски" };
+
+        private static readonly string[] PaintStates =
+            { "Закончилась", "Полный запас", "Ниже половины", "Больше половины" };
 
         private static string ParameterHelp(RuleBlock block) => block.Kind switch
         {
@@ -193,14 +206,15 @@ namespace Sprint2.Programming.Rules
             Enemy or Nearby => block.MinimumDistance ? "В прямой видимости не ближе\nуказанного расстояния."
                 : "В прямой видимости не дальше\nуказанного расстояния.",
             Shoot when block.Target == RuleTarget.Enemy => "Стреляет по ближайшему врагу\nв прямой видимости.",
+            Move when block.FreeNearby => "Ищет свободное место на заданном\nрасстоянии от центра цели.",
             Move when block.Direct && !block.ForwardMove => "Едет прямо к цели, даже если\nдорогу перекрывает стена.",
             Move when block.PathMove => block.WholePath ? "Сначала доедет до конца пути,\nпотом проверит условия."
                 : "При смене строки запомнит,\nк какой вершине ехал.",
             Stop => "Остановится до назначения\nновой программы.",
             Signal when block.SignalSwitched => "При включении, выключении\nили на каждый импульс.",
             Signal when block.SignalOff => "Сработает, если сигнал выключен\nи нет нового импульса.",
-            Signal => "Сработает при включённом сигнале\nили один раз на каждый импульс.",
-            SendSignal when block.Mode == SignalMode.Pulse => "Каждый робот получит импульс\nодин раз при проверке условия.",
+            Signal => "Сработает при включённом сигнале\nили получении импульса.",
+            SendSignal when block.Mode == SignalMode.Pulse => "Пока робот обрабатывает импульс,\nповторы этого цвета пропускаются.",
             Move when block.ForwardMove && !block.WholePath => "Едет вперёд, пока эта строка\nсрабатывает первой.",
             Move when block.ForwardMove => "Поедет прямо в направлении,\nкуда повёрнут робот.",
             Move when block.Amount == 0 => "Подъедет к позиции или\nвплотную к объекту.",
@@ -209,23 +223,44 @@ namespace Sprint2.Programming.Rules
             _ => null
         };
 
-        private (string, Action)[] TargetOptions(RuleLine line, RuleBlock block, Action done)
+        private (string, Action)[] TargetOptions(RuleLine line, RuleBlock block, Action done, bool anchor = false)
         {
             var options = new List<(string, Action)>();
+            void Selected()
+            {
+                block.FreeNearby = anchor;
+                if (block.OwnDeath)
+                {
+                    block.Amount = 0;
+                    line.Actions.RemoveAll(a => a.Kind != SendSignal);
+                }
+                done();
+            }
+
             void Choice(string label, RuleTarget value)
             {
                 if (line.Allows(block, value, book) && (!Foundation || TrainingTargetAllowed(value)))
-                    options.Add((label, () => { block.SetTarget(value); done(); }));
+                    options.Add((label, () => { block.SetTarget(value); Selected(); }));
             }
 
             if (block.Kind == SendSignal)
                 options.Add(("Без данных", () => { block.Point = 0; block.Target = default; done(); }));
-            Choice("Моя позиция", RuleTarget.SelfPosition);
+            Choice("Я", RuleTarget.Self);
+            Choice(line.Predicate.OwnDeath ? "Где я умер" : "Моя позиция", RuleTarget.SelfPosition);
             Choice(ConditionName(line.Predicate), RuleTarget.Condition);
             Choice("Позиция условия", RuleTarget.ConditionPosition);
             Choice("Цель из сигнала", RuleTarget.Signal);
-            Choice("Вперёд", RuleTarget.Forward);
-            if (block.Kind == Move && !Foundation && (!InCourse || CourseChoice(Patrol)))
+            if (!anchor) Choice("Вперёд", RuleTarget.Forward);
+            if (!anchor && block.Kind == Move && !Foundation && !InCourse)
+                options.Add(("Свободное место рядом", () =>
+                {
+                    if (block.ForwardMove || block.PathMove) block.SetTarget(RuleTarget.Point, book.DefaultMarker?.Id ?? 0);
+                    block.FreeNearby = true;
+                    block.Direct = false;
+                    if (block.Amount < 1) block.Amount = 4;
+                    done();
+                }));
+            if (!anchor && block.Kind == Move && !Foundation && (!InCourse || CourseChoice(Patrol)))
                 options.Add(("По пути", () =>
                 {
                     if (!block.PathMove)
@@ -233,12 +268,12 @@ namespace Sprint2.Programming.Rules
                         var first = InCourse ? book.DefaultMarker : book.Points.Find(book.ValidPath);
                         block.SetTarget(RuleTarget.Path, first?.Id ?? 0);
                     }
-                    done();
+                    Selected();
                 }));
             Choice(block.CombatEvent ? "Любой" : "Любой робот", RuleTarget.Any);
             Choice(block.CombatEvent ? "Чужой" : block.Sight ? "Чужой робот" : "Ближайший враг", RuleTarget.Enemy);
             Choice(block.CombatEvent ? "Свой" : block.Sight ? "Свой робот" : "Ближайший союзник", RuleTarget.Ally);
-            if (line.Allows(block, RuleTarget.Point, book)) options.AddRange(PointOptions(block, false, done));
+            if (line.Allows(block, RuleTarget.Point, book)) options.AddRange(PointOptions(block, false, Selected));
             return options.ToArray();
         }
     }

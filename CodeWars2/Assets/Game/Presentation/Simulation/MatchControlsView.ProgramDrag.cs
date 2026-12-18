@@ -13,6 +13,8 @@ namespace Sprint2.Presentation.Simulation
     {
         private EntityQuery programTargets;
         private Entity programTarget;
+        private int targetCard = -1;
+        private int assignedCard = -1;
         private bool carrying;
         private Vector2 lastPointer;
         private float pickupTime;
@@ -65,7 +67,7 @@ namespace Sprint2.Presentation.Simulation
             }
 
             float velocity = (pointer.x - lastPointer.x) / Mathf.Max(0.001f, Time.unscaledDeltaTime);
-            float slope = programTarget == Entity.Null ? Mathf.Clamp(velocity * 0.008f - 3, -10, 10) : 0;
+            float slope = programTarget == Entity.Null && targetCard < 0 ? Mathf.Clamp(velocity * 0.008f - 3, -10, 10) : 0;
             tilt = Mathf.Lerp(tilt, slope, 1 - Mathf.Exp(-15 * Time.unscaledDeltaTime));
             lastPointer = pointer;
         }
@@ -104,7 +106,7 @@ namespace Sprint2.Presentation.Simulation
                 Editor.Notify("Посмотри на здоровье робота на красной краске.");
                 return;
             }
-            if (programTarget == Entity.Null)
+            if (programTarget == Entity.Null && targetCard < 0)
             {
                 if (TrainingSession.Practice) TrainingHud.ReportPracticeInput("Отпусти номер программы над своим роботом.");
                 else if (TrainingSession.Guided) Editor.Notify("Отпусти номер программы над отмеченным своим роботом.");
@@ -121,39 +123,61 @@ namespace Sprint2.Presentation.Simulation
 
             bool courseQualified = TrainingSession.Advanced && Editor.MeetsCourseGoal(draggingProgram);
             if (TrainingSession.Practice) TrainingHud.ReportPracticeInput(null);
-            if (TrainingSession.Advanced && TrainingCourse.Get(TrainingSession.Chapter, TrainingSession.Exercise).Task == CourseTask.Retreat)
-                TrainingSession.RememberRetreat(courseQualified ? Editor.PortableTactic(draggingProgram) : null);
-            if (SoloSession.ControlsBothTeams)
-                player = world.EntityManager.GetComponentData<ProgramExecutor>(programTarget).Player;
-            world.GetExistingSystemManaged<DeploymentSystem>().Assign(player, programTarget, draggingProgram, snapshot, courseQualified);
+            if (targetCard >= 0)
+                Editor.SetCardProgram(targetCard, draggingProgram);
+            else
+            {
+                if (TrainingSession.Advanced && TrainingCourse.Get(TrainingSession.Chapter, TrainingSession.Exercise).Task == CourseTask.Retreat)
+                    TrainingSession.RememberRetreat(courseQualified ? Editor.PortableTactic(draggingProgram) : null);
+                if (SoloSession.ControlsBothTeams)
+                    player = world.EntityManager.GetComponentData<ProgramExecutor>(programTarget).Player;
+                if (Multiplayer.LanSession.Client)
+                    Editor.SendOrder(new Multiplayer.PlayerOrder
+                    {
+                        Action = Multiplayer.ActionType.Assign, Slot = draggingProgram,
+                        Index = world.EntityManager.GetComponentData<Sprint2.Robots.RobotIdentity>(programTarget).Slot
+                    });
+                else world.GetExistingSystemManaged<DeploymentSystem>().Assign(player, programTarget, draggingProgram, snapshot, courseQualified);
+            }
             if (TrainingSession.Practice) Editor.ClosePracticePlan();
             if (TrainingSession.Advanced) Editor.FollowCourseAssignment(draggingProgram);
             assignedRobot = programTarget;
+            assignedCard = targetCard;
+            assignedSlot = draggingProgram;
             assignedProgram = snapshot;
             assignedName = Editor.ProgramName(draggingProgram);
             appliedAt = -1;
             droppedAt = Time.unscaledTime;
+            if (assignedCard >= 0) ConfirmAssignment();
+        }
+
+        private void ConfirmAssignment()
+        {
+            appliedAt = Time.unscaledTime;
+            sounds?.AssignProgram();
         }
 
         private void CheckAssignment()
         {
             if (assignedProgram == null) return;
             var manager = world.EntityManager;
-            if (!manager.Exists(assignedRobot) || Time.unscaledTime - (appliedAt < 0 ? droppedAt : appliedAt) > 1.2f)
+            if (Time.unscaledTime - (appliedAt < 0 ? droppedAt : appliedAt) > 1.2f ||
+                assignedCard < 0 && !manager.Exists(assignedRobot))
             {
                 assignedProgram = null;
                 return;
             }
+            if (assignedCard >= 0) return;
             var execution = manager.GetComponentObject<ProgramExecution>(assignedRobot);
             if (execution.Program == assignedProgram && !double.IsNegativeInfinity(execution.LostAt))
             {
                 assignedProgram = null;
                 return;
             }
-            if (appliedAt < 0 && execution.Program == assignedProgram)
+            if (appliedAt < 0 && (execution.Program == assignedProgram ||
+                Multiplayer.LanSession.Client && manager.GetComponentData<ProgramExecutor>(assignedRobot).ProgramSlot == assignedSlot))
             {
-                appliedAt = Time.unscaledTime;
-                sounds?.AssignProgram();
+                ConfirmAssignment();
                 if (TrainingSession.Active)
                 {
                     LastTrainingAssigned = assignedRobot;

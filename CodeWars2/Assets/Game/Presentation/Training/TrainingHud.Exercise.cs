@@ -74,7 +74,7 @@ namespace Sprint2.Training
                 world != null && world.IsCreated && world.EntityManager.HasComponent<RobotAttack>(arena.Shooter))
             {
                 var weapon = world.EntityManager.GetComponentData<RobotAttack>(arena.Shooter);
-                trace = $"Стамина {Mathf.FloorToInt(weapon.Stamina)} · выстрел стоит {Mathf.CeilToInt(weapon.Cost)}";
+                trace = $"Краска {Mathf.FloorToInt(weapon.Paint)} · выстрел стоит {Mathf.CeilToInt(weapon.Cost)}";
                 float cooldown = Mathf.Max(0, (float)(weapon.ReadyAt - world.Time.ElapsedTime));
                 if (cooldown > 0) trace += $" · перезарядка {cooldown:0.0} с";
             }
@@ -164,7 +164,7 @@ namespace Sprint2.Training
             CourseTask.TerritoryClock => "Наблюдай за счётом.",
             CourseTask.ScoutAll => "Проследи за обеими сторонами поля.",
             CourseTask.RangeGate => "Следи за врагом и за строкой, которую выполняет робот.",
-            CourseTask.ReserveShot => "Следи, как робот тратит стамину и перезаряжает орудие.",
+            CourseTask.ReserveShot => "Следи, как робот тратит краску и перезаряжает орудие.",
             CourseTask.FiringPosition => "Посмотри, с какой клетки робот впервые попадает в цель.",
             CourseTask.PatrolDefense => "На маршруте может появиться противник.",
             _ => "Следи за цветом выбранной клетки."

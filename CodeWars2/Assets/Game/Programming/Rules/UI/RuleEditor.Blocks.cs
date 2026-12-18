@@ -12,7 +12,7 @@ namespace Sprint2.Programming.Rules
         {
             Enemy or Nearby => "Вижу", Signal => "Сигнал", SendSignal => "Дать сигнал",
             Damaged => "Получил урон", Died => "Робот умер",
-            Stamina => "Заряд атаки",
+            Paint => "Запас краски",
             AtPoint => "У метки", Always => "Всегда", Move => "Ехать", Retreat => "Отступать от",
             Explore => "Исследовать", Stop => "Стоп",
             Turn => "Повернуться в сторону",
@@ -30,7 +30,8 @@ namespace Sprint2.Programming.Rules
 
         private string TargetLabel(RuleLine line, RuleBlock block, bool compact = false) => block.Target switch
         {
-            RuleTarget.SelfPosition => "Моя позиция",
+            RuleTarget.Self => "Я",
+            RuleTarget.SelfPosition => line.Predicate.OwnDeath ? "Где я умер" : "Моя позиция",
             RuleTarget.Forward => "Вперёд",
             RuleTarget.Path => "По пути",
             RuleTarget.Point => compact ? Mark(block.Point) : PointName(block.Point),
@@ -50,16 +51,17 @@ namespace Sprint2.Programming.Rules
             Damaged or Died => TargetLabel(line, block, true),
             Enemy or Nearby => TargetLabel(line, block, true) + (block.Amount > 0 ? (block.MinimumDistance ? " ≥" : " ≤") + block.Amount : ""),
             Signal => block.SignalSwitched ? "Перекл." : block.SignalOff ? "Выкл" : "Горит",
-            Stamina => block.Stamina switch
+            Paint => block.Paint switch
             {
-                StaminaTest.Full => "100%",
-                StaminaTest.BelowHalf => "< 50%",
-                StaminaTest.AboveHalf => "> 50%",
+                PaintTest.Full => "100%",
+                PaintTest.BelowHalf => "< 50%",
+                PaintTest.AboveHalf => "> 50%",
                 _ => "0%"
             },
             SendSignal => block.Mode == SignalMode.Pulse ? "Имп." : block.Mode == SignalMode.Timed ? block.Amount + " с" : block.Mode == SignalMode.On ? "Вкл" : "Выкл",
             AtPoint => Mark(block.Point), Always => "Всегда",
             Move when block.PathMove => block.End == 0 ? Mark(block.Point) : Mark(block.Point) + "–" + Mark(block.End),
+            Move when block.FreeNearby => "≈" + TargetLabel(line, block, true) + " " + block.Amount,
             Move when block.ForwardMove => block.WholePath ? "↑ " + block.Amount + " с" : "Вперёд",
             Wait => block.Amount + " с", Stop => "Стоп",
             Explore => block.Area == ExploreArea.All ? "Карта" : block.Area == ExploreArea.Own ? "Своя" : "Чужая",
@@ -111,7 +113,9 @@ namespace Sprint2.Programming.Rules
 
         private void Choose(RectTransform source, RuleLine line, RuleBlock previous, bool test)
         {
-            Menu(source, Kinds(line, previous, test));
+            var options = Kinds(line, previous, test);
+            if (!test && line.Predicate.OwnDeath && options.Length == 1) options[0].Item2();
+            else Menu(source, options);
         }
 
         private (string, Action)[] Kinds(RuleLine line, RuleBlock previous, bool test)
@@ -120,6 +124,7 @@ namespace Sprint2.Programming.Rules
             foreach (var kind in test ? RuleBlock.Tests : RuleBlock.Actions)
             {
                 if (!TrainingChoice(kind, test)) continue;
+                if (!test && line.Predicate.OwnDeath && kind != SendSignal) continue;
                 if (test && (line.Paired || previous == line.Second))
                 {
                     var other = previous == line.Test ? line.Second : line.Test;

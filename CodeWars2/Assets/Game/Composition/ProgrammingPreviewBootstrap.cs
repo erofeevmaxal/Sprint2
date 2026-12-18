@@ -10,6 +10,7 @@ namespace Sprint2.Composition
 
         public override bool Initialize(string defaultWorldName)
         {
+            Multiplayer.LanSession.Close();
             Application.runInBackground = true;
             AutoConnectPort = 0;
             CreateSession(defaultWorldName);

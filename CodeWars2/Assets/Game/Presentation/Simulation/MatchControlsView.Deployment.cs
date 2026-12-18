@@ -28,8 +28,15 @@ namespace Sprint2.Presentation.Simulation
         {
             if (Event.current.type != EventType.Repaint) return;
             hoveredRobotKind = null;
+            if (matchMenu) { DrawMatchMenu(); return; }
             ProcessDeployment(true);
             DrawRobotTooltip();
+            if (arenaViewport != null && arenaViewport.gameObject.activeInHierarchy && !TrainingSession.Active)
+            {
+                var arena = ScreenRect(arenaViewport);
+                if (coding.Active) DrawCodingTime(arena);
+                DrawMenuButton(arena);
+            }
         }
 
         private void OnApplicationFocus(bool focused)
@@ -106,6 +113,15 @@ namespace Sprint2.Presentation.Simulation
             var hand = HandBounds(arena, roster.Length);
             var tray = SignalTray(hand);
             var controls = Rect.MinMaxRect(tray.xMin, hand.yMin, hand.xMax, hand.yMax);
+            if (coding.Active)
+            {
+                if (!draw)
+                {
+                    if (draggingRobot >= 0 || draggingProgram >= 0) EndDrag();
+                    Editor.MapInput(camera, arena, default, pointer, down, up);
+                }
+                return;
+            }
             SignalPanel(tray, player, draw, down);
             if (!draw)
             {
@@ -120,16 +136,26 @@ namespace Sprint2.Presentation.Simulation
 
             if (draw) DrawHandTray(hand, deployment.Elixir / settings.MaxElixir, settings.MaxElixir,
                 sandbox ? otherElixir / settings.MaxElixir : -1);
+            if (!draw) targetCard = -1;
             for (int i = 0; i < roster.Length; i++)
             {
                 var card = HandCard(hand, i, roster.Length);
+                int program = training ? -1 : Editor.CardProgram(i);
+                if (!draw && !training && !overLesson && card.Contains(pointer) && roster[i].Prefab != Entity.Null &&
+                    !Editor.Covers(Mouse.current.position.ReadValue()))
+                {
+                    if (draggingProgram >= 0) targetCard = i;
+                    else if (program >= 0 && draggingRobot < 0 && !Editor.Busy && Mouse.current.rightButton.wasPressedThisFrame)
+                        Editor.SetCardProgram(i, -1);
+                }
+
                 bool available = Mathf.Max(deployment.Elixir, otherElixir) >= roster[i].Cost && roster[i].Prefab != Entity.Null;
                 if (training && available)
                     available = TrainingCardAllowed(world.EntityManager.GetComponentData<RobotAttack>(roster[i].Prefab).Kind);
                 if (draw)
                 {
-                    DrawHandCard(card, Portraits[i], roster[i].Cost, available,
-                        draggingRobot == i || training && available && draggingRobot < 0 && !TrainingHud.InputHeld);
+                    DrawHandCard(card, Portraits[i], roster[i].Cost, available, program,
+                        targetCard == i || draggingRobot == i || training && available && draggingRobot < 0 && !TrainingHud.InputHeld);
                     if (training && available && camera != null && TrainingSession.Stage == TrainingStage.PlaceRobot &&
                         !TrainingSession.Advanced && lessonArena.Shooter == Entity.Null)
                     {
@@ -163,7 +189,7 @@ namespace Sprint2.Presentation.Simulation
 
             if (draw)
             {
-                DrawProgramFeedback(arena, camera);
+                DrawProgramFeedback(arena, camera, hand, roster.Length);
                 DrawRobotFeedback(arena, camera, player, controls);
                 if (training && !TrainingSession.Advanced && TrainingSession.Stage == TrainingStage.AssignRule &&
                     lessonArena.Shooter != Entity.Null && Editor.Rail.childCount > 0)
@@ -214,6 +240,7 @@ namespace Sprint2.Presentation.Simulation
 
         private void EndDrag()
         {
+            targetCard = -1;
             programTarget = Entity.Null;
             carrying = false;
             Editor.ReleaseTab();

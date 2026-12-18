@@ -32,18 +32,19 @@ namespace Sprint2.Programming.Execution
             signal = default;
             sequence = null;
             if (select) execution.ActiveSignalEvent = false;
-            int checkedSignalEvents = 0;
+            uint checkedSignalEvents = 0;
             RuleLine chosen = null;
 
             foreach (var (line, body) in program.Lines)
             {
                 var test = line.Predicate;
+                if (test.OwnDeath) continue;
                 bool tracking = !select && execution.ActiveLine == line;
                 bool triggered = tracking && execution.ActiveSignalEvent;
                 RuleSignal message = default;
                 bool received = line.SignalTest == null || triggered ||
                     Receive(line, robot, execution, out message, out triggered);
-                if (triggered && select) checkedSignalEvents |= 1 << (int)line.SignalTest.Signal;
+                if (triggered && select) checkedSignalEvents |= 1u << (int)line.SignalTest.Signal;
 
                 Entity subject = Entity.Null;
                 bool matches = test.Kind == BlockKind.Signal || (test.CombatEvent
@@ -62,9 +63,8 @@ namespace Sprint2.Programming.Execution
 
             // A scan can try several rows of one color. It consumes only one message per color.
             // Path interruption probes never consume pending events.
-            if (checkedSignalEvents != 0)
-                foreach (var pair in execution.SignalEvents)
-                    if ((checkedSignalEvents & (1 << (int)pair.Key)) != 0) pair.Value.Dequeue();
+            for (int color = 0; checkedSignalEvents != 0; color++, checkedSignalEvents >>= 1)
+                if ((checkedSignalEvents & 1) != 0) execution.SignalEvents.Remove((SignalColor)color);
             return chosen;
         }
 
@@ -75,9 +75,9 @@ namespace Sprint2.Programming.Execution
             {
                 case BlockKind.Always:
                     return true;
-                case BlockKind.Stamina:
+                case BlockKind.Paint:
                     return EntityManager.HasComponent<RobotAttack>(robot) &&
-                        MatchesStamina(test.Stamina, EntityManager.GetComponentData<RobotAttack>(robot));
+                        MatchesPaint(test.Paint, EntityManager.GetComponentData<RobotAttack>(robot));
                 case BlockKind.AtPoint:
                     var marker = book.Find(test.Point);
                     if (!marker.IsObject)
@@ -108,12 +108,12 @@ namespace Sprint2.Programming.Execution
             }
         }
 
-        internal static bool MatchesStamina(StaminaTest test, RobotAttack attack) => test switch
+        internal static bool MatchesPaint(PaintTest test, RobotAttack attack) => test switch
         {
-            StaminaTest.Empty => attack.Stamina <= 0,
-            StaminaTest.Full => attack.MaxStamina > 0 && attack.Stamina >= attack.MaxStamina,
-            StaminaTest.BelowHalf => attack.Stamina < attack.MaxStamina * 0.5f,
-            StaminaTest.AboveHalf => attack.Stamina > attack.MaxStamina * 0.5f,
+            PaintTest.Empty => attack.Paint <= 0,
+            PaintTest.Full => attack.MaxPaint > 0 && attack.Paint >= attack.MaxPaint,
+            PaintTest.BelowHalf => attack.Paint < attack.MaxPaint * 0.5f,
+            PaintTest.AboveHalf => attack.Paint > attack.MaxPaint * 0.5f,
             _ => false
         };
 

@@ -23,7 +23,7 @@ namespace Sprint2.Robots.Shooting
             {
                 ref var state = ref attack.ValueRW;
                 if (now >= state.RechargeAt)
-                    state.Stamina = math.min(state.MaxStamina, state.Stamina + dt * state.Recharge);
+                    state.Paint = math.min(state.MaxPaint, state.Paint + dt * state.Recharge);
                 if (now < state.StunnedUntil) continue;
 
                 if (state.FireRequested)

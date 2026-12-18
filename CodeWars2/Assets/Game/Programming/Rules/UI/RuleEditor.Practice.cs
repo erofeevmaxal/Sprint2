@@ -45,11 +45,15 @@ namespace Sprint2.Programming.Rules
         private static string ShortTitle(string name) =>
             string.IsNullOrEmpty(name) ? "Программа" : name.Length <= 24 ? name : name.Substring(0, 23) + "…";
 
+        // JsonUtility reads saved drafts by field name, including in standalone builds.
+        private static string MigratePaint(string json) => json.Replace("\"Stamina\":", "\"Paint\":");
+
         private static RuleBook ParseBook(string json, bool practiceBook = false)
         {
             if (string.IsNullOrEmpty(json) || json == "null") return null;
             try
             {
+                json = MigratePaint(json);
                 var draft = practiceBook ? JsonUtility.FromJson<PracticeRuleBook>(json) : JsonUtility.FromJson<RuleBook>(json);
                 if (draft?.Programs == null || draft.Programs.Count == 0 || draft.Points == null ||
                     draft.Points.Exists(p => p == null) || draft.Programs.Exists(p => p?.Lines == null ||
@@ -88,7 +92,7 @@ namespace Sprint2.Programming.Rules
             if (string.IsNullOrEmpty(json)) return;
             try
             {
-                var program = JsonUtility.FromJson<RuleProgram>(json);
+                var program = JsonUtility.FromJson<RuleProgram>(MigratePaint(json));
                 if (program?.Lines == null || program.Lines.Exists(line => line?.Test == null ||
                     line.Actions == null || line.Actions.Contains(null)) || program.Error(book) != null) return;
                 if (program.Name == null || program.Name.StartsWith("Программа ", StringComparison.Ordinal))

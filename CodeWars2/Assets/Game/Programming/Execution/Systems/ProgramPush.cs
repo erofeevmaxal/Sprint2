@@ -43,8 +43,8 @@ namespace Sprint2.Programming.Execution
                     return FinishPush(execution, robot);
                 }
 
-                // A push can start in open space and reach the perimeter several frames later.
-                if (!legacy && StartRebound(robot, target, pose.ValueRO, direction))
+                // Only the first contact with each block can trigger a spring during this push.
+                if (!legacy && execution.PushedBlocks.Add(target) && StartRebound(robot, target, pose.ValueRO, direction))
                     return FinishPush(execution, robot);
                 EntityManager.SetComponentData(target, velocity);
             }

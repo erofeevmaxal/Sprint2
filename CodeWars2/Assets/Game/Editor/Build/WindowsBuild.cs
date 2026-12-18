@@ -22,13 +22,24 @@ namespace Sprint2.Editor
         [MenuItem("Sprint2/Build Windows")]
         public static void Build()
         {
-            Directory.CreateDirectory("Builds/Windows");
+            BuildPlayer("Builds/Windows", BuildOptions.None);
+        }
+
+        [MenuItem("Sprint2/Build Windows Development")]
+        public static void BuildDevelopment()
+        {
+            BuildPlayer("Builds/Sprint2-Debug", BuildOptions.Development);
+        }
+
+        private static void BuildPlayer(string folder, BuildOptions options)
+        {
+            Directory.CreateDirectory(folder);
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = new[] { MenuScenePath, ScenePath },
-                locationPathName = "Builds/Windows/Sprint2.exe",
+                locationPathName = Path.Combine(folder, "Sprint2.exe"),
                 target = BuildTarget.StandaloneWindows64,
-                options = BuildOptions.None
+                options = options
             });
 
             if (report.summary.result != BuildResult.Succeeded)

@@ -55,8 +55,8 @@ public static class BalanceChecks
                 var gun = manager.GetComponentData<RobotWeapon>(prefab);
                 var tutorial = manager.GetComponentData<RobotAttack>(entries[i].TutorialPrefab);
                 Require(tutorial.Legacy && tutorial.Kind == (RobotKind)i && !attack.Legacy, "Tutorial roster");
-                Require(attack.Kind == (RobotKind)i && attack.Stamina == charges[i] && attack.Cost == 1 &&
-                    Near(attack.Stamina / attack.Recharge, reload[i]) && Near(attack.Cooldown, cooldown[i]) &&
+                Require(attack.Kind == (RobotKind)i && attack.Paint == charges[i] && attack.Cost == 1 &&
+                    Near(attack.Paint / attack.Recharge, reload[i]) && Near(attack.Cooldown, cooldown[i]) &&
                     Near(manager.GetComponentData<RobotMotion>(prefab).Radius, i == 1 ? 2.2f : 1.1f) &&
                     Near(manager.GetComponentData<RobotMotion>(prefab).Speed, speeds[i]) &&
                     Near(manager.GetComponentData<PhysicsMass>(prefab).InverseMass, 1 / masses[i]),

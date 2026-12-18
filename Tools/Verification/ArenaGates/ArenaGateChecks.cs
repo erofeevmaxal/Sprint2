@@ -73,7 +73,14 @@ public static class ArenaGateChecks
         using var figures = walls.ToEntityArray(Allocator.Temp);
         using var parts = dividers.ToEntityArray(Allocator.Temp);
         using var turns = gates.ToEntityArray(Allocator.Temp);
-        Check(figures.Length == 6 && parts.Length == 8 && turns.Length == 4, "Baked object counts");
+        Check(figures.Length == 6 && parts.Length == 10 && turns.Length == 4, "Baked object counts");
+        foreach (var side in new[] { -1, 1 })
+        {
+            Check(parts.Any(e => math.distance(em.GetComponentData<LocalTransform>(e).Position.xy,
+                new float2(7.3f, -0.45f) * side) < 0.001f), "Cross wall");
+            Check(turns.Any(e => math.distance(em.GetComponentData<LocalTransform>(e).Position.xy,
+                new float2(10.6f, -7.94f) * side) < 0.001f), "Vertical gate");
+        }
         Check(turns.Count(e => em.GetComponentData<PivotGate>(e).Horizontal) == 2, "Two cross gates");
         int area = CheckTerritory(world);
         CheckClearance(em, parts, turns, figures);
@@ -139,12 +146,12 @@ public static class ArenaGateChecks
         float travel = em.GetComponentData<LocalTransform>(block).Position.x - start.Position.x;
         Check(math.abs(travel - radius * 4) < 0.01f, "Block travel " + travel);
         Check(math.length(em.GetComponentData<PhysicsVelocity>(block).Linear) < 0.05f, "Block should brake");
-        Check(em.GetComponentData<RobotAttack>(pusher).Stamina == attack.Stamina - attack.Cost, "Cooldown was bypassed");
+        Check(em.GetComponentData<RobotAttack>(pusher).Paint == attack.Paint - attack.Cost, "Cooldown was bypassed");
 
         int time = 2;
         foreach (var gate in turns)
         {
-            // Each pair of pushes is independent. Edit Mode does not run stamina regeneration.
+            // Each pair of pushes is independent. Edit Mode does not run paint regeneration.
             em.SetComponentData(pusher, attack);
             var initial = em.GetComponentData<LocalTransform>(gate);
             var state = em.GetComponentData<PivotGate>(gate);
@@ -185,7 +192,7 @@ public static class ArenaGateChecks
                 time += 2;
             }
         }
-        return $"PASS: 6 paintable blocks (width {2 * halfBlock:F4}), 4 walls, 4 gates open and close, both stops work. {area} cells per team.";
+        return $"PASS: 6 paintable blocks (width {2 * halfBlock:F4}), 6 walls, 4 gates open and close, both stops work. {area} cells per team.";
     }
 
     private static int CheckTerritory(World world)
@@ -202,7 +209,8 @@ public static class ArenaGateChecks
             var cell = em.GetComponentData<ArenaCell>(e);
             if (cell.Blocked) continue;
             var color = em.GetComponentData<CellOwner>(e).Value;
-            Check(color == (cell.Coordinate.x < 0 ? TerritoryOwner.Blue : TerritoryOwner.Red), "Cell " + cell.Coordinate);
+            int edge = cell.Coordinate.y >= 0 ? -4 : 4;
+            Check(color == (cell.Coordinate.x < edge ? TerritoryOwner.Blue : TerritoryOwner.Red), "Cell " + cell.Coordinate);
             if (color == TerritoryOwner.Blue) blue++;
             else red++;
         }

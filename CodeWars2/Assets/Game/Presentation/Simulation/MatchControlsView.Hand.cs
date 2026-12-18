@@ -26,20 +26,35 @@ namespace Sprint2.Presentation.Simulation
             GUI.DrawTexture(area, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0, color, 0, radius);
         }
 
-        private static void DrawHandCard(Rect card, Texture2D portrait, int cost, bool available, bool selected)
+        private static Color TeamColor => Multiplayer.LanSession.Client ?
+            new Color(1, .32f, .37f) : new Color(.24f, .71f, 1);
+
+        private void DrawPortrait(Rect rect, Texture2D portrait)
         {
-            var edge = selected ? new Color(0.77f, 0.96f, 0.48f) : new Color(0.41f, 0.48f, 0.68f);
+            if (Multiplayer.LanSession.Client) Graphics.DrawTexture(rect, portrait, HudMaterial, 0);
+            else GUI.DrawTexture(rect, portrait, ScaleMode.ScaleToFit);
+        }
+
+        private void DrawHandCard(Rect card, Texture2D portrait, int cost, bool available, int program, bool selected)
+        {
+            var edge = selected ? new Color(0.77f, 0.96f, 0.48f) : TeamColor;
             Plate(card, edge, card.width * 0.12f);
             var face = new Rect(card.x + 2, card.y + 2, card.width - 4, card.height - 4);
-            Plate(face, new Color(0.15f, 0.19f, 0.30f), card.width * 0.10f);
+            Plate(face, Color.Lerp(Navy, TeamColor, .22f), card.width * 0.10f);
             float padding = card.width * 0.09f;
-            GUI.DrawTexture(new Rect(card.x + padding, card.y + padding, card.width - padding * 2,
-                card.height - padding * 2), portrait, ScaleMode.ScaleToFit);
+            DrawPortrait(new Rect(card.x + padding, card.y + padding, card.width - padding * 2,
+                card.height - padding * 2), portrait);
             var price = new Rect(card.xMax - 23, card.yMax - 19, 22, 18);
             Plate(price, new Color(0.42f, 0.18f, 0.64f), 5);
             GUI.Label(price, cost.ToString(), PriceLabel);
 
             if (!available) Plate(card, new Color(0.05f, 0.07f, 0.12f, 0.62f), card.width * 0.12f);
+            if (program >= 0)
+            {
+                var badge = new Rect(card.x + 1, card.y + 1, 21, 18);
+                Plate(badge, new Color(0.16f, 0.61f, 0.32f), 5);
+                GUI.Label(badge, (program + 1).ToString(), PriceLabel);
+            }
         }
 
         private static GUIStyle priceLabel;
@@ -58,13 +73,13 @@ namespace Sprint2.Presentation.Simulation
             float diameter = world.EntityManager.GetComponentData<Sprint2.Robots.RobotMotion>(prefab).Radius * 2;
             float pixels = diameter * arena.height / (2 * camera.orthographicSize);
             float half = pixels / 2;
-            GUI.DrawTexture(new Rect(center.x - half, center.y - half, pixels, pixels), portrait, ScaleMode.ScaleToFit);
+            DrawPortrait(new Rect(center.x - half, center.y - half, pixels, pixels), portrait);
             // The body sprite faces local -Y. This marker points along the same axis as the projectile.
-            Plate(new Rect(center.x - 2, center.y + half, 4, 13), Held, 2);
+            Plate(new Rect(center.x - 2, center.y + half, 4, 13), TeamColor, 2);
             for (int row = 0; row < 7; row++)
             {
                 float halfWidth = 7 - row;
-                Plate(new Rect(center.x - halfWidth, center.y + half + 12 + row, halfWidth * 2, 1), Held, 0);
+                Plate(new Rect(center.x - halfWidth, center.y + half + 12 + row, halfWidth * 2, 1), TeamColor, 0);
             }
             GUI.matrix = matrix;
             DrawRotationHint();
@@ -72,7 +87,13 @@ namespace Sprint2.Presentation.Simulation
 
         private static void DrawHandTray(Rect hand, float fraction, float capacity, float otherFraction)
         {
-            Plate(hand, new Color(0.05f, 0.07f, 0.13f, 0.94f), hand.width * 0.025f);
+            Plate(hand, Color.Lerp(Navy, TeamColor, .19f), hand.width * 0.025f);
+            if (Multiplayer.LanSession.Active)
+            {
+                var team = new Rect(hand.center.x - 74, hand.yMin - 21, 148, 21);
+                Plate(team, Color.Lerp(Navy, TeamColor, .48f), 5);
+                GUI.Label(team, Multiplayer.LanSession.Client ? "ВЫ ЗА КРАСНЫХ" : "ВЫ ЗА СИНИХ", PriceLabel);
+            }
             var track = new Rect(hand.x + hand.width * 0.035f, hand.yMax - hand.width * 0.055f,
                 hand.width * 0.93f, hand.width * 0.032f);
             if (otherFraction >= 0)
@@ -83,7 +104,7 @@ namespace Sprint2.Presentation.Simulation
                 DrawElixir(track, otherFraction, capacity, new Color(1, 0.35f, 0.42f));
                 return;
             }
-            DrawElixir(track, fraction, capacity, new Color(0.74f, 0.35f, 0.97f));
+            DrawElixir(track, fraction, capacity, TeamColor);
         }
 
         private static void DrawElixir(Rect track, float fraction, float capacity, Color color)

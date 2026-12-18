@@ -23,6 +23,7 @@ namespace Sprint2.Composition
 
             var initialization = world.GetExistingSystemManaged<WorldInitializationGroup>();
             initialization.AddSystemToUpdateList(world.GetOrCreateSystemManaged<CaptureSessionWorldSystem>());
+            initialization.AddSystemToUpdateList(world.GetOrCreateSystemManaged<Multiplayer.LanExchangeSystem>());
         }
 
         public static void InstallPresentation(World world)
@@ -79,6 +80,7 @@ namespace Sprint2.Composition
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<ArenaSurfaceDampingSystem>());
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<PivotGateSystem>());
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<WallSpringSystem>());
+            actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<RobotPlanarMotionSystem>());
             actions.AddSystemToUpdateList(physics);
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<WallGeometrySystem>());
             actions.AddSystemToUpdateList(world.GetOrCreateSystemManaged<WallPaintSystem>());

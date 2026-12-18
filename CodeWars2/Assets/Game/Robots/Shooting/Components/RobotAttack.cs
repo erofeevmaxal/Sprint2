@@ -25,8 +25,8 @@ namespace Sprint2.Robots.Shooting
         public float Cost;
         public float Cooldown;
         public float Damage;
-        public float Stamina;
-        public float MaxStamina;
+        public float Paint;
+        public float MaxPaint;
         public float DamageMultiplier;
         public float ProjectileScale;
         public int PaintRadius;
@@ -48,6 +48,8 @@ namespace Sprint2.Robots.Shooting
         public double NextBulletAt;
         public Unity.Mathematics.float2 Aim;
         public bool FireRequested;
+
+        public bool HasEnoughPaint => Paint + 0.00001f >= Cost;
 
         public static bool IsStunned(EntityManager manager, Entity robot, double now) =>
             manager.HasComponent<RobotAttack>(robot) && manager.GetComponentData<RobotAttack>(robot).StunnedUntil > now;

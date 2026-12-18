@@ -30,7 +30,7 @@ namespace Sprint2.Programming.Execution
         {
             var key = (player, color);
             var channel = Channel(key);
-            double now = World.Time.ElapsedTime;
+            double now = Composition.RobotSimulationGroup.Now(World);
             UpdateChannel(key, channel, now);
             channel.ManualOn = on;
             channel.ManualUntil = now + 0.35;
@@ -41,7 +41,7 @@ namespace Sprint2.Programming.Execution
         private bool ReadSignal((int Player, SignalColor Color) key, out RuleSignal signal)
         {
             signal = default;
-            return signals.TryGetValue(key, out var channel) && channel.Read(World.Time.ElapsedTime, out signal);
+            return signals.TryGetValue(key, out var channel) && channel.Read(Composition.RobotSimulationGroup.Now(World), out signal);
         }
 
         private void UpdateChannel((int Player, SignalColor Color) key, SignalChannel channel, double now)
@@ -50,7 +50,8 @@ namespace Sprint2.Programming.Execution
             if (channel.On != on)
             {
                 pulseTimes[key] = now;
-                outgoing.Add((key.Player, key.Color, on ? message : channel.LastMessage, true));
+                if (!Multiplayer.LanSession.Client)
+                    outgoing.Add((key.Player, key.Color, on ? message : channel.LastMessage, true));
             }
             channel.On = on;
             channel.LastMessage = message;
@@ -117,9 +118,8 @@ namespace Sprint2.Programming.Execution
                         var test = line.SignalTest;
                         if (test?.Signal != color || switched && !test.SignalSwitched) continue;
                         if (message.Data == default && line.Actions.Exists(action => action.UsesSignal)) continue;
-                        if (!execution.SignalEvents.TryGetValue(color, out var queue))
-                            execution.SignalEvents.Add(color, queue = new Queue<(RuleSignal, bool)>());
-                        queue.Enqueue((message, switched));
+                        if (!execution.ActiveSignalEvent || execution.ActiveLine?.SignalTest?.Signal != color)
+                            execution.SignalEvents.TryAdd(color, (message, switched));
                         break;
                     }
                 }
@@ -133,7 +133,7 @@ namespace Sprint2.Programming.Execution
             var test = line.SignalTest;
             signal = default;
             triggered = false;
-            if (execution.SignalEvents.TryGetValue(test.Signal, out var queue) && queue.TryPeek(out var pending)
+            if (execution.SignalEvents.TryGetValue(test.Signal, out var pending)
                 && (!pending.Switched || test.SignalSwitched))
             {
                 triggered = true;

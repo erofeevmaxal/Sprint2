@@ -14,14 +14,17 @@ namespace Sprint2.Match
     {
         private readonly DeploymentClearance clearance = new();
 
-        internal DeploymentClearance ReadClearance()
+        internal DeploymentClearance ReadClearance() => ReadObstacles(Entity.Null);
+
+        internal DeploymentClearance ReadObstacles(Entity ignore)
         {
             clearance.Clear();
-            foreach (var (cell, owner) in SystemAPI.Query<RefRO<ArenaCell>, RefRO<CellOwner>>())
-                clearance.AddCell(cell.ValueRO, owner.ValueRO.Value);
+            if (ignore == Entity.Null)
+                foreach (var (cell, owner) in SystemAPI.Query<RefRO<ArenaCell>, RefRO<CellOwner>>())
+                    clearance.AddCell(cell.ValueRO, owner.ValueRO.Value);
 
             foreach (var (pose, entity) in SystemAPI.Query<RefRO<LocalTransform>>().WithAll<RobotIdentity>().WithEntityAccess())
-                clearance.AddRobot(pose.ValueRO.Position.xy, Radius(entity));
+                if (entity != ignore) clearance.AddRobot(pose.ValueRO.Position.xy, Radius(entity));
 
             // A static perimeter may have no LocalTransform after baking.
             foreach (var triangles in SystemAPI.Query<DynamicBuffer<ArenaWallTriangle>>().WithAll<ArenaSurface>())

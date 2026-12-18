@@ -24,18 +24,23 @@ namespace Sprint2.WorldObjects.Walls
                 if (perimeter.Collider.IsCreated && EntityManager.HasComponent<Wall>(entity))
                     KeepInside(perimeter, EntityManager.GetComponentData<PhysicsCollider>(entity),
                         ref pose.ValueRW, ref velocity.ValueRW);
-                var transform = pose.ValueRO.ToMatrix();
-                var worldTriangles = footprint;
-                for (int i = 0; i < shape.Length; i++)
+                UpdateFootprint(pose.ValueRO, shape, footprint);
+            }
+        }
+
+        internal static void UpdateFootprint(LocalTransform pose, DynamicBuffer<WallShapeTriangle> shape,
+            DynamicBuffer<ArenaWallTriangle> footprint)
+        {
+            var transform = pose.ToMatrix();
+            for (int i = 0; i < shape.Length; i++)
+            {
+                var triangle = shape[i];
+                footprint[i] = new ArenaWallTriangle
                 {
-                    var triangle = shape[i];
-                    worldTriangles[i] = new ArenaWallTriangle
-                    {
-                        A = math.transform(transform, new float3(triangle.A, 0)).xy,
-                        B = math.transform(transform, new float3(triangle.B, 0)).xy,
-                        C = math.transform(transform, new float3(triangle.C, 0)).xy
-                    };
-                }
+                    A = math.transform(transform, new float3(triangle.A, 0)).xy,
+                    B = math.transform(transform, new float3(triangle.B, 0)).xy,
+                    C = math.transform(transform, new float3(triangle.C, 0)).xy
+                };
             }
         }
 

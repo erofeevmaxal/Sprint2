@@ -8,7 +8,8 @@ namespace Sprint2.Presentation.Simulation
     {
         private bool expanded;
         private string command = "";
-        private string feedback = "Команды: finish, restart";
+        private const string Help = "Команды: nextcoding, finish, restart";
+        private string feedback = "";
 
         private void OnGUI()
         {
@@ -19,8 +20,11 @@ namespace Sprint2.Presentation.Simulation
 
             if (!expanded) return;
 
-            GUILayout.BeginArea(new Rect(left, 84, 314, 108), GUI.skin.box);
-            GUILayout.Label("finish · restart");
+            GUILayout.BeginArea(new Rect(left, 84, 314, 136), GUI.skin.box);
+            GUILayout.Label(Help);
+            if (GUILayout.Button("Перейти к следующему Coding Time"))
+                feedback = Execute("nextcoding");
+
             GUILayout.BeginHorizontal();
             var currentEvent = Event.current;
             bool enter = currentEvent.type == EventType.KeyDown
@@ -49,11 +53,12 @@ namespace Sprint2.Presentation.Simulation
             var manager = world.EntityManager;
             switch (input)
             {
+                case "nextcoding": return NextCoding(manager);
                 case "finish": return Finish(manager);
                 case "restart": return Restart();
             }
 
-            return "Команды: finish, restart.";
+            return Help;
         }
 
 

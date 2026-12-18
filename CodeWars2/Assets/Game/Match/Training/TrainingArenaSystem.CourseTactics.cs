@@ -49,11 +49,11 @@ namespace Sprint2.Match
         private bool ObserveReserveShot(ref TrainingArena arena, ref CourseObservation proof)
         {
             var attack = EntityManager.GetComponentData<RobotAttack>(arena.Shooter);
-            if (arena.StageProgress == 0 && attack.Stamina < attack.Cost) arena.StageProgress = 1;
+            if (arena.StageProgress == 0 && attack.Paint < attack.Cost) arena.StageProgress = 1;
             if (!EntityManager.Exists(arena.Enemy)) return arena.StageProgress == 2;
             var hp = EntityManager.GetComponentData<CombatHealth>(arena.Enemy);
             if (arena.StageProgress == 1 && hp.Current < hp.Maximum &&
-                attack.Stamina >= attack.Cost && SystemAPI.Time.ElapsedTime < attack.ReadyAt)
+                attack.Paint >= attack.Cost && SystemAPI.Time.ElapsedTime < attack.ReadyAt)
             {
                 arena.StageProgress = 2;
                 proof.FirstImpactAt = hp.HitAt;

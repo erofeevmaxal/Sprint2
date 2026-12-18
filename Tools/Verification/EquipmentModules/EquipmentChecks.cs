@@ -42,7 +42,7 @@ public static class EquipmentChecks
             Check(!roots.SelectMany(root => root.GetComponentsInChildren<Transform>(true))
                 .Any(view => view.name == "EquippedModule"), "Saved robots still have back icons.");
             Check(!roots.SelectMany(root => root.GetComponentsInChildren<Transform>(true))
-                .Any(view => view.name == "RobotPaintBadge"), "Numeric stamina badge remains.");
+                .Any(view => view.name == "RobotPaintBadge"), "Numeric paint badge remains.");
             var toolbox = roots.SelectMany(root => root.GetComponentsInChildren<ProgrammingToolboxPanel>(true)).Single();
             Check(toolbox.Toggle.GetComponent<CanvasGroup>().ignoreParentGroups, "Toolbox button is locked with the editor.");
         }

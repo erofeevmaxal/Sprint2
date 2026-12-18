@@ -28,7 +28,7 @@ namespace Sprint2.Balance
         public float SpringDistance;
         public float ShieldRadius;
         public float ShieldSeconds;
-        public float MaxStamina = 100f;
+        public float MaxPaint = 100f;
         public int AttackSpreadPairs = 0;
         public float AttackProjectileScale = 0.32f;
         public float AttackDamageMultiplier = 1f;

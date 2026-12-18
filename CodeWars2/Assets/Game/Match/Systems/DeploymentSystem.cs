@@ -18,15 +18,17 @@ namespace Sprint2.Match
     [DisableAutoCreation]
     public partial class DeploymentSystem : SystemBase
     {
-        private readonly Queue<(int Player, int Kind, int2 Cell, float ClockwiseDegrees)> deployments = new();
+        private readonly Queue<(int Player, int Kind, int2 Cell, float ClockwiseDegrees,
+            int Program, RobotProgram Snapshot)> deployments = new();
         private readonly Queue<(int Player, Entity Robot, int Program, RobotProgram Snapshot, bool CourseQualified)> assignments = new();
 
         internal static float DefaultClockwiseDegrees(int player) => player == 0 ? -90f : 90f;
 
         public void Deploy(int player, int kind, int2 cell) => Deploy(player, kind, cell, DefaultClockwiseDegrees(player));
 
-        public void Deploy(int player, int kind, int2 cell, float clockwiseDegrees) =>
-            deployments.Enqueue((player, kind, cell, clockwiseDegrees));
+        public void Deploy(int player, int kind, int2 cell, float clockwiseDegrees,
+            int program = -1, RobotProgram snapshot = null) =>
+            deployments.Enqueue((player, kind, cell, clockwiseDegrees, program, snapshot));
 
 
         public void Assign(int player, Entity robot, int program, string xml)
@@ -68,7 +70,7 @@ namespace Sprint2.Match
             }
 
             while (deployments.TryDequeue(out var order))
-                Place(match, order.Player, order.Kind, order.Cell, order.ClockwiseDegrees);
+                Place(match, order.Player, order.Kind, order.Cell, order.ClockwiseDegrees, order.Program, order.Snapshot);
             while (assignments.TryDequeue(out var order))
             {
                 if (order.Robot == Entity.Null) ShiftProgramSlots(order.Player, order.Program);
@@ -86,7 +88,8 @@ namespace Sprint2.Match
             }
         }
 
-        private void Place(Entity match, int player, int kind, int2 coordinate, float clockwiseDegrees)
+        private void Place(Entity match, int player, int kind, int2 coordinate, float clockwiseDegrees,
+            int program, RobotProgram snapshot)
         {
             if (player < 0 || player > 1) return;
             bool training = EntityManager.HasComponent<TrainingArena>(match);
@@ -120,6 +123,7 @@ namespace Sprint2.Match
             players[player] = deployment;
 
             var robot = CreateRobot(entry.Prefab, player, slot, center, clockwiseDegrees);
+            if (!training && snapshot != null) Attach(match, player, robot, program, snapshot, false);
             if (!training) return;
             if (arena.CourseChapter > 0 || kind == (int)RobotKind.Common) arena.Shooter = robot;
             else arena.Pusher = robot;
@@ -162,7 +166,9 @@ namespace Sprint2.Match
                 World.GetExistingSystemManaged<TrainingArenaSystem>().StartCourseAttempt(match, ref arena, snapshot, courseQualified);
                 EntityManager.SetComponentData(match, arena);
             }
-            EntityManager.GetComponentObject<ProgramExecution>(robot).SetProgram(snapshot);
+            var execution = EntityManager.GetComponentObject<ProgramExecution>(robot);
+            execution.SetProgram(snapshot);
+            execution.AssignmentSequence++;
             EntityManager.GetComponentObject<RobotRoute>(robot).Clear();
             EntityManager.SetComponentData(robot, new ActionProgress());
             EntityManager.SetComponentEnabled<MoveIntent>(robot, false);

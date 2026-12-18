@@ -15,13 +15,22 @@ namespace Sprint2.Presentation.Simulation
         private void DrawRobotFeedback(Rect arena, Camera camera, int player, Rect controls)
         {
             var manager = world.EntityManager;
+            DrawDeathSignals(arena, camera);
             using var robots = programTargets.ToEntityArray(Allocator.Temp);
             foreach (var robot in robots)
             {
-                if (!robotHud.TryGetValue(robot, out var hud) ||
-                    !CanControl(player, manager.GetComponentData<ProgramExecutor>(robot).Player)) continue;
+                if (!robotHud.TryGetValue(robot, out var hud)) continue;
+                var executor = manager.GetComponentData<ProgramExecutor>(robot);
+                bool own = CanControl(player, executor.Player);
+                if (!own && !Multiplayer.LanSession.Active) continue;
                 var execution = manager.GetComponentObject<ProgramExecution>(robot);
                 var center = RobotCenter(robot, arena, camera);
+                if (!own && execution.AssignmentSequence != hud.AssignmentSequence)
+                {
+                    hud.AssignmentSequence = execution.AssignmentSequence;
+                    hud.AssignedAt = Time.unscaledTime;
+                    sounds.AssignProgram();
+                }
                 if (!arena.Contains(center))
                 {
                     hud.SignalSequence = execution.SignalSequence;
@@ -31,7 +40,19 @@ namespace Sprint2.Presentation.Simulation
                 var bounds = arena;
                 if (center.x >= controls.xMin - 90 && center.x <= controls.xMax + 90)
                     bounds.yMax = controls.yMin;
-                if (!double.IsNegativeInfinity(execution.LostAt))
+                if (!own && Time.unscaledTime - hud.AssignedAt < 1.2f)
+                {
+                    EnsureCardStyles();
+                    var matrix = GUI.matrix;
+                    var tint = GUI.color;
+                    float elapsed = Time.unscaledTime - hud.AssignedAt;
+                    GUI.color = new Color(1, 1, 1, Mathf.Clamp01((1.2f - elapsed) * 4));
+                    DrawProgramCard(bounds, center, "Программа", (executor.ProgramSlot + 1).ToString(),
+                        Accepted, 81 + elapsed * 16, 1, 0);
+                    GUI.matrix = matrix;
+                    GUI.color = tint;
+                }
+                if (own && !double.IsNegativeInfinity(execution.LostAt))
                 {
                     if (hud.Loss != execution.LostAt)
                     {
@@ -70,6 +91,27 @@ namespace Sprint2.Presentation.Simulation
                 var direction = new Vector2(forward.x * arena.width, -forward.y * arena.height);
                 DrawSignalPulse(bounds, start, direction, RuleEditor.SignalColors[(int)hud.PulseColor],
                     hud.PulseOff, ageSincePulse / PulseDuration);
+            }
+        }
+
+        private uint lastDeathSignal;
+
+        private void DrawDeathSignals(Rect arena, Camera camera)
+        {
+            double now = Composition.RobotSimulationGroup.Now(world);
+            foreach (var pulse in world.GetExistingSystemManaged<ProgramExecutorSystem>().DeathSignals)
+            {
+                float t = (float)(now - pulse.SentAt) / PulseDuration;
+                if (t >= 1) continue;
+                if (pulse.Id > lastDeathSignal)
+                {
+                    lastDeathSignal = pulse.Id;
+                    if (!pulse.Off) sounds.GiveSignal();
+                }
+                var uv = camera.WorldToViewportPoint((Vector2)pulse.Position);
+                var at = new Vector2(arena.xMin + uv.x * arena.width, arena.yMax - uv.y * arena.height);
+                if (arena.Contains(at))
+                    DrawSignalPulse(arena, at, Vector2.up * 20, RuleEditor.SignalColors[(int)pulse.Color], pulse.Off, Mathf.Max(0, t));
             }
         }
 

@@ -57,6 +57,14 @@ namespace Sprint2.Programming.Rules
         internal string ProgramName(int slot) => book.Programs[slot].Name;
         internal int ProgramCount => book.Programs.Count;
 
+        internal int CardProgram(int kind) => book.CardProgram(kind);
+
+        internal void SetCardProgram(int kind, int slot)
+        {
+            book.SetCardProgram(kind, slot);
+            Save();
+        }
+
         private void Start()
         {
             Hint.supportRichText = false;
@@ -203,6 +211,9 @@ namespace Sprint2.Programming.Rules
             workshopDirty = courseRulesChanged = true;
             if (training) LessonRevision++;
             WriteBook(ProgramStorage.Save);
+            if (Multiplayer.LanSession.Client)
+                Multiplayer.LanSession.Exchange.Submit(new Multiplayer.PlayerOrder
+                    { Action = Multiplayer.ActionType.Markers, Points = book.Points });
         }
 
         private void WriteBook(Action<string, string> write)
@@ -262,6 +273,16 @@ namespace Sprint2.Programming.Rules
                 LayoutPracticeRail();
                 TrainingHud.SyncPracticeClock();
             }
+        }
+
+        internal void SendOrder(Multiplayer.PlayerOrder order)
+        {
+            if (order.Slot >= 0)
+            {
+                order.Program = JsonUtility.ToJson(book.Programs[order.Slot]);
+                order.Points = book.Points;
+            }
+            Multiplayer.LanSession.Exchange.Submit(order);
         }
 
         internal Model.RobotProgram Snapshot(int slot)

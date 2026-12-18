@@ -8,7 +8,7 @@
   "Mass": 10,
   "AttackCost": 1,
   "AttackCooldown": 7,
-  "MaxStamina": 2,
+  "MaxPaint": 2,
   "AttackRecharge": 0.1,
   "AttackDamage": 8,
   "AttackSpreadDegrees": 13,
