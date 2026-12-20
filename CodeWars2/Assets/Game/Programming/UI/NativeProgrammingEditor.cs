@@ -25,7 +25,7 @@ namespace Sprint2.Programming
         public Color SelectedTabColor;
         public Color IdleTabColor;
 
-        private static string AutosaveName => SoloSession.Accumulation ? "Автосохранение-Накопление" : "Автосохранение-0";
+        private static string AutosaveName => "Автосохранение-0";
 
         private readonly ProgramBlockFeedback blockFeedback = new ProgramBlockFeedback();
         private readonly ProgramValidation validation = new ProgramValidation();

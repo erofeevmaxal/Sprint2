@@ -63,7 +63,7 @@ namespace Sprint2.Editor
                 new Vector2(112, -26), Panel, Ink);
             menu.SoloBorder = menu.SoloButton.GetComponent<Image>();
             menu.MultiplayerBorder = menu.MultiplayerButton.GetComponent<Image>();
-            menu.PlayButton = Button("Play", panel, "Начать играть", new Vector2(440, 54),
+            menu.PlayButton = Button("Play", panel, "Далее", new Vector2(440, 54),
                 new Vector2(0, -97), Accent, AccentInk, false);
             menu.TutorialButton = Button("Tutorial", panel, "Обучение", new Vector2(440, 44),
                 new Vector2(0, -160), Panel, Ink);
@@ -71,41 +71,45 @@ namespace Sprint2.Editor
 
         private static void Connection(StartMenuView menu)
         {
-            var panel = Rect("ConnectionPanel", menu.transform, new Vector2(440, 330), Vector2.zero);
+            var panel = Rect("ConnectionPanel", menu.transform, new Vector2(440, 460), Vector2.zero);
             menu.ConnectionPanel = panel.gameObject;
-            Label("Title", panel, "Paints", 64, new Vector2(440, 82), new Vector2(0, 126), Ink);
+            Label("Title", panel, "Paints", 64, new Vector2(440, 82), new Vector2(0, 170), Ink);
             menu.HostButton = Button("Host", panel, "Зайти как хост", new Vector2(440, 54),
-                new Vector2(0, 26), Accent, AccentInk, false);
+                new Vector2(0, 78), Accent, AccentInk, false);
             menu.JoinButton = Button("Join", panel, "Подключиться", new Vector2(440, 54),
-                new Vector2(0, -40), Panel, Ink);
+                new Vector2(0, -89), Panel, Ink);
             menu.ConnectionStatus = Label("Status", panel, "", 13, new Vector2(340, 44),
-                new Vector2(10, -101), Muted);
+                new Vector2(10, -148), Muted);
 
-            var dot = Image("StatusDot", panel, new Vector2(7, 7), new Vector2(-94, -101),
+            var dot = Image("StatusDot", panel, new Vector2(7, 7), new Vector2(-180, -148),
                 Selected, StartMenuSprites.Rounded);
             menu.StatusDot = dot.gameObject;
             menu.StatusDot.SetActive(false);
 
             menu.BackButton = Button("Back", panel, "Назад", new Vector2(140, 44),
-                new Vector2(0, -146), Color.clear, Muted, false);
+                new Vector2(0, -204), Color.clear, Muted, false);
             menu.BackButton.GetComponent<Image>().color = Color.clear;
             menu.BackLabel = menu.BackButton.GetComponentInChildren<Text>();
             menu.BackLabel.fontSize = 13;
+            StartMenuAddressField.Create(menu);
         }
 
         private static void SoloModes(StartMenuView menu)
         {
-            var panel = Rect("SoloModePanel", menu.transform, new Vector2(500, 360), Vector2.zero);
+            var panel = Rect("SoloModePanel", menu.transform, new Vector2(500, 440), Vector2.zero);
             menu.SoloModePanel = panel.gameObject;
-            Label("Title", panel, "Одиночная игра", 32, new Vector2(500, 60), new Vector2(0, 145), Ink);
+            Label("Title", panel, "Одиночная игра", 32, new Vector2(500, 60), new Vector2(0, 175), Ink);
+            menu.SandboxModeButton = Button("Sandbox", panel, "Песочница", new Vector2(440, 54),
+                new Vector2(0, 97), Panel, Ink);
             menu.StandardModeButton = Button("Standard", panel, "Обычный", new Vector2(440, 54),
-                new Vector2(0, 66), Accent, AccentInk, false);
-            menu.AccumulationModeButton = Button("Accumulation", panel, "Накопление", new Vector2(440, 54),
-                new Vector2(0, -2), Panel, Ink);
-            Label("Description", panel, "Начни с одного робота. Каждый раунд — новый робот.\nПрограммы предыдущих роботов изменить нельзя.",
-                15, new Vector2(500, 64), new Vector2(0, -75), Muted);
+                new Vector2(0, 31), Accent, AccentInk, false);
+            menu.SoloModeDescription = Label("Description", panel,
+                "Играй за синих против бота. Размещай роботов и назначай им программы.",
+                15, new Vector2(440, 80), new Vector2(0, -47), Ink);
+            menu.SoloPlayButton = Button("Start", panel, "Начать играть", new Vector2(440, 54),
+                new Vector2(0, -121), Accent, AccentInk, false);
             menu.SoloBackButton = Button("Back", panel, "Назад", new Vector2(140, 44),
-                new Vector2(0, -145), Color.clear, Muted, false);
+                new Vector2(0, -183), Color.clear, Muted, false);
         }
 
         private static void Decoration(Transform parent, string name, Vector2 anchor, Vector2 position)

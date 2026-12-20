@@ -12,7 +12,6 @@ namespace Sprint2.Presentation.Menu
         public GameObject ConnectionPanel;
         public GameObject SoloModePanel;
         public Button StandardModeButton;
-        public Button AccumulationModeButton;
         public Button SoloBackButton;
         public Button SoloButton;
         public Button MultiplayerButton;
@@ -41,15 +40,16 @@ namespace Sprint2.Presentation.Menu
             foreach (var button in GetComponentsInChildren<Button>(true))
                 button.onClick.AddListener(click.Play);
 
-            SoloButton.onClick.AddListener(ShowSoloModes);
+            SoloButton.onClick.AddListener(SelectSolo);
             MultiplayerButton.onClick.AddListener(SelectMultiplayer);
             PlayButton.onClick.AddListener(Play);
             TutorialButton.onClick.AddListener(() => StartMatch(false, true));
             HostButton.onClick.AddListener(Host);
             JoinButton.onClick.AddListener(Join);
             BackButton.onClick.AddListener(Back);
-            StandardModeButton.onClick.AddListener(() => StartMatch(false));
-            AccumulationModeButton.onClick.AddListener(() => StartMatch(true));
+            SandboxModeButton.onClick.AddListener(() => SelectMode(SoloMode.Sandbox));
+            StandardModeButton.onClick.AddListener(() => SelectMode(SoloMode.Standard));
+            SoloPlayButton.onClick.AddListener(StartSelectedMode);
             SoloBackButton.onClick.AddListener(ShowMain);
 
             ShowMain();
@@ -72,13 +72,14 @@ namespace Sprint2.Presentation.Menu
             SelectSolo();
             MainPanel.SetActive(false);
             SoloModePanel.SetActive(true);
+            SelectMode(selectedMode);
         }
 
         public void Play()
         {
             if (!multiplayer)
             {
-                StartMatch(false, sandbox: true);
+                ShowSoloModes();
                 return;
             }
 
@@ -133,6 +134,8 @@ namespace Sprint2.Presentation.Menu
             EndAddress();
             Multiplayer.LanSession.Close();
             waiting = false;
+            HostAddress.interactable = true;
+            HostAddress.SetTextWithoutNotify(PlayerPrefs.GetString("LAN.IP", ""));
             HostButton.interactable = true;
             JoinButton.interactable = true;
             ConnectionStatus.text = string.Empty;
@@ -142,7 +145,7 @@ namespace Sprint2.Presentation.Menu
 
         private void ApplySelection()
         {
-            PlayButton.GetComponentInChildren<Text>().text = multiplayer ? "Начать играть" : "Играть в песочнице";
+            PlayButton.GetComponentInChildren<Text>().text = "Далее";
             SoloButton.image.color = multiplayer ? IdleColor : SelectedColor;
             MultiplayerButton.image.color = multiplayer ? SelectedColor : IdleColor;
             SoloBorder.color = multiplayer ? IdleBorderColor : SelectedBorderColor;
