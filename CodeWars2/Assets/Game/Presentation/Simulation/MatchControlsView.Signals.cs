@@ -46,6 +46,7 @@ namespace Sprint2.Presentation.Simulation
                     (SignalKeys[i] != Key.Q || draggingRobot < 0 && !down);
                 if ((down && hover) || pressed)
                 {
+                    Editor.QueueHint(RuleEditor.Tip.Signal);
                     bool enabled = !runner.SignalOn(player, color);
                     if (Multiplayer.LanSession.Client)
                         Multiplayer.LanSession.Exchange.Submit(new Multiplayer.PlayerOrder

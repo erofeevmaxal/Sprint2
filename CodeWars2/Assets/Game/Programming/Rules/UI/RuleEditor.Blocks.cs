@@ -145,6 +145,7 @@ namespace Sprint2.Programming.Rules
                     else line.Actions[line.Actions.IndexOf(previous)] = next;
 
                     Changed();
+                    ActionEdited(next);
                     BlockPlaced?.Invoke();
                     if (previous?.Kind is not (null or Empty) || kind is not (Always or Stop) && !(Foundation && kind == Enemy))
                         Parameters(tiles[next].Rect, line, next, test);

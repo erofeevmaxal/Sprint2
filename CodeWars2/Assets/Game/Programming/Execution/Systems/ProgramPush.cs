@@ -1,4 +1,5 @@
 using Sprint2.Arena;
+using Sprint2.Match;
 using Sprint2.Robots;
 using Sprint2.Robots.Navigation;
 using Sprint2.WorldObjects.Walls;
@@ -56,6 +57,9 @@ namespace Sprint2.Programming.Execution
         {
             EntityManager.SetComponentData(robot, new PhysicsVelocity());
             execution.PushStarted = double.NaN;
+            if (SystemAPI.TryGetSingletonRW<ArenaEvents>(out var events))
+                events.ValueRW.CompletedAttackPlayers |= 1 << EntityManager.GetComponentData<RobotIdentity>(robot).Player;
+
             Result(execution, true, "Толчок выполнен");
             return Dispatch.Yield;
         }

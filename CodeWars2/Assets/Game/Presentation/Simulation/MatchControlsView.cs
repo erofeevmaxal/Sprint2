@@ -82,7 +82,15 @@ namespace Sprint2.Presentation.Simulation
                 Editor.gameObject.SetActive(!finished);
             }
             if (!finished) UpdateDeployment();
-            Editor.ShowUpdate(connected && matchQuery.GetSingleton<MatchState>().Running && HasOlderPrograms());
+            bool running = connected && matchQuery.GetSingleton<MatchState>().Running;
+            Editor.ShowUpdate(running && HasOlderPrograms());
+            if (!running || Training.TrainingSession.Active) return;
+
+            int player = matchQuery.GetSingleton<LocalMatchSettings>().Player;
+            var players = world.EntityManager.GetBuffer<PlayerDeployment>(matchQuery.GetSingletonEntity(), true);
+            bool deployed = players[player].NextSlot > 0 || SoloSession.ControlsBothTeams && players[1 - player].NextSlot > 0;
+            int attacks = matchQuery.GetSingleton<ArenaEvents>().CompletedAttackPlayers;
+            Editor.UpdateHints(deployed, SoloSession.ControlsBothTeams ? attacks != 0 : (attacks & (1 << player)) != 0);
         }
 
         private static void ResetWorld(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode)

@@ -7,15 +7,6 @@ namespace Sprint2.Programming.Rules
 {
     public sealed partial class RuleEditor
     {
-        private void FirstUse(string feature, string message)
-        {
-            string key = "RuleEditor.Hint." + feature;
-            if (PlayerPrefs.HasKey(key)) return;
-            ShowFirstUse(message);
-            PlayerPrefs.SetInt(key, 1);
-            PlayerPrefs.Save();
-        }
-
         private void ShowFirstUse(string message)
         {
             Notify(message);
@@ -38,6 +29,7 @@ namespace Sprint2.Programming.Rules
 
         private void HideHint()
         {
+            activeTip = null;
             cursorHint = false;
             Hint.resizeTextForBestFit = true;
             Hint.fontSize = 14;

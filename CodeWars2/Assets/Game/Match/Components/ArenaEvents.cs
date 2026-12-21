@@ -10,5 +10,6 @@ namespace Sprint2.Match
         public uint Splashes;
         public uint RobotHits;
         public uint RobotLosses;
+        public int CompletedAttackPlayers;
     }
 }

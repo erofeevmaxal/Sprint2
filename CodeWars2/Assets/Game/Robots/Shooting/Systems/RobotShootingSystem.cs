@@ -1,5 +1,6 @@
 using Sprint2.Affiliation;
 using Sprint2.Equipment;
+using Sprint2.Match;
 using Sprint2.WorldObjects.Paint;
 using Unity.Collections;
 using Unity.Entities;
@@ -39,6 +40,10 @@ namespace Sprint2.Robots.Shooting
                 RobotAttackProjectiles.Fire(commands, EntityManager, entity, weapon, state,
                     color.ValueRO.Color, pose.ValueRO);
                 state.BurstLeft--;
+                if (state.BurstLeft == 0 && SystemAPI.TryGetSingletonRW<ArenaEvents>(out var events) &&
+                    EntityManager.HasComponent<RobotIdentity>(entity))
+                    events.ValueRW.CompletedAttackPlayers |= 1 << EntityManager.GetComponentData<RobotIdentity>(entity).Player;
+
                 state.NextBulletAt += state.BurstInterval;
             }
 

@@ -31,7 +31,11 @@ namespace Sprint2.Programming.Rules
         internal void ShowUpdate(bool visible)
         {
             if (updateAll && updateAll.gameObject.activeSelf != visible)
+            {
                 updateAll.gameObject.SetActive(visible);
+                if (visible) QueueHint(Tip.UpdateAll);
+                else CancelHint(Tip.UpdateAll);
+            }
         }
     }
 }

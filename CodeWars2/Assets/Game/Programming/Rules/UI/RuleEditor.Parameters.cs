@@ -28,6 +28,7 @@ namespace Sprint2.Programming.Rules
             void RefreshParameters()
             {
                 Changed();
+                ActionEdited(block);
                 Parameters(tiles[block].Rect, line, block, test);
             }
 

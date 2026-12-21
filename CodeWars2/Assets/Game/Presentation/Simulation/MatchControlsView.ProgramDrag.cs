@@ -153,6 +153,7 @@ namespace Sprint2.Presentation.Simulation
 
         private void ConfirmAssignment()
         {
+            Editor.ProgramAttached(assignedSlot);
             appliedAt = Time.unscaledTime;
             sounds?.AssignProgram();
         }
