@@ -69,14 +69,16 @@ namespace Sprint2.Robots.Navigation
                         remaining = gap;
                     }
                 }
-                if (request.PathId != 0 && WaitingForVertex(robot, executor.ValueRO.Player, request, pose.Position.xy))
-                {
-                    Hold(robot, route, position);
-                    continue;
-                }
-                if (remaining <= NavigateIntent.ArrivalTolerance)
+                if (remaining <= NavigateIntent.ArrivalTolerance ||
+                    AtCrowdedVertex(robot, executor.ValueRO.Player, request, pose.Position.xy, ((float3)destination).xy))
                 {
                     Finish(robot, progress, execution, "Прибыл");
+                    continue;
+                }
+                if (request.PathId != 0 && !request.AvoidObstacles &&
+                    WaitingForVertex(robot, executor.ValueRO.Player, request, pose.Position.xy))
+                {
+                    Hold(robot, route, position);
                     continue;
                 }
 
@@ -121,8 +123,9 @@ namespace Sprint2.Robots.Navigation
                 var offset = (float3)(waypoint - position);
                 offset.z = 0;
                 var motion = EntityManager.GetComponentData<RobotMotion>(robot);
+                float speedLimit = motion.Speed;
                 if (request.PathId != 0 && request.AvoidObstacles &&
-                    !SteerAroundRobots(robot, request.Target, pose.Position.xy, motion.Radius, ref offset))
+                    !SteerAroundRobots(robot, request.Target, pose.Position.xy, motion.Radius, ref offset, ref speedLimit))
                 {
                     Hold(robot, route, position);
                     continue;
@@ -140,11 +143,11 @@ namespace Sprint2.Robots.Navigation
                 route.Speed = Mathf.MoveTowards(route.Speed, desiredSpeed, motion.Speed / math.max(0.01f, motion.AccelerationTime) * dt);
                 EntityManager.SetComponentData(robot, new PhysicsVelocity
                 {
-                    Linear = math.normalizesafe(offset) * math.min(route.Speed, math.length(offset) / dt)
+                    Linear = math.normalizesafe(offset) * math.min(speedLimit, math.min(route.Speed, math.length(offset) / dt))
                 });
 
                 float travelled = Vector3.Distance(position, route.PreviousPosition);
-                route.StuckFor = route.Speed > 0.2f && travelled < 0.002f ? route.StuckFor + dt : 0;
+                route.StuckFor = math.min(speedLimit, route.Speed) > 0.2f && travelled < 0.002f ? route.StuckFor + dt : 0;
                 route.PreviousPosition = position;
                 if (!request.KeepPushing && route.StuckFor > 1)
                     Finish(robot, progress, execution, "Движение заблокировано");

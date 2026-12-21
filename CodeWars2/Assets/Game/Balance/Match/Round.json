@@ -7,8 +7,8 @@
   "ScoreIntervalSeconds": 8,
   "RoundDurationSeconds": 600,
   "CodingTimes": [
-    { "At": 10, "Seconds": 30, "LetterStep": 0.095, "TitleHold": 2, "CountStep": 1, "FightSeconds": 0.85 },
-    { "At": 420, "Seconds": 60, "LetterStep": 0.095, "TitleHold": 2, "CountStep": 1, "FightSeconds": 0.85 }
+    { "At": 10, "Seconds": 30, "TitleHold": 2.95, "CountStep": 1, "FightSeconds": 0.85 },
+    { "At": 420, "Seconds": 60, "TitleHold": 2.95, "CountStep": 1, "FightSeconds": 0.85 }
   ],
   "EnemyTerritoryDamagePerSecond": 20,
   "ProjectileLifetimeSeconds": 10,

@@ -36,8 +36,8 @@ public static class FirstUseChecks
                 hide.Invoke(editor, null);
                 if (box.gameObject.activeSelf || hint.fontSize != 14) throw new Exception("Restore " + tip);
             }
-            if (texts.Count != 10) throw new Exception("Missing tips");
-            return "OK: 10 unique tips, prefab bounds and tooltip restoration";
+            if (texts.Count != 11) throw new Exception("Missing tips");
+            return "OK: 11 unique tips, prefab bounds and tooltip restoration";
         }
         finally
         {

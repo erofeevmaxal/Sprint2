@@ -27,6 +27,7 @@ namespace Sprint2.Presentation.Simulation
         {
             sounds = GetComponent<MatchSounds>();
             Editor.ButtonClicked += sounds.ClickButton;
+            Editor.HintShown += sounds.PlayHint;
             Editor.BlockPlaced += sounds.PlaceBlock;
             Editor.MarkerDeleted += sounds.RemoveMarker;
             Editor.ProgramDeleted += RemoveProgram;
@@ -68,11 +69,20 @@ namespace Sprint2.Presentation.Simulation
         private void LateUpdate()
         {
             bool connected = Connect();
+            double elapsed = 0;
+            objectiveAge = ObjectiveDuration;
             if (connected && connectionError == null && Multiplayer.LanSession.Error == null)
             {
                 sounds.PlayArena(matchQuery.GetSingleton<ArenaEvents>());
-                coding = matchQuery.GetSingleton<RoundClock>().Coding;
-                sounds.Score(!Training.TrainingSession.Active && matchQuery.GetSingleton<MatchState>().Running, coding);
+                var clock = matchQuery.GetSingleton<RoundClock>();
+                elapsed = clock.Elapsed;
+                coding = clock.Coding;
+                var match = matchQuery.GetSingleton<MatchState>();
+                bool playing = match.Running && !Training.TrainingSession.Active;
+                sounds.Score(playing, coding);
+
+                if (playing && match.RoundNumber == 1 && !SoloSession.ControlsBothTeams)
+                    objectiveAge = (float)elapsed;
             }
             if (UpdateMatchMenu(connected)) return;
             bool finished = connected && matchQuery.GetSingleton<MatchState>().Finished;
@@ -84,12 +94,13 @@ namespace Sprint2.Presentation.Simulation
             if (!finished) UpdateDeployment();
             bool running = connected && matchQuery.GetSingleton<MatchState>().Running;
             Editor.ShowUpdate(running && HasOlderPrograms());
-            if (!running || Training.TrainingSession.Active) return;
+            if (!running || Training.TrainingSession.Active || objectiveAge < ObjectiveDuration) return;
 
             int player = matchQuery.GetSingleton<LocalMatchSettings>().Player;
             var players = world.EntityManager.GetBuffer<PlayerDeployment>(matchQuery.GetSingletonEntity(), true);
             bool deployed = players[player].NextSlot > 0 || SoloSession.ControlsBothTeams && players[1 - player].NextSlot > 0;
             int attacks = matchQuery.GetSingleton<ArenaEvents>().CompletedAttackPlayers;
+            if (elapsed >= 60 && !coding.Active) Editor.QueueHint(RuleEditor.Tip.Gates);
             Editor.UpdateHints(deployed, SoloSession.ControlsBothTeams ? attacks != 0 : (attacks & (1 << player)) != 0);
         }
 
@@ -104,6 +115,7 @@ namespace Sprint2.Presentation.Simulation
             if (sounds != null)
             {
                 Editor.ButtonClicked -= sounds.ClickButton;
+                Editor.HintShown -= sounds.PlayHint;
                 Editor.BlockPlaced -= sounds.PlaceBlock;
                 Editor.MarkerDeleted -= sounds.RemoveMarker;
             }

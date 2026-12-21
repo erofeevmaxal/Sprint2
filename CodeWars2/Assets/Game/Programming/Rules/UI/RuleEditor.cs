@@ -322,6 +322,7 @@ namespace Sprint2.Programming.Rules
 
         internal void Notify(string text)
         {
+            if (!HintBox.gameObject.activeSelf || Hint.text != text) HintShown?.Invoke();
             HideHint();
             HintBox.gameObject.SetActive(true);
             HintBox.GetComponent<Image>().color = Ink;

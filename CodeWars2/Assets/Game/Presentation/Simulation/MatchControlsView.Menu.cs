@@ -1,3 +1,4 @@
+using Sprint2.Presentation.Audio;
 using Sprint2.Multiplayer;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -31,7 +32,7 @@ namespace Sprint2.Presentation.Simulation
             bool press = mouse != null && mouse.leftButton.wasPressedThisFrame;
             Vector2 at = press ? mouse.position.ReadValue() : default;
             at.y = Screen.height - at.y;
-            if (keys?.f10Key.wasPressedThisFrame == true || matchMenu && press && MenuRow(24).Contains(at))
+            if (keys?.f10Key.wasPressedThisFrame == true || matchMenu && press && MenuRow(78).Contains(at))
             {
                 LanSession.Close();
                 SceneManager.sceneLoaded += ResetWorld;
@@ -40,7 +41,13 @@ namespace Sprint2.Presentation.Simulation
             }
             if (matchMenu)
             {
-                if (!lost && (keys?.escapeKey.wasPressedThisFrame == true || press && MenuRow(-20).Contains(at)))
+                if (press && !lost)
+                {
+                    AdjustVolume(SoundLevels.Music, -62, at);
+                    AdjustVolume(SoundLevels.Effects, -18, at);
+                }
+
+                if (!lost && (keys?.escapeKey.wasPressedThisFrame == true || press && MenuRow(34).Contains(at)))
                     matchMenu = false;
                 return true;
             }
@@ -63,18 +70,21 @@ namespace Sprint2.Presentation.Simulation
         private void DrawMatchMenu()
         {
             Plate(new Rect(0, 0, Screen.width, Screen.height), new Color(.015f,.03f,.08f,.75f), 0);
-            var panel = new Rect(Screen.width / 2f - 185, Screen.height / 2f - 94, 370, 188);
+            var panel = new Rect(Screen.width / 2f - 185, Screen.height / 2f - 134, 370, 268);
             Plate(panel, Navy, 15);
             bool lost = connectionError != null;
             GUI.Label(new Rect(panel.x, panel.y + 12, panel.width, 48),
                 lost ? connectionError : "МАТЧ ПРОДОЛЖАЕТСЯ", PriceLabel);
             if (!lost)
             {
-                Plate(MenuRow(-20), new Color(.09f,.38f,.46f), 7);
-                GUI.Label(MenuRow(-20), "Вернуться в матч", PriceLabel);
+                DrawVolume(SoundLevels.Music, -62);
+                DrawVolume(SoundLevels.Effects, -18);
+
+                Plate(MenuRow(34), new Color(.09f,.38f,.46f), 7);
+                GUI.Label(MenuRow(34), "Вернуться в матч", PriceLabel);
             }
-            Plate(MenuRow(24), new Color(.62f,.16f,.23f), 7);
-            GUI.Label(MenuRow(24), "Выйти в главное меню", PriceLabel);
+            Plate(MenuRow(78), new Color(.62f,.16f,.23f), 7);
+            GUI.Label(MenuRow(78), "Выйти в главное меню", PriceLabel);
         }
     }
 }

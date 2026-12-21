@@ -1,0 +1,3 @@
+Interface Sounds by Kenney (CC0)
+https://kenney.nl/assets/interface-sounds
+confirmation_002.ogg, select_001.ogg, confirmation_004.ogg, tick_002.ogg

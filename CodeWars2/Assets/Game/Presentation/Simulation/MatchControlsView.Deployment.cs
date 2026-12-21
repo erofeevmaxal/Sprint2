@@ -36,6 +36,9 @@ namespace Sprint2.Presentation.Simulation
             {
                 var arena = ScreenRect(arenaViewport);
                 if (coding.Active) DrawCodingTime(arena);
+                else if (objectiveAge < ObjectiveDuration)
+                    DrawHeadline(arena, ObjectiveTitle, objectiveAge, ObjectiveDuration, 800, 218, 76);
+
                 DrawMenuButton(arena);
             }
         }

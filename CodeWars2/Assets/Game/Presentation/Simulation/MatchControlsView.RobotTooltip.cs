@@ -10,6 +10,7 @@ namespace Sprint2.Presentation.Simulation
         private Rect robotTooltipAnchor;
         private Rect robotTooltipArena;
         private float robotHoverStarted;
+        private bool robotHintShown;
         private GUIStyle robotTooltipTitle;
         private GUIStyle robotTooltipText;
 
@@ -26,9 +27,16 @@ namespace Sprint2.Presentation.Simulation
             if (hoveredRobotKind != previousRobotKind)
             {
                 previousRobotKind = hoveredRobotKind;
+                robotHintShown = false;
                 robotHoverStarted = Time.unscaledTime;
             }
             if (!hoveredRobotKind.HasValue || Time.unscaledTime - robotHoverStarted < 0.35f) return;
+
+            if (!robotHintShown)
+            {
+                sounds.PlayHint();
+                robotHintShown = true;
+            }
 
             if (robotTooltipTitle == null)
             {

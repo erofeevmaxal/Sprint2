@@ -34,8 +34,8 @@ public static class Fixes11Checks
         var root = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Prefabs/ProgrammingShell.prefab");
         var sound = root.GetComponent<MatchSounds>();
         Check(sound.Music && sound.Music != sound.GetComponent<AudioSource>() && sound.Music.loop &&
-            sound.Codingtime && sound.Fight && sound.Three && sound.Two && sound.One && sound.LetterImpact &&
-            sound.BattleLoop && math.abs(sound.CodingLoop.length - 60) < .02f, "Music and voice references");
+            sound.Codingtime && sound.Fight && sound.Countdown && root.GetComponent<MatchControlsView>().CodingFont &&
+            sound.BattleLoop && math.abs(sound.CodingLoop.length - 60) < .02f, "Music, cue and font references");
         var hud = root.GetComponent<MatchControlsView>().HudMaterial;
         Check(hud && hud.passCount == 2 && !ShaderUtil.ShaderHasError(hud.shader), "HUD shader");
         var turtle = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Match/Prefabs/Turtle.prefab");

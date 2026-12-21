@@ -7,7 +7,7 @@ namespace Sprint2.Programming.Rules
     {
         internal enum Tip
         {
-            Deploy, Rotate, Editor, Marker, Attach, Attack, AttackTypes, Signal, UpdateAll, SecondLine
+            Deploy, Rotate, Editor, Marker, Attach, Attack, AttackTypes, Signal, UpdateAll, SecondLine, Gates
         }
 
         private readonly List<Tip> pendingTips = new();
@@ -25,6 +25,7 @@ namespace Sprint2.Programming.Rules
             Tip.AttackTypes => "У каждого робота свой вид атаки. Наведи курсор на карточку робота на панели, чтобы узнать, как он атакует.",
             Tip.Signal => "Чтобы роботы реагировали на определённый сигнал, добавь в программу условие «Сигнал» и выбери его цвет.",
             Tip.UpdateAll => "Нажми «Обновить у всех роботов», чтобы обновить программу у всех твоих роботов на арене, которые используют её старую версию.",
+            Tip.Gates => "Жёлтые стены на арене — это ворота. Чтобы повернуть их, ударь по ним Толкателем.",
             Tip.SecondLine => "Робот проверяет условия сверху вниз и выполняет первую подходящую строку. Если выше стоит «Всегда», до этой строки он не дойдёт.",
             _ => string.Empty
         };
@@ -70,6 +71,8 @@ namespace Sprint2.Programming.Rules
             if (Panel.gameObject.activeInHierarchy) QueueHint(Tip.Editor);
             else CancelHint(Tip.Editor);
 
+            if (activeTip == Tip.Editor) PointToEditor();
+
             if (attacked)
             {
                 CancelHint(Tip.Attack);
@@ -83,6 +86,7 @@ namespace Sprint2.Programming.Rules
             pendingTips.RemoveAt(0);
             ShowFirstUse(Message(tip));
             activeTip = tip;
+            if (tip == Tip.Editor) PointToEditor();
             seenTips.Add(tip);
             PlayerPrefs.SetInt("RuleEditor.Hint." + tip, 1);
             PlayerPrefs.Save();

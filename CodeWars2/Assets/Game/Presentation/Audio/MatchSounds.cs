@@ -7,6 +7,7 @@ namespace Sprint2.Presentation.Audio
     public sealed partial class MatchSounds : MonoBehaviour
     {
         [Header("Controls")]
+        public AudioClip HintPopup;
         public AudioClip Click;
         public AudioClip Card;
         public AudioClip Block;
@@ -35,7 +36,26 @@ namespace Sprint2.Presentation.Audio
         private float nextSplash;
         private float nextHit;
 
-        private void Awake() => source = GetComponent<AudioSource>();
+        private void Awake()
+        {
+            source = GetComponent<AudioSource>();
+            ApplyVolume();
+        }
+
+        internal void ApplyVolume()
+        {
+            source.volume = SoundLevels.Effects.Gain;
+            Music.volume = Mathf.Min(Music.volume, SoundLevels.Music.Gain * .24f);
+        }
+
+        private float nextHint;
+
+        internal void PlayHint()
+        {
+            if (Time.unscaledTime < nextHint) return;
+            nextHint = Time.unscaledTime + .2f;
+            source.PlayOneShot(HintPopup, .42f);
+        }
 
         internal void SelectCard() => source.PlayOneShot(Card, 0.83f);
         internal void ClickButton()

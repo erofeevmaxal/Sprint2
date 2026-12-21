@@ -460,6 +460,7 @@ MonoBehaviour:
   - {fileID: 2800000, guid: 84b36204e37240a7b90f72b72c70ed74, type: 3}
   - {fileID: 2800000, guid: 6cb95647d91d4abe976cad46b6912778, type: 3}
   - {fileID: 2800000, guid: 274fea0841a14c7f910be72adb28683e, type: 3}
+  CodingFont: {fileID: 12800000, guid: 776fabdb03944dd3bb9d1b3f88896d08, type: 3}
   RobotPortraits:
   - {fileID: 2800000, guid: 59753d9eaa50482a9a6330081e555588, type: 3}
   - {fileID: 2800000, guid: 2f9a3b31ffc64a36b09ab27536381207, type: 3}
@@ -675,12 +676,10 @@ MonoBehaviour:
   Music: {fileID: 4118391278004096174}
   BattleLoop: {fileID: 8300000, guid: 199d51e52fc428c757be6e4c9dbe133d, type: 3}
   CodingLoop: {fileID: 8300000, guid: 6cd17602211b4085dba25aa03b55c760, type: 3}
-  Codingtime: {fileID: 8300000, guid: 53841d0b24d2ff4a1dad8df851aed804, type: 3}
-  LetterImpact: {fileID: 8300000, guid: 8d0d1e0dc5e02a49ca7c5adfba818a8d, type: 3}
-  Three: {fileID: 8300000, guid: 361f8021b9cb9f0c681ae97a6db3aa71, type: 3}
-  Two: {fileID: 8300000, guid: 1904a3112db08982e91932ad7aaa131c, type: 3}
-  One: {fileID: 8300000, guid: eea611ea2564b8eef098c6e9d0ef6022, type: 3}
-  Fight: {fileID: 8300000, guid: aa431e6d12ea7eba7e9c44c2d35f2678, type: 3}
+  HintPopup: {fileID: 8300000, guid: 25860d1ac49b49c0bcb887921880371b, type: 3}
+  Codingtime: {fileID: 8300000, guid: 4065e62ea6a64a3b90728dda1a4915f5, type: 3}
+  Countdown: {fileID: 8300000, guid: aae85a8ae5154b88a360952e5b305271, type: 3}
+  Fight: {fileID: 8300000, guid: f6516208bc3248fa98dc5cd68655e226, type: 3}
   Click: {fileID: 8300000, guid: 93adff18e69f4fbabe8464d0c5ca875c, type: 3}
   Card: {fileID: 8300000, guid: a3d9ca4f7c36f8d0e349f07d52a542b5, type: 3}
   Block: {fileID: 8300000, guid: e6f279f60d51da87c9efaf57d6ee1755, type: 3}

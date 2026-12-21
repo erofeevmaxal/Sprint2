@@ -8,7 +8,6 @@ namespace Sprint2.Match
     {
         public float At;
         public float Seconds;
-        public float LetterStep;
         public float TitleHold;
         public float CountStep;
         public float FightSeconds;

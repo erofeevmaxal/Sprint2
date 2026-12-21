@@ -37,6 +37,7 @@ namespace Sprint2.Presentation.Menu
         private void Awake()
         {
             var click = GetComponent<AudioSource>();
+            BindVolume(click);
             foreach (var button in GetComponentsInChildren<Button>(true))
                 button.onClick.AddListener(click.Play);
 

@@ -7,10 +7,15 @@ namespace Sprint2.Programming.Rules
 {
     public sealed partial class RuleEditor
     {
+        public Image HintPointer;
+        internal event Action HintShown;
+
+        private static readonly Color HintColor = new Color32(214, 200, 159, 255);
+
         private void ShowFirstUse(string message)
         {
             Notify(message);
-            HintBox.GetComponent<Image>().color = new Color32(255, 225, 40, 255);
+            HintBox.GetComponent<Image>().color = HintColor;
             Hint.color = Ink;
             float width = Mathf.Min(520, Root.rect.width - 32);
             Hint.resizeTextForBestFit = false;
@@ -24,11 +29,35 @@ namespace Sprint2.Programming.Rules
             hideHint = Time.unscaledTime + 10;
         }
 
+        private void PointToEditor()
+        {
+            float right = Panel.anchoredPosition.x + Panel.rect.width;
+            bool beside = right + 26 + HintBox.rect.width <= Root.rect.width;
+            var pointer = HintPointer.rectTransform;
+            pointer.anchorMin = pointer.anchorMax = new Vector2(0, 1);
+            if (beside)
+            {
+                HintBox.anchoredPosition = new Vector2(right + 18, Panel.anchoredPosition.y);
+                pointer.anchoredPosition = new Vector2(0, -42);
+            }
+            else
+            {
+                PlaceBelow(HintBox, Panel, HintBox.rect.width, HintBox.rect.height, 18);
+                bool above = HintBox.anchoredPosition.y > Panel.anchoredPosition.y;
+                float center = Panel.anchoredPosition.x + Panel.rect.width / 2 - HintBox.anchoredPosition.x;
+                pointer.anchoredPosition = new Vector2(Mathf.Clamp(center, 24, HintBox.rect.width - 24),
+                    above ? -HintBox.rect.height : 0);
+            }
+            HintPointer.color = HintColor;
+            HintPointer.gameObject.SetActive(true);
+        }
+
         private bool cursorHint;
         private RectTransform HintBox => (RectTransform)Hint.transform.parent;
 
         private void HideHint()
         {
+            HintPointer.gameObject.SetActive(false);
             activeTip = null;
             cursorHint = false;
             Hint.resizeTextForBestFit = true;
@@ -45,7 +74,8 @@ namespace Sprint2.Programming.Rules
                 if (dragging || Busy || MenuOpen || HintBox.gameObject.activeSelf && !float.IsPositiveInfinity(hideHint)) return;
                 cursorHint = b == Copy || b == Paste || b == Clear;
                 HintBox.SetAsLastSibling();
-                HintBox.GetComponent<Image>().color = Gold;
+                HintShown?.Invoke();
+                HintBox.GetComponent<Image>().color = HintColor;
                 Hint.color = Ink;
                 Hint.fontStyle = FontStyle.Bold;
                 Hint.text = value();

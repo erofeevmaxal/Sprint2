@@ -53,7 +53,7 @@ namespace Sprint2.Editor
 
         private static void Main(StartMenuView menu)
         {
-            var panel = Rect("MainPanel", menu.transform, new Vector2(440, 235), Vector2.zero);
+            var panel = Rect("MainPanel", menu.transform, new Vector2(440, 235), new Vector2(0, 56));
             menu.MainPanel = panel.gameObject;
             Label("Title", panel, "Paints", 64, new Vector2(440, 82), new Vector2(0, 76), Ink);
 
@@ -67,6 +67,19 @@ namespace Sprint2.Editor
                 new Vector2(0, -97), Accent, AccentInk, false);
             menu.TutorialButton = Button("Tutorial", panel, "Обучение", new Vector2(440, 44),
                 new Vector2(0, -160), Panel, Ink);
+
+            menu.MusicDown = Button("MusicDown", panel, "−", new Vector2(40, 40),
+                new Vector2(-200, -216), Panel, Ink);
+            menu.MusicLevel = Label("MusicLevel", panel, "Музыка  100%", 15, new Vector2(132, 40),
+                new Vector2(-112, -216), Ink);
+            menu.MusicUp = Button("MusicUp", panel, "+", new Vector2(40, 40),
+                new Vector2(-24, -216), Panel, Ink);
+            menu.EffectsDown = Button("EffectsDown", panel, "−", new Vector2(40, 40),
+                new Vector2(24, -216), Panel, Ink);
+            menu.EffectsLevel = Label("EffectsLevel", panel, "Эффекты  100%", 15, new Vector2(132, 40),
+                new Vector2(112, -216), Ink);
+            menu.EffectsUp = Button("EffectsUp", panel, "+", new Vector2(40, 40),
+                new Vector2(200, -216), Panel, Ink);
         }
 
         private static void Connection(StartMenuView menu)
