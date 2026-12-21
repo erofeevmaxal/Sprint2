@@ -4,15 +4,15 @@
   "AccelerationTime": 0.2,
   "BrakingTime": 0.2,
   "TurnSpeed": 80,
-  "Health": 190,
+  "Health": 250,
   "Mass": 10,
   "AttackCost": 1,
-  "AttackCooldown": 14,
+  "AttackCooldown": 0.1,
   "MaxPaint": 2,
-  "AttackRecharge": 2,
+  "PaintPerSecond": 0.05,
   "AttackDamage": 8,
   "AttackSpreadDegrees": 13,
   "AttackSpreadPairs": 1,
   "ShieldRadius": 3.6,
-  "ShieldSeconds": 7
+  "ShieldSeconds": 5
 }

@@ -9,7 +9,7 @@
   "AttackCost": 1,
   "AttackCooldown": 0.16,
   "MaxPaint": 10,
-  "AttackRecharge": 1,
+  "PaintPerSecond": 1,
   "AttackDamage": 10,
   "Healing": 20,
   "ProjectileSpeedMultiplier": 0.65,

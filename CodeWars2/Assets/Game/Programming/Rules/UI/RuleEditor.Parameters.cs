@@ -180,7 +180,7 @@ namespace Sprint2.Programming.Rules
             }
 
             bool moveAmount = kind == Move && !block.PathMove && (!block.ForwardMove || block.WholePath);
-            if (!Foundation && !block.OwnDeath && (block.Sight || block.RobotFilter || moveAmount || kind is Retreat or AtPoint or Wait ||
+            if (!Foundation && block.Target != RuleTarget.Self && (block.Sight || block.RobotFilter || moveAmount || kind is Retreat or AtPoint or Wait ||
                 kind == SendSignal && block.Mode == SignalMode.Timed))
             {
                 if (block.Sight)
@@ -279,6 +279,7 @@ namespace Sprint2.Programming.Rules
             void Selected()
             {
                 block.FreeNearby = anchor;
+                if (block.Kind == Health && block.Target == RuleTarget.Self) block.Amount = 0;
                 if (block.OwnDeath)
                 {
                     block.Amount = 0;
@@ -314,7 +315,7 @@ namespace Sprint2.Programming.Rules
                 }));
             Choice(block.RobotFilter ? "Любой" : "Любой робот", RuleTarget.Any);
             Choice(block.RobotFilter ? "Чужой" : block.Sight ? "Чужой робот" : "Ближайший враг", RuleTarget.Enemy);
-            Choice(block.RobotFilter ? "Свой" : block.Sight ? "Свой робот" : "Ближайший союзник", RuleTarget.Ally);
+            Choice(block.Kind == Health ? "Союзник" : block.RobotFilter ? "Свой" : block.Sight ? "Свой робот" : "Ближайший союзник", RuleTarget.Ally);
             if (line.Allows(block, RuleTarget.Point, book)) options.AddRange(PointOptions(block, false, Selected));
             return options.ToArray();
         }

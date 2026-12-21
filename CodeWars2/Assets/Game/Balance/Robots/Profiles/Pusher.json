@@ -11,6 +11,6 @@
   "AttackCost": 0.5,
   "AttackCooldown": 0.5,
   "MaxPaint": 4,
-  "AttackRecharge": 2,
+  "PaintPerSecond": 2,
   "StunSeconds": 3
 }

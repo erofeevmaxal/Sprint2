@@ -12,7 +12,7 @@ namespace Sprint2.Balance
         public float TurnSpeed = 180f;
         public float Health = 100f;
         public float Mass = 1f;
-        public float AttackRecharge = 20f;
+        public float PaintPerSecond = 20f;
         public float AttackCost = 4f;
         public float AttackCooldown = 0.5f;
         public float AttackDamage = 10f;

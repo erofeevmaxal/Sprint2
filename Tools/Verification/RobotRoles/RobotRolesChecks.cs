@@ -69,7 +69,7 @@ public static class RobotRolesChecks
         em.SetComponentData(robot, new RobotAttack
         {
             Kind = kind, Cost = stats.AttackCost, Cooldown = stats.AttackCooldown, MaxPaint = stats.MaxPaint,
-            Paint = stats.MaxPaint, Recharge = stats.AttackRecharge, Healing = stats.Healing,
+            Paint = stats.MaxPaint, Recharge = stats.PaintPerSecond, Healing = stats.Healing,
             BurstCount = stats.BurstCount, BurstInterval = stats.BurstInterval, SpreadPairs = stats.AttackSpreadPairs,
             SpreadDegrees = stats.AttackSpreadDegrees, StunSeconds = stats.StunSeconds, ShieldSeconds = stats.ShieldSeconds,
             Damage = stats.AttackDamage, DamageMultiplier = 1, ProjectileScale = stats.AttackProjectileScale

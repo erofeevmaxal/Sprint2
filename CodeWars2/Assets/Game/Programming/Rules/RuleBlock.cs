@@ -122,7 +122,7 @@ namespace Sprint2.Programming.Rules
 
         public bool CanTarget(RuleTarget target, RuleBlock condition, RuleBook book, bool hasSignal = false)
         {
-            if (Kind == BlockKind.Died && target == RuleTarget.Self) return true;
+            if (target == RuleTarget.Self && Kind is BlockKind.Died or BlockKind.Health) return true;
             if (Sight || RobotFilter) return target is RuleTarget.Enemy or RuleTarget.Ally or RuleTarget.Any or RuleTarget.Point;
             if (!HasTarget && Kind != BlockKind.SendSignal) return false;
 

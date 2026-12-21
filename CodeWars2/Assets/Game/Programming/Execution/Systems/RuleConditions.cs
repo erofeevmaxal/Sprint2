@@ -92,6 +92,12 @@ namespace Sprint2.Programming.Execution
                         ? gap : math.distance(Position(robot), Position(target));
                     return distance <= test.Amount + NavigateIntent.ArrivalTolerance;
                 case BlockKind.Health:
+                    if (test.Target == RuleTarget.Self)
+                    {
+                        target = robot;
+                        return MatchesHealth(test, robot);
+                    }
+
                     float radius = test.Amount == 0 ? float.PositiveInfinity : test.Amount;
                     if (test.Target != RuleTarget.Point)
                         target = Nearest(robot, test.Target, radius, health: test);

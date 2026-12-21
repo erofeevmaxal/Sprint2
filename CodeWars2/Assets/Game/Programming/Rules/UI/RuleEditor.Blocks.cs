@@ -38,6 +38,7 @@ namespace Sprint2.Programming.Rules
             RuleTarget.Path => "По пути",
             RuleTarget.Point => compact ? Mark(block.Point) : PointName(block.Point),
             RuleTarget.Enemy => block.RobotFilter ? "Чужой" : compact ? "Враг" : block.Sight ? "Чужой робот" : "Ближайший враг",
+            RuleTarget.Ally when block.Kind == Health => "Союзник",
             RuleTarget.Ally => compact || block.RobotFilter ? "Свой" : block.Sight ? "Свой робот" : "Ближайший союзник",
             RuleTarget.Any => compact || block.RobotFilter ? "Любой" : "Любой робот",
             RuleTarget.Signal => compact ? "Сигнал" : "Цель из сигнала",

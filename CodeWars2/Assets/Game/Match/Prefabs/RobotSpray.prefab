@@ -61,7 +61,7 @@ MonoBehaviour:
     TurnSpeed: 180
     Health: 95
     Mass: 1
-    AttackRecharge: 30
+    PaintPerSecond: 30
     AttackCost: 30
     AttackCooldown: 1
     AttackDamage: 10

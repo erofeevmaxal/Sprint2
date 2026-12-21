@@ -54,7 +54,7 @@ namespace Sprint2.Robots
                     BlockedAt = double.NegativeInfinity,
                     Paint = balance.MaxPaint,
                     MaxPaint = balance.MaxPaint,
-                    Recharge = balance.AttackRecharge,
+                    Recharge = balance.PaintPerSecond,
                     Cost = balance.AttackCost,
                     Cooldown = balance.AttackCooldown,
                     Damage = balance.AttackDamage,

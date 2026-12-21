@@ -57,6 +57,17 @@ public static class RobotRulesChecks
         test.Amount = 2;
         Check(!(bool)matches.Invoke(runner, args), "Strict two thirds");
 
+        test.SetTarget(RuleTarget.Self);
+        test.HealthSixths = 6;
+        Check(test.Valid(book, null), "Self health is a valid condition");
+        Check((bool)matches.Invoke(runner, args) && (Entity)args[3] == self, "Self below 100%");
+
+        manager.SetComponentData(self, new CombatHealth { Current = 90, Maximum = 90 });
+        Check(!(bool)matches.Invoke(runner, args), "Full health ignores injured neighbors");
+        test.AboveHealth = true;
+        test.HealthSixths = 5;
+        Check((bool)matches.Invoke(runner, args), "Self above five sixths");
+
         CheckRemote(world, runner, self);
         return "Health, distance, LAN markers and signals OK";
     }
