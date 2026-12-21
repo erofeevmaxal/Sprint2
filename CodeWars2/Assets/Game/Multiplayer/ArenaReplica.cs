@@ -87,8 +87,11 @@ namespace Sprint2.Multiplayer
             }
 
             WriteRobots(w);
-            WriteEffects<PaintProjectile>(w);
+            WriteEffects<PaintProjectile>(w, shotIds);
             WriteEffects<PaintSplash>(w);
+            if (shotIds.Count == 0) return;
+            w.Write((byte)1);
+            foreach (long id in shotIds) w.Write(id);
         }
 
         internal void ReadClock(BinaryReader r)
@@ -100,11 +103,18 @@ namespace Sprint2.Multiplayer
 
         internal void Read(BinaryReader r)
         {
-            offset = world.Time.ElapsedTime - r.ReadDouble();
+            double time = r.ReadDouble();
+            offset = world.Time.ElapsedTime - time;
             var state = r.Take<MatchState>();
-            if (state.RoundNumber != Get<MatchState>(match).RoundNumber) ClearRobots();
+            var previous = Get<MatchState>(match);
+            bool newRound = state.RoundNumber != previous.RoundNumber;
+            if (newRound) ClearRobots();
+            bool wasCoding = Get<RoundClock>(match).Coding.Active;
             manager.SetComponentData(match, state);
             ReadClock(r);
+            bool coding = Get<RoundClock>(match).Coding.Active;
+            incoming = timeline.Push(time, world.Time.ElapsedTime,
+                newRound || coding || wasCoding || state.Running != previous.Running || state.Finished != previous.Finished);
             manager.SetComponentData(match, r.Take<RoundResult>());
             var events = r.Take<ArenaEvents>();
             runner.DeathSignals.Clear();
@@ -141,11 +151,7 @@ namespace Sprint2.Multiplayer
             foreach (var (id, e) in objects)
             {
                 if (r.ReadInt32() != id) throw new InvalidDataException();
-                var pose = r.Take<LocalTransform>();
-                manager.SetComponentData(e, pose);
-                if (manager.HasBuffer<WallShapeTriangle>(e))
-                    WallGeometrySystem.UpdateFootprint(pose, manager.GetBuffer<WallShapeTriangle>(e, true),
-                        manager.GetBuffer<Arena.ArenaWallTriangle>(e));
+                incoming.Poses[e] = r.Take<LocalTransform>();
                 if (manager.HasComponent<WallPaint>(e))
                 {
                     var paint = r.Take<WallPaint>();
@@ -156,8 +162,9 @@ namespace Sprint2.Multiplayer
             }
 
             ReadRobots(r);
-            ReadEffects(r, bullets, bulletPrefab, false);
-            ReadEffects(r, splashes, splashPrefab, true);
+            ReadEffects(r, incoming.Bullets);
+            ReadEffects(r, incoming.Splashes);
+            ReadShotIds(r);
             manager.SetComponentData(match, events);
         }
 

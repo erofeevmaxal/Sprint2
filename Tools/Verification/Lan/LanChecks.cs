@@ -9,6 +9,10 @@ using UnityEngine;
 using UnityEditor.SceneManagement;
 using Sprint2.WorldObjects.Walls;
 using Sprint2.Arena;
+using Unity.Mathematics;
+using Unity.Transforms;
+using Sprint2.Affiliation;
+using Sprint2.WorldObjects.Paint;
 
 public static class LanChecks
 {
@@ -53,7 +57,7 @@ public static class LanChecks
                 .Where(x => x.Rotates).Select(x => x.ObjectId)).ToArray();
         if (ids.Length == 0 || ids.Distinct().Count() != ids.Length || ids.Contains(0))
             throw new Exception("Wall IDs " + string.Join(",", ids));
-        return "RPC, reverse packet delivery, order, component stream, snapshots, coding clock and wall IDs OK: " + ids.Length;
+        return "RPC, reverse delivery, orders, snapshots, coding clock, interpolation, shot identity and wall IDs OK: " + ids.Length;
     }
 
     private static void CheckSnapshots(Type replica)
@@ -63,7 +67,10 @@ public static class LanChecks
         world.GetOrCreateSystemManaged<Sprint2.Composition.RobotSimulationGroup>();
         world.GetOrCreateSystemManaged<Sprint2.Programming.Execution.ProgramExecutorSystem>();
         var match = em.CreateEntity(typeof(MatchState), typeof(RoundClock), typeof(ArenaEvents), typeof(RoundResult));
-        var projectile = em.CreateEntity(typeof(Prefab), typeof(Sprint2.WorldObjects.Paint.PaintProjectile));
+        var projectile = em.CreateEntity(typeof(Prefab), typeof(PaintProjectile), typeof(LocalTransform), typeof(ColorAffiliation));
+        var wall = em.CreateEntity(typeof(Sprint2.WorldObjects.Selection.ObjectReferenceId), typeof(LocalTransform));
+        em.SetComponentData(wall, new Sprint2.WorldObjects.Selection.ObjectReferenceId { Value = 1 });
+        em.SetComponentData(wall, LocalTransform.Identity);
         var robot = em.CreateEntity(typeof(Prefab), typeof(Sprint2.Robots.Shooting.RobotWeapon));
         em.SetComponentData(robot, new Sprint2.Robots.Shooting.RobotWeapon { BulletPrefab = projectile });
         em.AddBuffer<RobotRosterEntry>(match).Add(new RobotRosterEntry { Prefab = robot });
@@ -91,6 +98,69 @@ public static class LanChecks
                 em.GetComponentData<Sprint2.Arena.Cells.CellOwner>(cell).Value != Sprint2.Arena.Cells.TerritoryOwner.Red)
                 throw new Exception("Frame " + i);
         }
+
+        void SetTime(double time) => world.SetTime(new Unity.Core.TimeData(time, 0.016f));
+        LocalTransform Pose(float x, float degrees) => LocalTransform.FromPositionRotation(
+            new float3(x, 0, 0), quaternion.RotateZ(math.radians(degrees)));
+
+        byte[] Save(double time, LocalTransform pose)
+        {
+            SetTime(time);
+            em.SetComponentData(wall, pose);
+            buffer.SetLength(0);
+            replica.GetMethod("Write", flags).Invoke(arena, new object[] { writer });
+            return buffer.ToArray();
+        }
+
+        void Receive(double time, byte[] bytes)
+        {
+            SetTime(time);
+            using var input = new BinaryReader(new MemoryStream(bytes));
+            replica.GetMethod("Read", flags).Invoke(arena, new object[] { input });
+            if (input.BaseStream.Position != bytes.Length) throw new Exception("Unread snapshot bytes");
+        }
+
+        void Render(double time, float expected)
+        {
+            SetTime(time);
+            replica.GetMethod("Interpolate", flags).Invoke(arena, null);
+            float x = em.GetComponentData<LocalTransform>(wall).Position.x;
+            if (math.abs(x - expected) > 0.002f) throw new Exception($"Wall at {time}: {x} vs {expected}");
+        }
+
+        em.SetComponentData(match, default(RoundClock));
+        var first = em.Instantiate(projectile);
+        var second = em.Instantiate(projectile);
+        em.SetComponentData(first, Pose(50, 0));
+        em.SetComponentData(second, Pose(10, 0));
+        var start = Save(1, Pose(0, 170));
+        em.DestroyEntity(first);
+        em.SetComponentData(second, Pose(12, 0));
+        var end = Save(1.08, Pose(2, -170));
+        em.DestroyEntity(second);
+        em.SetComponentData(match, new MatchState { RoundNumber = 2 });
+        var nextRound = Save(1.16, Pose(100, 0));
+        em.SetComponentData(match, default(MatchState));
+
+        Receive(11, start);
+        Render(11, 0);
+        Receive(11.095, end);
+        Render(11.1408, 1);
+        if (math.abs(em.GetComponentData<LocalTransform>(wall).Rotation.value.w) > 0.001f)
+            throw new Exception("Rotation took the long path");
+        using var shots = em.CreateEntityQuery(typeof(PaintProjectile), typeof(LocalTransform));
+        using var poses = shots.ToComponentDataArray<LocalTransform>(Unity.Collections.Allocator.Temp);
+        if (poses.Length != 2 || !poses.ToArray().Any(p => math.abs(p.Position.x - 11) < 0.002f))
+            throw new Exception("Shot order changed");
+        Render(11.3, 2);
+        if (shots.CalculateEntityCount() != 1) throw new Exception("Shot lifetime");
+        Receive(11.31, nextRound);
+        Render(11.31, 100);
+        if (shots.CalculateEntityCount() != 0) throw new Exception("Stale round shots");
+
+        Receive(12, start.Take(start.Length - 17).ToArray());
+        Render(12, 0);
+        if (shots.CalculateEntityCount() != 2) throw new Exception("Legacy snapshot");
     }
 
     private static void PacketRoundTrip<T, TKind>() where T : unmanaged, IComponentData

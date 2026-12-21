@@ -64,13 +64,14 @@ namespace Sprint2.Multiplayer
                     e = world.GetExistingSystemManaged<DeploymentSystem>().CreateRobot(prefab,
                         identity.Player, identity.Slot, pose.Position.xy, 0);
                     robots.Add(key, e);
+                    manager.SetComponentData(e, pose);
                 }
                 attack.ShieldUntil += offset;
                 attack.BlockedAt += offset;
                 attack.StunnedUntil += offset;
                 attack.ReboundUntil += offset;
                 manager.SetComponentData(e, attack);
-                manager.SetComponentData(e, pose);
+                incoming.Poses[e] = pose;
                 ReadHealth(r, e);
                 var executor = Get<ProgramExecutor>(e);
                 executor.ProgramSlot = r.ReadInt32();
@@ -91,36 +92,38 @@ namespace Sprint2.Multiplayer
             }
         }
 
-        private void WriteEffects<T>(BinaryWriter w) where T : unmanaged, IComponentData
+        private readonly List<long> shotIds = new();
+
+        private void WriteEffects<T>(BinaryWriter w, List<long> ids = null) where T : unmanaged, IComponentData
         {
             using var query = manager.CreateEntityQuery(typeof(T), typeof(LocalTransform), typeof(ColorAffiliation));
             using var effects = query.ToEntityArray(Allocator.Temp);
+            ids?.Clear();
             w.Write(effects.Length);
             foreach (var e in effects)
             {
                 w.Put(Get<LocalTransform>(e));
                 w.Put(Get<ColorAffiliation>(e));
+                ids?.Add(((long)e.Version << 32) | (uint)e.Index);
             }
         }
 
-        private void ReadEffects(BinaryReader r, List<Entity> pool, Entity prefab, bool splash)
+        private static void ReadEffects(BinaryReader r, List<(LocalTransform, ColorAffiliation)> effects)
         {
             int count = r.ReadInt32();
-            while (pool.Count > count)
-            {
-                manager.DestroyEntity(pool[^1]);
-                pool.RemoveAt(pool.Count - 1);
-            }
             for (int i = 0; i < count; i++)
+                effects.Add((r.Take<LocalTransform>(), r.Take<ColorAffiliation>()));
+        }
+
+        private void ReadShotIds(BinaryReader r)
+        {
+            // Older hosts end the snapshot after splashes. Never match shots by query order.
+            if (incoming.Bullets.Count == 0 || r.BaseStream.ReadByte() == -1) return;
+            foreach (var bullet in incoming.Bullets)
             {
-                if (i == pool.Count)
-                {
-                    var e = manager.Instantiate(prefab);
-                    if (splash) manager.AddComponent<ColorAffiliation>(e);
-                    pool.Add(e);
-                }
-                manager.SetComponentData(pool[i], r.Take<LocalTransform>());
-                manager.SetComponentData(pool[i], r.Take<ColorAffiliation>());
+                long id = r.ReadInt64();
+                incoming.BulletIds.Add(id);
+                incoming.BulletPoses.Add(id, bullet.Pose);
             }
         }
     }

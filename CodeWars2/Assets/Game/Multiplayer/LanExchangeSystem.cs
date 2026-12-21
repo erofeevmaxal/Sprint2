@@ -89,7 +89,13 @@ namespace Sprint2.Multiplayer
                 orders = new RemoteOrders(World);
                 if (LanSession.Client) Send(Message.Ready);
             }
-            if (!LanSession.Host || !ready) return;
+            if (LanSession.Client)
+            {
+                arena.Interpolate();
+                return;
+            }
+
+            if (!ready) return;
             World.GetExistingSystemManaged<RobotSimulationGroup>().Enabled = true;
             if (SystemAPI.Time.ElapsedTime < nextFrame || outstanding >= 2) return;
             var clock = EntityManager.GetComponentData<RoundClock>(match);
