@@ -1,5 +1,6 @@
 using Sprint2.Arena;
 using Sprint2.WorldObjects;
+using Sprint2.WorldObjects.Combat;
 using Sprint2.Programming.Rules;
 using Sprint2.Robots;
 using Sprint2.Robots.Navigation;
@@ -75,6 +76,9 @@ namespace Sprint2.Programming.Execution
             {
                 case BlockKind.Always:
                     return true;
+                case BlockKind.Zone:
+                    return EntityManager.HasComponent<CombatHealth>(robot) &&
+                        EntityManager.GetComponentData<CombatHealth>(robot).OnEnemyTerritory != test.OwnZone;
                 case BlockKind.Paint:
                     return EntityManager.HasComponent<RobotAttack>(robot) &&
                         MatchesPaint(test.Paint, EntityManager.GetComponentData<RobotAttack>(robot));
@@ -87,6 +91,16 @@ namespace Sprint2.Programming.Execution
                     float distance = TargetContactDistance.TryGetApproach(EntityManager, robot, target, out _, out float gap)
                         ? gap : math.distance(Position(robot), Position(target));
                     return distance <= test.Amount + NavigateIntent.ArrivalTolerance;
+                case BlockKind.Health:
+                    float radius = test.Amount == 0 ? float.PositiveInfinity : test.Amount;
+                    if (test.Target != RuleTarget.Point)
+                        target = Nearest(robot, test.Target, radius, health: test);
+                    else
+                    {
+                        target = book.Find(test.Point).Bound;
+                        return MatchesHealth(test, target) && math.distance(Position(robot), Position(target)) <= radius;
+                    }
+                    return target != Entity.Null;
                 case BlockKind.Enemy:
                 case BlockKind.Nearby:
                     float minimum = test.MinimumDistance ? test.Amount : 0;
@@ -119,8 +133,18 @@ namespace Sprint2.Programming.Execution
 
         private float2 Position(Entity entity) => EntityManager.GetComponentData<LocalTransform>(entity).Position.xy;
 
+        private bool MatchesHealth(RuleBlock test, Entity item)
+        {
+            if (!EntityManager.HasComponent<CombatHealth>(item)) return false;
+            var health = EntityManager.GetComponentData<CombatHealth>(item);
+            if (health.Current <= 0 || health.Maximum <= 0) return false;
+
+            float threshold = health.Maximum * test.HealthSixths / 6f;
+            return test.AboveHealth ? health.Current > threshold : health.Current < threshold;
+        }
+
         private Entity Nearest(Entity robot, RuleTarget kind, float radius = float.PositiveInfinity, bool visible = false,
-            float minimum = 0)
+            float minimum = 0, RuleBlock health = null)
         {
             var origin = Position(robot);
             int player = EntityManager.GetComponentData<RobotIdentity>(robot).Player;
@@ -133,6 +157,8 @@ namespace Sprint2.Programming.Execution
                 if (item == robot) continue;
                 bool ally = EntityManager.GetComponentData<RobotIdentity>(item).Player == player;
                 if (kind != RuleTarget.Any && ally != (kind == RuleTarget.Ally)) continue;
+
+                if (health != null && !MatchesHealth(health, item)) continue;
 
                 var point = Position(item);
                 float distance = math.distancesq(origin, point);

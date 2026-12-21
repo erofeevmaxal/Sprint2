@@ -80,7 +80,7 @@ try {
         Copy-Item -LiteralPath $scriptFile -Destination $copiedScript -Force
     }
     $editorScriptPath = '../' + $copiedScript.Substring($artifactsPath.Length + 1).Replace('\', '/')
-    $json = & unity --non-interactive --format json run $copyPath --timeout $TimeoutSeconds --log-file $logPath --no-tail --command run_script -- --file $editorScriptPath --entry $Entry
+    $json = & unity --non-interactive --format json run $copyPath --timeout $TimeoutSeconds --log-file $logPath --no-tail --command run_script -- --file $editorScriptPath --entry $Entry --timeout_ms 900000
     $scriptExit = $LASTEXITCODE
     Write-Output $json
     if ($scriptExit -ne 0) { exit $scriptExit }

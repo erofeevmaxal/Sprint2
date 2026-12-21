@@ -132,6 +132,8 @@ namespace Sprint2.Programming.Rules
 
         private bool TrainingChoice(BlockKind kind, bool condition)
         {
+            if (!training) return kind != BlockKind.Explore;
+            if (kind == BlockKind.Zone) return false;
             if (InCourse) return CourseChoice(kind);
             if (!Foundation) return true;
             var stage = TrainingSession.Stage;

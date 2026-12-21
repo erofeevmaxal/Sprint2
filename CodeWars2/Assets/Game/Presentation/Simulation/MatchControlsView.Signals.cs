@@ -50,7 +50,7 @@ namespace Sprint2.Presentation.Simulation
                     bool enabled = !runner.SignalOn(player, color);
                     if (Multiplayer.LanSession.Client)
                         Multiplayer.LanSession.Exchange.Submit(new Multiplayer.PlayerOrder
-                            { Action = Multiplayer.ActionType.Signal, Index = i, On = enabled });
+                            { Action = Multiplayer.ActionType.Signal, Index = i });
                     else runner.SetSignal(player, color, enabled);
                     if (SoloSession.ControlsBothTeams) runner.SetSignal(1 - player, color, enabled);
                     if (enabled) sounds.GiveSignal(manual: true);

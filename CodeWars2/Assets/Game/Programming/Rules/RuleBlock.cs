@@ -7,7 +7,7 @@ namespace Sprint2.Programming.Rules
     {
         Empty = 0, Enemy = 1, Nearby = 2, AtPoint = 4, Always = 5,
         Move = 6, Retreat = 7, Patrol = 8, Explore = 9, Stop = 10, Shoot = 11, Wait = 13,
-        Turn = 14, SendSignal = 15, Signal = 16, Damaged = 17, Died = 18, Paint = 19
+        Turn = 14, SendSignal = 15, Signal = 16, Damaged = 17, Died = 18, Paint = 19, Health = 20, Zone = 21
     }
 
     public enum RuleTarget
@@ -25,8 +25,8 @@ namespace Sprint2.Programming.Rules
     {
         internal static readonly BlockKind[] Tests =
         {
-            BlockKind.Enemy, BlockKind.Signal, BlockKind.Damaged, BlockKind.Died, BlockKind.AtPoint,
-            BlockKind.Paint, BlockKind.Always
+            BlockKind.Enemy, BlockKind.Signal, BlockKind.Damaged, BlockKind.Died, BlockKind.Health, BlockKind.AtPoint,
+            BlockKind.Paint, BlockKind.Zone, BlockKind.Always
         };
         internal static readonly BlockKind[] Actions =
         {
@@ -41,6 +41,7 @@ namespace Sprint2.Programming.Rules
         public int Amount;
         public bool MinimumDistance;
         public ExploreArea Area;
+        public bool OwnZone;
         public bool WholePath;
         public bool Direct;
         public bool FreeNearby;
@@ -48,6 +49,9 @@ namespace Sprint2.Programming.Rules
         public TurnDirection Direction;
         public bool RelativeTurn;
         public PaintTest Paint;
+        // Fractions use sixths so both halves and thirds are exact.
+        public int HealthSixths = 4;
+        public bool AboveHealth;
         public SignalColor Signal;
         public SignalMode Mode;
 
@@ -58,16 +62,17 @@ namespace Sprint2.Programming.Rules
             if (kind == BlockKind.SendSignal) Mode = SignalMode.Pulse;
             Target = kind switch
             {
+                BlockKind.Move or BlockKind.Shoot when condition?.Kind == BlockKind.Health => RuleTarget.Condition,
                 BlockKind.Move => RuleTarget.Point,
                 BlockKind.Patrol => RuleTarget.Path,
                 BlockKind.Shoot => RuleTarget.Forward,
-                BlockKind.Damaged or BlockKind.Died => RuleTarget.Ally,
-                BlockKind.Turn when condition?.Kind == BlockKind.Damaged => RuleTarget.Condition,
+                BlockKind.Damaged or BlockKind.Died or BlockKind.Health => RuleTarget.Ally,
+                BlockKind.Turn when condition?.Kind is BlockKind.Damaged or BlockKind.Health => RuleTarget.Condition,
                 BlockKind.Turn or BlockKind.Retreat when condition?.Sight == true => RuleTarget.Condition,
                 _ => RuleTarget.Enemy
             };
 
-            if (book != null && kind is BlockKind.Move or BlockKind.AtPoint)
+            if (book != null && (kind == BlockKind.Move && Target == RuleTarget.Point || kind == BlockKind.AtPoint))
                 Point = book.DefaultMarker?.Id ?? 0;
             if (book != null && kind == BlockKind.Patrol)
                 Point = book.Points.Find(book.ValidPath)?.Id ?? 0;
@@ -101,6 +106,7 @@ namespace Sprint2.Programming.Rules
             Point = point;
         }
 
+        public bool RobotFilter => CombatEvent || Kind == BlockKind.Health;
         public bool CombatEvent => Kind is BlockKind.Damaged or BlockKind.Died;
         public bool OwnDeath => Kind == BlockKind.Died && Target == RuleTarget.Self;
         public bool Sight => Kind is BlockKind.Enemy or BlockKind.Nearby;
@@ -109,7 +115,7 @@ namespace Sprint2.Programming.Rules
             (Point != 0 || Target is RuleTarget.Condition or RuleTarget.ConditionPosition or RuleTarget.Signal or RuleTarget.SelfPosition);
         public bool UsesSignal => (HasTarget || SendsData) && Target == RuleTarget.Signal;
         public bool NeedsPoint => PathMove || Kind == BlockKind.AtPoint || SendsData && Point != 0 ||
-            (Sight || CombatEvent || HasTarget) && Target == RuleTarget.Point;
+            (Sight || RobotFilter || HasTarget) && Target == RuleTarget.Point;
         public bool Uses(int id) => NeedsPoint && Point == id || PathMove && End == id;
 
         public bool Supported(bool test) => test && Sight || Array.IndexOf(test ? Tests : Actions, Kind) >= 0;
@@ -117,13 +123,13 @@ namespace Sprint2.Programming.Rules
         public bool CanTarget(RuleTarget target, RuleBlock condition, RuleBook book, bool hasSignal = false)
         {
             if (Kind == BlockKind.Died && target == RuleTarget.Self) return true;
-            if (Sight || CombatEvent) return target is RuleTarget.Enemy or RuleTarget.Ally or RuleTarget.Any or RuleTarget.Point;
+            if (Sight || RobotFilter) return target is RuleTarget.Enemy or RuleTarget.Ally or RuleTarget.Any or RuleTarget.Point;
             if (!HasTarget && Kind != BlockKind.SendSignal) return false;
 
             if (target == RuleTarget.Signal) return hasSignal || condition is { Kind: BlockKind.Signal, SignalOff: false };
             if (target is RuleTarget.Condition or RuleTarget.ConditionPosition)
             {
-                if (condition?.Kind == BlockKind.Damaged) return target == RuleTarget.Condition;
+                if (condition?.Kind is BlockKind.Damaged or BlockKind.Health) return target == RuleTarget.Condition;
                 if (condition == null || !condition.Sight && condition.Kind != BlockKind.AtPoint) return false;
                 if (condition.Sight && condition.Target != RuleTarget.Point) return target == RuleTarget.Condition;
 
@@ -146,16 +152,17 @@ namespace Sprint2.Programming.Rules
         public bool Valid(RuleBook book, RuleBlock condition, bool hasSignal = false)
         {
             if (!Supported(condition == null)) return false;
+            if (Kind == BlockKind.Health && (HealthSixths is < 1 or > 6 || Amount is < 0 or > 20)) return false;
             if (DirectionTurn && (uint)Direction > (uint)TurnDirection.UpLeft) return false;
             if (FreeNearby && (Kind != BlockKind.Move || ForwardMove || PathMove || Amount is < 1 or > 20)) return false;
-            if ((HasTarget || Sight || CombatEvent || SendsData && Point == 0) &&
+            if ((HasTarget || Sight || RobotFilter || SendsData && Point == 0) &&
                 !CanTarget(Target, condition, book, hasSignal)) return false;
             if ((ForwardMove && WholePath || Kind == BlockKind.SendSignal && Mode == SignalMode.Timed) && Amount <= 0) return false;
             if (!NeedsPoint) return true;
 
             var point = book.Find(Point);
             if (point == null) return false;
-            if (Kind == BlockKind.Died) return point.IsRobot;
+            if (Kind is BlockKind.Died or BlockKind.Health) return point.IsRobot;
             if (Kind == BlockKind.Damaged) return point.IsObject;
             if (!PathMove) return !point.IsPath;
             if (End != 0) return End != Point && !point.IsPath && book.Find(End) is { IsPath: false };

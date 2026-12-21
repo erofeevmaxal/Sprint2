@@ -22,6 +22,17 @@ namespace Sprint2.Editor
 
         internal static void BuildPlayer(BuildTarget target, string path, BuildOptions options = BuildOptions.None)
         {
+            // Entities packs SubScene resources for the active editor target.
+            if (EditorUserBuildSettings.activeBuildTarget != target)
+            {
+                if (UnityEngine.Application.isBatchMode)
+                    throw new BuildFailedException($"Start Unity with -buildTarget {target} to build ECS content.");
+
+                if (!EditorUserBuildSettings.SwitchActiveBuildTarget(BuildTargetGroup.Standalone, target)
+                    || EditorUserBuildSettings.activeBuildTarget != target)
+                    throw new BuildFailedException($"Could not activate {target} for ECS content.");
+            }
+
             Directory.CreateDirectory(Path.GetDirectoryName(path));
 
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions

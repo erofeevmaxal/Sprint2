@@ -26,6 +26,7 @@ namespace Sprint2.Programming.Rules
                     Path(length * 0.55f - 7, 16, length * 0.55f, 10, length * 0.55f - 7, 4);
                     break;
                 case "Turn": Path(3, 3, 3, 10, 7, 15, 17, 15); Path(12, 20, 17, 15, 12, 10); break;
+                case "Health": Path(7, 2, 13, 2, 13, 7, 18, 7, 18, 13, 13, 13, 13, 18, 7, 18, 7, 13, 2, 13, 2, 7, 7, 7, 7, 2); break;
                 case "Damaged":
                     Path(1, 10, 5, 10, 8, 18, 12, 2, 15, 10, 19, 10); break;
                 case "Died":
@@ -49,6 +50,7 @@ namespace Sprint2.Programming.Rules
                 case "Patrol":
                     Path(2, 12, 2, 15, 17, 15, 13, 19); Path(18, 8, 18, 5, 3, 5, 7, 1); break;
                 case "Explore": Ring(8, 12, 6); Path(12, 8, 18, 2); break;
+                case "Zone": Path(4, 1, 4, 18, 17, 18, 14, 13, 17, 8, 4, 8); break;
                 case "Stop": Path(4, 4, 4, 16, 16, 16, 16, 4, 4, 4); break;
                 case "Copy": Path(2, 6, 2, 19, 14, 19); Path(6, 1, 6, 15, 18, 15, 18, 1, 6, 1); break;
                 case "Paste": Path(6, 16, 3, 16, 3, 1, 17, 1, 17, 16, 14, 16);

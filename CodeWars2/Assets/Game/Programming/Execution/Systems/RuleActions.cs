@@ -139,9 +139,14 @@ namespace Sprint2.Programming.Execution
             return Dispatch.Yield;
         }
 
-        private bool KeepMoving(ProgramExecution execution, Entity robot, RuleBlock block, bool finished) =>
-            block.WholePath && !finished ||
-            FirstMatch(execution.RulesProgram, execution, robot, false, out _, out _, out _) == execution.ActiveLine;
+        private bool KeepMoving(ProgramExecution execution, Entity robot, RuleBlock block, bool finished)
+        {
+            if (block.WholePath && !finished) return true;
+            var line = FirstMatch(execution.RulesProgram, execution, robot, false, out var target, out _, out _);
+            if (line != execution.ActiveLine) return false;
+            return line?.Predicate.Kind != BlockKind.Health || block.Target != RuleTarget.Condition ||
+                target == execution.ConditionTarget;
+        }
 
         private void TrackDrive(ProgramExecution execution, Entity entity, Entity robot)
         {

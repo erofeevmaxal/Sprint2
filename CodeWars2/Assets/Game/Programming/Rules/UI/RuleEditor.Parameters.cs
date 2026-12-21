@@ -68,10 +68,10 @@ namespace Sprint2.Programming.Rules
                     FieldRow(block.FreeNearby ? "Вокруг" : "Куда", TargetLabel(line, block),
                         TargetOptions(line, block, RefreshParameters, block.FreeNearby), !line.ValidAction(block, book));
             }
-            else if (block.HasTarget || block.Sight && !Foundation || block.CombatEvent)
+            else if (block.HasTarget || block.Sight && !Foundation || block.RobotFilter)
             {
                 string value = line.Allows(block, block.Target, book) ? TargetLabel(line, block) : "Выберите объект или позицию";
-                string field = block.CombatEvent ? "Кто" : block.Sight ? "Кого" : TargetField(kind);
+                string field = block.RobotFilter ? "Кто" : block.Sight ? "Кого" : TargetField(kind);
                 FieldRow(field, block.FreeNearby ? "Свободное место рядом" : value,
                     TargetOptions(line, block, RefreshParameters),
                     !block.FreeNearby && !block.PathMove && block.NeedsPoint && book.Find(block.Point) == null);
@@ -158,8 +158,29 @@ namespace Sprint2.Programming.Rules
                 });
             }
 
+            if (kind == Zone)
+                FieldRow("Зона", block.OwnZone ? "Моя" : "Чужая", new (string, Action)[]
+                {
+                    ("Моя", () => { block.OwnZone = true; RefreshParameters(); }),
+                    ("Чужая", () => { block.OwnZone = false; RefreshParameters(); })
+                });
+
+            if (kind == Health)
+            {
+                FieldRow("Здоровье", block.AboveHealth ? "Больше" : "Меньше", new (string, Action)[]
+                {
+                    ("Меньше", () => { block.AboveHealth = false; RefreshParameters(); }),
+                    ("Больше", () => { block.AboveHealth = true; RefreshParameters(); })
+                });
+                FieldRow("Доля", HealthLevels[block.HealthSixths - 1], Choices(HealthLevels, i =>
+                {
+                    block.HealthSixths = i + 1;
+                    RefreshParameters();
+                }));
+            }
+
             bool moveAmount = kind == Move && !block.PathMove && (!block.ForwardMove || block.WholePath);
-            if (!Foundation && !block.OwnDeath && (block.Sight || block.CombatEvent || moveAmount || kind is Retreat or AtPoint or Wait ||
+            if (!Foundation && !block.OwnDeath && (block.Sight || block.RobotFilter || moveAmount || kind is Retreat or AtPoint or Wait ||
                 kind == SendSignal && block.Mode == SignalMode.Timed))
             {
                 if (block.Sight)
@@ -173,15 +194,15 @@ namespace Sprint2.Programming.Rules
                 {
                     Move when block.ForwardMove => "Секунды",
                     Wait or SendSignal => "Секунды",
-                    Damaged or Died => "Где",
+                    Damaged or Died or Health => "Где",
                     AtPoint or Enemy or Nearby => "Радиус",
                     _ => "Дистанция"
                 };
                 string Value(int amount) => block.ForwardMove || kind is Wait or SendSignal ? amount.ToString()
-                    : block.CombatEvent ? amount == 0 ? "Где угодно" : $"В радиусе {amount} кл."
+                    : block.RobotFilter ? amount == 0 ? "Где угодно" : $"В радиусе {amount} кл."
                     : block.Sight && amount == 0 ? "Без ограничения" : $"{amount} кл.";
                 var values = new List<(string, Action)>();
-                int minimum = kind == Move && !block.ForwardMove && !block.FreeNearby || block.Sight || block.CombatEvent ? 0 : 1;
+                int minimum = kind == Move && !block.ForwardMove && !block.FreeNearby || block.Sight || block.RobotFilter ? 0 : 1;
                 for (int i = minimum; i <= 20; i++)
                 {
                     int value = i;
@@ -250,6 +271,8 @@ namespace Sprint2.Programming.Rules
             _ => null
         };
 
+        private static readonly string[] HealthLevels = { "1/6", "1/3", "1/2", "2/3", "5/6", "100%" };
+
         private (string, Action)[] TargetOptions(RuleLine line, RuleBlock block, Action done, bool anchor = false)
         {
             var options = new List<(string, Action)>();
@@ -289,9 +312,9 @@ namespace Sprint2.Programming.Rules
                     }
                     Selected();
                 }));
-            Choice(block.CombatEvent ? "Любой" : "Любой робот", RuleTarget.Any);
-            Choice(block.CombatEvent ? "Чужой" : block.Sight ? "Чужой робот" : "Ближайший враг", RuleTarget.Enemy);
-            Choice(block.CombatEvent ? "Свой" : block.Sight ? "Свой робот" : "Ближайший союзник", RuleTarget.Ally);
+            Choice(block.RobotFilter ? "Любой" : "Любой робот", RuleTarget.Any);
+            Choice(block.RobotFilter ? "Чужой" : block.Sight ? "Чужой робот" : "Ближайший враг", RuleTarget.Enemy);
+            Choice(block.RobotFilter ? "Свой" : block.Sight ? "Свой робот" : "Ближайший союзник", RuleTarget.Ally);
             if (line.Allows(block, RuleTarget.Point, book)) options.AddRange(PointOptions(block, false, Selected));
             return options.ToArray();
         }

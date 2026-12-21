@@ -12,9 +12,9 @@ namespace Sprint2.Programming.Rules
         {
             Enemy or Nearby => "Вижу", Signal => "Сигнал", SendSignal => "Дать сигнал",
             Damaged => "Получил урон", Died => "Робот умер",
-            Paint => "Запас краски",
+            Paint => "Запас краски", Health => "Здоровье",
             AtPoint => "У метки", Always => "Всегда", Move => "Ехать", Retreat => "Отступать",
-            Explore => "Исследовать", Stop => "Стоп",
+            Zone => "Зона", Explore => "Исследовать", Stop => "Стоп",
             Turn => "Повернуться",
             Shoot => "Стрелять", Wait => "Ждать", _ => "Заменить блок"
         };
@@ -24,6 +24,7 @@ namespace Sprint2.Programming.Rules
         private static string ConditionName(RuleBlock test) => test.Kind switch
         {
             Damaged => "Получивший урон",
+            Health => "Робот из условия",
             Enemy or Nearby => "Увиденный",
             _ => "Объект условия"
         };
@@ -36,9 +37,9 @@ namespace Sprint2.Programming.Rules
             RuleTarget.Direction => compact ? (block.RelativeTurn ? "Робот" : "Карта") : DirectionLabel,
             RuleTarget.Path => "По пути",
             RuleTarget.Point => compact ? Mark(block.Point) : PointName(block.Point),
-            RuleTarget.Enemy => block.CombatEvent ? "Чужой" : compact ? "Враг" : block.Sight ? "Чужой робот" : "Ближайший враг",
-            RuleTarget.Ally => compact || block.CombatEvent ? "Свой" : block.Sight ? "Свой робот" : "Ближайший союзник",
-            RuleTarget.Any => compact || block.CombatEvent ? "Любой" : "Любой робот",
+            RuleTarget.Enemy => block.RobotFilter ? "Чужой" : compact ? "Враг" : block.Sight ? "Чужой робот" : "Ближайший враг",
+            RuleTarget.Ally => compact || block.RobotFilter ? "Свой" : block.Sight ? "Свой робот" : "Ближайший союзник",
+            RuleTarget.Any => compact || block.RobotFilter ? "Любой" : "Любой робот",
             RuleTarget.Signal => compact ? "Сигнал" : "Цель из сигнала",
             RuleTarget.ConditionPosition => compact ? "Позиц." : "Позиция условия",
             RuleTarget.Condition => compact && line.Predicate.Kind == Damaged ? "Ранен" : ConditionName(line.Predicate),
@@ -49,6 +50,8 @@ namespace Sprint2.Programming.Rules
 
         private string Caption(RuleLine line, RuleBlock block) => block.Kind switch
         {
+            Health => TargetLabel(line, block, true) + (block.Amount > 0 ? $" ≤{block.Amount}" : "")
+                + (block.AboveHealth ? "\n>" : "\n<") + HealthLevels[block.HealthSixths - 1],
             Damaged or Died => TargetLabel(line, block, true),
             Enemy or Nearby => TargetLabel(line, block, true) + (block.Amount > 0 ? (block.MinimumDistance ? " ≥" : " ≤") + block.Amount : ""),
             Signal => block.SignalSwitched ? "Перекл." : block.SignalOff ? "Выкл" : "Горит",
@@ -66,6 +69,7 @@ namespace Sprint2.Programming.Rules
             Move when block.ForwardMove => block.WholePath ? "↑ " + block.Amount + " с" : "Вперёд",
             Wait => block.Amount + " с", Stop => "Стоп",
             Explore => block.Area == ExploreArea.All ? "Карта" : block.Area == ExploreArea.Own ? "Своя" : "Чужая",
+            Zone => block.OwnZone ? "Моя" : "Чужая",
             _ => TargetLabel(line, block, true)
         };
 
@@ -90,6 +94,14 @@ namespace Sprint2.Programming.Rules
                 tile.Caption.rectTransform.sizeDelta = new Vector2(44, 17);
                 tile.Caption.rectTransform.anchoredPosition = new Vector2(0, -12);
                 tile.Caption.fontSize = 12;
+                if (block.Kind == Health)
+                {
+                    tile.Icon.rectTransform.sizeDelta = new Vector2(14, 14);
+                    tile.Icon.rectTransform.anchoredPosition = new Vector2(0, 14);
+                    tile.Caption.rectTransform.sizeDelta = new Vector2(44, 27);
+                    tile.Caption.rectTransform.anchoredPosition = new Vector2(0, -7);
+                    tile.Caption.resizeTextMaxSize = 10;
+                }
                 if (valid && block.NeedsPoint) tile.Caption.color = Gold;
             }
             if (FocusRowButton(Current.Lines.IndexOf(line), test ? -1 : line.Actions.IndexOf(block), WorkshopPart.Kind))

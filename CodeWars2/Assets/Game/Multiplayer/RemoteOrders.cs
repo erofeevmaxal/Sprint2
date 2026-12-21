@@ -23,7 +23,6 @@ namespace Sprint2.Multiplayer
         public int Round, Index, Slot = -1;
         public int2 Cell;
         public float Angle;
-        public bool On;
         public string Program;
         public List<Waypoint> Points;
     }
@@ -44,7 +43,7 @@ namespace Sprint2.Multiplayer
             if (order.Action == ActionType.Signal)
             {
                 if (order.Index is >= 0 and < 6)
-                    world.GetExistingSystemManaged<ProgramExecutorSystem>().SetSignal(1, (SignalColor)order.Index, order.On);
+                    world.GetExistingSystemManaged<ProgramExecutorSystem>().ToggleSignal(1, (SignalColor)order.Index);
                 return;
             }
             if (order.Action == ActionType.Remove)
@@ -56,13 +55,20 @@ namespace Sprint2.Multiplayer
             var manager = world.EntityManager;
             using var query = manager.CreateEntityQuery(typeof(ObjectReferenceId));
             using var entities = query.ToEntityArray(Allocator.Temp);
-            if (order.Points != null)
+            if (order.Action == ActionType.Markers || order.Slot >= 0)
             {
-                var old = book.Points;
-                book.Points = new List<Waypoint>();
+                // Only an explicit marker edit can remove targets used by running programs.
+                if (order.Action == ActionType.Markers)
+                    book.Points.RemoveAll(p => !order.Points.Exists(next => next.Id == p.Id && next.ObjectId == p.ObjectId));
                 foreach (var point in order.Points)
                 {
-                    var current = old.Find(p => p.Id == point.Id && p.ObjectId == point.ObjectId) ?? point;
+                    var current = book.Find(point.Id);
+                    if (current == null || current.ObjectId != point.ObjectId)
+                    {
+                        if (current != null) book.Points.Remove(current);
+                        current = point;
+                        book.Points.Add(current);
+                    }
                     current.Position = point.Position;
                     current.Vertices = point.Vertices;
                     if (current.IsObject)
@@ -72,7 +78,6 @@ namespace Sprint2.Multiplayer
                                 current.Bound = e;
                                 break;
                             }
-                    book.Points.Add(current);
                 }
             }
             if (order.Action == ActionType.Markers) return;

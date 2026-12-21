@@ -31,19 +31,19 @@ namespace Sprint2.Programming.Rules
             {
                 if (end) block.End = marker.Id;
                 else if (pathStart) block.Point = marker.Id;
-                else if (block.HasTarget || block.Sight || block.CombatEvent || block.Kind == BlockKind.SendSignal)
+                else if (block.HasTarget || block.Sight || block.RobotFilter || block.Kind == BlockKind.SendSignal)
                     block.SetTarget(RuleTarget.Point, marker.Id);
                 else block.Point = marker.Id;
                 done();
             }
 
             foreach (var marker in book.Points)
-                if (!marker.IsPath && (!block.CombatEvent || marker.IsObject) &&
-                    (block.Kind != BlockKind.Died || marker.IsRobot) && (!Foundation || marker == TrainingTargetPoint))
+                if (!marker.IsPath && (!block.RobotFilter || marker.IsObject) &&
+                    (block.Kind is not (BlockKind.Died or BlockKind.Health) || marker.IsRobot) && (!Foundation || marker == TrainingTargetPoint))
                     options.Add((PointName(marker.Id), () => Assign(marker)));
 
             if (Foundation) return options.ToArray();
-            if (!block.CombatEvent) options.Add(("+ Позиция на карте", () => Pick(false)));
+            if (!block.RobotFilter) options.Add(("+ Позиция на карте", () => Pick(false)));
             options.Add(("+ Объект на карте", () => Pick(true)));
             return options.ToArray();
 
@@ -52,7 +52,7 @@ namespace Sprint2.Programming.Rules
                 Dismiss();
                 placePoint = Assign;
                 pickObject = onObject;
-                pickRobot = block.Kind == BlockKind.Died;
+                pickRobot = block.Kind is BlockKind.Died or BlockKind.Health;
                 Visibility();
                 Notify(pickRobot ? "Выберите робота на поле · Esc для отмены" :
                     onObject ? "Выберите объект на поле · Esc для отмены" : "Укажите позицию · Esc для отмены");
