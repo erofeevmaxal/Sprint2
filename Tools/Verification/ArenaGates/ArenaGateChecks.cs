@@ -79,9 +79,9 @@ public static class ArenaGateChecks
             Check(parts.Any(e => math.distance(em.GetComponentData<LocalTransform>(e).Position.xy,
                 new float2(7.3f, -0.45f) * side) < 0.001f), "Cross wall");
             Check(turns.Any(e => math.distance(em.GetComponentData<LocalTransform>(e).Position.xy,
-                new float2(10.6f, -7.94f) * side) < 0.001f), "Vertical gate");
+                new float2(10.6f, -7.94f) * side) < 0.001f), "North/south gate");
         }
-        Check(turns.Count(e => em.GetComponentData<PivotGate>(e).Horizontal) == 2, "Two cross gates");
+        Check(turns.Count(e => em.GetComponentData<PivotGate>(e).Horizontal) == 2, "Two horizontal gates");
         int area = CheckTerritory(world);
         CheckClearance(em, parts, turns, figures);
         foreach (var gate in turns)
@@ -158,12 +158,13 @@ public static class ArenaGateChecks
             bool cross = state.Horizontal;
             float sign = initial.Position.x < 0 ? 1 : -1;
             var lane = initial.Position.xy + (cross ? new float2(-3.45f, 0) : new float2(0, 3.45f)) * sign;
-            if (!cross)
+            foreach (int side in new[] { -1, 1 })
             {
-                state.Push(new float2(0.7f, -2) * sign, new float2(-1, 0) * sign);
-                Check(!state.Horizontal && state.RemainingAngle == 0, "Outside push opened gate");
-                state.Push(new float2(-0.7f, -2) * sign, new float2(1, 0) * sign);
-                Check(!state.Horizontal && state.RemainingAngle == 0, "Gate swung through stop");
+                var test = state;
+                test.Push(cross ? new float2(2, 0) : new float2(0, 2),
+                    cross ? new float2(0, side) : new float2(-side, 0));
+                Check(test.Horizontal != cross && test.RemainingAngle == side * math.PIHALF,
+                    "Gate must turn in either direction");
             }
             Check(Placement(deployment, lane) == "Blocked", "Closed gate allowed placement");
             for (int i = 0; i < 2; i++)
@@ -192,7 +193,7 @@ public static class ArenaGateChecks
                 time += 2;
             }
         }
-        return $"PASS: 6 paintable blocks (width {2 * halfBlock:F4}), 6 walls, 4 gates open and close, both stops work. {area} cells per team.";
+        return $"PASS: 6 paintable blocks (width {2 * halfBlock:F4}), 6 walls, 4 gates open and close, both directions work. {area} cells per team.";
     }
 
     private static int CheckTerritory(World world)

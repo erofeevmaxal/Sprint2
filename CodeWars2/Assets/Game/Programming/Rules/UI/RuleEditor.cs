@@ -87,6 +87,7 @@ namespace Sprint2.Programming.Rules
             });
             Bind(Clear, "Clear", "Очистить программу", () =>
                 Confirm(Clear.Rect, "Очистить программу?", () => { Current.Lines.Clear(); Changed(); }));
+            if (!training) CreateUpdateButton();
             Paste.interactable = false;
             if (Foundation)
             {
@@ -237,6 +238,7 @@ namespace Sprint2.Programming.Rules
             Dismiss();
             HideHint();
             Title.SetTextWithoutNotify(Current.Name);
+            selectedVersion = Current.Version;
             DrawTabs();
             DrawRows();
             Visibility();
@@ -320,7 +322,7 @@ namespace Sprint2.Programming.Rules
 
         internal void Notify(string text)
         {
-            cursorHint = false;
+            HideHint();
             HintBox.gameObject.SetActive(true);
             HintBox.GetComponent<Image>().color = Ink;
             Hint.color = Color.white;

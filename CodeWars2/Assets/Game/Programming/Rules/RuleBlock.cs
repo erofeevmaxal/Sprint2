@@ -14,8 +14,9 @@ namespace Sprint2.Programming.Rules
     {
         Enemy = 0, Ally = 1, Condition = 4, Point = 5, Forward = 6, Any = 7,
         SignalPosition = 8, SignalObject = 9, Signal = 10, ConditionPosition = 11, SelfPosition = 12, Path = 13,
-        Self = 14
+        Self = 14, Direction = 15
     }
+    public enum TurnDirection { Up, UpRight, Right, DownRight, Down, DownLeft, Left, UpLeft }
     public enum ExploreArea { All, Own, Enemy }
     public enum PaintTest { Empty, Full, BelowHalf, AboveHalf }
 
@@ -44,6 +45,8 @@ namespace Sprint2.Programming.Rules
         public bool Direct;
         public bool FreeNearby;
         public bool OnlyIfEnoughPaint;
+        public TurnDirection Direction;
+        public bool RelativeTurn;
         public PaintTest Paint;
         public SignalColor Signal;
         public SignalMode Mode;
@@ -82,6 +85,8 @@ namespace Sprint2.Programming.Rules
         public bool SignalSwitched => Kind == BlockKind.Signal && Mode == SignalMode.Switched;
         public bool PathMove => Kind == BlockKind.Move && Target == RuleTarget.Path;
         public bool ForwardMove => Kind == BlockKind.Move && Target == RuleTarget.Forward;
+        public bool DirectionTurn => Kind == BlockKind.Turn && Target == RuleTarget.Direction;
+        public int TurnDegrees => ((int)Direction > 4 ? (int)Direction - 8 : (int)Direction) * 45;
 
         public void SetTarget(RuleTarget target, int point = 0)
         {
@@ -133,6 +138,7 @@ namespace Sprint2.Programming.Rules
                 RuleTarget.Ally => true,
                 RuleTarget.Forward => Kind is BlockKind.Shoot or BlockKind.Move,
                 RuleTarget.Path => Kind == BlockKind.Move,
+                RuleTarget.Direction => Kind == BlockKind.Turn,
                 _ => false
             };
         }
@@ -140,6 +146,7 @@ namespace Sprint2.Programming.Rules
         public bool Valid(RuleBook book, RuleBlock condition, bool hasSignal = false)
         {
             if (!Supported(condition == null)) return false;
+            if (DirectionTurn && (uint)Direction > (uint)TurnDirection.UpLeft) return false;
             if (FreeNearby && (Kind != BlockKind.Move || ForwardMove || PathMove || Amount is < 1 or > 20)) return false;
             if ((HasTarget || Sight || CombatEvent || SendsData && Point == 0) &&
                 !CanTarget(Target, condition, book, hasSignal)) return false;

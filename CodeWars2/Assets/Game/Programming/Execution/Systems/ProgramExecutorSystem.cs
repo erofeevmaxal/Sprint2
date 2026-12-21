@@ -42,7 +42,7 @@ namespace Sprint2.Programming.Execution
                 if (EntityManager.HasComponent<RobotAttack>(robot))
                 {
                     var attack = EntityManager.GetComponentData<RobotAttack>(robot);
-                    if (attack.StunnedUntil > now || attack.ReboundUntil > now) continue;
+                    if (attack.StunnedUntil > now) continue;
                 }
                 if (!double.IsNegativeInfinity(execution.LostAt) || execution.RulesProgram?.Lines.Count == 0) continue;
                 if (execution.RulesProgram != null)
@@ -172,6 +172,7 @@ namespace Sprint2.Programming.Execution
                     Request(execution, entity);
                     return Dispatch.Yield;
                 case TurnCommand turn:
+                    execution.LastRuleStep = turn;
                     float degrees = turn.Degrees;
                     if (turn.Absolute)
                     {

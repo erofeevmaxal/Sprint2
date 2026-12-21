@@ -11,7 +11,6 @@ namespace Sprint2.Arena
     {
         public bool Rotates;
         public bool Concave;
-        public GateInterior Interior;
         public int ObjectId;
 
         private sealed class DividerBaker : Baker<ArenaDividerAuthoring>
@@ -27,7 +26,6 @@ namespace Sprint2.Arena
                 {
                     AddComponent(entity, new PivotGate
                     {
-                        Interior = authoring.Interior,
                         Horizontal = Mathf.Abs(authoring.transform.up.x) > 0.5f
                     });
                     AddComponent(entity, new ObjectReferenceId { Value = authoring.ObjectId });

@@ -9,6 +9,7 @@ namespace Sprint2.Presentation.Simulation
     {
         private static string NextCoding(EntityManager manager)
         {
+            if (SoloSession.ControlsBothTeams) return "В песочнице нет Coding Time.";
             if (Multiplayer.LanSession.Client)
                 return "Переход доступен только хосту.";
 
@@ -28,6 +29,23 @@ namespace Sprint2.Presentation.Simulation
             clock.Remaining = (float)(clock.Duration - clock.Elapsed);
             manager.SetComponentData(entity, clock);
             return $"Переход к Coding Time №{next + 1}.";
+        }
+
+        private static string SkipCoding(EntityManager manager)
+        {
+            if (Multiplayer.LanSession.Client) return "Пропуск доступен только хосту.";
+
+            using var match = manager.CreateEntityQuery(typeof(MatchState), typeof(RoundClock));
+            if (!match.TryGetSingleton<MatchState>(out var state) || !state.Running)
+                return "Сейчас нет запущенного раунда.";
+
+            var entity = match.GetSingletonEntity();
+            var clock = manager.GetComponentData<RoundClock>(entity);
+            if (!clock.Coding.Active) return "Сейчас нет Coding Time.";
+
+            clock.Coding.Window = default;
+            manager.SetComponentData(entity, clock);
+            return "Coding Time пропущен.";
         }
 
         private static string Finish(EntityManager manager)

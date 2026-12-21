@@ -115,7 +115,7 @@ namespace Sprint2.Programming.Rules
                 Target when block?.Sight == true => "Кого",
                 Marker when block?.PathMove == true => "От",
                 Marker when block?.Kind == BlockKind.AtPoint => "Метка",
-                Target or Marker => block?.Kind == BlockKind.Move ? "Направление" : "Куда",
+                Target or Marker => TargetField(block?.Kind),
                 End => "До",
                 Area => "Область",
                 Amount => block?.Kind == BlockKind.Wait ? "Секунды" : step.Column < 0 ? "Радиус" : "Дистанция",

@@ -11,7 +11,8 @@ namespace Sprint2.WorldObjects.Walls
     internal static class WallShapeBaking
     {
         internal static BlobAssetReference<Collider> Bake(Mesh mesh, Transform transform, bool convex,
-            DynamicBuffer<WallShapeTriangle> shape, DynamicBuffer<ArenaWallTriangle> footprint)
+            DynamicBuffer<WallShapeTriangle> shape, DynamicBuffer<ArenaWallTriangle> footprint,
+            float friction = 0.5f, float restitution = 0f)
         {
             var vertices = mesh.vertices;
             // NonUniformScale stores scale in the render matrix, outside the physics pose.
@@ -21,8 +22,8 @@ namespace Sprint2.WorldObjects.Walls
             var pose = Matrix4x4.TRS(transform.position, transform.rotation, Vector3.one);
             var indices = mesh.triangles;
             var material = Unity.Physics.Material.Default;
-            material.Friction = 0.5f;
-            material.Restitution = 0;
+            material.Friction = friction;
+            material.Restitution = restitution;
             var parameters = ConvexHullGenerationParameters.Default;
             parameters.BevelRadius = 0;
             using var children = new NativeList<CompoundCollider.ColliderBlobInstance>(Allocator.Temp);

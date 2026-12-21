@@ -43,9 +43,6 @@ namespace Sprint2.Programming.Execution
                     return FinishPush(execution, robot);
                 }
 
-                // Only the first contact with each block can trigger a spring during this push.
-                if (!legacy && execution.PushedBlocks.Add(target) && StartRebound(robot, target, pose.ValueRO, direction))
-                    return FinishPush(execution, robot);
                 EntityManager.SetComponentData(target, velocity);
             }
 

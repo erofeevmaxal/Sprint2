@@ -7,6 +7,13 @@ namespace Sprint2.Programming.Rules
 {
     public sealed partial class RuleEditor
     {
+        private static string TargetField(BlockKind? kind) => kind switch
+        {
+            Move => "Направление",
+            Retreat => "Откуда",
+            _ => "Куда"
+        };
+
         private void Parameters(RectTransform source, RuleLine line, RuleBlock block, bool test)
         {
             Dismiss();
@@ -51,16 +58,35 @@ namespace Sprint2.Programming.Rules
                     block.Paint = (PaintTest)i;
                     RefreshParameters();
                 }));
-            if (block.HasTarget || block.Sight && !Foundation || block.CombatEvent)
+            if (kind == Move && !Foundation && !InCourse)
+            {
+                string mode = block.ForwardMove ? "Вперёд" : block.PathMove ? "По пути" :
+                    block.FreeNearby ? "Свободное место рядом" : "К позиции или объекту";
+                FieldRow("Направление", mode, MovementModes(block, RefreshParameters));
+                if (!block.ForwardMove && !block.PathMove)
+                    FieldRow(block.FreeNearby ? "Вокруг" : "Куда", TargetLabel(line, block),
+                        TargetOptions(line, block, RefreshParameters, block.FreeNearby), !line.ValidAction(block, book));
+            }
+            else if (block.HasTarget || block.Sight && !Foundation || block.CombatEvent)
             {
                 string value = line.Allows(block, block.Target, book) ? TargetLabel(line, block) : "Выберите объект или позицию";
-                string field = block.CombatEvent ? "Кто" : block.Sight ? "Кого" : kind == Move ? "Направление" : "Куда";
+                string field = block.CombatEvent ? "Кто" : block.Sight ? "Кого" : TargetField(kind);
                 FieldRow(field, block.FreeNearby ? "Свободное место рядом" : value,
                     TargetOptions(line, block, RefreshParameters),
                     !block.FreeNearby && !block.PathMove && block.NeedsPoint && book.Find(block.Point) == null);
                 if (block.FreeNearby)
                     FieldRow("Вокруг", value, TargetOptions(line, block, RefreshParameters, true),
                         block.NeedsPoint && book.Find(block.Point) == null);
+            }
+            if (block.DirectionTurn)
+            {
+                FieldRow("Режим", TurnModes[block.RelativeTurn ? 1 : 0], Choices(TurnModes, i =>
+                {
+                    block.RelativeTurn = i == 1;
+                    RefreshParameters();
+                }));
+                DirectionRow(block, y, RefreshParameters);
+                y += 41;
             }
             if (kind == Shoot && !Foundation)
                 FieldRow("Режим", ShootModes[block.OnlyIfEnoughPaint ? 1 : 0], Choices(ShootModes, i =>
@@ -74,7 +100,7 @@ namespace Sprint2.Programming.Rules
             {
                 if (InCourse)
                 {
-                    FieldRow("От", PointName(block.Point), PointOptions(block, false, RefreshParameters), book.Find(block.Point) == null);
+                    FieldRow("От", PointName(block.Point), PointOptions(block, false, RefreshParameters, pathStart: true), book.Find(block.Point) == null);
                     FieldRow("До", PointName(block.End), PointOptions(block, true, RefreshParameters), book.Find(block.End) == null);
                 }
                 else
@@ -245,27 +271,19 @@ namespace Sprint2.Programming.Rules
 
             if (block.Kind == SendSignal)
                 options.Add(("Без данных", () => { block.Point = 0; block.Target = default; done(); }));
+            Choice(DirectionLabel, RuleTarget.Direction);
             Choice("Я", RuleTarget.Self);
             Choice(line.Predicate.OwnDeath ? "Где я умер" : "Моя позиция", RuleTarget.SelfPosition);
             Choice(ConditionName(line.Predicate), RuleTarget.Condition);
             Choice("Позиция условия", RuleTarget.ConditionPosition);
             Choice("Цель из сигнала", RuleTarget.Signal);
-            if (!anchor) Choice("Вперёд", RuleTarget.Forward);
-            if (!anchor && block.Kind == Move && !Foundation && !InCourse)
-                options.Add(("Свободное место рядом", () =>
-                {
-                    if (block.ForwardMove || block.PathMove) block.SetTarget(RuleTarget.Point, book.DefaultMarker?.Id ?? 0);
-                    block.FreeNearby = true;
-                    block.Direct = false;
-                    if (block.Amount < 1) block.Amount = 4;
-                    done();
-                }));
-            if (!anchor && block.Kind == Move && !Foundation && (!InCourse || CourseChoice(Patrol)))
+            if (block.Kind != Move || Foundation || InCourse) Choice("Вперёд", RuleTarget.Forward);
+            if (block.Kind == Move && InCourse && CourseChoice(Patrol))
                 options.Add(("По пути", () =>
                 {
                     if (!block.PathMove)
                     {
-                        var first = InCourse ? book.DefaultMarker : book.Points.Find(book.ValidPath);
+                        var first = book.DefaultMarker;
                         block.SetTarget(RuleTarget.Path, first?.Id ?? 0);
                     }
                     Selected();

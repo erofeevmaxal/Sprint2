@@ -48,6 +48,8 @@ namespace Sprint2.Programming.Rules
                     string id = $"{row}-{commands.Count}";
                     if (block.Kind == BlockKind.Wait)
                         commands.Add(new WaitCommand(id, block.Amount));
+                    else if (block.DirectionTurn)
+                        commands.Add(new TurnCommand(id, block.TurnDegrees, absolute: !block.RelativeTurn));
                     else commands.Add(new RuleAction(id, block, book));
                 }
                 choose.Lines.Add((line, new SequenceCommand(row, commands)));
@@ -70,7 +72,8 @@ namespace Sprint2.Programming.Rules
             }
 
             var state = new ProgramState("rules", "rules", new SequenceCommand("rules", new List<Command> { choose }));
-            return new RobotProgram(new Dictionary<string, ProgramState> { { state.Name, state } }, state.Name, state.Name);
+            return new RobotProgram(new Dictionary<string, ProgramState> { { state.Name, state } }, state.Name, state.Name)
+                { Version = draft.Version };
         }
     }
 }

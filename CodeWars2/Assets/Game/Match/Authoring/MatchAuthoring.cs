@@ -44,6 +44,7 @@ namespace Sprint2.Match
                     RobotPrefab = GetEntity(authoring.RoundRobotPrefab, TransformUsageFlags.Dynamic),
                     MaxElixir = balance.MaxElixir,
                     ElixirPerSecond = balance.ElixirPerSecond,
+                    CodingElixir = Mathf.Max(0, balance.CodingElixir),
                     InitialElixir = Mathf.Min(balance.InitialElixir, balance.MaxElixir),
                     DeploymentRotationDegreesPerSecond = Mathf.Max(0, balance.DeploymentRotationDegreesPerSecond)
                 });

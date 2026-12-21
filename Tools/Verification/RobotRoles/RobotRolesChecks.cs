@@ -41,8 +41,7 @@ public static class RobotRolesChecks
         Check(view.Effects.sharedMaterial.shader.name == "Sprint2/Robots/Effects" &&
             !ShaderUtil.ShaderHasError(view.Effects.sharedMaterial.shader), "Effect shader missing or invalid");
         foreach (RobotKind kind in Enum.GetValues(typeof(RobotKind))) TestRole(kind);
-        TestRebound();
-        return "PASS: five saved bodies, portraits, effect material, fire timing, dash, spread, healing, shield, stun and rebound";
+        return "PASS: five saved bodies, portraits, effect material, fire timing, dash, spread, healing, shield, stun and block push";
     }
 
     static void TestRole(RobotKind kind)
@@ -73,7 +72,6 @@ public static class RobotRolesChecks
             Paint = stats.MaxPaint, Recharge = stats.AttackRecharge, Healing = stats.Healing,
             BurstCount = stats.BurstCount, BurstInterval = stats.BurstInterval, SpreadPairs = stats.AttackSpreadPairs,
             SpreadDegrees = stats.AttackSpreadDegrees, StunSeconds = stats.StunSeconds, ShieldSeconds = stats.ShieldSeconds,
-            SpringDistance = stats.SpringDistance,
             Damage = stats.AttackDamage, DamageMultiplier = 1, ProjectileScale = stats.AttackProjectileScale
         });
         var book = new RuleBook();
@@ -103,7 +101,7 @@ public static class RobotRolesChecks
                 !RobotAttack.IsStunned(em, enemy, 4), "Forward contact and stun");
 
             em.DestroyEntity(enemy);
-            var block = em.CreateEntity(typeof(Wall), typeof(WallSpring), typeof(PhysicsCollider),
+            var block = em.CreateEntity(typeof(Wall), typeof(PhysicsCollider),
                 typeof(PhysicsVelocity), typeof(LocalTransform));
             em.SetComponentData(block, new PhysicsCollider { Value = collider });
             em.SetComponentData(block, LocalTransform.FromPosition(new float3(0, -2.2f, 0)));
@@ -118,9 +116,8 @@ public static class RobotRolesChecks
             };
             em.AddComponentData(em.CreateEntity(), new PhysicsWorldSingleton { PhysicsWorld = physics });
             Tick(1.02);
-            var spring = em.GetComponentData<WallSpring>(block);
-            Check(spring.Pusher == robot && spring.Direction.y < 0 && spring.Distance > 2 &&
-                em.GetComponentData<RobotAttack>(robot).ReboundUntil > 1.3, "Wall contact starts rebound");
+            Check(em.GetComponentData<PhysicsVelocity>(block).Linear.y < 0 &&
+                em.GetComponentData<PhysicsVelocity>(robot).Linear.y < 0, "Push continues at wall contact");
             return;
         }
         Tick(1);
@@ -153,26 +150,5 @@ public static class RobotRolesChecks
                 data.BulletPrefab.GetComponent<MeshRenderer>().sharedMaterial.mainTexture.name == "Heart", "Healing texture");
         if (kind == RobotRoles.Turtle)
             Check(query.CalculateEntityCount() == 3 && em.GetComponentData<RobotAttack>(robot).ShieldUntil == 4, "Shield and spray");
-    }
-
-    static void TestRebound()
-    {
-        using var world = new World("Spring");
-        var em = world.EntityManager;
-        var block = em.CreateEntity(typeof(WallSpring), typeof(PostTransformMatrix), typeof(LocalTransform), typeof(PhysicsVelocity));
-        var robot = em.CreateEntity(typeof(PhysicsVelocity));
-        em.SetComponentData(block, LocalTransform.Identity);
-        em.SetComponentData(block, new WallSpring { Pusher = robot, Direction = new float2(1, 0), Distance = 2.6f });
-        var system = world.GetOrCreateSystemManaged<WallSpringSystem>();
-        world.SetTime(new TimeData(0.16, 0.01f));
-        system.Update();
-        Check(em.GetComponentData<PostTransformMatrix>(block).Value.c0.x < 0.85f, "Block compression");
-        world.SetTime(new TimeData(0.32, 0.01f));
-        system.Update();
-        float speed = em.GetComponentData<PhysicsVelocity>(block).Linear.x;
-        Check(speed < 0 && speed == em.GetComponentData<PhysicsVelocity>(robot).Linear.x, "Rebound pair");
-        world.SetTime(new TimeData(0.55, 0.01f));
-        system.Update();
-        Check(em.GetComponentData<PostTransformMatrix>(block).Value.Equals(float4x4.identity), "Shape restored");
     }
 }

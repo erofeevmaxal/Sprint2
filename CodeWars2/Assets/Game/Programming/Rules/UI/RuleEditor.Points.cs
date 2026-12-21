@@ -24,13 +24,13 @@ namespace Sprint2.Programming.Rules
         private string PointName(int id) => book.Find(id) is Waypoint p
             ? (p.IsPath ? "Путь " : p.IsObject ? "Объект " : "Позиция ") + p.Name : "Выберите метку";
 
-        private (string, Action)[] PointOptions(RuleBlock block, bool end, Action done)
+        private (string, Action)[] PointOptions(RuleBlock block, bool end, Action done, bool pathStart = false)
         {
             var options = new List<(string, Action)>();
             void Assign(Waypoint marker)
             {
                 if (end) block.End = marker.Id;
-                else if (block.PathMove) block.Point = marker.Id;
+                else if (pathStart) block.Point = marker.Id;
                 else if (block.HasTarget || block.Sight || block.CombatEvent || block.Kind == BlockKind.SendSignal)
                     block.SetTarget(RuleTarget.Point, marker.Id);
                 else block.Point = marker.Id;

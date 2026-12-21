@@ -148,6 +148,9 @@ namespace Sprint2.Programming.Rules
             hasMovementModes = true;
         }
 
+        // Names and live map coordinates do not change the commands running on the robot.
+        internal Hash128 Version => Hash128.Compute(JsonUtility.ToJson(new RuleProgram { Lines = Lines }));
+
         public RuleProgram Copy() => JsonUtility.FromJson<RuleProgram>(JsonUtility.ToJson(this));
 
         public string Error(RuleBook book)

@@ -67,7 +67,6 @@ namespace Sprint2.Robots
                     BurstInterval = balance.BurstInterval,
                     Healing = balance.Healing,
                     StunSeconds = balance.StunSeconds,
-                    SpringDistance = balance.SpringDistance,
                     ShieldSeconds = balance.ShieldSeconds,
                     ShieldRadius = balance.ShieldRadius
                 });

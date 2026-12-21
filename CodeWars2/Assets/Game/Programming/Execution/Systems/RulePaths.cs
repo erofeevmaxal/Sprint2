@@ -35,6 +35,7 @@ namespace Sprint2.Programming.Execution
             execution.Path = action;
             EntityManager.SetComponentData(entity, new NavigateIntent
             {
+                PathId = block.Point, Vertex = index,
                 Point = (float2)(mark?.Position ?? vertex.Position),
                 FixedPoint = target == Entity.Null, Target = target, TouchTarget = target != Entity.Null,
                 StopDistance = CellNavigationTarget.StopDistance, AvoidObstacles = !block.Direct, KeepPushing = block.Direct

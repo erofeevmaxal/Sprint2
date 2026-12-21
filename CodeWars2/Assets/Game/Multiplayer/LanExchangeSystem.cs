@@ -17,7 +17,6 @@ namespace Sprint2.Multiplayer
         private bool ready;
         private double nextFrame;
         private int outstanding;
-        private bool sentPause;
         private string sentMarkers;
         private ArenaReplica arena;
         private RemoteOrders orders;
@@ -42,7 +41,6 @@ namespace Sprint2.Multiplayer
                 peer = match = Entity.Null;
                 ready = false;
                 outstanding = 0;
-                sentPause = false;
                 sentMarkers = null;
                 nextFrame = 0;
             }
@@ -98,12 +96,7 @@ namespace Sprint2.Multiplayer
             if (!ready) return;
             World.GetExistingSystemManaged<RobotSimulationGroup>().Enabled = true;
             if (SystemAPI.Time.ElapsedTime < nextFrame || outstanding >= 2) return;
-            var clock = EntityManager.GetComponentData<RoundClock>(match);
-            // Only the clock changes on the frozen field. Keep the reliable queue short on slow links.
-            if (sentPause && clock.Coding.Active)
-                packets.Send(peer, Message.Clock, writer => writer.Put(clock));
-            else packets.Send(peer, Message.State, arena.Write);
-            sentPause = clock.Coding.Active;
+            packets.Send(peer, Message.State, arena.Write);
             nextFrame = SystemAPI.Time.ElapsedTime + (outstanding == 0 ? 0.05 : 0.08);
             outstanding++;
         }
@@ -122,15 +115,9 @@ namespace Sprint2.Multiplayer
                 else if (kind == Message.Ready && LanSession.Joined) ready = true;
                 else if (kind == Message.Ack && outstanding > 0) outstanding--;
                 else if (kind == Message.Order && match != Entity.Null)
-                    orders.Apply(reader, EntityManager.GetComponentData<MatchState>(match),
-                        EntityManager.GetComponentData<RoundClock>(match).Coding.Active);
+                    orders.Apply(reader, EntityManager.GetComponentData<MatchState>(match));
             }
             else if (kind == Message.Welcome) LanSession.Joined = true;
-            else if (kind == Message.Clock && match != Entity.Null)
-            {
-                arena.ReadClock(reader);
-                Send(Message.Ack);
-            }
             else if (kind == Message.State && match != Entity.Null)
             {
                 arena.Read(reader);

@@ -20,7 +20,6 @@ namespace Sprint2.Programming.Execution
         internal double ResumeAt = double.NaN;
         internal ProgramMovement Movement;
         internal readonly Dictionary<string, ProgramMovement> Explorations = new();
-        internal readonly HashSet<Entity> PushedBlocks = new();
         internal double PushStarted = double.NaN;
         internal Unity.Mathematics.float2 PushDirection;
         public bool Stopped;

@@ -107,6 +107,7 @@ namespace Sprint2.Programming.Rules
         {
             workshopTile = workshopField = null;
             tiles.Clear();
+            actionEnds.Clear();
             conditionButtons.Clear();
             rowDeletes.Clear();
             ResetChildren(Rows);
@@ -166,6 +167,8 @@ namespace Sprint2.Programming.Rules
             {
                 Current.Lines.Add(new RuleLine());
                 Changed();
+                if (Current.Lines.Count == 2 && !training)
+                    FirstUse("SecondLine", "Робот проверяет условия сверху вниз и выполняет первую подходящую строку. Если выше стоит «Всегда», до этой строки он не дойдёт.");
                 Rows.anchoredPosition = new Vector2(Rows.anchoredPosition.x,
                     Mathf.Max(0, Rows.rect.height - ((RectTransform)Rows.parent).rect.height));
             }, "Add");

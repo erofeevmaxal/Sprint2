@@ -72,20 +72,36 @@ public static class BalanceChecks
         finally { entries.Dispose(); }
     }
 
+    public static string RunArena()
+    {
+        WithBakedScene("WorldObjects", CheckArena);
+        return "PASS: wall physics, paint and bases";
+    }
+
     private static void CheckArena(EntityManager manager, GameObject[] roots)
     {
         using var wallQuery = manager.CreateEntityQuery(typeof(WallPaint), typeof(PhysicsMass));
-        using var wallPaint = wallQuery.ToComponentDataArray<WallPaint>(Allocator.Temp);
-        using var wallMass = wallQuery.ToComponentDataArray<PhysicsMass>(Allocator.Temp);
-        var expected = roots.SelectMany(root => root.GetComponentsInChildren<WallAuthoring>())
-            .Select(wall => BalanceConfig.Read<WallBalance>(wall.Config)).ToArray();
-        Require(expected.Length > 0 && wallPaint.Length == expected.Length &&
-            wallPaint.Select(p => p.Capacity).OrderBy(n => n).SequenceEqual(expected.Select(w => w.PaintCapacity).OrderBy(n => n)) &&
-            wallMass.Select(m => m.InverseMass).OrderBy(n => n).Zip(expected.Select(w => 1f / w.Mass).OrderBy(n => n), Near).All(x => x),
-            "Baked walls differ from active scene instances and their overrides.");
+        using var walls = wallQuery.ToEntityArray(Allocator.Temp);
+        var source = AssetDatabase.LoadAssetAtPath<TextAsset>(Assets + "Arena/Walls.json");
+        var authoring = roots.SelectMany(root => root.GetComponentsInChildren<WallAuthoring>()).ToArray();
+        Require(source != null && authoring.All(w => w.Config == source), "Walls must share Walls.json.");
+        Require(walls.Length > 0 && walls.Length == authoring.Length, "Wall count mismatch.");
+        var balance = BalanceConfig.Read<WallBalance>(source);
+        var physics = balance.Physics;
 
-        using var springs = manager.CreateEntityQuery(typeof(WallSpring), typeof(Unity.Transforms.PostTransformMatrix));
-        Require(springs.CalculateEntityCount() == wallPaint.Length, "Missing spring deformation on wall");
+        foreach (var wall in walls)
+        {
+            int id = manager.GetComponentData<Sprint2.WorldObjects.Selection.ObjectReferenceId>(wall).Value;
+            var damping = manager.GetComponentData<PhysicsDamping>(wall);
+            var collider = manager.GetComponentData<PhysicsCollider>(wall).Value;
+
+            Require(manager.GetComponentData<WallPaint>(wall).Capacity == balance.PaintCapacity &&
+                Near(manager.GetComponentData<PhysicsMass>(wall).InverseMass, 1f / physics.Mass) &&
+                Near(damping.Linear, physics.LinearDamping) && Near(damping.Angular, physics.AngularDamping) &&
+                Near(collider.Value.GetFriction(), physics.Friction) &&
+                Near(collider.Value.GetRestitution(), physics.Restitution), $"Wall {id} differs from JSON.");
+        }
+
         using var bases = manager.CreateEntityQuery(typeof(StartingTerritory), typeof(CombatHealth));
         using var territory = bases.ToComponentDataArray<StartingTerritory>(Allocator.Temp);
         using var health = bases.ToComponentDataArray<CombatHealth>(Allocator.Temp);

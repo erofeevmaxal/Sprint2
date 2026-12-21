@@ -7,6 +7,7 @@ namespace Sprint2.Balance
     {
         public float MaxElixir = 10f;
         public float ElixirPerSecond = 1f;
+        public float CodingElixir;
         public float InitialElixir = 5f;
         public float DeploymentRotationDegreesPerSecond = 180f;
         public float ScoreIntervalSeconds = 8f;

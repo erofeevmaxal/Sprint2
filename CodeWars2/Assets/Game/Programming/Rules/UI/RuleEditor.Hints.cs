@@ -7,12 +7,42 @@ namespace Sprint2.Programming.Rules
 {
     public sealed partial class RuleEditor
     {
+        private void FirstUse(string feature, string message)
+        {
+            string key = "RuleEditor.Hint." + feature;
+            if (PlayerPrefs.HasKey(key)) return;
+            ShowFirstUse(message);
+            PlayerPrefs.SetInt(key, 1);
+            PlayerPrefs.Save();
+        }
+
+        private void ShowFirstUse(string message)
+        {
+            Notify(message);
+            HintBox.GetComponent<Image>().color = new Color32(255, 225, 40, 255);
+            Hint.color = Ink;
+            float width = Mathf.Min(520, Root.rect.width - 32);
+            Hint.resizeTextForBestFit = false;
+            Hint.fontSize = 22;
+            Hint.rectTransform.sizeDelta = new Vector2(width - 40, 0);
+            float height = Mathf.Ceil(Hint.preferredHeight);
+            Hint.rectTransform.sizeDelta = new Vector2(width - 40, height);
+            HintBox.sizeDelta = new Vector2(width, height + 36);
+            HintBox.anchoredPosition = new Vector2((Root.rect.width - width) / 2, -EditorTop);
+            HintBox.SetAsLastSibling();
+            hideHint = Time.unscaledTime + 10;
+        }
+
         private bool cursorHint;
         private RectTransform HintBox => (RectTransform)Hint.transform.parent;
 
         private void HideHint()
         {
             cursorHint = false;
+            Hint.resizeTextForBestFit = true;
+            Hint.fontSize = 14;
+            Hint.rectTransform.sizeDelta = new Vector2(236, 46);
+            HintBox.sizeDelta = new Vector2(248, 46);
             HintBox.gameObject.SetActive(false);
         }
 

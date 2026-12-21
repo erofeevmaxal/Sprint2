@@ -21,14 +21,17 @@ namespace Sprint2.Composition
         protected override void OnUpdate()
         {
             var time = World.Time;
-            if (!Training.TrainingSession.Active && SystemAPI.TryGetSingleton<MatchState>(out var state) &&
+            if (!Training.TrainingSession.Active && !SoloSession.ControlsBothTeams && SystemAPI.TryGetSingleton<MatchState>(out var state) &&
                 state.Running && SystemAPI.TryGetSingletonBuffer<CodingWindow>(out var windows, true))
             {
                 var clock = SystemAPI.GetSingletonRW<RoundClock>();
+                bool entering = !clock.ValueRO.Coding.Active;
                 double elapsed = clock.ValueRO.Elapsed;
                 if (clock.ValueRW.Coding.Tick(elapsed, time.DeltaTime, windows))
                 {
                     PausedSeconds = clock.ValueRO.Coding.Paused;
+                    var deployment = World.GetExistingSystemManaged<DeploymentSystem>();
+                    deployment.ProcessOrders(entering ? SystemAPI.GetSingleton<RoundRoster>().CodingElixir : 0);
                     return;
                 }
             }

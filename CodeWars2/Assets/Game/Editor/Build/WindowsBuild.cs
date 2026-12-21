@@ -1,7 +1,4 @@
-using System.IO;
 using UnityEditor;
-using UnityEditor.Build;
-using UnityEditor.Build.Reporting;
 
 namespace Sprint2.Editor
 {
@@ -22,28 +19,14 @@ namespace Sprint2.Editor
         [MenuItem("Sprint2/Build Windows")]
         public static void Build()
         {
-            BuildPlayer("Builds/Windows", BuildOptions.None);
+            DesktopBuild.BuildPlayer(BuildTarget.StandaloneWindows64, "Builds/Windows/Sprint2.exe");
         }
 
         [MenuItem("Sprint2/Build Windows Development")]
         public static void BuildDevelopment()
         {
-            BuildPlayer("Builds/Sprint2-Debug", BuildOptions.Development);
-        }
-
-        private static void BuildPlayer(string folder, BuildOptions options)
-        {
-            Directory.CreateDirectory(folder);
-            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
-            {
-                scenes = new[] { MenuScenePath, ScenePath },
-                locationPathName = Path.Combine(folder, "Sprint2.exe"),
-                target = BuildTarget.StandaloneWindows64,
-                options = options
-            });
-
-            if (report.summary.result != BuildResult.Succeeded)
-                throw new BuildFailedException("Windows build failed: " + report.summary.result);
+            DesktopBuild.BuildPlayer(BuildTarget.StandaloneWindows64, "Builds/Sprint2-Debug/Sprint2.exe",
+                BuildOptions.Development);
         }
     }
 }

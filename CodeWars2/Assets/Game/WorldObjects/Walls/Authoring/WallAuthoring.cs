@@ -28,7 +28,6 @@ namespace Sprint2.WorldObjects.Walls
                 var entity = GetEntity(TransformUsageFlags.Dynamic | TransformUsageFlags.WorldSpace |
                     TransformUsageFlags.NonUniformScale);
                 AddComponent<Wall>(entity);
-                AddComponent<WallSpring>(entity);
                 int capacity = math.max(1, balance.PaintCapacity);
                 AddComponent(entity, new WallPaint
                 {
@@ -41,17 +40,24 @@ namespace Sprint2.WorldObjects.Walls
                 AddComponent(entity, new ObjectReferenceId { Value = authoring.ObjectId });
                 var shape = AddBuffer<WallShapeTriangle>(entity);
                 var footprint = AddBuffer<ArenaWallTriangle>(entity);
-                var collider = WallShapeBaking.Bake(mesh, authoring.transform, authoring.Convex, shape, footprint);
+                var physics = balance.Physics;
+                var collider = WallShapeBaking.Bake(mesh, authoring.transform, authoring.Convex, shape, footprint,
+                    math.max(0, physics.Friction), math.saturate(physics.Restitution));
                 AddBlobAsset(ref collider, out _);
                 AddComponent(entity, new PhysicsCollider { Value = collider });
-                var mass = PhysicsMass.CreateDynamic(collider.Value.MassProperties, balance.Mass);
+
+                var mass = PhysicsMass.CreateDynamic(collider.Value.MassProperties, math.max(0.001f, physics.Mass));
                 mass.InverseInertia.x = 0;
                 mass.InverseInertia.y = 0;
                 AddComponent(entity, mass);
                 AddComponent<PhysicsVelocity>(entity);
                 AddSharedComponent(entity, new PhysicsWorldIndex());
                 AddComponent(entity, new PhysicsGravityFactor { Value = 0 });
-                AddComponent(entity, new PhysicsDamping { Linear = 1, Angular = math.max(0, balance.AngularDamping) });
+                AddComponent(entity, new PhysicsDamping
+                {
+                    Linear = math.max(0, physics.LinearDamping),
+                    Angular = math.max(0, physics.AngularDamping)
+                });
             }
         }
     }

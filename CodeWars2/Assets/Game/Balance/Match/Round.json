@@ -1,17 +1,17 @@
 {
   "MaxElixir": 10,
-  "ElixirPerSecond": 0.1,
-  "InitialElixir": 2,
+  "ElixirPerSecond": 0.2,
+  "InitialElixir": 4,
+  "CodingElixir": 4,
   "DeploymentRotationDegreesPerSecond": 180,
   "ScoreIntervalSeconds": 8,
   "RoundDurationSeconds": 600,
   "CodingTimes": [
-    { "At": 60, "Seconds": 90, "LetterStep": 0.095, "TitleHold": 2, "CountStep": 1, "FightSeconds": 0.85 },
-    { "At": 300, "Seconds": 90, "LetterStep": 0.095, "TitleHold": 2, "CountStep": 1, "FightSeconds": 0.85 },
-    { "At": 480, "Seconds": 90, "LetterStep": 0.095, "TitleHold": 2, "CountStep": 1, "FightSeconds": 0.85 }
+    { "At": 10, "Seconds": 30, "LetterStep": 0.095, "TitleHold": 2, "CountStep": 1, "FightSeconds": 0.85 },
+    { "At": 420, "Seconds": 60, "LetterStep": 0.095, "TitleHold": 2, "CountStep": 1, "FightSeconds": 0.85 }
   ],
   "EnemyTerritoryDamagePerSecond": 20,
   "ProjectileLifetimeSeconds": 10,
-  "ProjectileMaxBounces": 5,
+  "ProjectileMaxBounces": 3,
   "ProjectileFigureImpulse": 1
 }

@@ -17,6 +17,7 @@ namespace Sprint2.Presentation.Results
         private float oldBlue, oldRed;
         private float changedAt;
         private int lastSecond = -1;
+        private int lastCodingSecond = -1;
         private World world;
         private EntityQuery match;
 
@@ -31,17 +32,35 @@ namespace Sprint2.Presentation.Results
             {
                 Disconnect();
                 world = current;
-                match = world.EntityManager.CreateEntityQuery(typeof(RoundResult), typeof(RoundClock));
+                match = world.EntityManager.CreateEntityQuery(typeof(RoundResult), typeof(RoundClock),
+                    typeof(MatchState), ComponentType.ReadOnly<CodingWindow>());
             }
             if (match.IsEmptyIgnoreFilter) return;
-            Display(match.GetSingleton<RoundResult>(), match.GetSingleton<RoundClock>().Remaining);
+            var clock = match.GetSingleton<RoundClock>();
+            int next = match.GetSingleton<MatchState>().Running
+                ? NextCodingSeconds(clock, match.GetSingletonBuffer<CodingWindow>(true)) : -1;
+            Display(match.GetSingleton<RoundResult>(), clock.Remaining, next);
         }
 
-        public void Display(RoundResult score, float remaining)
+        private static int NextCodingSeconds(RoundClock clock, DynamicBuffer<CodingWindow> windows)
+        {
+            int index = clock.Coding.Next;
+            if (SoloSession.ControlsBothTeams || Training.TrainingSession.Active || clock.Coding.Active ||
+                index >= windows.Length || windows[index].At >= clock.Duration) return -1;
+
+            return Mathf.Max(0, Mathf.CeilToInt((float)(windows[index].At - clock.Elapsed)));
+        }
+
+        public void Display(RoundResult score, float remaining, int codingSeconds = -1)
         {
             int seconds = Mathf.CeilToInt(Mathf.Max(0, remaining));
-            if (lastSecond != seconds)
+            if (lastSecond != seconds || lastCodingSecond != codingSeconds)
+            {
                 Timer.text = $"{seconds / 60:0}:{seconds % 60:00}";
+                if (codingSeconds >= 0)
+                    Timer.text += $"    <color=#FFC32B>До Coding Time  {codingSeconds / 60:0}:{codingSeconds % 60:00}</color>";
+                lastCodingSecond = codingSeconds;
+            }
 
             bool reset = last.TotalPoints == 0 || (last.Counted && !score.Counted) || seconds > lastSecond;
             lastSecond = seconds;

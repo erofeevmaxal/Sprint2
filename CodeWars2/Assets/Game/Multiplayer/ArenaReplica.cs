@@ -94,7 +94,7 @@ namespace Sprint2.Multiplayer
             foreach (long id in shotIds) w.Write(id);
         }
 
-        internal void ReadClock(BinaryReader r)
+        private void ReadClock(BinaryReader r)
         {
             var clock = r.Take<RoundClock>();
             manager.SetComponentData(match, clock);

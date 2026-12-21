@@ -48,6 +48,8 @@ namespace Sprint2.Training
                 if (!body.Commands.Contains(step)) continue;
                 string action;
                 if (step is WaitCommand wait) action = $"Ждать {wait.Seconds:0.#} с";
+                else if (step is TurnCommand turn)
+                    action = $"Повернуться · {(turn.Absolute ? "карта" : "робот")} {turn.Degrees:0}°";
                 else if (step is RuleAction rule)
                 {
                     action = RuleEditor.Label(rule.SourceKind);

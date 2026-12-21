@@ -30,6 +30,7 @@ namespace Sprint2.Presentation.Simulation
             Editor.BlockPlaced += sounds.PlaceBlock;
             Editor.MarkerDeleted += sounds.RemoveMarker;
             Editor.ProgramDeleted += RemoveProgram;
+            Editor.UpdateRequested += UpdatePrograms;
         }
 
         private void RemoveProgram(int slot)
@@ -81,6 +82,7 @@ namespace Sprint2.Presentation.Simulation
                 Editor.gameObject.SetActive(!finished);
             }
             if (!finished) UpdateDeployment();
+            Editor.ShowUpdate(connected && matchQuery.GetSingleton<MatchState>().Running && HasOlderPrograms());
         }
 
         private static void ResetWorld(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode)
@@ -97,7 +99,11 @@ namespace Sprint2.Presentation.Simulation
                 Editor.BlockPlaced -= sounds.PlaceBlock;
                 Editor.MarkerDeleted -= sounds.RemoveMarker;
             }
+            if (redPortraits != null)
+                foreach (var portrait in redPortraits)
+                    if (portrait) RenderTexture.ReleaseTemporary(portrait);
             Editor.ProgramDeleted -= RemoveProgram;
+            Editor.UpdateRequested -= UpdatePrograms;
             Disconnect();
         }
 

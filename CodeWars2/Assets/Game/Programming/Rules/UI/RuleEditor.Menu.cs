@@ -60,13 +60,12 @@ namespace Sprint2.Programming.Rules
             ShowOptions(source, items, null);
         }
 
-        private void ShowOptions(RectTransform source, (string Name, Action Click)[] items, string selected)
+        private bool OpenOptions(RectTransform source, bool dropdown)
         {
-            bool dropdown = selected != null;
             if (openField == source && dropdown)
             {
                 HideOptions();
-                return;
+                return false;
             }
 
             openField = source;
@@ -74,6 +73,13 @@ namespace Sprint2.Programming.Rules
             HideHint();
             ResetChildren(Options);
             Popup.gameObject.SetActive(true);
+            return true;
+        }
+
+        private void ShowOptions(RectTransform source, (string Name, Action Click)[] items, string selected)
+        {
+            bool dropdown = selected != null;
+            if (!OpenOptions(source, dropdown)) return;
             float width = dropdown ? Mathf.Max(source.rect.width, 195) : 204;
             float inset = dropdown ? 1 : 5;
             float step = dropdown ? 26 : 34;

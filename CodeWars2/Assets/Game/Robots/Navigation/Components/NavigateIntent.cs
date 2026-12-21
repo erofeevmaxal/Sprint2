@@ -14,6 +14,8 @@ namespace Sprint2.Robots.Navigation
         public bool KeepPushing;
         public bool FixedPoint;
         public bool Reserved;
+        public int PathId;
+        public int Vertex;
         public float2 Anchor;
         public bool Away;
         public bool Chase;

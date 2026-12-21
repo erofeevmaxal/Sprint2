@@ -29,8 +29,8 @@ public static class WallChecks
         var roots = scene.GetRootGameObjects();
         var authoring = roots.SelectMany(root => root.GetComponentsInChildren<WallAuthoring>()).ToArray();
         Check(authoring.Length == 15, "Expected six active arena walls and nine new shapes, got " + authoring.Length);
-        Check(authoring.All(wall => BalanceConfig.Read<WallBalance>(wall.Config).Mass > 1 && wall.Color == AffiliationColor.Neutral), "Walls must start heavy and neutral: "
-            + string.Join(", ", authoring.Select(wall => wall.name + " mass=" + BalanceConfig.Read<WallBalance>(wall.Config).Mass + " color=" + wall.Color)));
+        Check(authoring.All(wall => BalanceConfig.Read<WallBalance>(wall.Config).Physics.Mass > 1 && wall.Color == AffiliationColor.Neutral), "Walls must start heavy and neutral: "
+            + string.Join(", ", authoring.Select(wall => wall.name + " mass=" + BalanceConfig.Read<WallBalance>(wall.Config).Physics.Mass + " color=" + wall.Color)));
         Check(authoring.Select(wall => wall.ObjectId).Distinct().Count() == authoring.Length, "Wall IDs must be unique.");
         Check(authoring.All(wall => PrefabUtility.IsPartOfPrefabInstance(wall)), "Every wall must be a prefab instance.");
 

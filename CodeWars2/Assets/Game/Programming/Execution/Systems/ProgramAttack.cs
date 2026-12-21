@@ -38,7 +38,6 @@ namespace Sprint2.Programming.Execution
             {
                 var pose = EntityManager.GetComponentData<LocalTransform>(robot);
                 execution.PushDirection = direction ?? math.rotate(pose.Rotation, new float3(0, -1, 0)).xy;
-                execution.PushedBlocks.Clear();
                 execution.PushStarted = now;
                 return PushForward(execution, robot, motion, now, attack.Kind);
             }

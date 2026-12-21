@@ -13,9 +13,9 @@ namespace Sprint2.Programming.Rules
             Enemy or Nearby => "Вижу", Signal => "Сигнал", SendSignal => "Дать сигнал",
             Damaged => "Получил урон", Died => "Робот умер",
             Paint => "Запас краски",
-            AtPoint => "У метки", Always => "Всегда", Move => "Ехать", Retreat => "Отступать от",
+            AtPoint => "У метки", Always => "Всегда", Move => "Ехать", Retreat => "Отступать",
             Explore => "Исследовать", Stop => "Стоп",
-            Turn => "Повернуться в сторону",
+            Turn => "Повернуться",
             Shoot => "Стрелять", Wait => "Ждать", _ => "Заменить блок"
         };
 
@@ -33,6 +33,7 @@ namespace Sprint2.Programming.Rules
             RuleTarget.Self => "Я",
             RuleTarget.SelfPosition => line.Predicate.OwnDeath ? "Где я умер" : "Моя позиция",
             RuleTarget.Forward => "Вперёд",
+            RuleTarget.Direction => compact ? (block.RelativeTurn ? "Робот" : "Карта") : DirectionLabel,
             RuleTarget.Path => "По пути",
             RuleTarget.Point => compact ? Mark(block.Point) : PointName(block.Point),
             RuleTarget.Enemy => block.CombatEvent ? "Чужой" : compact ? "Враг" : block.Sight ? "Чужой робот" : "Ближайший враг",
@@ -84,6 +85,7 @@ namespace Sprint2.Programming.Rules
             if (supported)
             {
                 if (block.Kind is Signal or SendSignal) tile.Icon.color = SignalColors[(int)block.Signal];
+                if (block.DirectionTurn) ShowArrow(tile, block.Direction);
                 tile.Icon.rectTransform.anchoredPosition = new Vector2(0, 8);
                 tile.Caption.rectTransform.sizeDelta = new Vector2(44, 17);
                 tile.Caption.rectTransform.anchoredPosition = new Vector2(0, -12);
@@ -108,6 +110,7 @@ namespace Sprint2.Programming.Rules
         {
             var plus = AddTile(x, y, source => Choose(source, line, null, false));
             if (FocusRowButton(Current.Lines.IndexOf(line), line.Actions.Count, WorkshopPart.Kind)) MarkWorkshopButton(plus);
+            actionEnds[line] = plus.Rect;
             plus.interactable = TrainingEditable(line);
         }
 

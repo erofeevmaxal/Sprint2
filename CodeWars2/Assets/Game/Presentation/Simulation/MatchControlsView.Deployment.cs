@@ -21,6 +21,7 @@ namespace Sprint2.Presentation.Simulation
         private float robotDragClockwiseDegrees;
         private Vector2 dragStart;
         private Vector2 pointer;
+        private float displayedElixir;
         private bool pointerDown;
         private bool pointerUp;
 
@@ -113,14 +114,11 @@ namespace Sprint2.Presentation.Simulation
             var hand = HandBounds(arena, roster.Length);
             var tray = SignalTray(hand);
             var controls = Rect.MinMaxRect(tray.xMin, hand.yMin, hand.xMax, hand.yMax);
-            if (coding.Active)
+            if (!draw)
             {
-                if (!draw)
-                {
-                    if (draggingRobot >= 0 || draggingProgram >= 0) EndDrag();
-                    Editor.MapInput(camera, arena, default, pointer, down, up);
-                }
-                return;
+                displayedElixir = coding.Active && displayedElixir < deployment.Elixir
+                    ? Mathf.MoveTowards(displayedElixir, deployment.Elixir, settings.MaxElixir * Time.unscaledDeltaTime)
+                    : deployment.Elixir;
             }
             SignalPanel(tray, player, draw, down);
             if (!draw)
@@ -134,7 +132,11 @@ namespace Sprint2.Presentation.Simulation
                 }
             }
 
-            if (draw) DrawHandTray(hand, deployment.Elixir / settings.MaxElixir, settings.MaxElixir,
+            float usableElixir = Mathf.Max(deployment.Elixir, otherElixir);
+            if (warningCard >= 0 && (usableElixir >= warningCost || Time.unscaledTime - warningStart >= WarningDuration))
+                warningCard = -1;
+
+            if (draw) DrawHandTray(hand, displayedElixir / settings.MaxElixir, settings.MaxElixir,
                 sandbox ? otherElixir / settings.MaxElixir : -1);
             if (!draw) targetCard = -1;
             for (int i = 0; i < roster.Length; i++)
@@ -149,13 +151,14 @@ namespace Sprint2.Presentation.Simulation
                         Editor.SetCardProgram(i, -1);
                 }
 
-                bool available = Mathf.Max(deployment.Elixir, otherElixir) >= roster[i].Cost && roster[i].Prefab != Entity.Null;
-                if (training && available)
-                    available = TrainingCardAllowed(world.EntityManager.GetComponentData<RobotAttack>(roster[i].Prefab).Kind);
+                bool allowed = roster[i].Prefab != Entity.Null && (!training ||
+                    TrainingCardAllowed(world.EntityManager.GetComponentData<RobotAttack>(roster[i].Prefab).Kind));
+                bool available = allowed && usableElixir >= roster[i].Cost;
                 if (draw)
                 {
-                    DrawHandCard(card, Portraits[i], roster[i].Cost, available, program,
+                    DrawHandCard(card, Portrait(i), roster[i].Cost, available, program,
                         targetCard == i || draggingRobot == i || training && available && draggingRobot < 0 && !TrainingHud.InputHeld);
+                    if (warningCard == i) DrawWarningFrame(card);
                     if (training && available && camera != null && TrainingSession.Stage == TrainingStage.PlaceRobot &&
                         !TrainingSession.Advanced && lessonArena.Shooter == Entity.Null)
                     {
@@ -166,12 +169,18 @@ namespace Sprint2.Presentation.Simulation
                     if (card.Contains(pointer) && !overLesson && roster[i].Prefab != Entity.Null && (!training || available))
                         HoverRobot(world.EntityManager.GetComponentData<RobotAttack>(roster[i].Prefab).Kind, card, arena);
                 }
-                if (down && TrainingSession.Practice && !available && !Editor.Busy && card.Contains(pointer) &&
-                    !Editor.Covers(Mouse.current.position.ReadValue()) && deployment.Elixir < roster[i].Cost)
-                    TrainingHud.ReportPracticeInput($"Нужно {roster[i].Cost} эликсира. Сейчас {Mathf.FloorToInt(deployment.Elixir)}.");
-                if (down && available && !Editor.Busy && card.Contains(pointer)
+                if (down && allowed && !Editor.Busy && card.Contains(pointer)
                     && !Editor.Covers(Mouse.current.position.ReadValue()))
                 {
+                    if (!available)
+                    {
+                        StartElixirWarning(i, roster[i].Cost);
+                        if (TrainingSession.Practice)
+                            TrainingHud.ReportPracticeInput($"Нужно {roster[i].Cost} эликсира. Сейчас {Mathf.FloorToInt(deployment.Elixir)}.");
+                        continue;
+                    }
+
+                    warningCard = -1;
                     draggingRobot = i;
                     sounds.SelectCard();
                     trainingTurnTravel = 0;

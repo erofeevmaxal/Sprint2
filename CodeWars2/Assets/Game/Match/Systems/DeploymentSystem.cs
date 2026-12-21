@@ -40,6 +40,9 @@ namespace Sprint2.Match
         public void Assign(int player, Entity robot, int program, RobotProgram snapshot, bool courseQualified = false) =>
             assignments.Enqueue((player, robot, program, snapshot, courseQualified));
 
+        internal void UpdateAll(int player, int slot, RobotProgram snapshot) =>
+            assignments.Enqueue((player, Entity.Null, slot, snapshot, false));
+
         public void RemoveProgram(int player, int program) =>
             assignments.Enqueue((player, Entity.Null, program, null, false));
 
@@ -58,6 +61,11 @@ namespace Sprint2.Match
                 return;
             }
 
+            ProcessOrders(SystemAPI.GetSingleton<RoundRoster>().ElixirPerSecond * SystemAPI.Time.DeltaTime);
+        }
+
+        internal void ProcessOrders(float income)
+        {
             var match = SystemAPI.GetSingletonEntity<MatchState>();
             var settings = SystemAPI.GetSingleton<RoundRoster>();
             var players = EntityManager.GetBuffer<PlayerDeployment>(match);
@@ -65,7 +73,7 @@ namespace Sprint2.Match
             {
                 var player = players[i];
                 player.Elixir = math.min(settings.MaxElixir,
-                    player.Elixir + settings.ElixirPerSecond * SystemAPI.Time.DeltaTime);
+                    player.Elixir + income);
                 players[i] = player;
             }
 
@@ -73,7 +81,13 @@ namespace Sprint2.Match
                 Place(match, order.Player, order.Kind, order.Cell, order.ClockwiseDegrees, order.Program, order.Snapshot);
             while (assignments.TryDequeue(out var order))
             {
-                if (order.Robot == Entity.Null) ShiftProgramSlots(order.Player, order.Program);
+                if (order.Robot == Entity.Null && order.Snapshot == null) ShiftProgramSlots(order.Player, order.Program);
+                else if (order.Robot == Entity.Null)
+                {
+                    foreach (var executor in SystemAPI.Query<RefRO<ProgramExecutor>>().WithAll<RobotIdentity>())
+                        if (executor.ValueRO.NeedsUpdate(order.Player, order.Program, order.Snapshot.Version))
+                            Attach(match, order.Player, executor.ValueRO.Robot, order.Program, order.Snapshot, false);
+                }
                 else Attach(match, order.Player, order.Robot, order.Program, order.Snapshot, order.CourseQualified);
             }
         }
@@ -177,6 +191,7 @@ namespace Sprint2.Match
             EntityManager.SetComponentData(robot, new PhysicsVelocity());
 
             executor.ProgramSlot = program;
+            executor.ProgramVersion = snapshot.Version;
             EntityManager.SetComponentData(robot, executor);
         }
     }

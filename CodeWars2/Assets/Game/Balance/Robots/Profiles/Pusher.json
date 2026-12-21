@@ -1,17 +1,16 @@
 {
   "Cost": 2,
-  "Speed": 8,
+  "Speed": 4,
   "AccelerationTime": 0.2,
   "BrakingTime": 0.2,
-  "TurnSpeed": 500,
+  "TurnSpeed": 180,
   "Health": 100,
-  "Mass": 0.1,
+  "Mass": 2,
   "PushDistance": 4.4,
   "PushSpeed": 9,
   "AttackCost": 0.5,
   "AttackCooldown": 0.5,
   "MaxPaint": 4,
   "AttackRecharge": 2,
-  "StunSeconds": 3,
-  "SpringDistance": 2.6
+  "StunSeconds": 3
 }

@@ -2,11 +2,16 @@ using Sprint2.Programming.Execution;
 using Sprint2.Programming.Rules;
 using Sprint2.Match;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace Sprint2.Presentation.Simulation
 {
     public sealed partial class MatchControlsView
     {
+        private static readonly Key[] SignalKeys = { Key.Q, Key.W, Key.E, Key.A, Key.S, Key.D };
+        private static readonly string[] SignalLabels = System.Array.ConvertAll(SignalKeys, key => key.ToString());
+        private static GUIStyle signalLabel;
+
         private static Rect SignalTray(Rect hand) =>
             new Rect(hand.x - hand.height * 1.5f, hand.y, hand.height * 1.42f, hand.height);
 
@@ -20,7 +25,10 @@ namespace Sprint2.Presentation.Simulation
 
         private void SignalPanel(Rect tray, int player, bool draw, bool down)
         {
-            if (!draw && !down) return;
+            var keyboard = Keyboard.current;
+            bool shortcuts = !draw && keyboard != null && !Editor.Busy && !Editor.Title.isFocused &&
+                !keyboard.ctrlKey.isPressed && !keyboard.altKey.isPressed;
+            if (!draw && !down && !shortcuts) return;
             var runner = world.GetExistingSystemManaged<ProgramExecutorSystem>();
             if (draw)
             {
@@ -32,8 +40,11 @@ namespace Sprint2.Presentation.Simulation
             {
                 var rect = SignalButton(tray, i);
                 var color = (SignalColor)i;
-                bool hover = rect.Contains(pointer) && !Editor.Busy && !Editor.Covers(new Vector2(pointer.x, Screen.height - pointer.y));
-                if (down && hover)
+                bool hover = (draw || down) && rect.Contains(pointer) && !Editor.Busy &&
+                    !Editor.Covers(new Vector2(pointer.x, Screen.height - pointer.y));
+                bool pressed = shortcuts && keyboard[SignalKeys[i]].wasPressedThisFrame &&
+                    (SignalKeys[i] != Key.Q || draggingRobot < 0 && !down);
+                if ((down && hover) || pressed)
                 {
                     bool enabled = !runner.SignalOn(player, color);
                     if (Multiplayer.LanSession.Client)
@@ -68,6 +79,11 @@ namespace Sprint2.Presentation.Simulation
                     gloss.height = rect.height * 0.2f;
                     Plate(gloss, new Color(1, 1, 1, 0.32f), gloss.height / 2);
                 }
+
+                signalLabel ??= new GUIStyle(PriceLabel);
+                signalLabel.fontSize = Mathf.RoundToInt(rect.height * 0.58f);
+                signalLabel.normal.textColor = face.grayscale > 0.5f ? Navy : Color.white;
+                GUI.Label(rect, SignalLabels[i], signalLabel);
             }
         }
 

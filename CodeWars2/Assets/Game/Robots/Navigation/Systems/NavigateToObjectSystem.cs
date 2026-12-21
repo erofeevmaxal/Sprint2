@@ -18,6 +18,7 @@ namespace Sprint2.Robots.Navigation
         protected override void OnUpdate()
         {
             float dt = SystemAPI.Time.DeltaTime;
+            var repath = PrepareTraffic(SystemAPI.Time.ElapsedTime);
             foreach (var (intent, executor, progress, route, execution) in
                      SystemAPI.Query<RefRO<NavigateIntent>, RefRO<ProgramExecutor>, RefRW<ActionProgress>, RobotRoute, ProgramExecution>())
             {
@@ -68,6 +69,11 @@ namespace Sprint2.Robots.Navigation
                         remaining = gap;
                     }
                 }
+                if (request.PathId != 0 && WaitingForVertex(robot, executor.ValueRO.Player, request, pose.Position.xy))
+                {
+                    Hold(robot, route, position);
+                    continue;
+                }
                 if (remaining <= NavigateIntent.ArrivalTolerance)
                 {
                     Finish(robot, progress, execution, "Прибыл");
@@ -81,7 +87,7 @@ namespace Sprint2.Robots.Navigation
                     route.PreviousPosition = position;
                     progress.ValueRW.Status = ActionStatus.Running;
                 }
-                if (intent.ValueRO.AvoidObstacles && (route.Points.Count == 0 ||
+                if (request.AvoidObstacles && (route.Points.Count == 0 || robot == repath ||
                     (SystemAPI.Time.ElapsedTime >= route.NextRepath &&
                      (Vector3.Distance(route.Destination, destination) > 0.4f ||
                       (route.Next >= route.Points.Count - 1 && Vector3.Distance(position, route.Points[route.Points.Count - 1]) < 0.2f)))))
@@ -115,6 +121,13 @@ namespace Sprint2.Robots.Navigation
                 var offset = (float3)(waypoint - position);
                 offset.z = 0;
                 var motion = EntityManager.GetComponentData<RobotMotion>(robot);
+                if (request.PathId != 0 && request.AvoidObstacles &&
+                    !SteerAroundRobots(robot, request.Target, pose.Position.xy, motion.Radius, ref offset))
+                {
+                    Hold(robot, route, position);
+                    continue;
+                }
+
                 float desiredAngle = math.atan2(offset.x, -offset.y);
                 float angle = TurnIntentSystem.Angle(pose.Rotation);
                 float delta = math.atan2(math.sin(desiredAngle - angle), math.cos(desiredAngle - angle));

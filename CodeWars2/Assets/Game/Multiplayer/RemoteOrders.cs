@@ -14,7 +14,7 @@ using UnityEngine;
 
 namespace Sprint2.Multiplayer
 {
-    internal enum ActionType { Place, Assign, Remove, Signal, Markers }
+    internal enum ActionType { Place, Assign, Remove, Signal, Markers, UpdateAll }
 
     [Serializable]
     internal sealed class PlayerOrder
@@ -35,11 +35,10 @@ namespace Sprint2.Multiplayer
 
         internal RemoteOrders(World world) => this.world = world;
 
-        internal void Apply(BinaryReader reader, MatchState state, bool coding)
+        internal void Apply(BinaryReader reader, MatchState state)
         {
             var order = JsonUtility.FromJson<PlayerOrder>(reader.ReadString());
             if (!state.Running || order.Round != state.RoundNumber) return;
-            if (coding && order.Action is not (ActionType.Markers or ActionType.Remove)) return;
 
             var deployment = world.GetExistingSystemManaged<DeploymentSystem>();
             if (order.Action == ActionType.Signal)
@@ -87,6 +86,8 @@ namespace Sprint2.Multiplayer
             }
             if (order.Action == ActionType.Place && math.isfinite(order.Angle))
                 deployment.Deploy(1, order.Index, order.Cell, order.Angle, order.Slot, program);
+            else if (order.Action == ActionType.UpdateAll && program != null)
+                deployment.UpdateAll(1, order.Slot, program);
             else if (order.Action == ActionType.Assign && program != null)
                 foreach (var e in entities)
                 {

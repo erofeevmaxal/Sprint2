@@ -6,6 +6,7 @@ namespace Sprint2.Programming.Rules
 {
     public sealed partial class RuleEditor
     {
+        private readonly Dictionary<RuleLine, RectTransform> actionEnds = new();
         private RuleButton reorderSource;
         private RuleLine reorderLine;
         private RuleBlock reorderAction;
@@ -18,7 +19,7 @@ namespace Sprint2.Programming.Rules
 
         private void BeginReorder(RuleButton source, RuleLine line, RuleBlock action, Vector2 screen)
         {
-            if (Busy || dragging || (action == null ? Current.Lines.Count : line.Actions.Count) < 2) return;
+            if (Busy || dragging || (Current.Lines.Count < 2 && (action == null || line.Actions.Count < 2))) return;
 
             foreach (var (_, trash, tag) in rowDeletes)
             {
@@ -106,8 +107,24 @@ namespace Sprint2.Programming.Rules
                 return released && Reorder(Current.Lines, reorderLine, index);
             }
 
-            int slot = ActionInsertion(local);
-            return released && slot >= 0 && Reorder(reorderLine.Actions, reorderAction, slot);
+            int row = 0;
+            while (row < Current.Lines.Count && -local.y >= LineTop(row + 1)) row++;
+            var target = row == Current.Lines.Count ? null : Current.Lines[row];
+            if (target == null || -local.y < 0 || target != reorderLine &&
+                (Foundation || InCourse || !actionEnds.ContainsKey(target) ||
+                 target.Predicate.OwnDeath && reorderAction.Kind != BlockKind.SendSignal))
+            {
+                insertion.gameObject.SetActive(false);
+                preview.image.color = Error;
+                return false;
+            }
+
+            int slot = ActionInsertion(local, target);
+            if (!released) return false;
+            if (target == reorderLine) return Reorder(target.Actions, reorderAction, slot);
+            reorderLine.Actions.Remove(reorderAction);
+            target.Actions.Insert(slot, reorderAction);
+            return true;
         }
 
         private void ScrollAtEdge(RectTransform view, Vector2 screen)
@@ -140,29 +157,22 @@ namespace Sprint2.Programming.Rules
             return index;
         }
 
-        private int ActionInsertion(Vector2 local)
+        private int ActionInsertion(Vector2 local, RuleLine target)
         {
-            int row = Current.Lines.IndexOf(reorderLine);
-            if (-local.y < LineTop(row) || -local.y >= LineTop(row + 1))
-            {
-                insertion.gameObject.SetActive(false);
-                preview.image.color = Error;
-                return -1;
-            }
-
-            var actions = reorderLine.Actions;
+            var actions = target.Actions;
             int from = actions.IndexOf(reorderAction);
             int index = 0;
             foreach (var action in actions)
             {
                 var pos = tiles[action].Rect.anchoredPosition;
-                float middle = pos.x + Tile / 2 + (index < from ? 6 : -6);
+                float middle = pos.x + Tile / 2 + (from < 0 ? 0 : index < from ? 6 : -6);
                 if (local.y > pos.y + 2 || local.y > pos.y - Step + 2 && local.x < middle) break;
                 index++;
             }
 
-            var at = tiles[actions[Mathf.Min(index, actions.Count - 1)]].Rect.anchoredPosition;
-            if (index == actions.Count) at.x += Step;
+            Vector2 at = index < actions.Count ? tiles[actions[index]].Rect.anchoredPosition :
+                actionEnds.TryGetValue(target, out var end) ? end.anchoredPosition :
+                tiles[actions[^1]].Rect.anchoredPosition + Vector2.right * Step;
             insertion.Rect.sizeDelta = new Vector2(3, Tile);
             insertion.Rect.anchoredPosition = at - new Vector2(4, 0);
             return index;

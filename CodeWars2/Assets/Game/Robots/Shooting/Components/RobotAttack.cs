@@ -38,12 +38,10 @@ namespace Sprint2.Robots.Shooting
         public float BurstInterval;
         public float Healing;
         public float StunSeconds;
-        public float SpringDistance;
         public float ShieldRadius;
         public float ShieldSeconds;
         public double ShieldUntil;
         public double StunnedUntil;
-        public double ReboundUntil;
         public int BurstLeft;
         public double NextBulletAt;
         public Unity.Mathematics.float2 Aim;

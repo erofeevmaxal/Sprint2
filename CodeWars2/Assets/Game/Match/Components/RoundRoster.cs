@@ -7,6 +7,7 @@ namespace Sprint2.Match
         public Entity RobotPrefab;
         public float MaxElixir;
         public float ElixirPerSecond;
+        public float CodingElixir;
         public float InitialElixir;
         public float DeploymentRotationDegreesPerSecond;
     }

@@ -60,6 +60,7 @@ namespace Sprint2.Programming.Rules
                 case "Fold": Path(14, 18, 6, 10, 14, 2); break;
                 case "Add": Path(10, 3, 10, 17); Path(3, 10, 17, 10); break;
                 case "Down": Path(4, 13, 10, 7, 16, 13); break;
+                case "Direction": Path(10, 2, 10, 18); Path(3, 11, 10, 18, 17, 11); break;
                 case "Ribbon":
                     var size = rectTransform.rect;
                     float shoulder = size.xMax - size.width * 0.22f;

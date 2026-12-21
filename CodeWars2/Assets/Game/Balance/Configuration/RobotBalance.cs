@@ -25,7 +25,6 @@ namespace Sprint2.Balance
         public float Healing;
         public float ProjectileSpeedMultiplier = 1f;
         public float StunSeconds;
-        public float SpringDistance;
         public float ShieldRadius;
         public float ShieldSeconds;
         public float MaxPaint = 100f;

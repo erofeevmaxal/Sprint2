@@ -9,7 +9,7 @@ using Unity.NetCode;
 
 namespace Sprint2.Multiplayer
 {
-    internal enum Message : byte { Hello, Welcome, Ready, State, Order, Ack, Clock }
+    internal enum Message : byte { Hello, Welcome, Ready, State, Order, Ack }
 
     internal struct LanPacket : IRpcCommand
     {

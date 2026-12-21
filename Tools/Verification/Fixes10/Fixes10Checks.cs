@@ -30,13 +30,11 @@ public static class Fixes10Checks
     {
         CheckCards();
         CheckShots();
-        CheckPush(typeof(ArenaSurface), false, true);
-        CheckPush(typeof(ArenaDivider), false, true);
-        CheckPush(typeof(PivotGate), false, true);
-        CheckPush(typeof(RobotIdentity), false, false);
-        CheckPush(typeof(ArenaSurface), true, false);
-        CheckPush(typeof(ArenaDivider), true, false);
-        CheckPush(typeof(PivotGate), true, false);
+        foreach (var obstacle in new[] { typeof(ArenaSurface), typeof(ArenaDivider), typeof(PivotGate), typeof(RobotIdentity) })
+        {
+            CheckPush(obstacle, false);
+            CheckPush(obstacle, true);
+        }
         return "PASS: saved card programs, two deployments, paint modes, pinned blocks, delayed contact, robots";
     }
 
@@ -137,12 +135,12 @@ public static class Fixes10Checks
         Check(attack.FireRequested && attack.Paint == 0, "Exact cost");
     }
 
-    static void CheckPush(Type obstacle, bool travel, bool rebound)
+    static void CheckPush(Type obstacle, bool travel)
     {
         using var shape = Unity.Physics.SphereCollider.Create(new SphereGeometry { Radius = 1 });
         bool fixedBody = obstacle == typeof(ArenaSurface);
         using var physics = new PhysicsWorld(fixedBody ? 1 : 0, fixedBody ? 0 : 1, 0);
-        using var world = new World("Rebound");
+        using var world = new World("Block contact");
         var em = world.EntityManager;
         var runner = world.GetOrCreateSystemManaged<ProgramExecutorSystem>();
         var robot = em.CreateEntity(typeof(ProgramExecutor), typeof(RobotMotion), typeof(RobotIdentity),
@@ -150,14 +148,14 @@ public static class Fixes10Checks
         em.SetComponentData(robot, new ProgramExecutor { Robot = robot });
         em.SetComponentData(robot, new PhysicsCollider { Value = shape });
         em.SetComponentData(robot, new RobotMotion { PushSpeed = 9, PushDistance = 4, AccelerationTime = 0.2f, BrakingTime = 0.2f });
-        em.SetComponentData(robot, new RobotAttack { Kind = RobotKind.Push, Paint = 1, Cost = 1, SpringDistance = 2 });
+        em.SetComponentData(robot, new RobotAttack { Kind = RobotKind.Push, Paint = 1, Cost = 1 });
         var execution = new ProgramExecution();
         em.AddComponentObject(robot, execution);
         var book = new RuleBook();
         var draft = MakeProgram(book);
         draft.Lines[0].Actions[0].OnlyIfEnoughPaint = true;
         execution.SetProgram(RuleCompiler.Compile(draft, book));
-        var block = em.CreateEntity(typeof(Wall), typeof(WallSpring), typeof(PhysicsCollider),
+        var block = em.CreateEntity(typeof(Wall), typeof(PhysicsCollider),
             typeof(PhysicsVelocity), typeof(LocalTransform), typeof(PostTransformMatrix));
         em.SetComponentData(block, new PhysicsCollider { Value = shape });
         var wall = em.CreateEntity(ComponentType.ReadWrite(obstacle));
@@ -179,8 +177,8 @@ public static class Fixes10Checks
         }
         if (travel) Push(0.2f, 1);
         Push(0, 1.1);
-        Check((em.GetComponentData<WallSpring>(block).Pusher == robot) == rebound &&
-            (em.GetComponentData<RobotAttack>(robot).ReboundUntil > 1.1) == rebound, obstacle.Name + " travel=" + travel);
-        if (travel) Check(em.GetComponentData<PhysicsVelocity>(block).Linear.y < 0, "Push interrupted after spending paint");
+        float speed = em.GetComponentData<PhysicsVelocity>(block).Linear.y;
+        Check(speed < 0 && speed == em.GetComponentData<PhysicsVelocity>(robot).Linear.y,
+            "Push reversed or interrupted: " + obstacle.Name + " travel=" + travel);
     }
 }

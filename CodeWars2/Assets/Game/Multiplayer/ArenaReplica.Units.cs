@@ -30,7 +30,9 @@ namespace Sprint2.Multiplayer
                 w.Put(Get<RobotAttack>(e));
                 w.Put(Get<LocalTransform>(e));
                 w.Put(Get<CombatHealth>(e));
-                w.Write(Get<ProgramExecutor>(e).ProgramSlot);
+                var executor = Get<ProgramExecutor>(e);
+                w.Write(executor.ProgramSlot);
+                w.Put(executor.ProgramVersion);
                 var execution = manager.GetComponentObject<ProgramExecution>(e);
                 w.Write(execution.LostAt);
                 w.Write(execution.SignalSequence);
@@ -69,12 +71,12 @@ namespace Sprint2.Multiplayer
                 attack.ShieldUntil += offset;
                 attack.BlockedAt += offset;
                 attack.StunnedUntil += offset;
-                attack.ReboundUntil += offset;
                 manager.SetComponentData(e, attack);
                 incoming.Poses[e] = pose;
                 ReadHealth(r, e);
                 var executor = Get<ProgramExecutor>(e);
                 executor.ProgramSlot = r.ReadInt32();
+                executor.ProgramVersion = r.Take<UnityEngine.Hash128>();
                 manager.SetComponentData(e, executor);
                 var execution = manager.GetComponentObject<ProgramExecution>(e);
                 double lost = r.ReadDouble();
