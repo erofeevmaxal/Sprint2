@@ -21,10 +21,9 @@ namespace Sprint2.Multiplayer
 
         private void WriteRobots(BinaryWriter w)
         {
-            using var query = manager.CreateEntityQuery(typeof(RobotIdentity), typeof(RobotAttack));
-            using var units = query.ToEntityArray(Allocator.Temp);
-            w.Write(units.Length);
-            foreach (var e in units)
+            using var entities = units.ToEntityArray(Allocator.Temp);
+            w.Write(entities.Length);
+            foreach (var e in entities)
             {
                 w.Put(Get<RobotIdentity>(e));
                 w.Put(Get<RobotAttack>(e));
@@ -96,25 +95,26 @@ namespace Sprint2.Multiplayer
 
         private readonly List<long> shotIds = new();
 
-        private void WriteEffects<T>(BinaryWriter w, List<long> ids = null) where T : unmanaged, IComponentData
+        private void WriteBullets(BinaryWriter w)
         {
-            using var query = manager.CreateEntityQuery(typeof(T), typeof(LocalTransform), typeof(ColorAffiliation));
-            using var effects = query.ToEntityArray(Allocator.Temp);
-            ids?.Clear();
-            w.Write(effects.Length);
-            foreach (var e in effects)
+            using var poses = projectiles.ToComponentDataArray<LocalTransform>(Allocator.Temp);
+            using var teams = projectiles.ToComponentDataArray<ColorAffiliation>(Allocator.Temp);
+            using var effects = projectiles.ToEntityArray(Allocator.Temp);
+            shotIds.Clear();
+            w.Write(poses.Length);
+            for (int i = 0; i < poses.Length; i++)
             {
-                w.Put(Get<LocalTransform>(e));
-                w.Put(Get<ColorAffiliation>(e));
-                ids?.Add(((long)e.Version << 32) | (uint)e.Index);
+                w.Put(poses[i]);
+                w.Put(teams[i]);
+                shotIds.Add(((long)effects[i].Version << 32) | (uint)effects[i].Index);
             }
         }
 
-        private static void ReadEffects(BinaryReader r, List<(LocalTransform, ColorAffiliation)> effects)
+        private void ReadBullets(BinaryReader r)
         {
             int count = r.ReadInt32();
             for (int i = 0; i < count; i++)
-                effects.Add((r.Take<LocalTransform>(), r.Take<ColorAffiliation>()));
+                incoming.Bullets.Add((r.Take<LocalTransform>(), r.Take<ColorAffiliation>()));
         }
 
         private void ReadShotIds(BinaryReader r)

@@ -19,7 +19,7 @@ namespace Sprint2.Presentation.Paint
         public float VerticalOffset = 10;
 
         private readonly Dictionary<Entity, WallPaintBarState> bars = new Dictionary<Entity, WallPaintBarState>();
-        private readonly List<Entity> removed = new List<Entity>();
+        private readonly HashSet<Entity> removed = new HashSet<Entity>();
         private RectTransform viewport;
         private Camera arenaCamera;
         private Camera eventCamera;
@@ -57,6 +57,7 @@ namespace Sprint2.Presentation.Paint
 
             bool hasPointer = TryGetPointer(out var pointer);
             float now = Time.unscaledTime;
+            bool redraw = false;
             var manager = world.EntityManager;
             using var entities = walls.ToEntityArray(Allocator.Temp);
             removed.Clear();
@@ -80,6 +81,8 @@ namespace Sprint2.Presentation.Paint
                 bar.Red = red;
                 bar.Capacity = paint.Capacity;
 
+                if (!hasPointer && bar.Alpha <= 0 && now >= bar.VisibleUntil) continue;
+
                 var minimum = new float2(float.PositiveInfinity);
                 var maximum = new float2(float.NegativeInfinity);
                 bool pointed = false;
@@ -88,10 +91,12 @@ namespace Sprint2.Presentation.Paint
                 {
                     minimum = math.min(minimum, math.min(triangle.A, math.min(triangle.B, triangle.C)));
                     maximum = math.max(maximum, math.max(triangle.A, math.max(triangle.B, triangle.C)));
-                    pointed |= hasPointer && ArenaFieldGeometry.ContainsPoint(triangle, pointer);
+                    if (hasPointer && !pointed) pointed = ArenaFieldGeometry.ContainsPoint(triangle, pointer);
                 }
 
                 float target = pointed || now < bar.VisibleUntil ? 1 : 0;
+                if (target == 0 && bar.Alpha <= 0) continue;
+                redraw = true;
                 bar.Alpha = Mathf.MoveTowards(bar.Alpha, target, Time.unscaledDeltaTime / FadeDuration);
                 bar.OnScreen = triangles.Length > 0;
                 if (!bar.OnScreen) continue;
@@ -103,7 +108,7 @@ namespace Sprint2.Presentation.Paint
             }
 
             foreach (var entity in removed) bars.Remove(entity);
-            Graphic.SetVerticesDirty();
+            if (redraw || removed.Count > 0) Graphic.SetVerticesDirty();
         }
 
         private bool TryGetPointer(out float2 pointer)

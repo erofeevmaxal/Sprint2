@@ -42,6 +42,7 @@ namespace Sprint2.Match
             SystemAPI.SetSingleton(clock);
             SystemAPI.SetSingleton(new RoundResult());
             SystemAPI.GetSingletonBuffer<ScoredCell>().Clear();
+            if (SystemAPI.TryGetSingletonBuffer<PaintBurst>(out var bursts)) bursts.Clear();
         }
     }
 }

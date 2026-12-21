@@ -57,6 +57,10 @@ namespace Sprint2.WorldObjects.Paint
             using var commands = new EntityCommandBuffer(Allocator.Temp);
             float deltaTime = SystemAPI.Time.DeltaTime;
             bool trackEvents = SystemAPI.TryGetSingletonRW<ArenaEvents>(out var events);
+            DynamicBuffer<PaintBurst> bursts = default;
+            if (Multiplayer.LanSession.Active && Multiplayer.LanSession.Host)
+                SystemAPI.TryGetSingletonBuffer<PaintBurst>(out bursts);
+            double now = SystemAPI.Time.ElapsedTime;
 
             foreach (var (projectile, transform, affiliation, entity) in
                      SystemAPI.Query<RefRW<PaintProjectile>, RefRW<LocalTransform>, RefRO<ColorAffiliation>>().WithEntityAccess())
@@ -140,7 +144,7 @@ namespace Sprint2.WorldObjects.Paint
                                 RecordPracticeImpact(bullet, cell, SystemAPI.Time.ElapsedTime - bullet.AgeSeconds);
                             territory.PaintImpact(cell, bullet.PaintRadius, color);
                             PaintProjectileSplash.Spawn(commands, bullet.SplashPrefab, impact,
-                                shotColor, ref random);
+                                shotColor, ref random, bursts, now);
                         }
                     }
                     else if (solid && CombatHealth.Hit(EntityManager, hit.Target, shotColor,
@@ -148,7 +152,7 @@ namespace Sprint2.WorldObjects.Paint
                                  SystemAPI.Time.ElapsedTime, bullet.Healing))
                     {
                         PaintProjectileSplash.Spawn(commands, bullet.SplashPrefab, impact,
-                            shotColor, ref random);
+                            shotColor, ref random, bursts, now);
                     }
                     else if (shield >= 0 || solid && math.lengthsq(hit.Normal) > 0 &&
                              PaintProjectileImpact.Reflects(EntityManager, hit.Target, shotColor,
@@ -171,7 +175,7 @@ namespace Sprint2.WorldObjects.Paint
                     else if (solid && PaintProjectileImpact.PaintFigure(EntityManager, hit.Target,
                                  shotColor, bullet.WallStrength))
                         PaintProjectileSplash.Spawn(commands, bullet.SplashPrefab, impact,
-                            shotColor, ref random);
+                            shotColor, ref random, bursts, now);
 
                     if (solid && !ground && bullet.PaintRadius > 0)
                         territory.PaintImpact(CellCoordinates.FromPosition(impact), bullet.PaintRadius, color);

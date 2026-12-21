@@ -18,6 +18,8 @@ namespace Sprint2.Presentation.Arena
         private Mesh mesh;
         private Color32[] colors;
         private TerritoryOwner[] owners;
+        private int[] visualIndices;
+        private int cellOrder;
         private float appliedOpacity;
 
         private void Awake()
@@ -44,10 +46,23 @@ namespace Sprint2.Presentation.Arena
             bool changed = false;
             using var cells = query.ToComponentDataArray<ArenaCell>(Allocator.Temp);
             using var ownership = query.ToComponentDataArray<CellOwner>(Allocator.Temp);
+            int order = query.GetCombinedComponentOrderVersion(false);
+            if (visualIndices == null || cellOrder != order)
+            {
+                cellOrder = order;
+                visualIndices = new int[cells.Length];
+                for (int i = 0; i < cells.Length; i++)
+                {
+                    var coordinate = cells[i].Coordinate;
+                    visualIndices[i] = indices.TryGetValue(new Vector2Int(coordinate.x, coordinate.y), out int index)
+                        ? index : -1;
+                }
+            }
+
             for (int i = 0; i < cells.Length; i++)
             {
-                var coordinate = cells[i].Coordinate;
-                if (!indices.TryGetValue(new Vector2Int(coordinate.x, coordinate.y), out int index)) continue;
+                int index = visualIndices[i];
+                if (index < 0) continue;
                 var owner = cells[i].OccupiedByWall ? TerritoryOwner.Neutral : ownership[i].Value;
                 if (!redraw && owners[index] == owner) continue;
 
@@ -74,6 +89,7 @@ namespace Sprint2.Presentation.Arena
                 query.Dispose();
             }
             world = null;
+            visualIndices = null;
             if (owners == null) return;
             System.Array.Clear(owners, 0, owners.Length);
             System.Array.Clear(colors, 0, colors.Length);

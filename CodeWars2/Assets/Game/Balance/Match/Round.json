@@ -8,7 +8,8 @@
   "RoundDurationSeconds": 600,
   "CodingTimes": [
     { "At": 10, "Seconds": 30, "TitleHold": 2.95, "CountStep": 1, "FightSeconds": 0.85 },
-    { "At": 420, "Seconds": 60, "TitleHold": 2.95, "CountStep": 1, "FightSeconds": 0.85 }
+    { "At": 180, "Seconds": 60, "TitleHold": 2.95, "CountStep": 1, "FightSeconds": 0.85 },
+    { "At": 400, "Seconds": 120, "TitleHold": 2.95, "CountStep": 1, "FightSeconds": 0.85 }
   ],
   "EnemyTerritoryDamagePerSecond": 20,
   "ProjectileLifetimeSeconds": 10,

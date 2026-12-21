@@ -16,7 +16,15 @@ namespace Sprint2.WorldObjects.Walls
         private readonly Dictionary<Entity, LocalTransform> previousPoses = new();
         private readonly HashSet<int2> previousCells = new();
         private readonly HashSet<int2> covered = new();
+        private EntityQuery cells;
+        private PaintTerritory territory;
         private int round;
+
+        protected override void OnCreate()
+        {
+            cells = GetEntityQuery(ComponentType.ReadOnly<ArenaCell>(), ComponentType.ReadOnly<CellOwner>());
+            territory = new PaintTerritory(EntityManager);
+        }
 
         protected override void OnUpdate()
         {
@@ -67,7 +75,11 @@ namespace Sprint2.WorldObjects.Walls
                 covered.ExceptWith(previousCells);
                 if (covered.Count == 0) continue;
 
-                field ??= new PaintTerritory(EntityManager);
+                if (field == null)
+                {
+                    territory.Refresh(cells);
+                    field = territory;
+                }
                 var color = charge.Color == AffiliationColor.Blue ? TerritoryOwner.Blue : TerritoryOwner.Red;
                 foreach (var coordinate in covered)
                 {

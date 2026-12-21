@@ -9,7 +9,9 @@ namespace Sprint2.WorldObjects.Paint
     internal sealed class PaintTerritory
     {
         private readonly EntityManager manager;
-        private readonly Dictionary<int2, Entity> entities = new();
+        private readonly Dictionary<int2, int> indices = new();
+        private Entity[] entities;
+        private (TerritoryOwner Color, bool Blocked)[] previous;
         private int? cellOrder;
         public Dictionary<int2, TerritoryOwner> Colors { get; } = new();
 
@@ -27,22 +29,29 @@ namespace Sprint2.WorldObjects.Paint
 
             // Coordinates are baked. Occupancy and ownership can change between ticks.
             int order = query.GetCombinedComponentOrderVersion(false);
-            if (cellOrder != order)
+            bool rebuild = cellOrder != order;
+            if (rebuild)
             {
                 cellOrder = order;
                 using var cellEntities = query.ToEntityArray(Allocator.Temp);
-                entities.Clear();
-                entities.EnsureCapacity(cells.Length);
+                entities = cellEntities.ToArray();
+                previous = new (TerritoryOwner, bool)[cells.Length];
+                indices.Clear();
+                indices.EnsureCapacity(cells.Length);
+                Colors.Clear();
                 Colors.EnsureCapacity(cells.Length);
                 for (int i = 0; i < cells.Length; i++)
-                    entities[cells[i].Coordinate] = cellEntities[i];
+                    indices[cells[i].Coordinate] = i;
             }
 
-            Colors.Clear();
             for (int i = 0; i < cells.Length; i++)
             {
-                if (cells[i].Blocked) continue;
-                Colors[cells[i].Coordinate] = owners[i].Value;
+                var cell = cells[i];
+                var color = owners[i].Value;
+                if (!rebuild && previous[i].Color == color && previous[i].Blocked == cell.Blocked) continue;
+                previous[i] = (color, cell.Blocked);
+                if (cell.Blocked) Colors.Remove(cell.Coordinate);
+                else Colors[cell.Coordinate] = color;
             }
         }
 
@@ -53,7 +62,9 @@ namespace Sprint2.WorldObjects.Paint
 
         public void Apply(int2 coordinate, TerritoryOwner color)
         {
-            manager.SetComponentData(entities[coordinate], new CellOwner { Value = color });
+            int index = indices[coordinate];
+            manager.SetComponentData(entities[index], new CellOwner { Value = color });
+            previous[index].Color = color;
             Colors[coordinate] = color;
         }
 

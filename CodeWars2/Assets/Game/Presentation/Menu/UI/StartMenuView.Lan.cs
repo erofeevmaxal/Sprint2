@@ -4,6 +4,7 @@ using System.Net.Sockets;
 using Sprint2.Composition;
 using Sprint2.Match;
 using Sprint2.Multiplayer;
+using Sprint2.Robots.Navigation;
 using Unity.Entities;
 using UnityEngine;
 using UnityEngine.UI;
@@ -74,6 +75,8 @@ namespace Sprint2.Presentation.Menu
 
             var world = World.DefaultGameObjectInjectionWorld;
             world.GetExistingSystemManaged<RobotSimulationGroup>().Enabled = false;
+            // Only the host plans routes. The guest receives poses and obstacle footprints.
+            world.GetExistingSystemManaged<NavigationMeshSystem>().Enabled = LanSession.Host;
             world.GetExistingSystemManaged<RedBotSystem>().Enabled = false;
             StartMatch(false);
         }

@@ -12,6 +12,7 @@ namespace Sprint2.Multiplayer
     internal partial class LanExchangeSystem : SystemBase
     {
         private World network;
+        private EntityQuery connections, received;
         private LanPackets packets;
         private Entity peer, match;
         private bool ready;
@@ -20,6 +21,8 @@ namespace Sprint2.Multiplayer
         private string sentMarkers;
         private ArenaReplica arena;
         private RemoteOrders orders;
+        private Action<System.IO.BinaryWriter> writeState;
+        private Action<Message, System.IO.BinaryReader> readPacket;
 
         protected override void OnUpdate()
         {
@@ -38,6 +41,9 @@ namespace Sprint2.Multiplayer
             {
                 network = LanSession.Network;
                 packets = new LanPackets();
+                readPacket = Read;
+                connections = network.EntityManager.CreateEntityQuery(typeof(NetworkId), typeof(NetworkStreamConnection));
+                received = network.EntityManager.CreateEntityQuery(typeof(LanPacket), typeof(ReceiveRpcCommandRequest));
                 peer = match = Entity.Null;
                 ready = false;
                 outstanding = 0;
@@ -46,18 +52,20 @@ namespace Sprint2.Multiplayer
             }
 
             var manager = network.EntityManager;
-            using var connections = manager.CreateEntityQuery(typeof(NetworkId), typeof(NetworkStreamConnection));
-            using var ids = connections.ToEntityArray(Allocator.Temp);
-            foreach (var id in ids)
+            if (peer == Entity.Null || connections.CalculateEntityCount() > 1)
             {
-                if (peer == Entity.Null)
+                using var ids = connections.ToEntityArray(Allocator.Temp);
+                foreach (var id in ids)
                 {
-                    peer = id;
-                    LanSession.Started = UnityEngine.Time.realtimeSinceStartup;
-                    if (LanSession.Client) Send(Message.Hello);
+                    if (peer == Entity.Null)
+                    {
+                        peer = id;
+                        LanSession.Started = UnityEngine.Time.realtimeSinceStartup;
+                        if (LanSession.Client) Send(Message.Hello);
+                    }
+                    else if (id != peer && !manager.HasComponent<NetworkStreamRequestDisconnect>(id))
+                        manager.AddComponent<NetworkStreamRequestDisconnect>(id);
                 }
-                else if (id != peer && !manager.HasComponent<NetworkStreamRequestDisconnect>(id))
-                    manager.AddComponent<NetworkStreamRequestDisconnect>(id);
             }
 
             if (peer != Entity.Null && !manager.HasComponent<NetworkId>(peer))
@@ -67,13 +75,13 @@ namespace Sprint2.Multiplayer
                 LanSession.Error = "Нет ответа. Проверьте IP и доступ к сети.";
             if (LanSession.Error != null) return;
 
-            using var received = manager.CreateEntityQuery(typeof(LanPacket), typeof(ReceiveRpcCommandRequest));
-            using var rpcs = received.ToEntityArray(Allocator.Temp);
-            foreach (var rpc in rpcs)
+            if (!received.IsEmptyIgnoreFilter)
             {
-                if (manager.GetComponentData<ReceiveRpcCommandRequest>(rpc).SourceConnection == peer)
-                    packets.Receive(manager.GetComponentData<LanPacket>(rpc), Read);
-                manager.DestroyEntity(rpc);
+                using var rpcs = received.ToEntityArray(Allocator.Temp);
+                foreach (var rpc in rpcs)
+                    if (manager.GetComponentData<ReceiveRpcCommandRequest>(rpc).SourceConnection == peer)
+                        packets.Receive(manager.GetComponentData<LanPacket>(rpc), readPacket);
+                manager.DestroyEntity(received);
             }
 
             if (!LanSession.Joined || !SystemAPI.TryGetSingletonEntity<MatchState>(out var entity) ||
@@ -84,6 +92,7 @@ namespace Sprint2.Multiplayer
                 match = entity;
                 EntityManager.SetComponentData(match, new LocalMatchSettings { Player = LanSession.Host ? 0 : 1 });
                 arena = new ArenaReplica(World, match);
+                writeState = arena.Write;
                 orders = new RemoteOrders(World);
                 if (LanSession.Client) Send(Message.Ready);
             }
@@ -95,9 +104,12 @@ namespace Sprint2.Multiplayer
 
             if (!ready) return;
             World.GetExistingSystemManaged<RobotSimulationGroup>().Enabled = true;
-            if (SystemAPI.Time.ElapsedTime < nextFrame || outstanding >= 2) return;
-            packets.Send(peer, Message.State, arena.Write);
-            nextFrame = SystemAPI.Time.ElapsedTime + (outstanding == 0 ? 0.05 : 0.08);
+            // Allow several round trips in flight, but never queue a burst of missed frames.
+            double now = SystemAPI.Time.ElapsedTime;
+            if (now + 0.0005 < nextFrame || outstanding >= 6) return;
+            packets.Send(peer, Message.State, writeState);
+            const double interval = 1.0 / 30;
+            nextFrame = nextFrame + interval > now ? nextFrame + interval : now + interval;
             outstanding++;
         }
 

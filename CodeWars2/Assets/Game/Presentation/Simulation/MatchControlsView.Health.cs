@@ -35,6 +35,7 @@ namespace Sprint2.Presentation.Simulation
 
         private readonly Dictionary<Entity, RobotHud> robotHud = new();
         private readonly List<Entity> staleHud = new();
+        private EntityQuery healthQuery;
         private GUIStyle programTitle;
 
         private static Rect ProgramBadge(Vector2 healthPoint) =>
@@ -47,8 +48,7 @@ namespace Sprint2.Presentation.Simulation
         {
             if (Event.current.type != EventType.Repaint) return;
             var manager = world.EntityManager;
-            using var query = manager.CreateEntityQuery(typeof(CombatHealth), typeof(LocalTransform));
-            using var entities = query.ToEntityArray(Allocator.Temp);
+            using var entities = healthQuery.ToEntityArray(Allocator.Temp);
             double now = Composition.RobotSimulationGroup.Now(world);
             int player = matchQuery.GetSingleton<LocalMatchSettings>().Player;
             staleHud.Clear();

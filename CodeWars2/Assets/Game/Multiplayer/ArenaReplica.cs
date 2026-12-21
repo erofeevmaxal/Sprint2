@@ -23,8 +23,11 @@ namespace Sprint2.Multiplayer
         private readonly World world;
         private readonly EntityManager manager;
         private readonly Entity match;
-        private readonly Entity[] cells;
-        private readonly byte[] owners;
+        private readonly EntityQuery field, units, projectiles;
+        private Entity[] cells;
+        private int[] sorted;
+        private byte[] owners;
+        private int? fieldOrder;
         private readonly SortedDictionary<int, Entity> objects = new();
         private readonly ProgramExecutorSystem runner;
         private readonly Entity bulletPrefab, splashPrefab;
@@ -40,16 +43,9 @@ namespace Sprint2.Multiplayer
             bulletPrefab = Get<RobotWeapon>(prefab).BulletPrefab;
             splashPrefab = Get<PaintProjectile>(bulletPrefab).SplashPrefab;
 
-            using var field = manager.CreateEntityQuery(typeof(ArenaCell), typeof(CellOwner));
-            using var tiles = field.ToEntityArray(Allocator.Temp);
-            cells = tiles.ToArray();
-            owners = new byte[cells.Length];
-            Array.Sort(cells, (a, b) =>
-            {
-                var x = Get<ArenaCell>(a).Coordinate;
-                var y = Get<ArenaCell>(b).Coordinate;
-                return x.y == y.y ? x.x.CompareTo(y.x) : x.y.CompareTo(y.y);
-            });
+            field = manager.CreateEntityQuery(ComponentType.ReadOnly<ArenaCell>(), ComponentType.ReadOnly<CellOwner>());
+            units = manager.CreateEntityQuery(typeof(RobotIdentity), typeof(RobotAttack));
+            projectiles = manager.CreateEntityQuery(typeof(PaintProjectile), typeof(LocalTransform), typeof(ColorAffiliation));
 
             using var query = manager.CreateEntityQuery(typeof(ObjectReferenceId), typeof(LocalTransform));
             using var entities = query.ToEntityArray(Allocator.Temp);
@@ -61,6 +57,27 @@ namespace Sprint2.Multiplayer
         }
 
         private T Get<T>(Entity e) where T : unmanaged, IComponentData => manager.GetComponentData<T>(e);
+
+        private void IndexCells()
+        {
+            // ECS chunk order is local. The wire order is always row then column.
+            int order = field.GetCombinedComponentOrderVersion(false);
+            if (fieldOrder == order) return;
+            fieldOrder = order;
+            using var tiles = field.ToEntityArray(Allocator.Temp);
+            cells = tiles.ToArray();
+            owners = new byte[cells.Length];
+            sorted = new int[cells.Length];
+            for (int i = 0; i < sorted.Length; i++) sorted[i] = i;
+
+            using var coordinates = field.ToComponentDataArray<ArenaCell>(Allocator.Temp);
+            Array.Sort(sorted, (a, b) =>
+            {
+                var x = coordinates[a].Coordinate;
+                var y = coordinates[b].Coordinate;
+                return x.y == y.y ? x.x.CompareTo(y.x) : x.y.CompareTo(y.y);
+            });
+        }
 
         internal void Write(BinaryWriter w)
         {
@@ -74,8 +91,10 @@ namespace Sprint2.Multiplayer
             foreach (var player in manager.GetBuffer<PlayerDeployment>(match)) w.Put(player);
             for (int i = 0; i < 6; i++) w.Write(runner.SignalOn(1, (SignalColor)i));
 
+            IndexCells();
             w.Write(cells.Length);
-            for (int i = 0; i < cells.Length; i++) owners[i] = (byte)Get<CellOwner>(cells[i]).Value;
+            using var colors = field.ToComponentDataArray<CellOwner>(Allocator.Temp);
+            for (int i = 0; i < cells.Length; i++) owners[i] = (byte)colors[sorted[i]].Value;
             w.Write(owners);
             w.Write(objects.Count);
             foreach (var (id, e) in objects)
@@ -87,8 +106,8 @@ namespace Sprint2.Multiplayer
             }
 
             WriteRobots(w);
-            WriteEffects<PaintProjectile>(w, shotIds);
-            WriteEffects<PaintSplash>(w);
+            WriteBullets(w);
+            WriteSplashes(w);
             if (shotIds.Count == 0) return;
             w.Write((byte)1);
             foreach (long id in shotIds) w.Write(id);
@@ -112,9 +131,10 @@ namespace Sprint2.Multiplayer
             bool wasCoding = Get<RoundClock>(match).Coding.Active;
             manager.SetComponentData(match, state);
             ReadClock(r);
-            bool coding = Get<RoundClock>(match).Coding.Active;
+            var phase = Get<RoundClock>(match).Coding;
             incoming = timeline.Push(time, world.Time.ElapsedTime,
-                newRound || coding || wasCoding || state.Running != previous.Running || state.Finished != previous.Finished);
+                newRound || phase.Active || wasCoding || state.Running != previous.Running || state.Finished != previous.Finished);
+            incoming.SimulationTime = time - phase.Paused;
             manager.SetComponentData(match, r.Take<RoundResult>());
             var events = r.Take<ArenaEvents>();
             runner.DeathSignals.Clear();
@@ -133,6 +153,7 @@ namespace Sprint2.Multiplayer
                 if (runner.SignalOn(1, (SignalColor)i) != on) runner.SetSignal(1, (SignalColor)i, on);
             }
 
+            IndexCells();
             if (r.ReadInt32() != cells.Length) throw new InvalidDataException();
             int filled = 0;
             while (filled < owners.Length)
@@ -141,11 +162,12 @@ namespace Sprint2.Multiplayer
                 if (count == 0) throw new EndOfStreamException();
                 filled += count;
             }
+            using var colors = field.ToComponentDataArray<CellOwner>(Allocator.Temp);
             for (int i = 0; i < cells.Length; i++)
             {
-                var cell = cells[i];
+                int index = sorted[i];
                 var owner = (TerritoryOwner)owners[i];
-                if (Get<CellOwner>(cell).Value != owner) manager.SetComponentData(cell, new CellOwner { Value = owner });
+                if (colors[index].Value != owner) manager.SetComponentData(cells[index], new CellOwner { Value = owner });
             }
             if (r.ReadInt32() != objects.Count) throw new InvalidDataException();
             foreach (var (id, e) in objects)
@@ -162,8 +184,8 @@ namespace Sprint2.Multiplayer
             }
 
             ReadRobots(r);
-            ReadEffects(r, incoming.Bullets);
-            ReadEffects(r, incoming.Splashes);
+            ReadBullets(r);
+            ReadSplashes(r, newRound);
             ReadShotIds(r);
             manager.SetComponentData(match, events);
         }

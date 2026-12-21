@@ -10,6 +10,8 @@ namespace Sprint2.Presentation.Robots
         public RobotEntityView RobotPrefab;
         private readonly List<RobotEntityView> added = new();
         private World world;
+        private EntityQuery query;
+        private int? rosterOrder;
         private RobotEntityView[] initial;
 
         private void Awake()
@@ -24,11 +26,18 @@ namespace Sprint2.Presentation.Robots
             if (current == null || !current.IsCreated) return;
             if (world != current)
             {
+                if (world != null && world.IsCreated) query.Dispose();
                 foreach (var view in added) Destroy(view.gameObject);
                 added.Clear();
                 world = current;
+                query = world.EntityManager.CreateEntityQuery(ComponentType.ReadOnly<RobotIdentity>());
+                rosterOrder = null;
             }
-            using var query = world.EntityManager.CreateEntityQuery(typeof(RobotIdentity));
+
+            // Player and slot are assigned at spawn and remain fixed for this robot.
+            int order = query.GetCombinedComponentOrderVersion(false);
+            if (rosterOrder == order) return;
+            rosterOrder = order;
             using var robots = query.ToComponentDataArray<RobotIdentity>(Unity.Collections.Allocator.Temp);
             for (int i = added.Count - 1; i >= 0; i--)
             {
@@ -55,6 +64,11 @@ namespace Sprint2.Presentation.Robots
                 addedView.Slot = robot.Slot;
                 added.Add(addedView);
             }
+        }
+
+        private void OnDestroy()
+        {
+            if (world != null && world.IsCreated) query.Dispose();
         }
     }
 }

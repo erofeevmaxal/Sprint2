@@ -344,9 +344,14 @@ public static class ProjectilePhysicsChecks
         scene.World.GetOrCreateSystemManaged<TurtleShieldSystem>().Update();
         Check(scene.Owner(3, 0) == TerritoryOwner.Red && scene.Owner(2, 0) == TerritoryOwner.Blue, "Shield paint");
         var bullet = scene.Bullet(6);
+        var shooter = em.CreateEntity(typeof(RobotIdentity));
+        var shot = scene.Projectile(bullet);
+        shot.Source = shooter;
+        em.SetComponentData(bullet, shot);
         scene.Tick(0.41f);
         Check(em.Exists(bullet) && scene.Projectile(bullet).Direction.x < 0 &&
-            scene.Projectile(bullet).Source == tank && scene.Projectile(bullet).Bounces == 1, "Shield reflection");
+            scene.Projectile(bullet).Source == shooter && scene.Projectile(bullet).Bounces == 1 &&
+            em.GetComponentData<ColorAffiliation>(bullet).Color == AffiliationColor.Blue, "Shield reflection");
         em.SetComponentData(scene.Match, new MatchState { Finished = true });
         scene.SetCell(3, 0, TerritoryOwner.Neutral);
         scene.World.GetOrCreateSystemManaged<TurtleShieldSystem>().Update();

@@ -33,6 +33,7 @@ namespace Sprint2.Multiplayer
 
             // Only the gameplay world loads the arena and owns its physics.
             Network.GetExistingSystemManaged<SceneSystemGroup>().Enabled = false;
+            Network.EntityManager.CreateSingleton(new GameProtocolVersion { Version = 1 });
             using var query = Network.EntityManager.CreateEntityQuery(typeof(NetworkStreamDriver));
             var driver = query.GetSingletonRW<NetworkStreamDriver>();
             if (host) return driver.ValueRW.Listen(endpoint);

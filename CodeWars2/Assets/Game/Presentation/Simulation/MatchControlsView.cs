@@ -3,6 +3,7 @@ using Sprint2.Presentation.Audio;
 using Sprint2.Programming.Execution;
 using Sprint2.Programming.Rules;
 using Sprint2.Robots;
+using Sprint2.WorldObjects.Combat;
 using Unity.Transforms;
 using Unity.Entities;
 using UnityEngine;
@@ -60,6 +61,7 @@ namespace Sprint2.Presentation.Simulation
                 world = current;
                 programTargets = world.EntityManager.CreateEntityQuery(typeof(ProgramExecutor),
                     typeof(RobotIdentity), typeof(LocalTransform));
+                healthQuery = world.EntityManager.CreateEntityQuery(typeof(CombatHealth), typeof(LocalTransform));
                 matchQuery = world.EntityManager.CreateEntityQuery(typeof(MatchState), typeof(LocalMatchSettings),
                     typeof(ArenaEvents), typeof(RoundClock));
             }
@@ -133,6 +135,7 @@ namespace Sprint2.Presentation.Simulation
             {
                 matchQuery.Dispose();
                 programTargets.Dispose();
+                healthQuery.Dispose();
             }
             robotHud.Clear();
             assignedProgram = null;

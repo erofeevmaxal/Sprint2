@@ -12,6 +12,6 @@
   "AttackRecharge": 0.6,
   "AttackDamage": 7,
   "AttackSpreadDegrees": 2,
-  "BurstCount": 3,
+  "BurstCount": 5,
   "BurstInterval": 0.1
 }

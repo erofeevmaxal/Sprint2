@@ -11,6 +11,8 @@ using Sprint2.WorldObjects.Walls;
 using Sprint2.Arena;
 using Unity.Mathematics;
 using Unity.Transforms;
+using Unity.Collections;
+using Unity.NetCode;
 using Sprint2.Affiliation;
 using Sprint2.WorldObjects.Paint;
 
@@ -45,11 +47,11 @@ public static class LanChecks
         var copy = JsonUtility.FromJson(JsonUtility.ToJson(order), orderType);
         if ((int)orderType.GetField("Slot").GetValue(copy) != 2 ||
             !JsonUtility.ToJson(copy).Contains("11001")) throw new Exception("Order");
-        if (!assembly.GetTypes().Any(t => t.Name.Contains("LanPacketSerializer"))) throw new Exception("RPC");
+        var serializer = assembly.GetTypes().Single(t => t.Name.EndsWith("_LanPacketSerializer"));
         CheckSnapshots(assembly.GetType("Sprint2.Multiplayer.ArenaReplica", true));
         typeof(LanChecks).GetMethod(nameof(PacketRoundTrip), BindingFlags.Static | BindingFlags.NonPublic)
             .MakeGenericMethod(assembly.GetType("Sprint2.Multiplayer.LanPacket", true),
-                assembly.GetType("Sprint2.Multiplayer.Message", true)).Invoke(null, null);
+                assembly.GetType("Sprint2.Multiplayer.Message", true), serializer).Invoke(null, null);
 
         EditorSceneManager.OpenScene("Assets/Game/Scenes/WorldObjects.unity");
         var ids = UnityEngine.Object.FindObjectsByType<WallAuthoring>(FindObjectsSortMode.None).Select(x => x.ObjectId)
@@ -57,7 +59,7 @@ public static class LanChecks
                 .Where(x => x.Rotates).Select(x => x.ObjectId)).ToArray();
         if (ids.Length == 0 || ids.Distinct().Count() != ids.Length || ids.Contains(0))
             throw new Exception("Wall IDs " + string.Join(",", ids));
-        return "RPC, reverse delivery, orders, snapshots, coding clock, interpolation, shot identity and wall IDs OK: " + ids.Length;
+        return "NetCode binary RPC, reversed deltas, orders, coding clock, interpolation, bursts, shot identity and wall IDs OK: " + ids.Length;
     }
 
     private static void CheckSnapshots(Type replica)
@@ -68,6 +70,8 @@ public static class LanChecks
         world.GetOrCreateSystemManaged<Sprint2.Programming.Execution.ProgramExecutorSystem>();
         var match = em.CreateEntity(typeof(MatchState), typeof(RoundClock), typeof(ArenaEvents), typeof(RoundResult));
         var projectile = em.CreateEntity(typeof(Prefab), typeof(PaintProjectile), typeof(LocalTransform), typeof(ColorAffiliation));
+        var splash = em.CreateEntity(typeof(Prefab), typeof(LocalTransform));
+        em.SetComponentData(projectile, new PaintProjectile { SplashPrefab = splash });
         var wall = em.CreateEntity(typeof(Sprint2.WorldObjects.Selection.ObjectReferenceId), typeof(LocalTransform));
         em.SetComponentData(wall, new Sprint2.WorldObjects.Selection.ObjectReferenceId { Value = 1 });
         em.SetComponentData(wall, LocalTransform.Identity);
@@ -161,9 +165,43 @@ public static class LanChecks
         Receive(12, start.Take(start.Length - 17).ToArray());
         Render(12, 0);
         if (shots.CalculateEntityCount() != 2) throw new Exception("Legacy snapshot");
+
+        typeof(LanChecks).GetMethod(nameof(AddBurst), BindingFlags.Static | BindingFlags.NonPublic)
+            .MakeGenericMethod(replica.Assembly.GetType("Sprint2.WorldObjects.Paint.PaintBurst", true))
+            .Invoke(null, new object[] { em, match });
+        var impact = Save(2, Pose(10, 0));
+        var after = Save(2.4, Pose(10, 0));
+        if (impact.Length - after.Length != 24) throw new Exception("Burst not drained exactly once");
+        Receive(13, impact);
+        Render(13, 10);
+        using var effects = em.CreateEntityQuery(typeof(ColorAffiliation), typeof(LocalTransform));
+        if (effects.CalculateEntityCount() != 11) throw new Exception("Expected nine drops and two shots");
+        Receive(13.4, after);
+        Render(13.6, 10);
+        if (effects.CalculateEntityCount() != 2) throw new Exception("Expired drops");
+
+        for (int i = 0; i <= 120; i++)
+        {
+            double time = 4 + i / 30.0;
+            Receive(10 + time, Save(time, Pose((float)time, 0)));
+            replica.GetMethod("Interpolate", flags).Invoke(arena, null);
+        }
+        float lag = 8 - em.GetComponentData<LocalTransform>(wall).Position.x;
+        if (lag < .049f || lag > .055f) throw new Exception("Stable 30 Hz delay " + lag);
     }
 
-    private static void PacketRoundTrip<T, TKind>() where T : unmanaged, IComponentData
+    private static void AddBurst<T>(EntityManager em, Entity match) where T : unmanaged, IBufferElementData
+    {
+        object item = default(T);
+        typeof(T).GetField("Time").SetValue(item, 1.99);
+        typeof(T).GetField("Seed").SetValue(item, 123u);
+        typeof(T).GetField("Color").SetValue(item, AffiliationColor.Red);
+        em.AddBuffer<T>(match).Add((T)item);
+    }
+
+    private static void PacketRoundTrip<T, TKind, TSerializer>()
+        where T : unmanaged, IRpcCommand
+        where TSerializer : struct, IRpcCommandSerializer<T>
     {
         var type = typeof(T).Assembly.GetType("Sprint2.Multiplayer.LanPackets", true);
         var session = typeof(T).Assembly.GetType("Sprint2.Multiplayer.LanSession", true);
@@ -182,15 +220,48 @@ public static class LanChecks
         try
         {
             network.SetValue(null, world);
-            var packets = Activator.CreateInstance(type);
-            Action<BinaryWriter> write = writer => writer.Write(data);
-            type.GetMethod("Send", methods).Invoke(packets, new object[] { Entity.Null, kind, write });
+            var sender = Activator.CreateInstance(type);
+            var receiver = Activator.CreateInstance(type);
+            var serializer = default(TSerializer);
             using var query = world.EntityManager.CreateEntityQuery(typeof(T));
-            using var parts = query.ToComponentDataArray<T>(Unity.Collections.Allocator.Temp);
-            if (parts.Length < 2) throw new Exception("Expected fragmentation");
-            for (int i = parts.Length - 1; i >= 0; i--)
-                type.GetMethod("Receive", methods).Invoke(packets, new object[] { parts[i], consume });
-            if (calls != 1) throw new Exception("Missing or repeated frame");
+            void RoundTrip(string name, bool fragmented = false)
+            {
+                kind = Enum.Parse(typeof(TKind), name);
+                int expected = calls + 1;
+                Action<BinaryWriter> write = writer => writer.Write(data);
+                type.GetMethod("Send", methods).Invoke(sender, new object[] { Entity.Null, kind, write });
+                using var parts = query.ToComponentDataArray<T>(Allocator.Temp);
+                if (fragmented && parts.Length < 2) throw new Exception("Expected fragmentation");
+                for (int i = parts.Length - 1; i >= 0; i--)
+                {
+                    var writer = new DataStreamWriter(600, Allocator.Temp);
+                    serializer.Serialize(ref writer, default, parts[i]);
+                    if (writer.HasFailedWrites) throw new Exception("Wire size");
+                    var reader = new DataStreamReader(writer.AsNativeArray());
+                    T decoded = default;
+                    serializer.Deserialize(ref reader, default, ref decoded);
+                    type.GetMethod("Receive", methods).Invoke(receiver, new object[] { decoded, consume });
+                }
+                world.EntityManager.DestroyEntity(query);
+                if (calls != expected) throw new Exception("Missing or repeated frame");
+            }
+
+            RoundTrip("State", true);
+            data[0] ^= 128;
+            data[7] ^= 91;
+            data[^1] ^= 23;
+            RoundTrip("State");
+            RoundTrip("State");
+            Array.Resize(ref data, 123);
+            RoundTrip("State");
+            data = new byte[90000];
+            RoundTrip("Order");
+            RoundTrip("State");
+            new System.Random(17).NextBytes(data);
+            RoundTrip("State", true);
+            data = Array.Empty<byte>();
+            RoundTrip("Ack");
+            RoundTrip("State");
         }
         finally { network.SetValue(null, null); }
     }
