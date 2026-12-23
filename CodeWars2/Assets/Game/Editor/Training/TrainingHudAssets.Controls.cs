@@ -58,20 +58,20 @@ namespace Sprint2.Editor
             rect.offsetMax = new Vector2(-right, -top);
         }
 
-        private static void BuildAnswers(TrainingHud hud)
+        private static void BuildFinishRoutes(TrainingHud hud)
         {
-            var row = Rect("PredictionChoices", hud.Card);
+            var row = Rect("FinishRoutes", hud.Card);
             row.anchorMin = Vector2.zero;
             row.anchorMax = Vector2.right;
             row.offsetMin = new Vector2(16, 10);
             row.offsetMax = new Vector2(-16, 45);
-            hud.Answers = row;
-            hud.FirstChoice = Action("First", row, "", 14);
-            hud.SecondChoice = Action("Second", row, "", 14);
-            hud.FirstChoiceText = hud.FirstChoice.GetComponentInChildren<Text>();
-            hud.SecondChoiceText = hud.SecondChoice.GetComponentInChildren<Text>();
-            var first = (RectTransform)hud.FirstChoice.transform;
-            var second = (RectTransform)hud.SecondChoice.transform;
+            hud.FinishRoutes = row;
+            hud.ToPractice = Action("First", row, "", 14);
+            hud.ToLessons = Action("Second", row, "", 14);
+            hud.ToPracticeText = hud.ToPractice.GetComponentInChildren<Text>();
+            hud.ToLessonsText = hud.ToLessons.GetComponentInChildren<Text>();
+            var first = (RectTransform)hud.ToPractice.transform;
+            var second = (RectTransform)hud.ToLessons.transform;
             first.anchorMin = Vector2.zero;
             first.anchorMax = new Vector2(0.5f, 1);
             first.offsetMin = Vector2.zero;
@@ -80,11 +80,11 @@ namespace Sprint2.Editor
             second.anchorMax = Vector2.one;
             second.offsetMin = new Vector2(3, 0);
             second.offsetMax = Vector2.zero;
-            var navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnRight = hud.SecondChoice };
-            hud.FirstChoice.navigation = navigation;
-            navigation.selectOnLeft = hud.FirstChoice;
+            var navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnRight = hud.ToLessons };
+            hud.ToPractice.navigation = navigation;
+            navigation.selectOnLeft = hud.ToPractice;
             navigation.selectOnRight = null;
-            hud.SecondChoice.navigation = navigation;
+            hud.ToLessons.navigation = navigation;
             row.gameObject.SetActive(false);
         }
 

@@ -13,7 +13,7 @@ namespace Sprint2.Presentation.Simulation
     {
         public Texture2D[] RobotPortraits;
         public Texture2D[] TutorialPortraits;
-        private Texture2D[] Portraits => TrainingSession.Active ? TutorialPortraits : RobotPortraits;
+        private Texture2D[] Portraits => RobotPortraits;
         private RectTransform arenaViewport;
         private Canvas matchCanvas;
         private int draggingProgram = -1;
@@ -116,14 +116,15 @@ namespace Sprint2.Presentation.Simulation
             var roster = world.EntityManager.GetBuffer<RobotRosterEntry>(match, true);
             var hand = HandBounds(arena, roster.Length);
             var tray = SignalTray(hand);
-            var controls = Rect.MinMaxRect(tray.xMin, hand.yMin, hand.xMax, hand.yMax);
+            var controls = training && !ShowLessonSignals ? hand : Rect.MinMaxRect(tray.xMin, hand.yMin, hand.xMax, hand.yMax);
             if (!draw)
             {
                 displayedElixir = coding.Active && displayedElixir < deployment.Elixir
                     ? Mathf.MoveTowards(displayedElixir, deployment.Elixir, settings.MaxElixir * Time.unscaledDeltaTime)
                     : deployment.Elixir;
             }
-            SignalPanel(tray, player, draw, down);
+            // In a guided exercise only the two programs should change a channel.
+            if (!training || draw && ShowLessonSignals) SignalPanel(tray, player, draw, down && !training);
             if (!draw)
             {
                 CheckAssignment();
@@ -188,7 +189,7 @@ namespace Sprint2.Presentation.Simulation
                     sounds.SelectCard();
                     trainingTurnTravel = 0;
                     robotDragClockwiseDegrees = training && !TrainingSession.Advanced && TrainingSession.Stage == TrainingStage.PlaceRobot
-                        ? -135 : DeploymentSystem.DefaultClockwiseDegrees(player);
+                        ? -135 : TurnLesson ? 180 : DeploymentSystem.DefaultClockwiseDegrees(player);
                     dragStart = pointer;
                 }
             }
@@ -263,7 +264,7 @@ namespace Sprint2.Presentation.Simulation
         private void UpdateDragRotation(float degreesPerSecond)
         {
             var keyboard = Keyboard.current;
-            if (!Mouse.current.leftButton.isPressed || keyboard == null) return;
+            if (!Mouse.current.leftButton.isPressed || keyboard == null || TurnLesson) return;
             int direction = TurnDirection(keyboard.rKey.isPressed, keyboard.qKey.isPressed, keyboard.ctrlKey.isPressed);
             if (direction == 0) return;
             float delta = degreesPerSecond * Time.unscaledDeltaTime;

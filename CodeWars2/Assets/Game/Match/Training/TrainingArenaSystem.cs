@@ -1,7 +1,7 @@
 using Sprint2.Affiliation;
 using Sprint2.Arena;
 using Sprint2.Arena.Cells;
-using Sprint2.Robots.Shooting;
+using Sprint2.Programming.Execution;
 using Sprint2.Training;
 using Sprint2.WorldObjects.Combat;
 using Sprint2.WorldObjects.Selection;
@@ -57,23 +57,29 @@ namespace Sprint2.Match
             var stage = TrainingSession.Stage;
             if (stage != previousStage)
             {
-                if (stage == TrainingStage.PushWall) BeginPush(arena);
+                if (stage == TrainingStage.PushWall) StopRobot(arena.Shooter);
                 if (stage == TrainingStage.Rescue) BeginRescue(ref arena);
                 if (stage == TrainingStage.DefeatRobot) BeginEncounter(match, ref arena);
                 if (stage == TrainingStage.DestroyBase) EntityManager.RemoveComponent<TrainingBaseShield>(arena.Base);
                 previousStage = stage;
             }
 
-            if (!arena.WallCharged && arena.Shooter != Entity.Null &&
+            if (stage == TrainingStage.PaintWall && !arena.WallCharged && arena.Shooter != Entity.Null &&
                 EntityManager.GetComponentData<WallPaint>(arena.Wall).Color == AffiliationColor.Blue)
             {
-                arena.WallCharged = true;
-                // Leave the successful assignment visible while the learner inspects the charged wall.
-                var attack = EntityManager.GetComponentData<RobotAttack>(arena.Shooter);
-                attack.ReadyAt = double.PositiveInfinity;
-                EntityManager.SetComponentData(arena.Shooter, attack);
-                EntityManager.SetComponentData(arena.Wall, new PhysicsVelocity());
-                EntityManager.DestroyEntity(projectiles);
+                arena.WallCharged = FinishVolley(arena.Shooter, arena.Wall);
+                if (arena.WallCharged) EntityManager.SetComponentData(arena.Wall, new PhysicsVelocity());
+            }
+            if (stage == TrainingStage.PushWall && !arena.WallPainted && arena.PaintedCells >= 2 &&
+                EntityManager.Exists(arena.Pusher))
+            {
+                // A moving block can cover several cells before the push has finished.
+                var pusher = EntityManager.GetComponentObject<ProgramExecution>(arena.Pusher);
+                if (double.IsNaN(pusher.PushStarted))
+                {
+                    pusher.Stopped = true;
+                    arena.WallPainted = true;
+                }
             }
             if (stage == TrainingStage.DefeatRobot && arena.Enemy != Entity.Null && !EntityManager.Exists(arena.Enemy))
                 arena.EnemyDestroyed = true;

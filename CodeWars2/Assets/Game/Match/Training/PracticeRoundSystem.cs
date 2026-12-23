@@ -17,6 +17,7 @@ namespace Sprint2.Match
         {
             var clock = manager.GetComponentData<RoundClock>(match);
             clock.Remaining = clock.Duration = math.min(clock.Duration, PracticeRound.TimeLimit);
+            clock.Elapsed = 0;
             manager.SetComponentData(match, clock);
             var players = manager.GetBuffer<PlayerDeployment>(match);
             var blue = players[0];
@@ -89,9 +90,11 @@ namespace Sprint2.Match
                 }
 
                 practice.BlueAlive++;
-                if (execution.Program != null) practice.BlueProgrammed++;
+                if (execution.RulesProgram?.Lines.Count > 0) practice.BlueProgrammed++;
                 else if (practice.BlueAwaitingProgram == Entity.Null) practice.BlueAwaitingProgram = robot;
-                if (health.ValueRO.OnEnemyTerritory && health.ValueRO.Current < lowestHealth)
+                if (health.ValueRO.OnEnemyTerritory && health.ValueRO.Current < lowestHealth &&
+                    EntityManager.HasComponent<RobotAttack>(robot) &&
+                    EntityManager.GetComponentData<RobotAttack>(robot).Kind != RobotRoles.Turtle)
                 {
                     lowestHealth = health.ValueRO.Current;
                     practice.BlueInDanger = robot;

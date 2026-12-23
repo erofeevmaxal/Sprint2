@@ -28,7 +28,11 @@ namespace Sprint2.Programming.Rules
             }
 
             foreach (var path in book.Points)
-                if (path.IsPath) options.Add(($"{PointName(path.Id)} · {path.Vertices.Count}", () => Assign(path)));
+            {
+                if (!path.IsPath) continue;
+                string name = PointName(path.Id);
+                options.Add((training ? name : $"{name} · {path.Vertices.Count}", () => Assign(path)));
+            }
 
             options.Add(("+ Нарисовать путь", () =>
             {
@@ -38,7 +42,8 @@ namespace Sprint2.Programming.Rules
                 draftPath = new Waypoint { Name = "1", Vertices = new() };
                 RebuildPins();
                 Visibility();
-                Notify("Отметьте точки по порядку. Можно нажать на метку. Esc — отмена");
+                if (!training) Notify("Отметьте точки по порядку. Можно нажать на метку. Esc — отмена");
+                else if (practice) Notify("Отметь точки по порядку\nEsc для отмены");
             }));
             return options.ToArray();
         }

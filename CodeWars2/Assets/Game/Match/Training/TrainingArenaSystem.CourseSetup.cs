@@ -72,19 +72,19 @@ namespace Sprint2.Match
             health.OnEnemyTerritory = task == CourseTask.FiringPosition;
             EntityManager.SetComponentData(arena.Shooter, health);
             var attack = EntityManager.GetComponentData<RobotAttack>(arena.Shooter);
-            attack.Paint = task == CourseTask.ReserveShot ? 0 : attack.MaxPaint;
+            attack.Paint = task switch
+            {
+                CourseTask.ReserveShot => 0,
+                CourseTask.ScoutEnemy => math.max(0, attack.MaxPaint - attack.Cost),
+                _ => attack.MaxPaint
+            };
+            attack.BurstLeft = 0;
+            attack.RechargeAt = attack.ShieldUntil = attack.StunnedUntil = 0;
             attack.BlockedAt = double.NegativeInfinity;
             attack.ReadyAt = 0;
             attack.FireRequested = false;
             EntityManager.SetComponentData(arena.Shooter, attack);
-            if (task == CourseTask.TankShield)
-            {
-                if (!EntityManager.HasComponent<TrainingArmor>(arena.Shooter))
-                    EntityManager.AddComponent<TrainingArmor>(arena.Shooter);
-                EntityManager.SetComponentData(arena.Shooter, new TrainingArmor());
-            }
-
-            if (task is CourseTask.HeavySplash or CourseTask.SprayFan)
+            if (task == CourseTask.SprayFan)
             {
                 if (!EntityManager.HasComponent<CourseWeaponTrial>(arena.Shooter))
                     EntityManager.AddComponent<CourseWeaponTrial>(arena.Shooter);
@@ -102,8 +102,9 @@ namespace Sprint2.Match
         {
             if (EntityManager.Exists(arena.Ally)) EntityManager.DestroyEntity(arena.Ally);
             if (EntityManager.Exists(arena.Enemy)) EntityManager.DestroyEntity(arena.Enemy);
+            if (EntityManager.Exists(arena.Reinforcement)) EntityManager.DestroyEntity(arena.Reinforcement);
             EntityManager.DestroyEntity(projectiles);
-            arena.Ally = arena.Enemy = Entity.Null;
+            arena.Ally = arena.Enemy = arena.Reinforcement = Entity.Null;
             arena.ExerciseFailed = arena.ExerciseComplete = arena.HasDestination = arena.TimedAttempt = false;
             arena.CourseProgramQualified = arena.PriorityExampleRunning = false;
             arena.WaitingForContact = arena.ContactRequested = false;
@@ -113,39 +114,62 @@ namespace Sprint2.Match
             arena.SecondsLeft = PracticeSeconds;
             arena.StageTarget = task switch
             {
-                CourseTask.FiringPosition => 4,
-                CourseTask.Patrol or CourseTask.PatrolDefense or CourseTask.HeavySplash or
+                CourseTask.Patrol or CourseTask.PatrolDefense or CourseTask.FiringPosition or CourseTask.ScoutAll or
                     CourseTask.TankShield or CourseTask.ReserveShot or CourseTask.RangeGate => 3,
-                CourseTask.SprayFan or CourseTask.ScoutAll or CourseTask.Escort or CourseTask.Retreat => 2,
+                CourseTask.SprayFan or CourseTask.ScoutEnemy or CourseTask.Escort or CourseTask.Retreat => 2,
                 _ => 1
             };
             var observation = new CourseObservation { RestStarted = -1 };
             var start = CellCoordinates.Center(TrainingArena.ShooterCell);
-            if (task is CourseTask.Ram or CourseTask.TankShield)
+            switch (task)
             {
-                observation.EnemyOrigin = start + new float2(task == CourseTask.TankShield ? 8 : 3, 0);
-                arena.Enemy = SpawnPracticeRobot(match, 1, observation.EnemyOrigin);
-            }
-            if (task is CourseTask.RangeGate or CourseTask.ReserveShot or CourseTask.FiringPosition)
-            {
-                float range = task == CourseTask.ReserveShot ? 5 : 8;
-                arena.Enemy = SpawnPracticeRobot(match, 1, start + new float2(range, 0));
+                case CourseTask.Ram:
+                    observation.EnemyOrigin = start + new float2(3, 0);
+                    arena.Enemy = SpawnPracticeRobot(match, 1, observation.EnemyOrigin);
+                    break;
+                case CourseTask.TankShield:
+                    arena.Enemy = SpawnPracticeRobot(match, 1, start + new float2(0, 7), RobotRoles.Healer, 0);
+                    break;
+                case CourseTask.HeavySplash:
+                    arena.Ally = SpawnPracticeRobot(match, 0, start + new float2(4, 0));
+                    var ally = EntityManager.GetComponentData<CombatHealth>(arena.Ally);
+                    observation.AllyHealth = ally.Current = ally.Maximum * 0.4f;
+                    EntityManager.SetComponentData(arena.Ally, ally);
+                    break;
+                case CourseTask.ScoutHome:
+                    arena.Ally = SpawnPracticeRobot(match, 0, TrainingArena.WaypointA);
+                    break;
+                case CourseTask.ScoutAll:
+                    arena.Enemy = SpawnPracticeRobot(match, 1, start + new float2(4, 0), RobotRoles.Healer);
+                    break;
+                case CourseTask.RangeGate:
+                case CourseTask.FiringPosition:
+                case CourseTask.ReserveShot:
+                    float range = task == CourseTask.ReserveShot ? 5 : 8;
+                    arena.Enemy = SpawnPracticeRobot(match, 1, start + new float2(range, 0));
+                    break;
             }
             EntityManager.SetComponentData(match, observation);
             foreach (var (cell, owner) in SystemAPI.Query<RefRO<ArenaCell>, RefRW<CellOwner>>())
             {
                 if (cell.ValueRO.Blocked) continue;
-                int x = cell.ValueRO.Coordinate.x;
-                bool red = task == CourseTask.TankShield ? x >= -3 :
-                    task == CourseTask.TerritoryClock ? x >= 0 :
-                    task is CourseTask.HeavySplash or CourseTask.SprayFan ? x >= 1 :
-                    task is CourseTask.ScoutHome or CourseTask.ScoutEnemy or CourseTask.ScoutAll ? x >= 0 : x >= 12;
-                if (task == CourseTask.FiringPosition && arena.Shooter != Entity.Null &&
-                    math.abs(cell.ValueRO.Coordinate.y - TrainingArena.ShooterCell.y) <= 1 &&
-                    math.abs(x - TrainingArena.ShooterCell.x) <= 1) red = true;
+                var tile = cell.ValueRO.Coordinate;
+                bool red = task switch
+                {
+                    CourseTask.TankShield => tile.y >= 2,
+                    CourseTask.Reinforcement => tile.y >= 1 && tile.x >= -3,
+                    CourseTask.TerritoryClock or CourseTask.ScoutEnemy => tile.x >= 0,
+                    CourseTask.SprayFan => tile.x >= 1,
+                    CourseTask.ScoutAll when arena.Shooter != Entity.Null => tile.x > TrainingArena.ShooterCell.x,
+                    CourseTask.FiringPosition when arena.Shooter != Entity.Null =>
+                        math.abs(tile.y - TrainingArena.ShooterCell.y) <= 1 && tile.x >= -7 && tile.x <= -2,
+                    _ => tile.x >= 12
+                };
                 owner.ValueRW.Value = red ? TerritoryOwner.Red : TerritoryOwner.Blue;
             }
             if (task == CourseTask.TerritoryClock) BalanceTimedField();
+            if (task is CourseTask.Turn or CourseTask.Direct or CourseTask.Signal or CourseTask.Send or CourseTask.Reinforcement)
+                SetupCommandLesson(ref arena, match, task);
         }
 
         // Start a timed duel level on points while preserving the blue firing lane and enemy tiles ahead.
@@ -166,11 +190,12 @@ namespace Sprint2.Match
             }
         }
 
-        private Entity SpawnPracticeRobot(Entity match, int player, float2 where)
+        private Entity SpawnPracticeRobot(Entity match, int player, float2 where,
+            RobotKind kind = RobotRoles.Shooter, float? heading = null, int slot = 100)
         {
             var deployment = World.GetExistingSystemManaged<DeploymentSystem>();
-            var prefab = EntityManager.GetComponentData<RoundRoster>(match).RobotPrefab;
-            return deployment.CreateRobot(prefab, player, 100 + player, where, player == 0 ? -90 : 90);
+            var prefab = EntityManager.GetBuffer<RobotRosterEntry>(match, true)[(int)kind].Prefab;
+            return deployment.CreateRobot(prefab, player, slot, where, heading ?? (player == 0 ? -90 : 90));
         }
     }
 }

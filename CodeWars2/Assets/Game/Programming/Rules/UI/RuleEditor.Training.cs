@@ -44,7 +44,7 @@ namespace Sprint2.Programming.Rules
                 (target != RuleTarget.Point || action.Point == point) && (kind != BlockKind.Move || action.Amount == 0);
         }
 
-        // The HUD lays out questions and answers in Update. Follow its final height even while input is held.
+        // Follow the lesson card height after the HUD finishes its layout in Update.
         private void LateUpdate()
         {
             if (!training) return;
@@ -123,17 +123,17 @@ namespace Sprint2.Programming.Rules
             }
         }
 
-        private static void MarkTrainingChoice(RuleButton button)
+        private static void MarkTrainingChoice(RuleButton button, bool keepIcon = false)
         {
             button.image.color = new Color32(39, 89, 81, 255);
-            button.Icon.color = new Color32(194, 248, 117, 255);
+            if (!keepIcon) button.Icon.color = new Color32(194, 248, 117, 255);
             button.Caption.color = Color.white;
         }
 
         private bool TrainingChoice(BlockKind kind, bool condition)
         {
             if (!training) return kind != BlockKind.Explore;
-            if (kind == BlockKind.Zone) return false;
+            if (kind == BlockKind.Explore) return false;
             if (InCourse) return CourseChoice(kind);
             if (!Foundation) return true;
             var stage = TrainingSession.Stage;

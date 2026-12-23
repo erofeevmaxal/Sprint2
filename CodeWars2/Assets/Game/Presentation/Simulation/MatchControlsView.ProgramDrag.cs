@@ -85,12 +85,6 @@ namespace Sprint2.Presentation.Simulation
             {
                 if (TrainingSession.Advanced)
                 {
-                    if (TrainingHud.NeedsPrediction(draggingProgram))
-                    {
-                        Editor.ReopenCourseDraft(draggingProgram);
-                        Editor.Notify("Сначала выбери прогноз в карточке задания.");
-                        return;
-                    }
                     // Snapshot explains the actual missing condition, action or waypoint.
                     if (draggingProgram >= 0 && draggingProgram < Editor.ProgramCount) Editor.Snapshot(draggingProgram);
                     return;

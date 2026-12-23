@@ -52,32 +52,25 @@ namespace Sprint2.Match
             if (arena.StageProgress == 0 && attack.Paint < attack.Cost) arena.StageProgress = 1;
             if (!EntityManager.Exists(arena.Enemy)) return arena.StageProgress == 2;
             var hp = EntityManager.GetComponentData<CombatHealth>(arena.Enemy);
-            if (arena.StageProgress == 1 && hp.Current < hp.Maximum &&
-                attack.Paint >= attack.Cost && SystemAPI.Time.ElapsedTime < attack.ReadyAt)
+            if (arena.StageProgress == 1 && hp.Current < hp.Maximum)
             {
                 arena.StageProgress = 2;
                 proof.FirstImpactAt = hp.HitAt;
+                proof.FirstVolleyReady = attack.ReadyAt;
             }
-            return arena.StageProgress == 2 && hp.HitAt > proof.FirstImpactAt;
+            // A burst has five projectiles. The second impact alone does not prove a reload.
+            return arena.StageProgress == 2 && attack.ReadyAt > proof.FirstVolleyReady &&
+                hp.HitAt > proof.FirstVolleyReady && hp.HitAt > proof.FirstImpactAt;
         }
 
-        private bool ObserveFiringPosition(ref TrainingArena arena, ref CourseObservation proof, float2 pose)
+        private bool ObserveFiringPosition(ref TrainingArena arena)
         {
-            var attack = EntityManager.GetComponentData<RobotAttack>(arena.Shooter);
-            if (arena.StageProgress == 0 && !double.IsNegativeInfinity(attack.BlockedAt)) arena.StageProgress = 1;
-            if (arena.StageProgress == 1 && arena.HasDestination &&
-                Near(arena.Destination, TrainingArena.WaypointA, CourseRules.MarkerTolerance) &&
-                Near(pose, arena.Destination, 0.3f) &&
+            if (arena.StageProgress == 0 && arena.HasDestination &&
+                Near(arena.Destination, TrainingArena.WaypointA, CourseRules.MarkerTolerance)) arena.StageProgress = 1;
+            // With «Пока условие» the move ends on the first safe tile, possibly before the marker.
+            if (arena.StageProgress == 1 &&
                 !EntityManager.GetComponentData<CombatHealth>(arena.Shooter).OnEnemyTerritory) arena.StageProgress = 2;
-            if (arena.StageProgress < 2 || attack.ReadyAt <= attack.BlockedAt) return false;
-            if (!EntityManager.Exists(arena.Enemy)) return arena.StageProgress == 3;
-            var hp = EntityManager.GetComponentData<CombatHealth>(arena.Enemy);
-            if (arena.StageProgress == 2 && hp.Current < hp.Maximum)
-            {
-                proof.FirstImpactAt = hp.HitAt;
-                arena.StageProgress = 3;
-            }
-            return arena.StageProgress == 3 && hp.HitAt > proof.FirstImpactAt;
+            return arena.StageProgress == 2 && TargetWasHit(arena);
         }
 
         private bool TargetWasHit(TrainingArena arena)

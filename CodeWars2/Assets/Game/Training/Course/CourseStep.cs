@@ -19,12 +19,12 @@ namespace Sprint2.Training
 
         public string Title => IsFoundation ? Stage switch
         {
-            TrainingStage.PlaceRobot => "Поставь и поверни робота",
+            TrainingStage.PlaceRobot => "Разверни Стрелка",
             TrainingStage.CreateRule => "Собери первое правило",
-            TrainingStage.AssignRule => "Передай роботу программу",
-            TrainingStage.PaintWall => "Заряди стену краской",
-            TrainingStage.PushWall => "Толкни стену и закрась землю",
-            TrainingStage.Rescue => "Спаси робота на чужой краске",
+            TrainingStage.AssignRule => "Запусти программу",
+            TrainingStage.PaintWall => "Раскрась блок",
+            TrainingStage.PushWall => "Покрась поле блоком",
+            TrainingStage.Rescue => "Спаси Стрелка",
             TrainingStage.DefeatRobot => "Перехвати соперника",
             TrainingStage.DestroyBase => "Разруши красную базу",
             _ => TrainingCourse.Get(Chapter, Exercise).Title

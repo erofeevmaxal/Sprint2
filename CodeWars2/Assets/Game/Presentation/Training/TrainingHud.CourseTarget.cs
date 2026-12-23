@@ -9,69 +9,56 @@ namespace Sprint2.Training
         {
             var lesson = TrainingCourse.Get(TrainingSession.Chapter, TrainingSession.Exercise);
             point = CellCenter(TrainingArena.ShooterCell);
-            label = RobotLessonRoles.Name(lesson.Robot);
-            if (lastPhase == Phase.Role) return MarkRoleResult(lesson.Task, out point, out label);
+            label = null;
             if (lastPhase == Phase.Deploy) return true;
-            if (lastPhase is Phase.Passed or Phase.Retry or Phase.Loading) return false;
-
-            if (lastPhase == Phase.Assign)
+            if (lastPhase == Phase.Assign) return Position(arena.Shooter, out point);
+            if (lastPhase == Phase.Edit)
             {
-                label = "Сюда программу";
-                return Position(arena.Shooter, out point);
-            }
-            if (lesson.Task == CourseTask.Waypoint && lastPhase == Phase.Edit)
-            {
+                if (Controls.Editor.LessonPathTarget(out var next, out _))
+                {
+                    point = next;
+                    return true;
+                }
+                if (lesson.Task != CourseTask.Waypoint) return false;
                 point = (Vector2)TrainingArena.WaypointA;
-                label = "Поставь метку";
                 return true;
             }
-            if (lesson.Task == CourseTask.RangeGate && lastPhase is Phase.Contact or Phase.Observe or Phase.Inspect)
+
+            // Only keep markers that add information the player cannot read from the field.
+            if (lastPhase == Phase.Passed && lesson.Task == CourseTask.HeavySplash)
             {
-                if (!Position(arena.Enemy, out point) || !Position(arena.Shooter, out var student)) return false;
-                label = $"До врага {Vector3.Distance(student, point):0.0} кл.";
-                return true;
+                label = $"+{arena.RoleMeasure:0} здоровья";
+                return Position(arena.Ally, out point);
             }
-            if (lesson.Task == CourseTask.TankShield && lastPhase == Phase.Contact)
-            {
-                label = "Лобовой выстрел";
-                return Position(arena.Enemy, out point);
-            }
-            if (lastPhase != Phase.Observe && !(lastPhase == Phase.Inspect &&
-                lesson.Task is (CourseTask.ReserveShot or CourseTask.FiringPosition))) return false;
+            if (lastPhase is not (Phase.Contact or Phase.Observe)) return false;
             switch (lesson.Task)
             {
-                case CourseTask.ReserveShot:
-                    label = "Тяжёлый";
-                    return Position(arena.Shooter, out point);
-                case CourseTask.FiringPosition:
-                    label = "Синяя позиция А";
-                    point = (Vector2)(arena.HasDestination ? arena.Destination : TrainingArena.WaypointA);
+                case CourseTask.RangeGate:
+                    if (!Position(arena.Enemy, out point) || !Position(arena.Shooter, out var student)) return false;
+                    label = $"До врага {Vector3.Distance(student, point):0.0} кл.";
                     return true;
-                case CourseTask.Escort:
-                    label = "Напарник";
+                case CourseTask.Reinforcement:
+                    return Position(arena.StageProgress < 2 ? arena.Ally : arena.Reinforcement, out point);
+                case CourseTask.Signal:
+                case CourseTask.Send:
+                    point = (Vector2)TrainingArena.WaypointA;
+                    return arena.StageProgress > 0;
+                case CourseTask.HeavySplash:
                     return Position(arena.Ally, out point);
-                case CourseTask.Retreat:
-                case CourseTask.Ram:
-                    label = "Соперник";
+                case CourseTask.PatrolDefense:
                     return Position(arena.Enemy, out point);
-                case CourseTask.PatrolDefense when Position(arena.Enemy, out point):
-                    label = "Соперник";
-                    return true;
-                case CourseTask.TankShield:
-                    label = "Щит";
-                    return Position(arena.Shooter, out point);
+                default:
+                    return false;
             }
-            if (arena.HasDestination)
-            {
-                point = (Vector2)arena.Destination;
-                label = "Точка маршрута";
-                return true;
-            }
-            return false;
         }
 
         private void FrameCourse(Vector3 from)
         {
+            if (TrainingCourse.Get(TrainingSession.Chapter, TrainingSession.Exercise).Task == CourseTask.Reinforcement)
+            {
+                Viewport.FrameTrainingArea(new Vector3(-2.5f, 0.5f, 0), 8, 8.5f);
+                return;
+            }
             var far = (Vector3)(Vector2)TrainingArena.WaypointB;
             if (arena.HasDestination)
                 far = (Vector2)arena.Destination;

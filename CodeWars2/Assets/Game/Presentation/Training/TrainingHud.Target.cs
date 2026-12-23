@@ -27,12 +27,35 @@ namespace Sprint2.Training
                 if (visible)
                 {
                     Target.position = onCanvas;
-                    if (TargetName.text != label) TargetName.text = label;
+                    if (!string.IsNullOrEmpty(label) && TargetName.text != label) TargetName.text = label;
                     float size = Mathf.Clamp(viewport.rect.height / (2 * arenaCamera.orthographicSize), 22, 60);
                     Target.sizeDelta = new Vector2(size, size);
+                    if (TrainingSession.Guided)
+                    {
+                        var tag = TargetName.transform.parent.gameObject;
+                        bool caption = !string.IsNullOrEmpty(label);
+                        if (tag.activeSelf != caption) tag.SetActive(caption);
+                        if (caption) PlaceCaption(viewport, onCanvas, size);
+                    }
                 }
             }
             if (Target.gameObject.activeSelf != visible) Target.gameObject.SetActive(visible);
+        }
+
+        // Keep the bracket on the exact cell. Only the caption moves near the hand or an edge.
+        private void PlaceCaption(RectTransform viewport, Vector3 position, float size)
+        {
+            var tag = (RectTransform)TargetName.transform.parent;
+            var local = viewport.InverseTransformPoint(position);
+            var area = viewport.rect;
+            float width = Mathf.Clamp(TargetName.preferredWidth + 18, 68, 168);
+            tag.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
+            float margin = width / 2 + 6;
+            float x = Mathf.Clamp(local.x, area.xMin + margin, area.xMax - margin) - local.x;
+            bool above = local.y - size / 2 - tag.rect.height < area.yMin + 84;
+            tag.anchorMin = tag.anchorMax = new Vector2(0.5f, above ? 1 : 0);
+            tag.pivot = new Vector2(0.5f, above ? 0 : 1);
+            tag.anchoredPosition = new Vector2(x, above ? 5 : -5);
         }
 
         private bool TryTarget(out Vector3 point, out string label)
@@ -42,51 +65,33 @@ namespace Sprint2.Training
             if (arenaCamera == null || world == null || !world.IsCreated) return false;
             if (TrainingSession.Practice) return PracticeTarget(out point, out label);
             if (TrainingSession.Advanced) return CourseTarget(out point, out label);
+            if (observation == Observation.Foundation) return false;
             switch (TrainingSession.Stage)
             {
                 case TrainingStage.PlaceRobot:
                     point = CellCenter(TrainingArena.ShooterCell);
-                    label = "Обычный";
                     return true;
                 case TrainingStage.AssignRule:
-                    label = "Сюда программу";
                     return Position(arena.Shooter, out point);
                 case TrainingStage.PaintWall:
-                    label = "Подвижная стена";
                     return Position(arena.Wall, out point);
                 case TrainingStage.PushWall:
                     if (arena.Pusher != Entity.Null)
-                    {
-                        label = Controls.LastTrainingAssigned == arena.Pusher ? "Стена" : "Толкатель";
-                        return Position(Controls.LastTrainingAssigned == arena.Pusher ? arena.Wall : arena.Pusher, out point);
-                    }
+                        return Controls.LastTrainingAssigned != arena.Pusher && Position(arena.Pusher, out point);
                     point = CellCenter(TrainingArena.PusherCell);
-                    label = "Толкатель";
                     return true;
                 case TrainingStage.Rescue:
                     if (!RescueEditorReady || (Controls.Editor.HasTrainingRescue && Controls.LastTrainingAssigned != arena.Shooter))
-                    {
-                        label = RescueEditorReady ? "Сюда программу" : "Чужая краска";
                         return Position(arena.Shooter, out point);
-                    }
                     point = CellCenter(TrainingArena.SafeCell);
-                    label = "Укрытие";
                     return true;
                 case TrainingStage.DefeatRobot:
                     if (Controls.Editor.HasTrainingPriority && !Controls.TrainingPriorityAssigned)
-                    {
-                        label = "Сюда программу";
                         return Position(arena.Shooter, out point);
-                    }
-                    label = "Красный робот";
                     return Position(arena.Enemy, out point);
                 case TrainingStage.DestroyBase:
                     if (TrainingSession.EntryStage == TrainingStage.DestroyBase && Controls.LastTrainingAssigned != arena.Shooter)
-                    {
-                        label = "Сюда программу";
                         return Position(arena.Shooter, out point);
-                    }
-                    label = "Красная база";
                     return Position(arena.Base, out point);
                 default: return false;
             }
@@ -104,7 +109,7 @@ namespace Sprint2.Training
 
         private static Vector2 CellCenter(Unity.Mathematics.int2 cell) => (Vector2)CellCoordinates.Center(cell);
 
-        private void FrameArena()
+        private void FrameArena(bool smooth = false)
         {
             if (!prepared || Viewport == null) return;
             var from = (Vector3)CellCenter(TrainingArena.ShooterCell);
@@ -118,8 +123,30 @@ namespace Sprint2.Training
             else if (Position(arena.Wall, out var wall)) to = wall;
 
             var center = (from + to) * 0.5f;
-            Viewport.FrameTrainingArea(center, Mathf.Max(8, Mathf.Abs(from.x - to.x) * 0.5f + 4),
-                Mathf.Max(5.5f, Mathf.Abs(from.y - to.y) * 0.5f + 4));
+            float width = Mathf.Max(8, Mathf.Abs(from.x - to.x) * 0.5f + 4);
+            float height = Mathf.Max(5.5f, Mathf.Abs(from.y - to.y) * 0.5f + 4);
+            if (smooth && Application.isPlaying && arenaCamera != null)
+                StartCoroutine(PanTo(center, width, height));
+            else Viewport.FrameTrainingArea(center, width, height);
+        }
+
+        private System.Collections.IEnumerator PanTo(Vector2 center, float width, float height)
+        {
+            const float duration = 0.6f;
+            var start = (Vector2)arenaCamera.transform.position;
+            float size = arenaCamera.orthographicSize;
+            float aspect = arenaCamera.aspect;
+            float endSize = Mathf.Max(height, width / aspect);
+            float elapsed = 0;
+            while (elapsed < duration)
+            {
+                yield return null;
+                if (navigating) continue;
+                elapsed += Time.unscaledDeltaTime;
+                float t = Mathf.SmoothStep(0, 1, elapsed / duration);
+                float zoom = Mathf.Lerp(size, endSize, t);
+                Viewport.FrameTrainingArea(Vector2.Lerp(start, center, t), zoom * aspect, zoom);
+            }
         }
     }
 }

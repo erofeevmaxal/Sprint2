@@ -15,7 +15,7 @@ namespace Sprint2.Training
     public static class TrainingSession
     {
         private const string MenuScene = "StartMenu";
-        private const string ProgressKey = "Paints.Training.Course.v1";
+        private const string ProgressKey = "Paints.Training.Course.v2";
         private static string pendingScene, pendingDraft, retryDraft;
         private static TrainingStage pendingStage;
         private static int pendingChapter, pendingExercise;

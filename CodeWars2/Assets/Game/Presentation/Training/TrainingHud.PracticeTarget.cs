@@ -14,7 +14,7 @@ namespace Sprint2.Training
             label = null;
             if (practiceResult.Counted || !lastPracticeCard.HasValue || PracticeInputFeedback != null) return false;
             var cue = lastPracticeCard.Value.Item1;
-            var target = PracticeFocus(ShowAssignment(cue) ? PracticeCue.Assign : cue, practiceRound);
+            var target = PracticeFocus(ShowAssignment ? PracticeCue.Assign : cue, practiceRound);
             label = target.label;
             return target.entity != Entity.Null && Position(target.entity, out point);
         }
@@ -22,8 +22,8 @@ namespace Sprint2.Training
         // Only point at a live object that explains the current line of coaching.
         private static (Entity entity, string label) PracticeFocus(PracticeCue cue, PracticeRound round) => cue switch
         {
-            PracticeCue.Assign or PracticeCue.Idle => (round.BlueAwaitingProgram, "Сюда программу"),
-            PracticeCue.Shelter => (round.BlueInDanger, "На чужой краске"),
+            PracticeCue.Assign => (round.BlueAwaitingProgram, "Без программы"),
+            PracticeCue.Shelter => (round.BlueInDanger, "Под угрозой"),
             PracticeCue.Contact => (round.LiveRed, "Соперник"),
             PracticeCue.Defend => (round.BlueBase, "Своя база"),
             PracticeCue.Attack => (round.RedBase, "Красная база"),
@@ -49,11 +49,12 @@ namespace Sprint2.Training
             bool edge = direction != null;
             if (atPracticeEdge != edge)
             {
-                // Brackets identify a robot's exact position. At the edge only show its direction.
+                // Use a label only when the target itself is off screen.
                 for (int i = 0; i < Target.childCount; i++)
                     if (Target.GetChild(i) != tag) Target.GetChild(i).gameObject.SetActive(!edge);
                 atPracticeEdge = edge;
             }
+            if (tag.gameObject.activeSelf != edge) tag.gameObject.SetActive(edge);
             if (edge) label = direction + " " + label;
             return true;
         }

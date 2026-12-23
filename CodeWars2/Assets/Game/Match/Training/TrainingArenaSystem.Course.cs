@@ -36,7 +36,7 @@ namespace Sprint2.Match
             switch (task)
             {
                 case CourseTask.Waypoint:
-                    success = arena.HasDestination && Near(arena.Destination, TrainingArena.WaypointA, 1) &&
+                    success = arena.HasDestination && Near(arena.Destination, TrainingArena.WaypointA, CourseRules.MarkerTolerance) &&
                         Near(pose, arena.Destination, 0.28f);
                     break;
                 case CourseTask.Patrol:
@@ -50,7 +50,7 @@ namespace Sprint2.Match
                     success = ObserveReserveShot(ref arena, ref proof);
                     break;
                 case CourseTask.FiringPosition:
-                    success = ObserveFiringPosition(ref arena, ref proof, pose);
+                    success = ObserveFiringPosition(ref arena);
                     break;
                 case CourseTask.Guard:
                     if (arena.PriorityExampleRunning)
@@ -71,25 +71,44 @@ namespace Sprint2.Match
                     success = math.distance(pose, PositionOf(arena.Enemy)) >= 4.85f;
                     break;
                 case CourseTask.Ram:
+                    if (!EntityManager.Exists(arena.Enemy)) break;
                     arena.RoleMeasure = math.distance(PositionOf(arena.Enemy), proof.EnemyOrigin);
-                    success = arena.RoleMeasure >= 1.2f;
+                    success = double.IsNaN(execution.PushStarted) && arena.RoleMeasure >= 1.2f &&
+                        RobotAttack.IsStunned(EntityManager, arena.Enemy, SystemAPI.Time.ElapsedTime);
                     break;
                 case CourseTask.ScoutHome:
+                    success = arena.HasDestination && Near(pose, arena.Destination, 0.3f) &&
+                        math.abs(math.distance(pose, PositionOf(arena.Ally)) - 3) < 0.3f;
+                    break;
                 case CourseTask.ScoutEnemy:
+                    var attack = EntityManager.GetComponentData<RobotAttack>(arena.Shooter);
+                    if (attack.Paint >= attack.MaxPaint || attack.ReadyAt > 0) arena.StageProgress = 1;
+                    success = arena.StageProgress == 1 && ClockLanePainted();
+                    break;
                 case CourseTask.ScoutAll:
-                    success = CheckScout(ref proof, execution, ref arena, task, pose);
+                    success = ObserveCounterfire(ref arena);
                     break;
                 case CourseTask.TankShield:
-                    success = CheckTank(ref arena, ref proof, pose);
+                    success = CheckShield(ref arena);
                     break;
                 case CourseTask.HeavySplash:
+                    var ally = EntityManager.GetComponentData<CombatHealth>(arena.Ally);
+                    arena.RoleMeasure = ally.Current - proof.AllyHealth;
+                    success = arena.RoleMeasure > 0 && !double.IsNegativeInfinity(ally.HealedAt);
+                    break;
                 case CourseTask.SprayFan:
                     var weapon = EntityManager.GetComponentData<CourseWeaponTrial>(arena.Shooter);
-                    int painted = task == CourseTask.SprayFan ? weapon.WidestVolley : weapon.LargestSplash;
-                    arena.StageProgress = math.min(arena.StageTarget, painted);
-                    arena.RoleMeasure = painted;
+                    if (!Near(pose, CellCoordinates.Center(TrainingArena.ShooterCell), 2)) arena.StageProgress = 1;
+                    arena.RoleMeasure = weapon.WidestVolley;
                     arena.RoleImpact = weapon.ImpactCell;
-                    success = arena.StageProgress == arena.StageTarget;
+                    success = arena.StageProgress == 1 && weapon.WidestVolley >= 2;
+                    break;
+                case CourseTask.Turn:
+                case CourseTask.Direct:
+                case CourseTask.Signal:
+                case CourseTask.Send:
+                case CourseTask.Reinforcement:
+                    success = UpdateCommandLesson(ref arena, task);
                     break;
                 case CourseTask.TerritoryClock:
                     arena.SecondsLeft = EntityManager.GetComponentData<RoundClock>(match).Remaining;
@@ -101,7 +120,7 @@ namespace Sprint2.Match
                     }
                     break;
             }
-            if (success && arena.CourseProgramQualified)
+            if (success && arena.CourseProgramQualified && AttackFinished(task, arena))
             {
                 arena.StageProgress = arena.StageTarget;
                 arena.ExerciseComplete = true;
@@ -114,9 +133,9 @@ namespace Sprint2.Match
         {
             if (arena.PriorityMistakeSeen) return;
             // Wait for a full B → A circuit before observing which row the robot picks next.
-            if (proof.RouteStep == 0 && Near(pose, TrainingArena.WaypointB, 0.5f)) proof.RouteStep = 1;
-            if (proof.RouteStep == 1 && Near(pose, TrainingArena.WaypointA, 0.5f)) proof.RouteStep = 2;
-            if (proof.RouteStep != 2 || !arena.HasDestination || !Near(arena.Destination, TrainingArena.WaypointB, 1f) ||
+            if (proof.RouteStep == 0 && AtWaypoint(arena, pose, TrainingArena.WaypointB)) proof.RouteStep = 1;
+            if (proof.RouteStep == 1 && AtWaypoint(arena, pose, TrainingArena.WaypointA)) proof.RouteStep = 2;
+            if (proof.RouteStep != 2 || !arena.HasDestination || !Near(arena.Destination, TrainingArena.WaypointB, CourseRules.MarkerTolerance) ||
                 Near(pose, TrainingArena.WaypointA, 1.5f)) return;
             arena.PriorityMistakeSeen = true;
             StopRobot(arena.Shooter);
@@ -125,8 +144,8 @@ namespace Sprint2.Match
         private bool CheckRoute(Entity match, ref TrainingArena arena, ref CourseObservation proof, CourseTask task,
             ProgramExecution execution, float2 pose)
         {
-            if (proof.RouteStep == 0 && Near(pose, TrainingArena.WaypointA, 0.35f)) proof.RouteStep = 1;
-            if (proof.RouteStep == 1 && Near(pose, TrainingArena.WaypointB, 0.35f))
+            if (proof.RouteStep == 0 && AtWaypoint(arena, pose, TrainingArena.WaypointA)) proof.RouteStep = 1;
+            if (proof.RouteStep == 1 && AtWaypoint(arena, pose, TrainingArena.WaypointB))
             {
                 proof.RouteStep = 2;
                 if (task == CourseTask.PatrolDefense)
@@ -138,29 +157,14 @@ namespace Sprint2.Match
             arena.StageProgress = proof.RouteStep;
             if (proof.RouteStep != 2) return false;
             if (task == CourseTask.PatrolDefense) return arena.Enemy != Entity.Null && !EntityManager.Exists(arena.Enemy);
-            if (!Near(pose, TrainingArena.WaypointB, 0.4f)) { proof.RestStarted = -1; return false; }
+            if (!AtWaypoint(arena, pose, TrainingArena.WaypointB)) { proof.RestStarted = -1; return false; }
             if (!double.IsNaN(execution.ResumeAt)) proof.RestStarted = execution.ResumeAt;
             return proof.RestStarted >= 0 && SystemAPI.Time.ElapsedTime >= proof.RestStarted;
         }
 
-        private bool CheckScout(ref CourseObservation proof, ProgramExecution execution, ref TrainingArena arena,
-            CourseTask task, float2 pose)
-        {
-            if (proof.HasScoutGoal && Near(pose, proof.ScoutGoal, 0.4f))
-            {
-                if (task != CourseTask.ScoutAll) return true;
-                proof.ScoutedSides |= proof.ScoutGoal.x < 0 ? 1 : 2;
-                arena.StageProgress = math.countbits(proof.ScoutedSides);
-                if (arena.StageProgress == 2) return true;
-            }
-            if (!arena.HasDestination || execution.ExploreIndex == 0) return false;
-            int2 cell = CellCoordinates.FromPosition(arena.Destination);
-            if (!TrainingArena.InScoutField(cell) || task == CourseTask.ScoutEnemy && cell.x < 0 ||
-                task == CourseTask.ScoutHome && cell.x >= 0) return false;
-            proof.ScoutGoal = arena.Destination;
-            proof.HasScoutGoal = true;
-            return false;
-        }
+        private static bool AtWaypoint(in TrainingArena arena, float2 pose, float2 marker) =>
+            Near(pose, marker, 0.35f) || arena.HasDestination &&
+            Near(arena.Destination, marker, CourseRules.MarkerTolerance) && Near(pose, arena.Destination, 0.35f);
 
         private static bool ActiveAction(ProgramExecution execution, BlockKind kind)
         {

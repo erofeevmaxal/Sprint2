@@ -5,12 +5,10 @@ namespace Sprint2.Match
 {
     internal struct CourseObservation : IComponentData
     {
-        public int RouteStep, ScoutedSides;
-        public double RestStarted, NextShot, FirstImpactAt;
-        public float FlankStartHealth;
+        public int RouteStep;
+        public double RestStarted, FirstImpactAt, FirstVolleyReady;
+        public float AllyHealth;
         public float2 EnemyOrigin;
-        public bool Shielded, Trail, HasScoutGoal;
-        public float2 ScoutGoal;
     }
 
     // Records the practice robot's actual impacts before they change ownership on the field.

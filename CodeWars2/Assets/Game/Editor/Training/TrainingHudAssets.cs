@@ -59,12 +59,12 @@ namespace Sprint2.Editor
                 hud.Card.pivot = new Vector2(0.5f, 1);
                 hud.Card.anchoredPosition = new Vector2(0, -8);
                 hud.Card.sizeDelta = new Vector2(710, 94);
-                hud.Progress = Label("Progress", hud.Card, "ОБУЧЕНИЕ   1 / 8", 12, LightBlue);
+                hud.Progress = Label("Progress", hud.Card, "Основы   1 из 8", 12, LightBlue);
                 Place(hud.Progress.rectTransform, 16, 126, 7, 17);
-                hud.Heading = Label("Heading", hud.Card, "Цель — уничтожить красную базу", 19, TextInk);
+                hud.Heading = Label("Heading", hud.Card, "Разруши красную базу", 19, TextInk);
                 hud.Heading.fontStyle = FontStyle.Bold;
                 Stretch(hud.Heading.rectTransform, 16, 16, 26, 24);
-                hud.Instruction = Label("Instruction", hud.Card, "Готовим учебную арену…", 16, TextInk);
+                hud.Instruction = Label("Instruction", hud.Card, "Готовим арену", 16, TextInk);
                 hud.Instruction.horizontalOverflow = HorizontalWrapMode.Wrap;
                 hud.Instruction.verticalOverflow = VerticalWrapMode.Overflow;
                 hud.Instruction.alignment = TextAnchor.UpperLeft;
@@ -80,7 +80,7 @@ namespace Sprint2.Editor
                 Right(hud.Play, 74, 108);
                 hud.Play.gameObject.SetActive(false);
 
-                BuildAnswers(hud);
+                BuildFinishRoutes(hud);
                 var track = Box("Track", hud.Card, Face);
                 track.raycastTarget = false;
                 track.rectTransform.anchorMin = Vector2.zero;

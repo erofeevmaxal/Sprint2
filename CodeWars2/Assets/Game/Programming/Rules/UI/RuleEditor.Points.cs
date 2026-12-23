@@ -54,7 +54,14 @@ namespace Sprint2.Programming.Rules
                 pickObject = onObject;
                 pickRobot = block.Kind is BlockKind.Died or BlockKind.Health;
                 Visibility();
-                Notify(pickRobot ? "Выберите робота на поле · Esc для отмены" :
+                // In guided lessons the card already points to the exact cell.
+                if (InCourse) return;
+                if (practice)
+                {
+                    string target = pickRobot ? "Выбери робота" : onObject ? "Выбери объект" : "Укажи позицию";
+                    Notify($"{target}\nEsc для отмены");
+                }
+                else Notify(pickRobot ? "Выберите робота на поле · Esc для отмены" :
                     onObject ? "Выберите объект на поле · Esc для отмены" : "Укажите позицию · Esc для отмены");
             }
         }
@@ -200,7 +207,7 @@ namespace Sprint2.Programming.Rules
 
                     foreach (var pair in pins)
                     {
-                        if (!Contains(pair.Value.Rect, screen)) continue;
+                        if (!Contains(pair.Value.Rect, screen) || FixedCourseMarker(pair.Key)) continue;
                         chosen = pair.Key;
                         markerPress = pointer;
                         break;

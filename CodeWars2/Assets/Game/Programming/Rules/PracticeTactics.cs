@@ -10,21 +10,21 @@ namespace Sprint2.Programming.Rules
 
         internal static string Name(RobotKind kind) => kind switch
         {
-            RobotKind.Common => "Дозор",
-            RobotKind.Tank => "Захват территории",
-            RobotKind.Big => "Огневая поддержка",
-            RobotKind.Spray => "Веерная оборона",
-            RobotKind.Push => "Таран",
+            RobotRoles.Shooter => "Держать линию",
+            RobotRoles.Turtle => "Под прикрытием",
+            RobotRoles.Healer => "Помощь рядом",
+            RobotRoles.Ram => "Удар и отход",
+            RobotKind.Push => "Сдвинуть блок",
             _ => throw new ArgumentOutOfRangeException(nameof(kind))
         };
 
         internal static string FieldTip(RobotKind kind) => kind switch
         {
-            RobotKind.Common => "Поставь на синей земле у границы. Дозорный обходит свою сторону и открывает огонь, когда видит врага.",
-            RobotKind.Tank => "Начни у границы, разверни щит к врагу. Танк оставляет синюю дорожку на красной земле.",
-            RobotKind.Big => "Разверни к красной полосе. Посмотри, сколько соседних клеток перекрасит одно попадание.",
-            RobotKind.Spray => "Выбери открытое место для веера. Когда враг подойдёт, Распылитель даст залп и отойдёт.",
-            RobotKind.Push => "Поставь перед окрашенным блоком. По команде «Стрелять» Толкатель сдвинет блок, оставляя цветной след.",
+            RobotRoles.Shooter => "Стрелок бьёт вперёд. Если видит врага в пределах девяти клеток, переключается на него.",
+            RobotRoles.Turtle => "Щит красит круг и отражает пули. Пока он держится, Черепаха едет вперёд.",
+            RobotRoles.Healer => "Поставь за союзником. Если тот ранен, Целитель направит сердца в него. Иначе стреляет вперёд.",
+            RobotRoles.Ram => "Поставь у прохода. Увидев врага в пределах семи клеток, Таран рванёт к нему, даст залп и отойдёт.",
+            RobotKind.Push => "Поставь вплотную к синему блоку. Толкатель сдвинет его, и за блоком останется синяя полоса.",
             _ => throw new ArgumentOutOfRangeException(nameof(kind))
         };
 
@@ -33,29 +33,28 @@ namespace Sprint2.Programming.Rules
             var program = new RuleProgram { Name = Name(kind) };
             var forward = new RuleBlock(Shoot) { Target = RuleTarget.Forward };
             var aimed = new RuleBlock(Shoot) { Target = RuleTarget.Condition };
-            var seen = new RuleBlock(Enemy);
             var fallback = new RuleBlock(Always);
             switch (kind)
             {
-                case RobotKind.Common:
-                    Row(seen, aimed);
-                    Row(fallback, new RuleBlock(Explore) { Area = ExploreArea.Own });
-                    break;
-                case RobotKind.Tank:
-                    Row(NearEnemy(3), aimed);
-                    Row(fallback, new RuleBlock(Explore) { Area = ExploreArea.Enemy });
-                    break;
-                case RobotKind.Big:
-                    Row(seen, aimed);
+                case RobotRoles.Shooter:
+                    Row(NearEnemy(9), aimed);
                     Row(fallback, forward);
                     break;
-                case RobotKind.Spray:
-                    Row(NearEnemy(5), aimed, new RuleBlock(Retreat) { Target = RuleTarget.Condition, Amount = 4 });
+                case RobotRoles.Turtle:
+                    // A five-second shield covers four seconds of travel. Wait before spending the next charge.
+                    Row(fallback, forward, new RuleBlock(Move) { Target = RuleTarget.Forward, Amount = 4, WholePath = true },
+                        new RuleBlock(Wait));
+                    break;
+                case RobotRoles.Healer:
+                    Row(new RuleBlock(Health) { Target = RuleTarget.Ally, Amount = 7, HealthSixths = 6 }, aimed);
                     Row(fallback, forward);
+                    break;
+                case RobotRoles.Ram:
+                    Row(NearEnemy(7), aimed, new RuleBlock(Retreat) { Target = RuleTarget.Condition, Amount = 5 });
+                    Row(fallback, new RuleBlock(Wait));
                     break;
                 case RobotKind.Push:
-                    Row(NearEnemy(5), new RuleBlock(Move) { Target = RuleTarget.Condition, Amount = 2 }, aimed);
-                    Row(fallback, forward);
+                    Row(fallback, forward, new RuleBlock(Wait));
                     break;
             }
             return program;

@@ -7,7 +7,8 @@ namespace Sprint2.Programming.Rules
 {
     public sealed partial class RuleEditor
     {
-        private const string PracticeStorage = "Учебная-партия-1";
+        // Old practice drafts describe different robots. Keep the original save intact.
+        private const string PracticeStorage = "Учебная-партия-2";
 
         public string CopyPracticeDraft() => practice && book != null ? JsonUtility.ToJson(book) : null;
 
@@ -23,12 +24,13 @@ namespace Sprint2.Programming.Rules
             if (book is not PracticeRuleBook squad) return null;
             int slot = squad.SlotFor(kind);
             string robot = RobotLessonRoles.Name(kind);
-            if (slot < 0) return $"Нажми «+» и верни программу для робота «{robot}».";
+            if (slot < 0) return $"Нажми «+» слева и верни вкладку «{robot}».";
             var program = book.Programs[slot];
+            if (program.Lines.Count == 0) return $"Вкладка «{robot}» пуста. Добавь правило или выбери другую программу.";
             string error = program.Error(book);
             return error == null
-                ? $"Перетащи вкладку {slot + 1} «{ShortTitle(program.Name)}» на робота «{robot}»."
-                : $"Открой вкладку {slot + 1} для робота «{robot}». {error}";
+                ? $"Перетащи вкладку «{slot + 1}  {robot}» слева на отмеченного робота."
+                : $"Открой вкладку «{robot}». {error}";
         }
 
         public string PracticePlanHint
@@ -36,9 +38,11 @@ namespace Sprint2.Programming.Rules
             get
             {
                 if (book is not PracticeRuleBook squad) return null;
-                if (squad.KindFor(selected) is not RobotKind kind)
-                    return "Собери строку: сначала условие, затем действие. Верхняя подходящая строка сработает первой.";
-                return $"{RobotLessonRoles.Name(kind)} · {ShortTitle(Current.Name)}\n{PracticeTactics.FieldTip(kind)}";
+                if (Current.Lines.Count == 0)
+                    return "Нажми «+» в редакторе. Слева от «то» выбери условие, справа добавь действие.";
+                if (squad.KindFor(selected) is RobotKind kind && Current.Version == PracticeTactics.Create(kind).Version)
+                    return PracticeTactics.FieldTip(kind);
+                return Current.Error(book) ?? "Робот проверяет строки сверху вниз. После правок перетащи вкладку на него ещё раз.";
             }
         }
 

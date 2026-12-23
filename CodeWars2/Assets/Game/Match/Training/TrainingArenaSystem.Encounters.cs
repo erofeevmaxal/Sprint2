@@ -29,14 +29,9 @@ namespace Sprint2.Match
             EntityManager.SetComponentData(robot, new PhysicsVelocity());
             var attack = EntityManager.GetComponentData<RobotAttack>(robot);
             attack.FireRequested = false;
+            attack.BurstLeft = 0;
             attack.ReadyAt = SystemAPI.Time.ElapsedTime;
             EntityManager.SetComponentData(robot, attack);
-        }
-
-        private void BeginPush(TrainingArena arena)
-        {
-            StopRobot(arena.Shooter);
-            PositionWall(arena.Wall);
         }
 
         private void BeginRescue(ref TrainingArena arena)

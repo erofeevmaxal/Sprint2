@@ -13,7 +13,7 @@ namespace Sprint2.Programming.Rules
 
         private void MarkWorkshopButton(RuleButton button)
         {
-            MarkTrainingChoice(button);
+            MarkTrainingChoice(button, step.Block(Current)?.Kind is BlockKind.Signal or BlockKind.SendSignal);
             workshopTile = button.Rect;
         }
 
@@ -51,13 +51,10 @@ namespace Sprint2.Programming.Rules
             if (!training || practice || book == null || selected >= ProgramCount) return;
             if (InCourse)
             {
-                workshopPlan = WorkshopPlans.For(CourseTaskNow);
-                if (CourseTaskNow == CourseTask.Patrol && Current.Lines.Count > 0 && Current.Lines[0].Actions.Count > 1 &&
-                    Current.Lines[0].Actions[0].Kind == BlockKind.Move && !Current.Lines[0].Actions[0].PathMove &&
-                    Current.Lines[0].Actions[1].Kind == BlockKind.Move)
-                    workshopPlan = WorkshopPlans.PatrolViaTwoMoves;
-                if (CourseTaskNow is (CourseTask.Escort or CourseTask.Retreat or CourseTask.RangeGate) && Current.Lines.Count >= 2 &&
-                    Current.Lines[0].Test.Kind == BlockKind.Always && Current.Lines[1].Test.Sight)
+                workshopPlan = WorkshopPlans.For(CourseTaskNow, Current);
+                if (workshopPlan == null) return;
+                if (CourseTaskNow is (CourseTask.Escort or CourseTask.Retreat or CourseTask.RangeGate or CourseTask.PatrolDefense) &&
+                    Current.Lines.Count >= 2 && Current.Lines[0].Test.Kind == BlockKind.Always && Current.Lines[1].Test.Sight)
                     workshopPlan = WorkshopPlans.RaiseSensor;
                 if (MeetsCourseGoal(selected))
                 {
@@ -82,15 +79,7 @@ namespace Sprint2.Programming.Rules
             while (workshopIndex < workshopPlan.Length && step.Reached(Current, book, shelter))
                 workshopIndex++;
             if (workshopComplete && InCourse)
-                draftProblem = Current.Error(book) ?? (CourseTaskNow switch
-                {
-                    CourseTask.RangeGate when Current.Lines[0].Actions.Count > 1 =>
-                        "В верхней строке оставь только выстрел по врагу.",
-                    CourseTask.RangeGate => "В запасной строке оставь только «Ждать».",
-                    CourseTask.ReserveShot => "Оставь одно действие — выстрел по ближайшему врагу.",
-                    CourseTask.FiringPosition => "Оставь два действия по порядку — выстрел по врагу и движение к А.",
-                    _ => "Проверь порядок строк, команды и параметры."
-                });
+                draftProblem = CourseRules.ExtraInstruction(workshopPlan, Current) ?? Current.Error(book);
         }
 
         private bool ShowWorkshopFocus
@@ -113,34 +102,72 @@ namespace Sprint2.Programming.Rules
             {
                 Kind => step.Column < 0 ? "Условие" : "Действие",
                 Target when block?.Sight == true => "Кого",
-                Marker when block?.PathMove == true => "От",
+                Target when block?.RobotFilter == true => "Кто",
+                Target when (RuleTarget)step.Value == RuleTarget.Path => "Направление",
                 Marker when block?.Kind == BlockKind.AtPoint => "Метка",
+                Marker when block?.Kind == BlockKind.SendSignal => "Данные",
+                Marker when block?.FreeNearby == true => "Вокруг",
+                Target or Marker when block?.Kind == BlockKind.Move && !Foundation => "Куда",
                 Target or Marker => TargetField(block?.Kind),
-                End => "До",
-                Area => "Область",
-                Amount => block?.Kind == BlockKind.Wait ? "Секунды" : step.Column < 0 ? "Радиус" : "Дистанция",
+                Route => "Путь",
+                MoveTo or NearbySpace or FaceRight => "Направление",
+                Straight => "Способ",
+                SignalOn or SignalOff when block.Kind == BlockKind.Signal => "Состояние",
+                Absolute or SignalOn or Recharge or Interruptible => "Режим",
+                FullPaint => "Краска",
+                HealthBelow => "Здоровье",
+                Fraction => "Доля",
+                Foreign => "Зона",
+                Amount when block?.RobotFilter == true => "Где",
+                Amount when block?.Kind == BlockKind.Wait => "Секунды",
+                Amount when step.Column < 0 => "Радиус",
+                Amount or AtMost => "Дистанция",
                 _ => null
             };
         }
 
         private string ExpectedOption()
         {
+            var block = step.Block(Current);
             return step.Part switch
             {
                 Kind => Label((BlockKind)step.Value),
-                Amount => step.Block(Current)?.Kind == BlockKind.Wait ? step.Value.ToString() : $"{step.Value} кл.",
-                Area => (ExploreArea)step.Value switch
-                    { ExploreArea.Own => "Своя территория", ExploreArea.Enemy => "Чужая территория", _ => "Вся карта" },
-                End => "Позиция Б",
+                Amount when block?.Kind == BlockKind.Wait => step.Value.ToString(),
+                Amount when block?.RobotFilter == true => "Где угодно",
+                Amount when block?.Sight == true && step.Value == 0 => "Без ограничения",
+                Amount => $"{step.Value} кл.",
                 Marker when step.Value == 2 => "Позиция Укрытие",
                 Marker when InCourse && CourseTaskNow == CourseTask.Waypoint => "+ Позиция на карте",
-                Marker => step.Value == 1 ? "Позиция Б" : "Позиция А",
+                Marker => "Позиция А",
+                Target when step.Column >= 0 && Current.Lines[step.Row].Test.Sight &&
+                    Current.Lines[step.Row].Test.Target == (RuleTarget)step.Value => "Увиденный",
                 Target => (RuleTarget)step.Value switch
                 {
-                    RuleTarget.Path => "По пути", RuleTarget.Forward => "Вперёд", RuleTarget.Condition => "Увиденный",
+                    RuleTarget.Path => "По пути",
+                    RuleTarget.Forward => "Вперёд",
+                    RuleTarget.Direction => DirectionLabel,
+                    RuleTarget.Condition => ConditionName(Current.Lines[step.Row].Predicate),
+                    RuleTarget.Signal => "Цель из сигнала",
+                    RuleTarget.Ally when block.Kind == BlockKind.Health => "Союзник",
+                    RuleTarget.Ally when block.RobotFilter => "Свой",
                     RuleTarget.Ally => step.Column < 0 ? "Свой робот" : "Ближайший союзник",
-                    RuleTarget.Enemy => step.Column < 0 ? "Чужой робот" : "Ближайший враг", _ => null
+                    RuleTarget.Enemy => step.Column < 0 ? "Чужой робот" : "Ближайший враг",
+                    _ => null
                 },
+                Route => "+ Нарисовать путь",
+                MoveTo => "К позиции или объекту",
+                NearbySpace => "Свободное место рядом",
+                Straight => "Напролом",
+                Absolute => TurnModes[0],
+                SignalOff => SignalStates[1],
+                SignalOn => block.Kind == BlockKind.Signal ? SignalStates[0] : ModeNames[0],
+                FullPaint => PaintStates[(int)PaintTest.Full],
+                HealthBelow => "Меньше",
+                Fraction => HealthLevels[step.Value - 1],
+                Foreign => "Чужая",
+                AtMost => "Не более чем",
+                Recharge => ShootModes[0],
+                Interruptible => "Пока условие",
                 _ => null
             };
         }
@@ -148,7 +175,43 @@ namespace Sprint2.Programming.Rules
         // A form may still be open after its field has satisfied this step.
         // Keep it and its result visible until the player closes it.
         private bool OtherForm => Form.gameObject.activeSelf &&
-            (workshopComplete || step.Part is Row or Priority or Challenge || parameterBlock != step.Block(Current));
+            (workshopComplete || step.Part is Row or Priority || parameterBlock != step.Block(Current));
+
+        private string DrawingInstruction()
+        {
+            if (CourseTaskNow is not (CourseTask.Patrol or CourseTask.PatrolDefense))
+                return "Нажми Esc, чтобы вернуться к настройкам движения.";
+            if (draftPath.Vertices.Count == 0) return "Нажми на А, чтобы начать путь.";
+            if (!CourseRules.StartsAtA(draftPath, book))
+                return "Удали точки кнопкой «Шаг назад» и начни с А.";
+            if (!CourseRules.DrawnRoute(draftPath, book)) return "Нажми на Б, чтобы закончить маршрут.";
+            return "Нажми «Готово» над полем.";
+        }
+
+        private string ClosingInstruction()
+        {
+            if (parameterBlock == null) return "Нажми «Готово».";
+            if (Foundation && parameterBlock.Kind == BlockKind.Shoot && TrainingSession.Stage == TrainingStage.CreateRule)
+                return "Стрелок выстрелит туда, куда смотрит. Нажми «Готово».";
+            if (Foundation && parameterBlock.Kind == BlockKind.Move && HasTrainingRescue)
+                return "Нажми «Готово», чтобы подтвердить цель.";
+            if (InCourse && workshopIndex > 0 && parameterBlock == workshopPlan[workshopIndex - 1].Block(Current))
+            {
+                switch (parameterBlock.Kind)
+                {
+                    case BlockKind.Signal when parameterBlock.SignalOff:
+                        return "Пока сигнал горит, вызов не повторится. Нажми «Готово».";
+                    case BlockKind.Turn: return "Поворот задан относительно карты. Нажми «Готово».";
+                    case BlockKind.Damaged: return "«Свой» — любой робот твоей команды. Нажми «Готово».";
+                    case BlockKind.Health: return "Целитель ищет союзника со здоровьем ниже 2/3. Нажми «Готово».";
+                    case BlockKind.Shoot when CourseTaskNow == CourseTask.ReserveShot:
+                        return "Стрелок дождётся перезарядки. Нажми «Готово».";
+                    case BlockKind.Move when parameterBlock.PathMove:
+                        return "Нажми «Готово» в настройках движения.";
+                }
+            }
+            return "Нажми «Готово».";
+        }
 
         public string LessonInstruction
         {
@@ -156,19 +219,36 @@ namespace Sprint2.Programming.Rules
             {
                 ReadWorkshop();
                 if (workshopPlan == null) return "";
-                if (Picking) return "Щёлкни по отмеченной клетке поля.";
-                if (!expanded) return $"Открой программу «{selected + 1}» на левом краю.";
-                if (OtherForm) return workshopComplete ? "Прочитай правило целиком. Нажми «Готово»." : "Нажми «Готово», чтобы продолжить сборку.";
-                if (workshopComplete) return draftProblem ?? "Программа готова к назначению.";
+                if (draftPath != null) return DrawingInstruction();
+                if (Picking && pickObject) return "Нажми Esc и выбери «+ Позиция на карте».";
+                if (Picking && CourseTaskNow == CourseTask.Waypoint) return "Нажми на отмеченную клетку.";
+                if (Picking) return "Нажми Esc и вернись к настройкам команды.";
+                if (!expanded) return $"Открой вкладку «{selected + 1}» слева.";
+                if (OtherForm) return ClosingInstruction();
+                if (workshopComplete) return draftProblem ?? "Перетащи вкладку программы на робота.";
                 if (InCourse && CourseTaskNow == CourseTask.Guard && !priorityReview && CoursePriorityLab.IsOriginal(Current, book))
-                    return "Сначала испытай готовый маршрут.";
-                if (step.Part == Challenge) return step.Instruction;
+                    return "Перетащи готовую программу на Стрелка.";
+                if (step.Column == WorkshopStep.SecondTest && !Current.Lines[step.Row].Paired && !MenuOpen)
+                    return $"Наведи курсор на «{Label(Current.Lines[step.Row].Test.Kind)}» и нажми появившийся «+».";
                 var block = step.Block(Current);
                 if (step.Part is not (Row or Kind or Priority) && parameterBlock != block && block != null)
                     return $"Открой «{Label(block.Kind)}» в строке {step.Row + 1}.";
                 if (step.Part == Kind && block != null && block.Kind != BlockKind.Empty && !MenuOpen)
                     return $"Открой «{Label(block.Kind)}» в строке {step.Row + 1}, чтобы заменить блок.";
                 return step.Instruction;
+            }
+        }
+
+        private void FocusConditionPair(int row, RuleLine line, RuleButton plus)
+        {
+            if (!ShowWorkshopFocus || step.Row != row) return;
+            if (line.Paired && step.Column < 0)
+                MarkWorkshopButton(tiles[step.Block(Current)]);
+            else if (step.Column == WorkshopStep.SecondTest && plus != null)
+            {
+                // In the match the second "+" appears only on hover. Draw attention to its trigger first.
+                MarkTrainingChoice(tiles[line.Test], keepIcon: true);
+                MarkWorkshopButton(plus);
             }
         }
 
@@ -179,6 +259,7 @@ namespace Sprint2.Programming.Rules
             if (!ShowWorkshopFocus) return false;
             if (part == Priority) return step.Part == Priority && row == PriorityRow();
             if (part == Row) return step.Part == Row;
+            if (column < 0 && Current.Lines[row].Paired) return false;
             return step.Part is not (Row or Priority) && step.Row == row && step.Column == column;
         }
     }

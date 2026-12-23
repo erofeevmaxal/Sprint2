@@ -10,7 +10,7 @@ namespace Sprint2.Match
         internal const float TimeLimit = 120f;
 
         public bool Started;
-        public bool ReadyToStart => !Started && BlueProgrammed > 0;
+        public bool ReadyToStart => !Started && BlueProgrammed > 0 && BlueProgrammed == BlueAlive;
         internal double NextOpponentAt;
         internal bool ResultRecorded;
 
