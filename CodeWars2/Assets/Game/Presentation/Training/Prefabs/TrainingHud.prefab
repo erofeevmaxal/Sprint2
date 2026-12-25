@@ -395,8 +395,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: "\u0413\u043E\u0442\u043E\u0432\u0438\u043C \u0443\u0447\u0435\u0431\u043D\u0443\u044E
-    \u0430\u0440\u0435\u043D\u0443\u2026"
+  m_Text: "\u0413\u043E\u0442\u043E\u0432\u0438\u043C \u0430\u0440\u0435\u043D\u0443"
 --- !u!1 &1000448049445452472
 GameObject:
   m_ObjectHideFlags: 0
@@ -711,7 +710,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "\u041E\u0411\u0423\u0427\u0415\u041D\u0418\u0415   1 / 8"
+  m_Text: "\u041E\u0441\u043D\u043E\u0432\u044B   1 \u0438\u0437 8"
 --- !u!1 &1471109359493950092
 GameObject:
   m_ObjectHideFlags: 0
@@ -1349,8 +1348,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "\u0426\u0435\u043B\u044C \u2014 \u0443\u043D\u0438\u0447\u0442\u043E\u0436\u0438\u0442\u044C
-    \u043A\u0440\u0430\u0441\u043D\u0443\u044E \u0431\u0430\u0437\u0443"
+  m_Text: "\u0420\u0430\u0437\u0440\u0443\u0448\u0438 \u043A\u0440\u0430\u0441\u043D\u0443\u044E \u0431\u0430\u0437\u0443"
 --- !u!1 &2653309169302250734
 GameObject:
   m_ObjectHideFlags: 0
@@ -2183,11 +2181,11 @@ MonoBehaviour:
   PreviousLesson: {fileID: 283793758218159449}
   NextLesson: {fileID: 1390240559580624240}
   StartOver: {fileID: 192992981987677517}
-  Answers: {fileID: 4409760964258844404}
-  FirstChoice: {fileID: 5957548405926417365}
-  SecondChoice: {fileID: 6388277283432074191}
-  FirstChoiceText: {fileID: 5998167145048814265}
-  SecondChoiceText: {fileID: 5392995696237707620}
+  FinishRoutes: {fileID: 4409760964258844404}
+  ToPractice: {fileID: 5957548405926417365}
+  ToLessons: {fileID: 6388277283432074191}
+  ToPracticeText: {fileID: 5998167145048814265}
+  ToLessonsText: {fileID: 5392995696237707620}
 --- !u!1 &4482855045641466505
 GameObject:
   m_ObjectHideFlags: 0
@@ -2507,7 +2505,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4409760964258844404}
   m_Layer: 0
-  m_Name: PredictionChoices
+  m_Name: FinishRoutes
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

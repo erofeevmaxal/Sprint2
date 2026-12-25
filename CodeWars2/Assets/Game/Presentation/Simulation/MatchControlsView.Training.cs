@@ -31,7 +31,14 @@ namespace Sprint2.Presentation.Simulation
 
         private static bool CourseNeedsRightFacing => TrainingSession.Advanced &&
             TrainingCourse.Get(TrainingSession.Chapter, TrainingSession.Exercise).Task is
-                (CourseTask.TankShield or CourseTask.HeavySplash or CourseTask.SprayFan or CourseTask.TerritoryClock);
+                (CourseTask.TankShield or CourseTask.ScoutEnemy or CourseTask.SprayFan or CourseTask.TerritoryClock);
+
+        private static bool ShowLessonSignals => TrainingSession.Advanced &&
+            TrainingCourse.Get(TrainingSession.Chapter, TrainingSession.Exercise).Task is
+                CourseTask.Signal or CourseTask.Send or CourseTask.Reinforcement;
+
+        private static bool TurnLesson => TrainingSession.Advanced &&
+            TrainingCourse.Get(TrainingSession.Chapter, TrainingSession.Exercise).Task == CourseTask.Turn;
 
         private static bool FacesRight(float heading) => Mathf.Abs(Mathf.DeltaAngle(heading, -90)) <= 23;
 
@@ -46,6 +53,7 @@ namespace Sprint2.Presentation.Simulation
             if ((first && trainingTurnTravel < 5) || (needsHeading && !FacesRight(heading)))
                 return "Поверни стрелку вправо. Удерживай R или Q.";
             if (needsHeading) heading = -90;
+            if (TurnLesson) heading = 180;
             return null;
         }
 
@@ -55,7 +63,7 @@ namespace Sprint2.Presentation.Simulation
                 TrainingStage.Rescue or TrainingStage.DefeatRobot or TrainingStage.DestroyBase);
 
         private bool TrainingProgramAllowed(int slot) => TrainingSession.Advanced
-            ? Editor.CanRunCourseDraft(slot) && !TrainingHud.NeedsPrediction(slot)
+            ? Editor.CanRunCourseDraft(slot)
             : TrainingSession.Stage switch
         {
             TrainingStage.AssignRule or TrainingStage.PushWall => slot == 0 && Editor.HasTrainingShot,
@@ -95,8 +103,9 @@ namespace Sprint2.Presentation.Simulation
         {
             rotationHint ??= new GUIStyle(PriceLabel) { fontSize = 12, richText = false };
             string label = "Q  ↶       ↷  R";
-            if (CourseNeedsRightFacing)
-                label = FacesRight(robotDragClockwiseDegrees) ? "Направление верное →" : "Поверни вправо →   Q / R";
+            if (TurnLesson) label = "Робот смотрит вверх";
+            else if (CourseNeedsRightFacing || TrainingSession.Guided && !TrainingSession.Advanced)
+                label = FacesRight(robotDragClockwiseDegrees) ? "Направление верное" : "Поверни вправо клавишей R";
             var message = new GUIContent(label);
             float width = rotationHint.CalcSize(message).x + 16;
             var rect = new Rect(Mathf.Clamp(pointer.x - width / 2, 4, Mathf.Max(4, Screen.width - width - 4)),

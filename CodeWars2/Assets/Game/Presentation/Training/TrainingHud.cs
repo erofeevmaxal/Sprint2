@@ -55,8 +55,7 @@ namespace Sprint2.Training
             Play.gameObject.SetActive(false);
             if (TrainingSession.Practice)
             {
-                DisplayAnswers(false);
-                RenderCard("Пробная партия", "Готовим поле…", "Подготовка", 0, null);
+                RenderCard("Пробная партия", "", "Подготовка", 0, null);
             }
             else if (TrainingSession.Advanced) UpdateExerciseCard();
             else UpdateCard();
@@ -79,6 +78,7 @@ namespace Sprint2.Training
         {
             if (navigating) return;
             if (!Connect() || match.IsEmptyIgnoreFilter) return;
+            UpdateResultMotion(Time.unscaledDeltaTime);
             var entity = match.GetSingletonEntity();
             if (TrainingSession.Practice)
             {
@@ -96,7 +96,7 @@ namespace Sprint2.Training
             if (TrainingSession.Advanced)
             {
                 ReadCourseScore(entity);
-                if (arena.ExerciseComplete && !NeedsRoleDecision(TrainingCourse.Get(TrainingSession.Chapter, TrainingSession.Exercise).Task)) RememberSuccess();
+                if (arena.ExerciseComplete) RememberSuccess();
                 UpdateExerciseCard();
                 return;
             }

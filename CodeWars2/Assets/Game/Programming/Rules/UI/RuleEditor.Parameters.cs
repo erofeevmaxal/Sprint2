@@ -59,7 +59,7 @@ namespace Sprint2.Programming.Rules
                     block.Paint = (PaintTest)i;
                     RefreshParameters();
                 }));
-            if (kind == Move && !Foundation && !InCourse)
+            if (kind == Move && !Foundation)
             {
                 string mode = block.ForwardMove ? "Вперёд" : block.PathMove ? "По пути" :
                     block.FreeNearby ? "Свободное место рядом" : "К позиции или объекту";
@@ -99,16 +99,8 @@ namespace Sprint2.Programming.Rules
                 FieldRow("Метка", PointName(block.Point), PointOptions(block, false, RefreshParameters));
             if (block.PathMove)
             {
-                if (InCourse)
-                {
-                    FieldRow("От", PointName(block.Point), PointOptions(block, false, RefreshParameters, pathStart: true), book.Find(block.Point) == null);
-                    FieldRow("До", PointName(block.End), PointOptions(block, true, RefreshParameters), book.Find(block.End) == null);
-                }
-                else
-                {
-                    string path = block.End != 0 ? Caption(line, block) : block.Point == 0 ? "Задайте путь" : PointName(block.Point);
-                    FieldRow("Путь", path, PathOptions(block, RefreshParameters), !line.ValidAction(block, book));
-                }
+                string path = block.End != 0 ? Caption(line, block) : block.Point == 0 ? "Задайте путь" : PointName(block.Point);
+                FieldRow("Путь", path, PathOptions(block, RefreshParameters), !line.ValidAction(block, book));
             }
             if (!Foundation && kind == Move && !block.ForwardMove && !block.FreeNearby)
                 FieldRow("Способ", block.Direct ? "Напролом" : "Искать путь", new (string, Action)[]
@@ -302,17 +294,7 @@ namespace Sprint2.Programming.Rules
             Choice(ConditionName(line.Predicate), RuleTarget.Condition);
             Choice("Позиция условия", RuleTarget.ConditionPosition);
             Choice("Цель из сигнала", RuleTarget.Signal);
-            if (block.Kind != Move || Foundation || InCourse) Choice("Вперёд", RuleTarget.Forward);
-            if (block.Kind == Move && InCourse && CourseChoice(Patrol))
-                options.Add(("По пути", () =>
-                {
-                    if (!block.PathMove)
-                    {
-                        var first = book.DefaultMarker;
-                        block.SetTarget(RuleTarget.Path, first?.Id ?? 0);
-                    }
-                    Selected();
-                }));
+            if (block.Kind != Move || Foundation) Choice("Вперёд", RuleTarget.Forward);
             Choice(block.RobotFilter ? "Любой" : "Любой робот", RuleTarget.Any);
             Choice(block.RobotFilter ? "Чужой" : block.Sight ? "Чужой робот" : "Ближайший враг", RuleTarget.Enemy);
             Choice(block.Kind == Health ? "Союзник" : block.RobotFilter ? "Свой" : block.Sight ? "Свой робот" : "Ближайший союзник", RuleTarget.Ally);

@@ -71,19 +71,26 @@ namespace Sprint2.Training
         private static string ChapterTitle(int chapter)
         {
             var first = TrainingCourse.Get(chapter, 0);
-            string topic = first.Task switch
+            return first.Task switch
             {
-                CourseTask.Foundation => first.Title,
-                CourseTask.Waypoint => "Маршруты и правила",
+                CourseTask.Foundation => "Основы",
+                CourseTask.Waypoint => "Движение и маршрут",
                 CourseTask.Escort => "Союзники и соперники",
-                CourseTask.ScoutHome => "Разведка",
+                CourseTask.ScoutHome => "Условия",
                 CourseTask.TankShield => "Роботы и территория",
-                CourseTask.PatrolDefense => "Самостоятельная программа",
+                CourseTask.Signal => "Сигналы и патруль",
                 CourseTask.RangeGate => "Тактика",
-                CourseTask.PracticeMatch => "Пробная партия",
+                CourseTask.PracticeMatch => "Практика",
                 _ => first.Title
             };
-            return $"Глава {chapter + 1} · {topic}";
+        }
+
+        private string LessonProgress(int chapter, int number, int count)
+        {
+            // Reserve room for both buttons without shrinking the topic to fit.
+            if (((RectTransform)transform).rect.width < 460)
+                return chapter == 0 ? $"Шаг {number} из {count}" : $"Урок {number} из {count}";
+            return $"{ChapterTitle(chapter)}   {number} из {count}";
         }
 
         private void OpenCourseList()

@@ -7,12 +7,11 @@ namespace Sprint2.Training
 {
     public sealed partial class TrainingHud
     {
-        private enum Phase { Loading, Deploy, Edit, Predict, Assign, Observe, Inspect, Contact, Role, Passed, Retry }
+        private enum Phase { Loading, Deploy, Edit, Assign, Observe, Inspect, Contact, Passed, Retry }
         private Phase lastPhase;
         private int blueScore, redScore, tenthsOfElixir, studentCost;
-        private ((CourseTask, Phase, Observation, int) flow, (int, int, bool, int) answers,
-            (int, int, bool, bool, int) editor, (int, int, int, int, int) score,
-            float width, string trace) previousExerciseCard;
+        private ((CourseTask, Phase, int, bool) flow, (int, int, bool, bool, int) editor,
+            (int, int, int, int, int) score, float width) previousExerciseCard;
 
         private void ReadCourseScore(Entity matchEntity)
         {
@@ -34,34 +33,35 @@ namespace Sprint2.Training
             var teams = manager.GetBuffer<PlayerDeployment>(matchEntity, true);
             if (teams.Length > 0) tenthsOfElixir = Mathf.FloorToInt(teams[0].Elixir * 10);
         }
-        private Phase ExercisePhase(out int readySlot)
+
+        private Phase ExercisePhase(CourseTask task, out int readySlot)
         {
             readySlot = -1;
             if (!prepared) return Phase.Loading;
-            if (arena.ExerciseComplete)
-                return NeedsRoleDecision(TrainingCourse.Get(TrainingSession.Chapter, TrainingSession.Exercise).Task)
-                    ? Phase.Role : Phase.Passed;
+            if (ShowingResultMotion) return Phase.Observe;
+            if (arena.ExerciseComplete) return Phase.Passed;
             if (arena.ExerciseFailed) return Phase.Retry;
-            if (observation != Observation.None) return Phase.Inspect;
-            if (arena.WaitingForContact) return Phase.Contact;
+            if (observation == Observation.Priority) return Phase.Inspect;
+            // Show one stable instruction while the robot settles and the contact button becomes available.
+            if (arena.WaitingForContact || arena.CourseProgramQualified && arena.StageProgress == 0 &&
+                task is (CourseTask.Escort or CourseTask.Retreat or CourseTask.RangeGate or CourseTask.ScoutAll or CourseTask.Reinforcement))
+                return Phase.Contact;
             if (arena.Shooter == Entity.Null) return Phase.Deploy;
             var editor = Controls.Editor;
-            bool running = arena.CourseProgramQualified || (arena.PriorityExampleRunning &&
-                reviewedExampleAttempt != arena.Attempt);
             if (editor.LessonFormOpen) return Phase.Edit;
+            if (arena.CourseProgramQualified || arena.PriorityExampleRunning && reviewedExampleAttempt != arena.Attempt)
+                return Phase.Observe;
             int selected = editor.SelectedCourseSlot;
-            predictingOriginal = reviewedExampleAttempt == 0 && editor.IsCoursePriorityExample(selected);
-            if (predictingOriginal || editor.MeetsCourseGoal(selected)) readySlot = selected;
-            if (readySlot >= 0 && (predictingOriginal ? originalChoice : choice) < 0) return Phase.Predict;
-            if (running) return Phase.Observe;
+            if (editor.MeetsCourseGoal(selected) || reviewedExampleAttempt == 0 && editor.IsCoursePriorityExample(selected))
+                readySlot = selected;
             return readySlot >= 0 ? Phase.Assign : Phase.Edit;
         }
 
         private void UpdateExerciseCard()
         {
             var lesson = TrainingCourse.Get(TrainingSession.Chapter, TrainingSession.Exercise);
-            CheckCourseObservation(lesson.Task);
-            var phase = ExercisePhase(out int readySlot);
+            CheckCourseObservation();
+            var phase = ExercisePhase(lesson.Task, out int readySlot);
             lastPhase = phase;
             RefreshClock();
             var editor = Controls.Editor;
@@ -69,53 +69,33 @@ namespace Sprint2.Training
             int seconds = Mathf.CeilToInt(arena.SecondsLeft);
             bool watchingDraft = phase == Phase.Edit && arena.Attempt > 0 && !editor.Panel.gameObject.activeSelf &&
                 !editor.Picking;
-            string trace = watchingDraft || phase is Phase.Inspect or Phase.Contact or Phase.Observe ? LiveRuleCaption() : "";
-            if (lesson.Task == CourseTask.ReserveShot && phase is (Phase.Observe or Phase.Inspect) &&
-                world != null && world.IsCreated && world.EntityManager.HasComponent<RobotAttack>(arena.Shooter))
-            {
-                var weapon = world.EntityManager.GetComponentData<RobotAttack>(arena.Shooter);
-                trace = $"Краска {Mathf.FloorToInt(weapon.Paint)} · выстрел стоит {Mathf.CeilToInt(weapon.Cost)}";
-                float cooldown = Mathf.Max(0, (float)(weapon.ReadyAt - world.Time.ElapsedTime));
-                if (cooldown > 0) trace += $" · перезарядка {cooldown:0.0} с";
-            }
-            var state = ((lesson.Task, phase, observation, arena.Attempt), (choice, originalChoice, predictingOriginal, roleChoice),
+            var state = ((lesson.Task, phase, arena.Attempt, arena.WaitingForContact),
                 (readySlot, step, editor.Panel.gameObject.activeSelf, editor.Picking, editor.LessonRevision),
                 (seconds, blueScore, redScore, phase == Phase.Deploy ? tenthsOfElixir : 0, studentCost),
-                ((RectTransform)transform).rect.width, trace);
+                ((RectTransform)transform).rect.width);
             if (state == previousExerciseCard) return;
             previousExerciseCard = state;
-            var prediction = CoursePredictions.For(lesson.Task, phase == Phase.Inspect
-                ? observation == Observation.Priority : predictingOriginal);
+
             int number = TrainingSession.Exercise + 1;
             int count = TrainingCourse.ExerciseCount(TrainingSession.Chapter);
-            string chapter = lesson.Task is CourseTask.RangeGate or CourseTask.ReserveShot or CourseTask.FiringPosition
-                ? "Тактика" : $"Глава {TrainingSession.Chapter + 1}";
-            string progress = $"{chapter} · Урок {number}/{count}";
+            string progress = LessonProgress(TrainingSession.Chapter, number, count);
             float fraction = (float)(number - (phase == Phase.Passed ? 0 : 1)) / count;
-            if (phase is (Phase.Role or Phase.Passed) && RobotLessonRoles.Debrief(lesson.Task) is { } decision)
-            {
-                ShowRoleDecision(lesson, decision, progress, fraction);
-                return;
-            }
-            DisplayAnswers(phase == Phase.Predict, prediction.First, prediction.Second);
             string title = phase switch
             {
-                Phase.Predict => "Как сработает программа?",
-                Phase.Inspect => observation == Observation.Priority ? "Танк проехал пост" : "Рассмотри результат",
+                Phase.Inspect => "Стрелок проехал мимо поста",
                 Phase.Contact when lesson.Task == CourseTask.RangeGate => "Граница датчика",
-                Phase.Contact when lesson.Task == CourseTask.TankShield => "Лобовой щит сработал",
-                Phase.Contact => "Проверь вторую ситуацию",
-                Phase.Passed => "Получилось!",
+                Phase.Contact when lesson.Task == CourseTask.Reinforcement => "Защитник на посту А",
+                Phase.Contact when lesson.Task == CourseTask.ScoutAll => "Проверка под огнём",
+                Phase.Contact => "Датчик включён",
                 Phase.Retry => "Время вышло",
                 _ => lesson.Title
             };
-            if (phase == Phase.Edit && !editor.LessonIsIndependent && editor.LessonStepCount > 0)
-                progress = $"Урок {TrainingSession.Chapter + 1}.{number} · Шаг {step}/{editor.LessonStepCount}";
             string action = phase switch
             {
-                Phase.Inspect => observation == Observation.Priority ? "Исправить" : "Дальше",
+                Phase.Inspect => "Исправить",
+                Phase.Contact when !arena.WaitingForContact => null,
                 Phase.Contact when lesson.Task == CourseTask.RangeGate => "Подвести врага",
-                Phase.Contact when lesson.Task == CourseTask.TankShield => "Выстрел сбоку",
+                Phase.Contact when lesson.Task is CourseTask.ScoutAll or CourseTask.Reinforcement => "Вызвать огонь",
                 Phase.Contact => lesson.Task == CourseTask.Escort ? "Позвать союзника" : "Показать врага",
                 Phase.Passed => PracticeIsNext ? "Пробная партия" : "Дальше",
                 Phase.Retry => "Ещё попытка",
@@ -123,52 +103,49 @@ namespace Sprint2.Training
             };
             string detail = phase switch
             {
-                Phase.Loading => "Готовим арену…",
+                Phase.Loading => "Готовим арену",
                 Phase.Deploy when lesson.Task == CourseTask.TerritoryClock && tenthsOfElixir < 10 * studentCost =>
-                    $"Эликсир пополняется сам. Для обычного робота нужно {studentCost}, сейчас {tenthsOfElixir / 10f:0.0}.",
-                Phase.Deploy => lesson.Goal + "\n" + $"Перетащи робота «{RobotLessonRoles.Name(lesson.Robot)}» на отметку.",
-                Phase.Edit when editor.Picking => "Нажми на поле, чтобы поставить метку.",
+                    $"Эликсир пополняется сам. Для Стрелка нужно {studentCost}, сейчас {tenthsOfElixir / 10f:0.0}.",
+                Phase.Deploy => $"{lesson.Goal}\nПеретащи карточку «{RobotLessonRoles.Name(lesson.Robot)}» на отметку.",
                 Phase.Edit when watchingDraft => "Открой вкладку слева, чтобы изменить приказ.",
                 Phase.Edit => editor.LessonInstruction,
-                Phase.Predict => prediction.Question,
                 Phase.Assign => $"Перетащи вкладку «{readySlot + 1}» на робота.",
-                Phase.Contact when lesson.Task == CourseTask.RangeGate => "До врага восемь клеток. Датчик настроен на три. Подведи того же врага ближе.",
-                Phase.Contact when lesson.Task == CourseTask.TankShield => "Танк проложил синюю полосу и отбил лобовой выстрел. Испытай тот же щит при попадании сбоку.",
-                Phase.Contact => "Пока рядом никого. Робот ждёт.",
-                Phase.Inspect when observation == Observation.Priority && originalChoice >= 0 =>
-                    PredictionResult(originalChoice, prediction.Correct, prediction.Outcome),
-                Phase.Inspect => stillFrame,
+                Phase.Contact when lesson.Task == CourseTask.RangeGate => "Враг пока за пределами трёх клеток. Стрелок ждёт.",
+                Phase.Contact when lesson.Task == CourseTask.Reinforcement => "У защитника осталось одно очко здоровья. Резерв ждёт сигнала.",
+                Phase.Contact when lesson.Task == CourseTask.ScoutAll => "Стрелок видит врага, но ждёт первого попадания.",
+                Phase.Contact => "Пока рядом никого, Стрелок остаётся на месте.",
+                Phase.Inspect => "«Всегда» стоит выше остановки. Стрелок выбирает первое подходящее правило.",
                 Phase.Observe => Watching(lesson.Task),
-                Phase.Passed when choice >= 0 => PredictionResult(choice, prediction.Correct,
-                    choice == prediction.Correct ? lesson.Result : prediction.Outcome),
                 Phase.Passed => lesson.Result,
-                _ => "Исправь программу в новой попытке. Твой черновик сохранится."
+                _ => "Попробуй ещё раз. Программа сохранится."
             };
-            if (trace.Length > 0 && observation != Observation.Priority) detail += "\n" + trace;
             if (lesson.Task == CourseTask.TerritoryClock && (arena.TimedAttempt || phase is (Phase.Passed or Phase.Retry)))
-                detail += $"   Синие {blueScore} · красные {redScore}" +
-                    (phase is (Phase.Passed or Phase.Retry) ? "" : $" · {seconds} с");
+            {
+                string score = PracticeDebrief.Tally(blueScore, redScore);
+                if (phase is not (Phase.Passed or Phase.Retry)) score += $"    {seconds} с";
+                detail = detail.Length > 0 ? $"{detail}\n{score}" : score;
+            }
             RenderCard(title, detail, progress, fraction, action);
         }
 
+        // Leave the field clear when the lesson title already says what to watch.
         private static string Watching(CourseTask task) => task switch
         {
-            CourseTask.Waypoint => "Следи за ходом до метки.",
-            CourseTask.Patrol => "Следи за метками А и Б.",
-            CourseTask.Guard => "Посмотри, как Танк пройдёт пост.",
-            CourseTask.Escort => "Следи за дистанцией до напарника.",
-            CourseTask.Retreat => "Следи за дистанцией до врага.",
-            CourseTask.Ram => "Замедлено: проследи, куда отлетит красный робот.",
-            CourseTask.TankShield => "Следи за щитом и следом Танка.",
-            CourseTask.HeavySplash or CourseTask.SprayFan => "Замедлено: проследи, какие клетки изменят цвет.",
-            CourseTask.TerritoryClock => "Наблюдай за счётом.",
-            CourseTask.ScoutAll => "Проследи за обеими сторонами поля.",
-            CourseTask.RangeGate => "Следи за врагом и за строкой, которую выполняет робот.",
-            CourseTask.ReserveShot => "Следи, как робот тратит краску и перезаряжает орудие.",
-            CourseTask.FiringPosition => "Посмотри, с какой клетки робот впервые попадает в цель.",
-            CourseTask.PatrolDefense => "На маршруте может появиться противник.",
-            _ => "Следи за цветом выбранной клетки."
+            CourseTask.Patrol => "У метки Б Стрелок задержится на две секунды.",
+            CourseTask.Guard => "Следи за Стрелком у поста А.",
+            CourseTask.Escort => "Между роботами должны остаться две клетки.",
+            CourseTask.Ram => "При ударе соперник ненадолго теряет управление.",
+            CourseTask.TankShield => "Следи за пулей у края щита.",
+            CourseTask.HeavySplash => "Смотри на полоску здоровья союзника.",
+            CourseTask.SprayFan => "Сразу после рывка Таран стреляет веером.",
+            CourseTask.ScoutHome => "Метка занята. Стрелок ищет место рядом.",
+            CourseTask.ScoutEnemy => "Выстрел произойдёт, когда заполнится шкала краски.",
+            CourseTask.Reinforcement => "Когда пост освободится, сигнал вызовет замену.",
+            CourseTask.Send => "Следи за вторым роботом. Сигнал укажет ему цель.",
+            CourseTask.RangeGate => "Стрелок откроет огонь с расстояния в три клетки.",
+            CourseTask.ReserveShot => "Между очередями Стрелок ждёт, пока хватит краски.",
+            CourseTask.FiringPosition => "На синей краске Стрелок сменит движение на стрельбу.",
+            _ => ""
         };
-
     }
 }

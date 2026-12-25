@@ -12,6 +12,7 @@ namespace Sprint2.Programming.Rules
         private bool courseEditorOpened, courseRulesChanged = true;
         private readonly List<(bool qualifies, bool diagnostic)> qualifiedCourseSlots = new();
         private int readySlot = -1, priorityExampleSlot = -1;
+        private int draftVertexCount = -1;
 
         public int CoursePriorityExampleSlot
         {
@@ -92,14 +93,10 @@ namespace Sprint2.Programming.Rules
                 {
                     book = new RuleBook();
                     book.Add();
-                    if (CourseTaskNow is CourseTask.Patrol or CourseTask.Guard or CourseTask.TankShield or CourseTask.PatrolDefense or CourseTask.FiringPosition)
-                    {
-                        book.Place((Vector2)TrainingArena.WaypointA);
-                        if (CourseTaskNow is CourseTask.Patrol or CourseTask.PatrolDefense or CourseTask.Guard)
-                            book.Place((Vector2)TrainingArena.WaypointB);
-                        if (CourseTaskNow == CourseTask.Guard)
-                            CoursePriorityLab.Seed(book.Programs[0], book.Points[0].Id, book.Points[1].Id);
-                    }
+                    if (ProvidesA) book.Place((Vector2)TrainingArena.WaypointA);
+                    if (ProvidesB) book.Place((Vector2)TrainingArena.WaypointB);
+                    if (CourseTaskNow == CourseTask.Guard)
+                        CoursePriorityLab.Seed(book.Programs[0], book, book.Points[0].Id, book.Points[1].Id);
                 }
                 Rows.anchoredPosition = Vector2.zero;
                 Rail.anchoredPosition = Vector2.zero;
@@ -107,6 +104,16 @@ namespace Sprint2.Programming.Rules
                 Refresh();
             }
 
+            // Drawing and undoing a vertex do not save the book until the path is confirmed.
+            int vertices = draftPath?.Vertices.Count ?? -1;
+            if (draftVertexCount == vertices) return;
+            draftVertexCount = vertices;
+            LessonRevision++;
+            if (draftPath != null && CourseTaskNow is (CourseTask.Patrol or CourseTask.PatrolDefense))
+            {
+                if (CourseRules.DrawnRoute(draftPath, book)) MarkTrainingChoice(finishPath);
+                else if (vertices > 0 && !CourseRules.StartsAtA(draftPath, book)) MarkTrainingChoice(undoVertex);
+            }
         }
 
         public void OpenCourseDraft()
@@ -122,26 +129,54 @@ namespace Sprint2.Programming.Rules
             if (InCourse && courseEditorOpened) Show(false);
         }
 
-        private bool CourseChoice(BlockKind kind) => kind switch
+        private bool CourseChoice(BlockKind kind)
         {
-            BlockKind.Nearby => TrainingSession.Chapter >= 2,
-            BlockKind.Retreat => TrainingSession.Chapter > 2 || (TrainingSession.Chapter == 2 && courseExercise >= 1),
-            BlockKind.Explore => TrainingSession.Chapter >= 3,
-            BlockKind.Patrol or BlockKind.Wait => TrainingSession.Chapter > 1 || courseExercise >= 1,
-            BlockKind.AtPoint or BlockKind.Stop => TrainingSession.Chapter > 1 || courseExercise >= 2,
-            _ => true
-        };
+            if (CourseTaskNow == CourseTask.Waypoint) return kind is BlockKind.Always or BlockKind.Move;
+            if (CourseTaskNow == CourseTask.Turn) return kind is BlockKind.Always or BlockKind.Turn or BlockKind.Shoot;
+            if (CourseTaskNow == CourseTask.Direct) return kind is BlockKind.Always or BlockKind.Move;
+            if (CourseTaskNow == CourseTask.Patrol) return kind is BlockKind.Always or BlockKind.Move or BlockKind.Wait;
+
+            return kind switch
+            {
+                BlockKind.Signal or BlockKind.SendSignal or BlockKind.Died => courseChapter >= 5,
+                BlockKind.Zone or BlockKind.Health => courseChapter >= 4,
+                BlockKind.Damaged or BlockKind.Paint => courseChapter >= 3,
+                BlockKind.Enemy or BlockKind.Retreat => courseChapter >= 2,
+                _ => true
+            };
+        }
+
+        private bool ProvidesB => CourseTaskNow is CourseTask.Patrol or CourseTask.PatrolDefense or CourseTask.Guard;
+        private bool ProvidesA => ProvidesB || CourseTaskNow is CourseTask.Direct or CourseTask.ScoutHome or
+            CourseTask.FiringPosition or CourseTask.Send or CourseTask.Reinforcement;
+
+        // Exercise markers double as drawing handles. The player can still edit their own points.
+        private bool FixedCourseMarker(Waypoint marker) => InCourse && !marker.IsObject &&
+            (ProvidesA && marker.Name == "А" && marker.Position == (Vector2)TrainingArena.WaypointA ||
+             ProvidesB && marker.Name == "Б" && marker.Position == (Vector2)TrainingArena.WaypointB);
 
         private Vector2 CoursePoint(Vector2 at)
         {
-            if (!InCourse || CourseTaskNow is not (CourseTask.Waypoint or CourseTask.Guard or
-                CourseTask.Patrol or CourseTask.PatrolDefense or CourseTask.TankShield or CourseTask.FiringPosition)) return at;
-
+            if (!InCourse) return at;
             var a = (Vector2)TrainingArena.WaypointA;
-            if (Vector2.Distance(at, a) <= CourseRules.MarkerTolerance) return a;
+            if ((ProvidesA || CourseTaskNow == CourseTask.Waypoint) &&
+                Vector2.Distance(at, a) <= CourseRules.MarkerTolerance) return a;
             var b = (Vector2)TrainingArena.WaypointB;
-            bool usesB = CourseTaskNow is CourseTask.Patrol or CourseTask.PatrolDefense;
-            return usesB && Vector2.Distance(at, b) <= CourseRules.MarkerTolerance ? b : at;
+            return ProvidesB && Vector2.Distance(at, b) <= CourseRules.MarkerTolerance ? b : at;
+        }
+
+        public bool LessonPathTarget(out Vector2 point, out string label)
+        {
+            point = default;
+            label = null;
+            if (!InCourse || draftPath == null || CourseTaskNow is not (CourseTask.Patrol or CourseTask.PatrolDefense))
+                return false;
+
+            bool start = draftPath.Vertices.Count == 0;
+            if (!start && (!CourseRules.StartsAtA(draftPath, book) || CourseRules.DrawnRoute(draftPath, book))) return false;
+            point = start ? (Vector2)TrainingArena.WaypointA : (Vector2)TrainingArena.WaypointB;
+            label = start ? "Начало пути" : "Конец пути";
+            return true;
         }
     }
 }

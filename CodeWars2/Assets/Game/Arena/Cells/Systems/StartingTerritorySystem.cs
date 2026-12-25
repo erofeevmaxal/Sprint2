@@ -32,7 +32,7 @@ namespace Sprint2.Arena.Cells
                     int2 coordinate = cell.ValueRO.Coordinate;
                     if (side == 0)
                     {
-                        owner.ValueRW.Value = TrainingSession.Active
+                        owner.ValueRW.Value = TrainingSession.Guided
                             ? (coordinate.x < 0 ? TerritoryOwner.Blue : TerritoryOwner.Red)
                             : ArenaOwner(coordinate);
                         continue;

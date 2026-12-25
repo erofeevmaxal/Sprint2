@@ -6,7 +6,7 @@ namespace Sprint2.Training
     public enum CourseTask
     {
         Foundation, Waypoint, Patrol, Guard, Escort, Retreat, Ram, ScoutHome, ScoutEnemy, ScoutAll, TankShield, HeavySplash, SprayFan, TerritoryClock, PatrolDefense,
-        RangeGate, ReserveShot, FiringPosition, PracticeMatch
+        RangeGate, ReserveShot, FiringPosition, PracticeMatch, Turn, Direct, Signal, Send, Reinforcement
     }
 
     public sealed class CourseExercise
@@ -31,83 +31,98 @@ namespace Sprint2.Training
         {
             new[]
             {
-                new CourseExercise(Foundation, RobotKind.Common, "Первый матч",
-                    "Разруши красную базу.",
+                new CourseExercise(Foundation, RobotRoles.Shooter, "Первая победа",
+                    "Пробейся к красной базе и разрушь её.",
                     "Красная база разрушена.")
             },
             new[]
             {
-                new CourseExercise(Waypoint, RobotKind.Common, "Поставь свою метку",
-                    "Доведи робота до отмеченной клетки.",
-                    "Робот остановился у твоей метки."),
-                new CourseExercise(Patrol, RobotKind.Tank, "Остановка на маршруте",
-                    "Проедь через А к Б. Подожди в Б две секунды.",
-                    "Танк дошёл до Б и выждал две секунды."),
-                new CourseExercise(Guard, RobotKind.Tank, "Почини порядок правил",
-                    "Проверь, остановится ли патруль у поста А.",
-                    "На этот раз Танк остановился у поста.")
+                new CourseExercise(Waypoint, RobotRoles.Shooter, "До метки",
+                    "Поставь метку и отправь к ней Стрелка.",
+                    "Дистанция 0 означает остановку точно на метке."),
+                new CourseExercise(Turn, RobotRoles.Shooter, "Поворот и выстрел",
+                    "Поверни Стрелка вправо и попади в цель.",
+                    "Робот выполняет действия слева направо. Сначала поворот, потом выстрел."),
+                new CourseExercise(Direct, RobotRoles.Shooter, "Напролом",
+                    "Сдвинь блок, который закрывает путь к А.",
+                    "Стрелок поехал прямо к А и сдвинул блок."),
+                new CourseExercise(Patrol, RobotRoles.Shooter, "Патруль с остановкой",
+                    "Нарисуй путь от А до Б. В конце остановись на две секунды.",
+                    "Стрелок сделал паузу в конце маршрута, у Б."),
+                new CourseExercise(Guard, RobotRoles.Shooter, "Порядок правил",
+                    "Исправь программу так, чтобы Стрелок остановился у А.",
+                    "У поста сработало «У метки». До «Всегда» дело не дошло.")
             },
             new[]
             {
-                new CourseExercise(Escort, RobotKind.Big, "Подойди к союзнику",
-                    "Заметь союзника в пяти клетках. Остановись в двух от него.",
-                    "Робот подошёл к союзнику и оставил две клетки между ними."),
-                new CourseExercise(Retreat, RobotKind.Spray, "Разорви дистанцию",
-                    "Заметь врага в шести клетках. Отступи на пять.",
-                    "Между роботом и соперником теперь пять клеток."),
-                new CourseExercise(Ram, RobotKind.Push, "Толкатель · освободи проход",
-                    "Освободи полосу. Направь Толкателя в красного робота.",
-                    "Толкатель сдвинул красного робота.")
+                new CourseExercise(Escort, RobotRoles.Shooter, "Держи дистанцию",
+                    "Остановись в двух клетках от союзника.",
+                    "Стрелок оставил союзнику место для манёвра."),
+                new CourseExercise(Retreat, RobotRoles.Shooter, "Отступление",
+                    "Держись в пяти клетках от врага.",
+                    "Стрелок остановился в пяти клетках от врага."),
+                new CourseExercise(Ram, RobotKind.Push, "Толкатель",
+                    "Отбрось противника ударом.",
+                    "Оглушённый враг не может ни ехать, ни стрелять.")
             },
             new[]
             {
-                new CourseExercise(ScoutHome, RobotKind.Common, "Разведай свою сторону",
-                    "Пусть разведчик сам выберет точку на синей земле.",
-                    "Разведчик достиг выбранной им синей клетки."),
-                new CourseExercise(ScoutEnemy, RobotKind.Tank, "Разведай чужую сторону",
-                    "Отправь Танк на разведку красной территории.",
-                    "Танк достиг цели на красной стороне."),
-                new CourseExercise(ScoutAll, RobotKind.Spray, "Исследуй обе стороны",
-                    "Посети и синюю, и красную землю одной программой.",
-                    "Один приказ отправил разведчика на обе стороны.")
+                new CourseExercise(ScoutHome, RobotRoles.Shooter, "Свободное место",
+                    "Метка А занята. Найди свободное место в трёх клетках от неё.",
+                    "Стрелок сам выбрал, с какой стороны подъехать к А."),
+                new CourseExercise(ScoutEnemy, RobotRoles.Shooter, "Полный запас",
+                    "Дождись полного запаса краски и открой огонь.",
+                    "Стрелок выстрелил, когда шкала краски заполнилась."),
+                new CourseExercise(ScoutAll, RobotRoles.Shooter, "Ответный огонь",
+                    "Дождись попадания по Стрелку и выстрели в ответ.",
+                    "Стрелок видел врага, но ждал первого попадания.")
             },
             new[]
             {
-                new CourseExercise(TankShield, RobotKind.Tank, "Танк · проложи проход",
-                    "Проложи синюю дорожку под огнём. Испытай лобовой щит и борт.",
-                    "Танк перекрасил полосу. Щит отбил лобовой выстрел, а борт получил урон."),
-                new CourseExercise(HeavySplash, RobotKind.Big, "Тяжёлый · огонь по площади",
-                    "Перекрась одним попаданием сразу несколько клеток.",
-                    "Один снаряд перекрасил не меньше трёх клеток."),
-                new CourseExercise(SprayFan, RobotKind.Spray, "Распылитель · широкий фронт",
-                    "Задень разные ряды клеток за один залп.",
-                    "Один залп окрасил клетки в разных рядах."),
-                new CourseExercise(TerritoryClock, RobotKind.Common, "Выиграй по территории",
-                    "К концу отсчёта у синих должно быть больше клеток.",
-                    "Время вышло. У синих больше клеток.")
+                new CourseExercise(TankShield, RobotRoles.Turtle, "Черепаха",
+                    "Отрази выстрел щитом.",
+                    "Земля под щитом стала синей. Отражённая пуля осталась красной."),
+                new CourseExercise(HeavySplash, RobotRoles.Healer, "Целитель",
+                    "Помоги раненому союзнику.",
+                    "Сердце восстановило союзнику здоровье. Врага оно ранит."),
+                new CourseExercise(SprayFan, RobotRoles.Ram, "Таран",
+                    "Сделай рывок и закрась полосу залпом.",
+                    "Пули разошлись веером. Вблизи в цель попадёт больше пуль."),
+                new CourseExercise(TerritoryClock, RobotRoles.Shooter, "Очки за территорию",
+                    "За восемь секунд закрась больше клеток, чем соперник.",
+                    "Ты победил по числу клеток. Базу разрушать не пришлось.")
             },
             new[]
             {
-                new CourseExercise(PatrolDefense, RobotKind.Big, "Защити маршрут",
-                    "Патрулируй от А до Б. Защити маршрут при встрече с врагом.",
-                    "Твоя программа провела патруль и атаковала соперника.")
+                new CourseExercise(Signal, RobotRoles.Shooter, "Принять сигнал",
+                    "Отправь Стрелка по координатам от союзника.",
+                    "Стрелок доехал до А без метки в своей программе."),
+                new CourseExercise(Send, RobotRoles.Shooter, "Передать сигнал",
+                    "Передай союзнику координаты точки А.",
+                    "По твоему сигналу союзник занял точку А."),
+                new CourseExercise(Reinforcement, RobotRoles.Shooter, "Смена на посту",
+                    "После гибели защитника вызови на пост А подмогу.",
+                    "По сигналу Стрелка резервный робот занял место защитника."),
+                new CourseExercise(PatrolDefense, RobotRoles.Shooter, "Патруль под огнём",
+                    "Нарисуй путь от А до Б. При встрече с врагом прерви патруль и атакуй.",
+                    "Стрелок прервал патруль и поразил противника.")
             },
             new[]
             {
-                new CourseExercise(RangeGate, RobotKind.Common, "Граница датчика",
-                    "Охраняй пост. Открывай огонь, когда враг подойдёт на три клетки.",
-                    "Пока враг был вдали, робот ждал. Вблизи он открыл огонь."),
-                new CourseExercise(ReserveShot, RobotKind.Big, "Разряженный тяжеловес",
-                    "Начни без краски и добейся двух попаданий.",
-                    "Перед первым выстрелом робот дождался краски, перед вторым — перезарядки орудия."),
-                new CourseExercise(FiringPosition, RobotKind.Common, "Обычный · выбери позицию",
-                    "Стартовая клетка станет красной. Доведи Обычного до синей метки А и попади во врага дважды.",
-                    "На красной земле выстрел был заблокирован. С синей позиции робот поразил цель.")
+                new CourseExercise(RangeGate, RobotRoles.Shooter, "Граница дозора",
+                    "Подпусти врага на три клетки и открой огонь.",
+                    "Стрелок видел врага издалека, но выстрелил только вблизи."),
+                new CourseExercise(ReserveShot, RobotRoles.Shooter, "Без краски",
+                    "У Стрелка нет краски. Дождись пополнения и дай две очереди.",
+                    "Стрелок дождался перезарядки и дал вторую очередь."),
+                new CourseExercise(FiringPosition, RobotRoles.Shooter, "Выход на позицию",
+                    "После запуска уйди с красной краски на синюю и открой огонь.",
+                    "На синей клетке Стрелок перешёл ко второму правилу и открыл огонь.")
             },
             new[]
             {
-                new CourseExercise(PracticeMatch, RobotKind.Common, "Пробная партия",
-                    "Проведи свою команду к победе.",
+                new CourseExercise(PracticeMatch, RobotRoles.Shooter, "Пробная партия",
+                    "Выбери состав и выиграй матч.",
                     "Ты выиграл пробную партию.")
             }
         };

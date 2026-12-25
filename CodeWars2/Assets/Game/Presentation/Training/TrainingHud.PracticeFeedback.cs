@@ -13,7 +13,9 @@ namespace Sprint2.Training
         {
             if (current == null || !TrainingSession.Practice) return;
             current.practiceInputMessage = message;
-            current.practiceInputUntil = Time.unscaledTime + 3.5f;
+            current.practiceInputUntil = Time.unscaledTime + 4;
+            if (current.practiceRound.Started)
+                current.practiceCoach.WatchAction(current.practiceTime);
         }
     }
 }

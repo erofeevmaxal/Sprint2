@@ -55,7 +55,7 @@ namespace Sprint2.Programming.Rules
 
         private string TabTooltip(int slot) =>
             practice && book is PracticeRuleBook squad && squad.KindFor(slot) is RobotKind kind
-                ? $"{RobotLessonRoles.Name(kind)} · {ShortTitle(ProgramName(slot))}" : ProgramName(slot);
+                ? $"{RobotLessonRoles.Name(kind)}\n{ShortTitle(ProgramName(slot))}" : ProgramName(slot);
 
         private void NewProgram(RuleButton source)
         {

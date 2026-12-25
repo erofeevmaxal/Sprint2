@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Sprint2.Programming.Rules;
 using static Sprint2.Programming.Rules.BlockKind;
 using static Sprint2.Training.WorkshopPart;
@@ -13,207 +14,315 @@ namespace Sprint2.Training
         private static WorkshopStep Pin(int row, int col, string text, int marker = 0) => new(Marker, row, col, marker, text);
         private static WorkshopStep Number(int row, int col, int count, string text) => new(Amount, row, col, count, text);
         private static WorkshopStep First(BlockKind test, string text) => new(Priority, 0, -1, (int)test, text);
+        private static WorkshopStep Set(WorkshopPart part, int row, int col, string text) => new(part, row, col, 0, text);
+
+        // Already-correct settings need no prompt. They still guide recovery if the player changes one.
+        private static WorkshopStep Position(int row) => Set(MoveTo, row, 0, "В поле «Направление» выбери «К позиции или объекту».");
+        private static WorkshopStep AtA(int row) => Pin(row, 0, "В поле «Куда» выбери «Позиция А».");
+        private static WorkshopStep ToCenter(int row) => Number(row, 0, 0, "Задай дистанцию 0 клеток, чтобы доехать точно до цели.");
+        private static WorkshopStep SeeEnemy() => Aim(0, -1, RuleTarget.Enemy, "В поле «Кого» выбери «Чужой робот».");
+        private static WorkshopStep Within() => Set(AtMost, 0, -1, "В поле «Дистанция» выбери «Не более чем».");
+        private static WorkshopStep SightShot() => Aim(0, 0, RuleTarget.Enemy, "В поле «Куда» выбери «Увиденный».");
+        private static WorkshopStep Draw(int row) => Set(Route, row, 0, "Открой «Путь» и выбери «+ Нарисовать путь».");
+        private static WorkshopStep Hold() => Do(1, 0, Wait, "Добавь «Ждать» во вторую строку.");
 
         internal static readonly WorkshopStep[] FirstShot =
         {
-            Line(0, "Робот ждёт приказа. Нажми «+», чтобы начать программу."),
-            When(0, Always, "«Если» задаёт условие. Выбери «Всегда»."),
-            Do(0, 0, Shoot, "«То» задаёт действие. Выбери «Стрелять»."),
-            Aim(0, 0, RuleTarget.Forward, "Куда стрелять? В поле «Куда» выбери «Вперёд».")
+            Line(0, "Одна строка — одно правило. Нажми «+», чтобы добавить строку."),
+            When(0, Always, "После «если» выбери условие «Всегда»."),
+            Do(0, 0, Shoot, "После «то» выбери действие «Стрелять»."),
+            Aim(0, 0, RuleTarget.Forward, "В поле «Куда» выбери «Вперёд».")
         };
 
         internal static readonly WorkshopStep[] Rescue =
         {
-            Line(0, "Во вкладке 2 собери другой приказ. Добавь строку."),
-            When(0, Always, "Возвращаться нужно сразу. Выбери «Всегда»."),
+            Line(0, "В программе «2» нажми «+», чтобы добавить правило."),
+            When(0, Always, "Выбери «Всегда», чтобы уехать сразу."),
             Do(0, 0, Move, "После «то» добавь «Ехать»."),
-            Pin(0, 0, "Для движения выбери позицию «Позиция Укрытие».", 2)
+            Pin(0, 0, "В поле «Направление» выбери «Позиция Укрытие».", 2)
         };
 
-        // The learner appends an exception underneath the existing unconditional fallback, then moves it up.
         internal static WorkshopStep[] EnemyRule(bool alreadyFirst) => alreadyFirst ? EnemyFirst : EnemyLast;
         private static readonly WorkshopStep[] EnemyLast = Interception(1);
         private static readonly WorkshopStep[] EnemyFirst = Interception(0);
         private static WorkshopStep[] Interception(int n) => new[]
         {
-            Line(1, "Сохрани старый выстрел. Добавь ещё одну строку."),
-            When(n, Enemy, "Новой строке дай условие «Вижу»."),
+            Line(1, "Нажми «+» под первой строкой."),
+            When(n, Enemy, "Выбери «Вижу». Это правило сработает, когда появится враг."),
             Do(n, 0, Shoot, "После «то» добавь «Стрелять»."),
-            Aim(n, 0, RuleTarget.Condition, "«Увиденный» — именно тот робот, которого увидел датчик."),
-            First(Enemy, "Перетащи строку «Вижу» за номер выше «Всегда».")
+            Aim(n, 0, RuleTarget.Condition, "В поле «Куда» выбери «Увиденный». Стрелок прицелится во врага."),
+            First(Enemy, "Перетащи «Вижу» выше «Всегда». Тяни за номер строки.")
         };
 
         private static readonly WorkshopStep[] PointRoute =
         {
-            Line(0, "Добавь строку для маршрута."),
-            When(0, Always, "Робот должен ехать сразу. Выбери «Всегда»."),
-            Do(0, 0, Move, "Справа от «то» добавь «Ехать»."),
-            Pin(0, 0, "Открой «Направление» и выбери «+ Позиция на карте»."),
-            Number(0, 0, 0, "Расстояние 0 — доехать до самой метки.")
+            Line(0, "Нажми «+», чтобы добавить правило движения."),
+            When(0, Always, "Чтобы тронуться сразу, выбери «Всегда»."),
+            Do(0, 0, Move, "После «то» добавь «Ехать»."),
+            Position(0),
+            Pin(0, 0, "Открой «Куда» и выбери «+ Позиция на карте»."),
+            ToCenter(0)
+        };
+
+        private static readonly WorkshopStep[] TurnAndFire =
+        {
+            Line(0, "Нажми «+». Поворот и выстрел будут в одной строке."),
+            When(0, Always, "Начни с «Всегда»."),
+            Do(0, 0, Turn, "Первым действием выбери «Повернуться»."),
+            Aim(0, 0, RuleTarget.Direction, "В поле «Куда» выбери «Конкретное направление»."),
+            Set(Absolute, 0, 0, "В поле «Режим» выбери «Абсолютный поворот»."),
+            Set(FaceRight, 0, 0, "Открой «Направление» и нажми стрелку вправо."),
+            Do(0, 1, Shoot, "Нажми «+» справа от поворота и выбери «Стрелять»."),
+            Aim(0, 1, RuleTarget.Forward, "Выбери «Вперёд». Стрелок уже будет смотреть вправо.")
+        };
+
+        private static readonly WorkshopStep[] PushBlock =
+        {
+            Line(0, "Добавь строку для движения к А."),
+            When(0, Always, "Выбери «Всегда», чтобы продолжать толкать блок."),
+            Do(0, 0, Move, "Добавь «Ехать». Метка А за блоком."),
+            Position(0), AtA(0), ToCenter(0),
+            Set(Straight, 0, 0, "Чтобы не объезжать блок, в поле «Способ» выбери «Напролом».")
         };
 
         private static readonly WorkshopStep[] PatrolRoute =
         {
-            Line(0, "Добавь строку для двух последовательных действий."),
-            When(0, Always, "Начни маршрут с условия «Всегда»."),
-            Do(0, 0, Move, "Первое действие — «Ехать»."),
+            Line(0, "Добавь строку для патруля."),
+            When(0, Always, "Выбери «Всегда», чтобы повторять маршрут."),
+            Do(0, 0, Move, "Добавь «Ехать»."),
             Aim(0, 0, RuleTarget.Path, "В поле «Направление» выбери «По пути»."),
-            Pin(0, 0, "В поле «От» выбери метку А."),
-            new(End, 0, 0, 1, "В поле «До» выбери метку Б."),
-            Do(0, 1, Wait, "Нажми «+» справа от патруля. Добавь «Ждать»."),
-            Number(0, 1, 2, "Установи 2 секунды. Пауза начнётся после движения.")
-        };
-
-        internal static readonly WorkshopStep[] PatrolViaTwoMoves =
-        {
-            Line(0, "Добавь строку движения."),
-            When(0, Always, "Начни маршрут с условия «Всегда»."),
-            Do(0, 0, Move, "Первой командой поезжай к А."),
-            Pin(0, 0, "Для первой поездки выбери «Позиция А»."),
-            Number(0, 0, 0, "Доезжай до центра метки А."),
-            Do(0, 1, Move, "В той же строке добавь поездку к Б."),
-            Pin(0, 1, "Для второй поездки выбери «Позиция Б».", 1),
-            Number(0, 1, 0, "Доезжай до центра метки Б."),
-            Do(0, 2, Wait, "После поездки к Б добавь «Ждать»."),
-            Number(0, 2, 2, "У второй метки выдержи 2 секунды.")
+            Draw(0),
+            Do(0, 1, Wait, "Нажми «+» справа от «Ехать» и выбери «Ждать»."),
+            Number(0, 1, 2, "Задай паузу в две секунды у Б.")
         };
 
         internal static readonly WorkshopStep[] RebuildGuard =
         {
             Line(0, "Добавь строку для остановки."),
-            When(0, AtPoint, "Сначала проверь, достигнут ли пост."),
-            Pin(0, -1, "Укажи метку А в условии."),
-            Number(0, -1, 1, "Радиус поста — одна клетка."),
-            Do(0, 0, Stop, "На посту выполни «Стоп»."),
-            Line(1, "Добавь запасную строку."),
-            When(1, Always, "Запасное условие — «Всегда»."),
-            Do(1, 0, Move, "Двигайся к посту, пока не достигнешь его."),
-            Pin(1, 0, "Укажи метку А для движения."),
-            Number(1, 0, 0, "Доезжай до центра метки.")
+            When(0, AtPoint, "Выбери условие «У метки»."),
+            Pin(0, -1, "В поле «Метка» выбери «Позиция А»."),
+            Number(0, -1, 1, "Задай радиус в одну клетку."),
+            Do(0, 0, Stop, "Чтобы остаться на посту, добавь «Стоп»."),
+            Line(1, "Добавь вторую строку для движения."),
+            When(1, Always, "Во второй строке выбери «Всегда»."),
+            Do(1, 0, Move, "Добавь «Ехать», чтобы добраться до поста."),
+            Position(1), AtA(1), ToCenter(1),
+            Set(Interruptible, 1, 0, "Выбери «Пока условие», чтобы проверять метку на ходу.")
         };
 
         private static readonly WorkshopStep[] FixGuard =
         {
-            First(AtPoint, "Перетащи строку «У метки» за номер выше «Всегда».")
+            First(AtPoint, "Перетащи «У метки» выше «Всегда». Тяни за номер строки.")
         };
 
         private static readonly WorkshopStep[] Escort =
         {
-            Line(0, "Начни программу сопровождения с одной строки."),
-            When(0, Enemy, "Поставь датчик «Вижу» слева от «то»."),
-            Aim(0, -1, RuleTarget.Ally, "Кого искать? В поле «Кого» выбери «Свой робот»."),
-            Number(0, -1, 5, "Датчик должен видеть на 5 клеток."),
-            Do(0, 0, Move, "Если напарник найден, выполняй «Ехать»."),
-            Aim(0, 0, RuleTarget.Ally, "Объект движения — найденный союзник."),
-            Number(0, 0, 2, "Остановись за 2 клетки от союзника."),
-            Line(1, "Добавь снизу правило на случай, если рядом никого."),
-            When(1, Always, "В запасной строке выбери «Всегда»."),
-            Do(1, 0, Wait, "Без напарника нужно «Ждать».")
+            Line(0, "Добавь строку для сопровождения."),
+            When(0, Enemy, "Выбери «Вижу». Так можно искать и союзников."),
+            Aim(0, -1, RuleTarget.Ally, "В поле «Кого» выбери «Свой робот»."),
+            Within(), Number(0, -1, 5, "Поставь радиус 5 клеток."),
+            Do(0, 0, Move, "Добавь «Ехать», чтобы подъехать к союзнику."),
+            Position(0),
+            Aim(0, 0, RuleTarget.Ally, "В поле «Куда» выбери «Увиденный»."),
+            Number(0, 0, 2, "Задай дистанцию 2 клетки, чтобы оставить место союзнику."),
+            Line(1, "Добавь вторую строку на случай, если союзника не видно."),
+            When(1, Always, "В нижней строке выбери «Всегда»."),
+            Hold()
         };
 
         internal static readonly WorkshopStep[] RaiseSensor =
         {
-            First(Enemy, "Перетащи строку «Вижу» за номер выше «Всегда».")
+            First(Enemy, "Перетащи «Вижу» выше «Всегда». Тяни за номер строки.")
         };
 
         private static readonly WorkshopStep[] KeepDistance =
         {
-            Line(0, "Добавь правило для случая опасности."),
-            When(0, Enemy, "Проверяй расстояние условием «Вижу»."),
-            Aim(0, -1, RuleTarget.Enemy, "В поле «Кого» укажи «Чужой робот»."),
-            Number(0, -1, 6, "Радиус обнаружения — 6 клеток."),
-            Do(0, 0, Retreat, "Выбери действие «Отступать»."),
-            Aim(0, 0, RuleTarget.Enemy, "Отступай от обнаруженного противника."),
-            Number(0, 0, 5, "Безопасная дистанция — 5 клеток."),
-            Line(1, "Что делать в безопасности? Добавь запасную строку."),
-            When(1, Always, "Для запасной строки выбери «Всегда»."),
-            Do(1, 0, Wait, "Добавь «Ждать» в нижнюю строку.")
+            Line(0, "Добавь правило для отступления."),
+            When(0, Enemy, "Выбери «Вижу», чтобы следить за врагом."),
+            SeeEnemy(), Within(),
+            Number(0, -1, 6, "Поставь радиус 6 клеток."),
+            Do(0, 0, Retreat, "Добавь действие «Отступать»."),
+            Aim(0, 0, RuleTarget.Enemy, "В поле «Откуда» выбери «Увиденный»."),
+            Number(0, 0, 5, "Задай дистанцию 5 клеток до врага."),
+            Line(1, "Добавь вторую строку на случай, если врага не видно."),
+            When(1, Always, "Во второй строке выбери «Всегда»."),
+            Hold()
         };
 
         private static readonly WorkshopStep[] RamEnemy =
         {
             Line(0, "Добавь строку для толчка."),
-            When(0, Enemy, "Для толчка нужна прямая видимость. Выбери «Вижу»."),
-            Do(0, 0, Shoot, "Вызови способность Толкателя действием «Стрелять»."),
-            Aim(0, 0, RuleTarget.Condition, "Направь толчок в «Увиденный».")
+            When(0, Enemy, "Выбери «Вижу», чтобы найти цель для толчка."),
+            SeeEnemy(), Number(0, -1, 0, "В поле «Радиус» выбери «Без ограничения»."),
+            Do(0, 0, Shoot, "Добавь «Стрелять». Толкатель ударит врага."),
+            SightShot()
         };
 
-        private static WorkshopStep[] Search(ExploreArea area, string text) => new[]
+        private static readonly WorkshopStep[] FreeSpace =
         {
-            Line(0, "Добавь строку разведки."),
-            When(0, Always, "Искать новые точки нужно постоянно."),
-            Do(0, 0, Explore, "Добавь действие «Исследовать»."),
-            new WorkshopStep(Area, 0, 0, (int)area, text)
+            Line(0, "Добавь правило для поиска свободного места."),
+            When(0, Always, "Чтобы начать поиск сразу, выбери «Всегда»."),
+            Do(0, 0, Move, "Добавь «Ехать»."),
+            Set(NearbySpace, 0, 0, "В поле «Направление» выбери «Свободное место рядом»."),
+            Pin(0, 0, "В поле «Вокруг» выбери «Позиция А»."),
+            Number(0, 0, 3, "Задай дистанцию 3 клетки от А.")
         };
-        private static readonly WorkshopStep[] ScoutHome = Search(ExploreArea.Own, "Область поиска — «Своя территория».");
-        private static readonly WorkshopStep[] ScoutEnemy = Search(ExploreArea.Enemy, "Теперь выбери «Чужая территория».");
-        private static readonly WorkshopStep[] ScoutAll = Search(ExploreArea.All, "Сними ограничение по цвету. Выбери «Вся карта».");
 
-        private static readonly WorkshopStep[] DriveTank =
+        private static readonly WorkshopStep[] FullReserve =
         {
-            Line(0, "Дай Танку приказ двигаться через полосу."),
-            When(0, Always, "Танк должен ехать сразу."),
-            Do(0, 0, Move, "Добавь приказ движения."),
-            Pin(0, 0, "Выбери «Позиция А»."),
-            Number(0, 0, 0, "Доезжай до центра метки. Расстояние — 0.")
+            Line(0, "Добавь строку для стрельбы."),
+            When(0, Paint, "Выбери условие «Запас краски»."),
+            Set(FullPaint, 0, -1, "В поле «Краска» выбери «Полный запас»."),
+            Do(0, 0, Shoot, "Добавь «Стрелять»."),
+            Aim(0, 0, RuleTarget.Forward, "В поле «Куда» выбери «Вперёд».")
+        };
+
+        private static readonly WorkshopStep[] ReturnFire =
+        {
+            Line(0, "Добавь строку для ответного огня."),
+            When(0, Damaged, "Выбери условие «Получил урон»."),
+            Aim(0, -1, RuleTarget.Ally, "В поле «Кто» выбери «Свой»."),
+            Number(0, -1, 0, "В поле «Где» выбери «Где угодно»."),
+            Do(0, 0, Shoot, "Добавь «Стрелять»."),
+            Aim(0, 0, RuleTarget.Enemy, "В поле «Куда» выбери «Ближайший враг».")
         };
 
         private static WorkshopStep[] Fire(string text) => new[]
         {
-            Line(0, text),
-            When(0, Always, "Начинай атаку сразу после назначения."),
-            Do(0, 0, Shoot, "Вызови способность робота командой «Стрелять»."),
-            Aim(0, 0, RuleTarget.Forward, "Укажи направление «Вперёд».")
+            Line(0, "Нажми «+», чтобы добавить правило."),
+            When(0, Always, "Выбери «Всегда», чтобы повторять действие."),
+            Do(0, 0, Shoot, text),
+            Aim(0, 0, RuleTarget.Forward, "В поле «Куда» выбери «Вперёд».")
         };
-        private static readonly WorkshopStep[] Heavy = Fire("Напиши правило для тяжёлого снаряда.");
-        private static readonly WorkshopStep[] Fan = Fire("Напиши правило для веера снарядов.");
-        private static readonly WorkshopStep[] Clock = Fire("Собери приказ для покраски территории.");
+        private static readonly WorkshopStep[] Shield = Fire("Добавь «Стрелять». Так Черепаха включает щит.");
+        private static readonly WorkshopStep[] Dash = Fire("Добавь «Стрелять». Таран рванёт вперёд и даст залп.");
+        private static readonly WorkshopStep[] Clock = Fire("Добавь «Стрелять», чтобы закрасить полосу.");
+
+        private static readonly WorkshopStep[] Heal =
+        {
+            Line(0, "Добавь правило для Целителя."),
+            When(0, Health, "Выбери условие «Здоровье»."),
+            Aim(0, -1, RuleTarget.Ally, "В поле «Кто» выбери «Союзник»."),
+            Set(HealthBelow, 0, -1, "В поле «Здоровье» выбери «Меньше»."),
+            new(Fraction, 0, -1, 4, "В поле «Доля» выбери 2/3."),
+            Number(0, -1, 0, "В поле «Где» выбери «Где угодно»."),
+            Do(0, 0, Shoot, "Добавь «Стрелять». Сердце полетит к раненому союзнику."),
+            Aim(0, 0, RuleTarget.Condition, "В поле «Куда» выбери «Робот из условия».")
+        };
+
+        private static readonly WorkshopStep[] Receive =
+        {
+            Line(0, "Добавь правило для приёма зелёного сигнала."),
+            When(0, Signal, "Выбери условие «Сигнал»."),
+            Set(Green, 0, -1, "Нажми зелёный квадрат, второй слева."),
+            Set(SignalOn, 0, -1, "В поле «Состояние» выбери «Горит»."),
+            Do(0, 0, Move, "Добавь «Ехать». Цель укажет союзник."),
+            Position(0),
+            Aim(0, 0, RuleTarget.Signal, "В поле «Куда» выбери «Цель из сигнала»."),
+            ToCenter(0)
+        };
+
+        private static readonly WorkshopStep[] Transmit =
+        {
+            Line(0, "Добавь строку для отправки координат."),
+            When(0, Always, "Отправь сигнал сразу. Выбери «Всегда»."),
+            Do(0, 0, SendSignal, "Добавь действие «Дать сигнал»."),
+            Set(Green, 0, 0, "Напарник ждёт зелёный сигнал. Нажми второй квадрат слева."),
+            Set(SignalOn, 0, 0, "В поле «Режим» выбери «Включить»."),
+            Pin(0, 0, "В поле «Данные» выбери «Позиция А».")
+        };
+
+        // Both orders are legal in the match. Adding a second test to a non-signal
+        // condition automatically places the signal, whereas the reverse order opens a menu.
+        private static readonly WorkshopStep[] LossFirst = Reinforce(false);
+        private static readonly WorkshopStep[] ChannelFirst = Reinforce(true);
+        private static WorkshopStep[] Reinforce(bool signalFirst)
+        {
+            WorkshopStep[] Loss(int column) => new[]
+            {
+                new WorkshopStep(Kind, 0, column, (int)Died, "Выбери условие «Робот умер»."),
+                Aim(0, column, RuleTarget.Ally, "В поле «Кто» выбери «Свой»."),
+                Number(0, column, 0, "В поле «Где» выбери «Где угодно».")
+            };
+            WorkshopStep[] Channel(int column) => new[]
+            {
+                new WorkshopStep(Kind, 0, column, (int)Signal, "Выбери условие «Сигнал»."),
+                Set(Green, 0, column, "Нажми зелёный квадрат, второй слева."),
+                Set(SignalOff, 0, column, "В поле «Состояние» выбери «Выключен».")
+            };
+
+            var plan = new List<WorkshopStep> { Line(0, "Добавь строку с двумя условиями. Оба должны сработать.") };
+            plan.AddRange(signalFirst ? Channel(-1) : Loss(-1));
+            plan.AddRange(signalFirst ? Loss(WorkshopStep.SecondTest) : Channel(WorkshopStep.SecondTest));
+            plan.Add(Do(0, 0, SendSignal, "Добавь «Дать сигнал», чтобы вызвать подмогу."));
+            plan.Add(Set(Green, 0, 0, "Для вызова выбери тот же зелёный цвет."));
+            plan.Add(Set(SignalOn, 0, 0, "В поле «Режим» выбери «Включить»."));
+            plan.Add(Pin(0, 0, "В поле «Данные» выбери «Позиция А»."));
+            return plan.ToArray();
+        }
+
+        private static readonly WorkshopStep[] Defense =
+        {
+            Line(0, "Сначала добавь строку для атаки."),
+            When(0, Enemy, "Выбери «Вижу», чтобы заметить врага на маршруте."),
+            SeeEnemy(), Number(0, -1, 0, "В поле «Радиус» выбери «Без ограничения»."),
+            Do(0, 0, Shoot, "Добавь «Стрелять» по обнаруженному врагу."),
+            SightShot(),
+            Line(1, "Добавь вторую строку для патруля."),
+            When(1, Always, "Выбери «Всегда». Патруль продолжится, когда врага не видно."),
+            Do(1, 0, Move, "Добавь «Ехать», чтобы начать патруль."),
+            Aim(1, 0, RuleTarget.Path, "В поле «Направление» выбери «По пути»."),
+            Draw(1),
+            Set(Interruptible, 1, 0, "Выбери «Пока условие», чтобы Стрелок мог прервать патруль.")
+        };
 
         private static readonly WorkshopStep[] RangeGate =
         {
-            Line(0, "Собери правило для врага в пределах датчика."),
-            When(0, Enemy, "Выбери «Вижу»."),
-            Aim(0, -1, RuleTarget.Enemy, "Ищи красного робота."),
-            Number(0, -1, 3, "Установи границу в три клетки."),
-            Do(0, 0, Shoot, "Внутри радиуса открывай огонь."),
-            Aim(0, 0, RuleTarget.Condition, "Укажи обнаруженного врага — «Увиденный»."),
-            Line(1, "Добавь правило для пустого периметра."),
+            Line(0, "Добавь правило для ближнего боя."),
+            When(0, Enemy, "Выбери «Вижу», чтобы задать радиус обзора."),
+            SeeEnemy(), Within(),
+            Number(0, -1, 3, "Поставь радиус 3 клетки."),
+            Do(0, 0, Shoot, "Добавь «Стрелять» по обнаруженному врагу."),
+            SightShot(),
+            Line(1, "Добавь строку на случай, если враг далеко."),
             When(1, Always, "Во второй строке выбери «Всегда»."),
-            Do(1, 0, Wait, "Пока враг далеко, выбери «Ждать».")
+            Hold()
         };
 
         private static readonly WorkshopStep[] ReserveShot =
         {
-            Line(0, "Собери приказ для разряженного Тяжёлого."),
-            When(0, Always, "Выстрел должен выполняться при первой возможности."),
+            Line(0, "Добавь правило для стрельбы."),
+            When(0, Always, "Выбери «Всегда», чтобы повторять выстрелы."),
             Do(0, 0, Shoot, "Добавь «Стрелять»."),
-            Aim(0, 0, RuleTarget.Enemy, "Наведи оружие на ближайшего врага.")
+            Aim(0, 0, RuleTarget.Enemy, "В поле «Куда» выбери «Ближайший враг»."),
+            Set(Recharge, 0, 0, "В поле «Режим» выбери «Дождаться перезарядки».")
         };
 
         private static readonly WorkshopStep[] FiringPosition =
         {
-            Line(0, "Собери один приказ для двух огневых позиций."),
-            When(0, Always, "Выбери «Всегда», чтобы робот повторял строку."),
-            Do(0, 0, Shoot, "Сначала попробуй выстрелить."),
-            Aim(0, 0, RuleTarget.Enemy, "Выбери объект «Ближайший враг»."),
-            Do(0, 1, Move, "В этой же строке добавь «Ехать»."),
-            Pin(0, 1, "Укажи синюю позицию — метку А."),
-            Number(0, 1, 0, "Доезжай до центра метки.")
+            Line(0, "Добавь строку для выхода с красной территории."),
+            When(0, Zone, "Выбери «Зона», чтобы проверить цвет под роботом."),
+            Set(Foreign, 0, -1, "В поле «Зона» выбери «Чужая»."),
+            Do(0, 0, Move, "Добавь «Ехать». Метка А на синей краске."),
+            Position(0), AtA(0), ToCenter(0),
+            Line(1, "Добавь вторую строку для атаки."),
+            When(1, Always, "Выбери «Всегда». На синей краске первое правило уже не сработает."),
+            Do(1, 0, Shoot, "Добавь «Стрелять»."),
+            Aim(1, 0, RuleTarget.Enemy, "В поле «Куда» выбери «Ближайший враг».")
         };
 
-        private static readonly WorkshopStep[] Defense =
+        internal static WorkshopStep[] For(CourseTask task, RuleProgram draft) => task switch
         {
-            new(Challenge, 0, -1, 0, "Организуй патруль между А и Б. При встрече с врагом атакуй.")
-        };
-
-        internal static WorkshopStep[] For(CourseTask task) => task switch
-        {
-            CourseTask.Waypoint => PointRoute, CourseTask.Patrol => PatrolRoute, CourseTask.Guard => FixGuard,
+            CourseTask.Waypoint => PointRoute, CourseTask.Turn => TurnAndFire, CourseTask.Direct => PushBlock,
+            CourseTask.Patrol => PatrolRoute, CourseTask.Guard => FixGuard,
             CourseTask.Escort => Escort, CourseTask.Retreat => KeepDistance, CourseTask.Ram => RamEnemy,
-            CourseTask.ScoutHome => ScoutHome, CourseTask.ScoutEnemy => ScoutEnemy, CourseTask.ScoutAll => ScoutAll,
-            CourseTask.TankShield => DriveTank, CourseTask.HeavySplash => Heavy, CourseTask.SprayFan => Fan,
-            CourseTask.TerritoryClock => Clock, CourseTask.PatrolDefense => Defense,
-            CourseTask.RangeGate => RangeGate, CourseTask.ReserveShot => ReserveShot, CourseTask.FiringPosition => FiringPosition, _ => FirstShot
+            CourseTask.ScoutHome => FreeSpace, CourseTask.ScoutEnemy => FullReserve, CourseTask.ScoutAll => ReturnFire,
+            CourseTask.TankShield => Shield, CourseTask.HeavySplash => Heal, CourseTask.SprayFan => Dash,
+            CourseTask.TerritoryClock => Clock, CourseTask.Signal => Receive, CourseTask.Send => Transmit,
+            CourseTask.Reinforcement => draft.Lines.Count > 0 && draft.Lines[0].Test.Kind == Signal ?
+                ChannelFirst : LossFirst,
+            CourseTask.PatrolDefense => Defense, CourseTask.RangeGate => RangeGate, CourseTask.ReserveShot => ReserveShot,
+            CourseTask.FiringPosition => FiringPosition, _ => null
         };
     }
 }

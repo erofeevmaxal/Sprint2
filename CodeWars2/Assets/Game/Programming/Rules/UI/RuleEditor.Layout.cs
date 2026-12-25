@@ -138,11 +138,14 @@ namespace Sprint2.Programming.Rules
                     DrawTile(line, line.Second, true, 121, y);
                     start += 71;
                 }
-                else if (!Foundation && !InCourse && line.Test.Kind != BlockKind.Empty)
+                else if (!Foundation && (!InCourse || CourseTaskNow == CourseTask.Reinforcement) &&
+                    line.Test.Kind != BlockKind.Empty)
                 {
                     addCondition = AddTile(50 + Step, y, source => AddCondition(line, source));
                     start += Step;
                 }
+                if (InCourse && CourseTaskNow == CourseTask.Reinforcement)
+                    FocusConditionPair(index, line, addCondition);
                 Tag(start - 22, y, "то", Teal);
                 int perLine = Mathf.Max(1, Mathf.FloorToInt((maxWidth - start + 3) / Step));
                 bool canAdd = !line.Actions.Exists(action => action.Kind == BlockKind.Stop) &&
